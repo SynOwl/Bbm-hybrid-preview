@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-11-28T10:42:09Z",
+  "updatedAt": "2026-11-29T13:24:58Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "fBXu9uERsHY",
+      "title": "뿌리지마앙 #Hearts2Hearts #하츠투하츠 #CARMEN #JIWOO #YUHA",
+      "title_id": "Jangan semprot #Hearts2Hearts #HeartsToHearts #CARMEN #JIWOO #YUHA",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-11-29T12:30:04Z",
+      "url": "https://www.youtube.com/watch?v=fBXu9uERsHY",
+      "thumbnail": "https://img.youtube.com/vi/fBXu9uERsHY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "fBXu9uERsHY",
+      "title": "뿌리지마앙 #Hearts2Hearts #하츠투하츠 #CARMEN #JIWOO #YUHA",
+      "title_id": "Jangan semprot #Hearts2Hearts #HeartsToHearts #CARMEN #JIWOO #YUHA",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-11-29T12:30:04Z",
+      "url": "https://www.youtube.com/watch?v=fBXu9uERsHY",
+      "thumbnail": "https://img.youtube.com/vi/fBXu9uERsHY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "dpbw2HRgO4M",
       "title": "미안이제곶감라고하면단감?지금이게몇시야홍시야연시야미안이제곶감라고하면단감?지금이게몇시야홍시야연시야괜찮으세요손? #Hearts2Hearts #하츠투하츠 #H2H #YUHA #YE_ON",
@@ -1253,66 +1277,6 @@
       "published": "2026-10-31T04:00:13Z",
       "url": "https://www.youtube.com/watch?v=AMXIyyyiBv8",
       "thumbnail": "https://img.youtube.com/vi/AMXIyyyiBv8/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "TTT-eWm5SRs",
-      "title": "gotta serve the face first #Hearts2Hearts #하츠투하츠 #H2H",
-      "title_id": "Harus tampil maksimal dulu #Hearts2Hearts #하츠투하츠 #H2H",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-10-30T13:00:34Z",
-      "url": "https://www.youtube.com/watch?v=TTT-eWm5SRs",
-      "thumbnail": "https://img.youtube.com/vi/TTT-eWm5SRs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "TTT-eWm5SRs",
-      "title": "gotta serve the face first #Hearts2Hearts #하츠투하츠 #H2H",
-      "title_id": "Harus tampil maksimal dulu #Hearts2Hearts #하츠투하츠 #H2H",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-10-30T13:00:34Z",
-      "url": "https://www.youtube.com/watch?v=TTT-eWm5SRs",
-      "thumbnail": "https://img.youtube.com/vi/TTT-eWm5SRs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "kmg3SEosPAs",
-      "title": "Our Little Night Out in Hong Kong౨ৎ⋆｡˚Dinner with a View&A Ferris Wheel Ride🎡 S2cret Diary ꒰ EP.11 ꒱",
-      "title_id": "Malam Kecil Kami di Hong Kong౨ৎ⋆｡˚Makan Malam dengan Pemandangan & Naik Ferris Wheel🎡 S2cret Diary ꒰ EP.11 ꒱",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-10-30T11:00:21Z",
-      "url": "https://www.youtube.com/watch?v=kmg3SEosPAs",
-      "thumbnail": "https://img.youtube.com/vi/kmg3SEosPAs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "qwzdHudtTC0",
-      "title": "thumbs up if u like it #Hearts2Hearts #하츠투하츠 #YUHA #A_NA #YE_ON",
-      "title_id": "Beri jempol kalau kamu suka #Hearts2Hearts #하츠투하츠 #YUHA #A_NA #YE_ON",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-10-30T08:02:50Z",
-      "url": "https://www.youtube.com/watch?v=qwzdHudtTC0",
-      "thumbnail": "https://img.youtube.com/vi/qwzdHudtTC0/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "qwzdHudtTC0",
-      "title": "thumbs up if u like it #Hearts2Hearts #하츠투하츠 #YUHA #A_NA #YE_ON",
-      "title_id": "Beri jempol kalau kamu suka #Hearts2Hearts #하츠투하츠 #YUHA #A_NA #YE_ON",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-10-30T08:02:50Z",
-      "url": "https://www.youtube.com/watch?v=qwzdHudtTC0",
-      "thumbnail": "https://img.youtube.com/vi/qwzdHudtTC0/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

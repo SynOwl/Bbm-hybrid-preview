@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-11-28T10:42:09Z",
+  "updatedAt": "2026-11-29T13:24:58Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "fBXu9uERsHY",
+      "title": "뿌리지마앙 #Hearts2Hearts #하츠투하츠 #CARMEN #JIWOO #YUHA",
+      "title_id": "Jangan semprot #Hearts2Hearts #HeartsToHearts #CARMEN #JIWOO #YUHA",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-11-29T12:30:04Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=fBXu9uERsHY",
+      "thumbnail": "https://img.youtube.com/vi/fBXu9uERsHY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "dpbw2HRgO4M",
       "title": "미안이제곶감라고하면단감?지금이게몇시야홍시야연시야미안이제곶감라고하면단감?지금이게몇시야홍시야연시야괜찮으세요손? #Hearts2Hearts #하츠투하츠 #H2H #YUHA #YE_ON",
@@ -4765,6 +4777,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "fBXu9uERsHY",
+      "title": "뿌리지마앙 #Hearts2Hearts #하츠투하츠 #CARMEN #JIWOO #YUHA",
+      "title_id": "Jangan semprot #Hearts2Hearts #HeartsToHearts #CARMEN #JIWOO #YUHA",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-11-29T12:30:04Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=fBXu9uERsHY",
+      "thumbnail": "https://img.youtube.com/vi/fBXu9uERsHY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "dpbw2HRgO4M",
       "title": "미안이제곶감라고하면단감?지금이게몇시야홍시야연시야미안이제곶감라고하면단감?지금이게몇시야홍시야연시야괜찮으세요손? #Hearts2Hearts #하츠투하츠 #H2H #YUHA #YE_ON",
