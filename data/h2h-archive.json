@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-11-29T13:24:58Z",
+  "updatedAt": "2026-11-30T12:24:32Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,30 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "pw83vg3mW-4",
+      "title": "떡이 왜 이렇게 커? 🗣️야 너나 잘해!!! 우당탕탕 교실 대소동! 릴레이 과일 찹쌀떡 & 무궁화꽃이 피었습니다 🏫수능 특집🏫 대환장 배꼽빠지高 | 둘셋하투하 EP.9",
+      "title_id": "Mengapa kue berasnya begitu besar? 🗣️Hei, lakukan yang terbaik!!! Keributan besar di kelas! Kue beras ketan buah estafet & Bunga Mawar Sharon telah mekar 🏫 Spesial CSAT 🏫 Penghilang pusar tinggi yang fantastis | Dua Set Hatuha EP.9",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-11-30T11:00:09Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=pw83vg3mW-4",
+      "thumbnail": "https://img.youtube.com/vi/pw83vg3mW-4/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "Go_sDOGHseI",
+      "title": "1 더하기 1은? #Hearts2Hearts #하츠투하츠 #H2H #A_NA #IAN",
+      "title_id": "Apa itu 1 ditambah 1?  #Hearts2Hearts #HatiUntukHati #H2H #A_NA #IAN",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-11-30T10:00:18Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=Go_sDOGHseI",
+      "thumbnail": "https://img.youtube.com/vi/Go_sDOGHseI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "fBXu9uERsHY",
       "title": "뿌리지마앙 #Hearts2Hearts #하츠투하츠 #CARMEN #JIWOO #YUHA",
@@ -4777,6 +4801,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "Go_sDOGHseI",
+      "title": "1 더하기 1은? #Hearts2Hearts #하츠투하츠 #H2H #A_NA #IAN",
+      "title_id": "Apa itu 1 ditambah 1?  #Hearts2Hearts #HatiUntukHati #H2H #A_NA #IAN",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-11-30T10:00:18Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=Go_sDOGHseI",
+      "thumbnail": "https://img.youtube.com/vi/Go_sDOGHseI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "fBXu9uERsHY",
       "title": "뿌리지마앙 #Hearts2Hearts #하츠투하츠 #CARMEN #JIWOO #YUHA",
