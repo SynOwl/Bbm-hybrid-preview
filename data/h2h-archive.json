@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-11-30T12:24:32Z",
+  "updatedAt": "2026-12-01T02:46:55Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "K__nUt-0LRo",
+      "title": "오래도록 이 순간에 #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "Saat ini sudah lama #Hearts2Hearts #HeartsToHearts #H2H",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-11-30T13:00:23Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=K__nUt-0LRo",
+      "thumbnail": "https://img.youtube.com/vi/K__nUt-0LRo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "pw83vg3mW-4",
       "title": "떡이 왜 이렇게 커? 🗣️야 너나 잘해!!! 우당탕탕 교실 대소동! 릴레이 과일 찹쌀떡 & 무궁화꽃이 피었습니다 🏫수능 특집🏫 대환장 배꼽빠지高 | 둘셋하투하 EP.9",
@@ -4801,6 +4813,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "K__nUt-0LRo",
+      "title": "오래도록 이 순간에 #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "Saat ini sudah lama #Hearts2Hearts #HeartsToHearts #H2H",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-11-30T13:00:23Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=K__nUt-0LRo",
+      "thumbnail": "https://img.youtube.com/vi/K__nUt-0LRo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "Go_sDOGHseI",
       "title": "1 더하기 1은? #Hearts2Hearts #하츠투하츠 #H2H #A_NA #IAN",
