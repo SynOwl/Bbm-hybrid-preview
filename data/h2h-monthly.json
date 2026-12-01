@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-01T02:46:55Z",
+  "updatedAt": "2026-12-01T19:57:02Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "wvYkwsJSrXI",
+      "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-01T13:00:33Z",
+      "url": "https://www.youtube.com/watch?v=wvYkwsJSrXI",
+      "thumbnail": "https://img.youtube.com/vi/wvYkwsJSrXI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "wvYkwsJSrXI",
+      "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-01T13:00:33Z",
+      "url": "https://www.youtube.com/watch?v=wvYkwsJSrXI",
+      "thumbnail": "https://img.youtube.com/vi/wvYkwsJSrXI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "K__nUt-0LRo",
       "title": "오래도록 이 순간에 #Hearts2Hearts #하츠투하츠 #H2H",
@@ -1289,30 +1313,6 @@
       "published": "2026-11-02T10:30:10Z",
       "url": "https://www.youtube.com/watch?v=nl-YbxNFlGk",
       "thumbnail": "https://img.youtube.com/vi/nl-YbxNFlGk/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "JThbuvI7HMo",
-      "title": "take the backseat #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #STELLA",
-      "title_id": "Duduk di kursi belakang #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #STELLA",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-01T04:00:01Z",
-      "url": "https://www.youtube.com/watch?v=JThbuvI7HMo",
-      "thumbnail": "https://img.youtube.com/vi/JThbuvI7HMo/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "JThbuvI7HMo",
-      "title": "take the backseat #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #STELLA",
-      "title_id": "Duduk di kursi belakang #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #STELLA",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-01T04:00:01Z",
-      "url": "https://www.youtube.com/watch?v=JThbuvI7HMo",
-      "thumbnail": "https://img.youtube.com/vi/JThbuvI7HMo/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

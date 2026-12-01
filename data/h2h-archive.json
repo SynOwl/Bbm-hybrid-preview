@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-01T02:46:55Z",
+  "updatedAt": "2026-12-01T19:57:02Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "wvYkwsJSrXI",
+      "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-01T13:00:33Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=wvYkwsJSrXI",
+      "thumbnail": "https://img.youtube.com/vi/wvYkwsJSrXI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "K__nUt-0LRo",
       "title": "오래도록 이 순간에 #Hearts2Hearts #하츠투하츠 #H2H",
@@ -4813,6 +4825,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "wvYkwsJSrXI",
+      "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-01T13:00:33Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=wvYkwsJSrXI",
+      "thumbnail": "https://img.youtube.com/vi/wvYkwsJSrXI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "K__nUt-0LRo",
       "title": "오래도록 이 순간에 #Hearts2Hearts #하츠투하츠 #H2H",
