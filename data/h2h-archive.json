@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-01T19:57:02Z",
+  "updatedAt": "2026-12-02T15:53:33Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "5mekJMacf1w",
+      "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-02T10:30:01Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
+      "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
@@ -4825,6 +4837,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "5mekJMacf1w",
+      "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-02T10:30:01Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
+      "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",

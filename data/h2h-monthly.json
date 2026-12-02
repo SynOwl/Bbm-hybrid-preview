@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-01T19:57:02Z",
+  "updatedAt": "2026-12-02T15:53:33Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "5mekJMacf1w",
+      "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-02T10:30:01Z",
+      "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
+      "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "5mekJMacf1w",
+      "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-02T10:30:01Z",
+      "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
+      "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
@@ -1289,30 +1313,6 @@
       "published": "2026-11-03T08:30:03Z",
       "url": "https://www.youtube.com/watch?v=KLUCXIGvx0c",
       "thumbnail": "https://img.youtube.com/vi/KLUCXIGvx0c/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "nl-YbxNFlGk",
-      "title": "너 어디야 #whatsinmydrafts",
-      "title_id": "Kamu di mana? #whatsinmydrafts",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-02T10:30:10Z",
-      "url": "https://www.youtube.com/watch?v=nl-YbxNFlGk",
-      "thumbnail": "https://img.youtube.com/vi/nl-YbxNFlGk/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "nl-YbxNFlGk",
-      "title": "너 어디야 #whatsinmydrafts",
-      "title_id": "Kamu di mana? #whatsinmydrafts",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-02T10:30:10Z",
-      "url": "https://www.youtube.com/watch?v=nl-YbxNFlGk",
-      "thumbnail": "https://img.youtube.com/vi/nl-YbxNFlGk/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]
