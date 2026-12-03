@@ -28,6 +28,14 @@ const ot8Photos = sortPhotoEntries(import.meta.glob<string>('../../assets/h2h/ot
   import: 'default',
 }));
 
+const ot8Videos = Object.entries(import.meta.glob<string>('../../assets/h2h/ot8/*.{mp4,webm,mov,m4v}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}))
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, src]) => src);
+
 // Foto grup disimpan berdasarkan jumlah anggota, tanpa perlu nama member.
 const duoPhotos = Object.entries(import.meta.glob<string>('../../assets/h2h/duo/*.{jpg,jpeg,png,webp,avif}', {
   eager: true,
@@ -207,12 +215,12 @@ export const MemberScreen: React.FC = () => {
           setShowGroupAlbum((open) => !open);
         }}
       >
-        {showGroupAlbum ? '✕ Tutup Album Foto OT8' : `📸 Album Foto OT8 (${ot8Photos.length || h2hProfile?.group?.photoGallery?.length || 0})`}
+        {showGroupAlbum ? '✕ Tutup Album OT8' : `📸 Album Foto & Video OT8 (${(ot8Photos.length || h2hProfile?.group?.photoGallery?.length || 0) + ot8Videos.length})`}
       </button>
 
       {showGroupAlbum && (
         <div className="member-detail" style={{ marginBottom: '14px' }}>
-          <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '8px' }}>💖 Galeri Foto Hearts2Hearts OT8 ({(ot8Photos.length ? ot8Photos : (h2hProfile?.group?.photoGallery || [])).length})</div>
+          <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '8px' }}>💖 Galeri Hearts2Hearts OT8 ({(ot8Photos.length ? ot8Photos : (h2hProfile?.group?.photoGallery || [])).length} foto · {ot8Videos.length} video)</div>
           {(ot8Photos.length || (h2hProfile?.group?.photoGallery || []).length) > 0 ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '7px' }}>
               {(ot8Photos.length ? ot8Photos : (h2hProfile?.group?.photoGallery || [])).map((photo, index) => (
@@ -227,8 +235,24 @@ export const MemberScreen: React.FC = () => {
                 />
               ))}
             </div>
-          ) : (
-            <div style={{ fontSize: '12px', opacity: .85 }}>Album OT8 belum berisi foto.</div>
+          ) : null}
+          {ot8Videos.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px', marginTop: '10px' }}>
+              {ot8Videos.map((video, index) => (
+                <video
+                  key={video}
+                  src={video}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={`Video grup OT8 ${index + 1}`}
+                  style={{ width: '100%', maxHeight: '320px', borderRadius: '10px', background: '#000' }}
+                />
+              ))}
+            </div>
+          )}
+          {ot8Photos.length === 0 && (h2hProfile?.group?.photoGallery || []).length === 0 && ot8Videos.length === 0 && (
+            <div style={{ fontSize: '12px', opacity: .85 }}>Album OT8 belum berisi foto atau video.</div>
           )}
         </div>
       )}
