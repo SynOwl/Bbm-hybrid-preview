@@ -2,11 +2,9 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 import { MAX_SAVING, XP_PER_LEVEL } from '../data/constants';
 import { suaraKlik } from '../utils/audio';
-import { isSASMode, showRewards } from '../sasMode';
 
 export const DashboardScreen: React.FC = () => {
   const { go, selectedDay, ubahHari, saving, userXP, userLevel, userStreak, battery, setGoodbyeModal } = useApp();
-  const sasActive = isSASMode();
   const savingPercent = Math.min(100, Math.round((saving / MAX_SAVING) * 100));
   const jam = Math.floor(saving / 60), menit = saving % 60;
   const savingAmountText = saving >= 60 ? `${jam > 0 ? jam + ' jam ' : ''}${menit > 0 ? menit + ' menit' : ''} / 5 jam`.trim() : `${saving} menit / 5 jam`;
@@ -17,14 +15,9 @@ export const DashboardScreen: React.FC = () => {
       <div className="chip-row">
         <div className="chip green">⚡ <span>{battery}</span></div>
         <div className="chip">🏫 <span>{selectedDay || 'Hari Belajar'}</span></div>
-        {sasActive && <div className="chip">🔒 MODE SAS</div>}
       </div>
       <button className="btn-p" onClick={ubahHari}>🔄 Ubah hari</button>
-      {sasActive && <section style={{ margin:'16px 0',padding:16,borderRadius:18,background:'linear-gradient(135deg, #e0f7fa, #f3e5f5)',color:'#263238' }}>
-        <div style={{fontWeight:800,fontSize:18}}>📚 MODE SAS 2026/2027</div><div style={{marginTop:4,fontSize:13}}>30 November – 3 Desember</div>
-        <div style={{marginTop:10}}>Fokus latihan sesuai mata pelajaran ujian besok.</div><button className="btn-p" style={{marginTop:12}} onClick={()=>handleNav('s-mode')}>📖 Mulai latihan</button>
-      </section>}
-      {showRewards() && <>
+      <>
         <div className="saving-box">
           <div className="saving-header"><div className="s-title">⏱️ Tabungan Waktu</div><div className="s-badge">{savingPercent}%</div></div>
           <div className="saving-amount">{savingAmountText}</div><div className="progress-bar"><div className="progress-fill" style={{width:`${savingPercent}%`}} /></div><div className="saving-note">Reset otomatis tiap hari 🔄</div>
@@ -42,7 +35,7 @@ export const DashboardScreen: React.FC = () => {
         <div className="grid-item" onClick={()=>handleNav('s-member')}><span className="g-icon">💖</span><div className="g-title">Profil Member</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-grup')}><span className="g-icon">🌟</span><div className="g-title">Tentang H2H</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-rekap')}><span className="g-icon">📊</span><div className="g-title">Rekap Mingguan</div></div>
-        {showRewards() && <div className="grid-item" onClick={()=>handleNav('s-badge')}><span className="g-icon">🏆</span><div className="g-title">Piala & Badge</div></div>}
+        <div className="grid-item" onClick={()=>handleNav('s-badge')}><span className="g-icon">🏆</span><div className="g-title">Piala & Badge</div></div>
       </div>
       <button className="btn-s" onClick={()=>handleNav('s-laporan')}>💬 Laporan Rapi ke Mami</button>
       <button className="btn-d" onClick={()=>{suaraKlik();setGoodbyeModal(true);}}>🏁 Selesai Belajar</button>
