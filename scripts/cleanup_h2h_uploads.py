@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Remove aged, timestamp-named photo/video uploads from assets/h2h only.
+"""Remove any JPG or PNG file aged 31 days or more from assets/h2h.
 
-Curated numbered gallery assets and the logo are intentionally preserved.
-Age is measured from the file's first Git commit, not the latest repository
-commit, so unrelated edits do not reset the retention period.
+The filename does not matter. Age is measured from the file's first Git
+addition, so unrelated edits do not reset the retention period.
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -13,8 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 H2H_DIR = ROOT / "assets" / "h2h"
 RETENTION_DAYS = 31
-UPLOAD_PREFIXES = ("hearts2hearts_", "weverse_")
-MEDIA_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".avif", ".gif", ".mp4", ".mov", ".webm"}
+IMAGE_EXTENSIONS = {".jpg", ".png"}
 
 
 def first_added_timestamp(path: Path):
@@ -41,11 +39,9 @@ def main():
     deleted = []
 
     for path in sorted(H2H_DIR.rglob("*")):
-        if not path.is_file() or path.name == ".gitkeep":
+        if not path.is_file():
             continue
-        if not path.name.lower().startswith(UPLOAD_PREFIXES):
-            continue
-        if path.suffix.lower() not in MEDIA_EXTENSIONS:
+        if path.suffix.lower() not in IMAGE_EXTENSIONS:
             continue
 
         added_at = first_added_timestamp(path)
