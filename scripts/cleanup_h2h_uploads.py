@@ -41,6 +41,9 @@ def main():
     for path in sorted(H2H_DIR.rglob("*")):
         if not path.is_file():
             continue
+        # Logo assets are permanent and must never be removed by retention.
+        if "logo" in path.relative_to(H2H_DIR).parts[:-1]:
+            continue
         if path.suffix.lower() not in IMAGE_EXTENSIONS:
             continue
 
