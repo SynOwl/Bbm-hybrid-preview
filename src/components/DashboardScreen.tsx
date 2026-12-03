@@ -17,13 +17,11 @@ export const DashboardScreen: React.FC = () => {
         <div className="chip">🏫 <span>{selectedDay || 'Hari Belajar'}</span></div>
       </div>
       <button className="btn-p" onClick={ubahHari}>🔄 Ubah hari</button>
-      <>
-        <div className="saving-box">
+      <div className="saving-box">
           <div className="saving-header"><div className="s-title">⏱️ Tabungan Waktu</div><div className="s-badge">{savingPercent}%</div></div>
           <div className="saving-amount">{savingAmountText}</div><div className="progress-bar"><div className="progress-fill" style={{width:`${savingPercent}%`}} /></div><div className="saving-note">Reset otomatis tiap hari 🔄</div>
         </div>
         <div className="xp-box"><div className="xp-header"><div className="xp-level">Lv {userLevel}</div><div className="xp-title">✨ Petualangan Grace</div></div><div className="xp-bar-wrap"><div className="xp-bar" style={{width:`${xpInLevel}%`}} /></div><div className="xp-info"><span>{xpInLevel} / {XP_PER_LEVEL} XP</span></div><div className="streak-row"><span className="streak-fire">🔥</span><span>{userStreak} hari berturut-turut!</span></div></div>
-      </>}
       <button className="btn-p" onClick={()=>handleNav('s-mode')}>⏰ Pakai HP</button>
       <div className="grid-2">
         <div className="grid-item" onClick={()=>handleNav('s-upload')}><span className="g-icon">📤</span><div className="g-title">Upload Soal</div></div>
