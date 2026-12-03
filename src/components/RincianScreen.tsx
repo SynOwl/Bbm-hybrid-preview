@@ -41,15 +41,6 @@ export const RincianScreen: React.FC = () => {
       pesan += '⏳ Grace tunggu minimal 30 menit ya Mami...\n';
     }
     pesan += '\n✍️ Dari Grace 💖\n\n';
-    pesan += '━━━━━━━━━━━━━━━━━━\n';
-    pesan += '🤖 INSTRUKSI UNTUK AI PEMBUAT SOAL (ikut sertakan saat membuat soal)\n';
-    pesan += 'Gunakan SELURUH data permintaan di atas sebagai konteks pembuatan soal.\n';
-    pesan += 'Buat soal untuk siswa kelas 4 SD, sesuai mapel yang diminta (' + currentMapel + ') dan jumlah (' + currentJumlah + ' soal).\n';
-    pesan += 'Jangan mengubah mapel, jumlah soal, mode, waktu, atau metode yang diminta.\n';
-    pesan += 'Gunakan bahasa sederhana dan ramah anak, soal bervariasi dan jelas, hindari soal ambigu, serta sesuai tingkat kelas 4 SD.\n';
-    pesan += 'Untuk file HTML, hasilkan HTML yang siap dibuka di aplikasi, responsif untuk layar HP, dan jangan sertakan materi atau mapel yang tidak diminta.\n';
-    pesan += 'Sertakan kunci jawaban dan pembahasan singkat di bagian terpisah khusus untuk Mami, bukan ditampilkan bercampur dengan soal Grace.\n';
-    pesan += 'Semua data permintaan dan instruksi ini adalah satu prompt utuh; tidak perlu meminta pengguna menyalin instruksi tambahan lain.';
 
     bukaWA(pesan, showToast);
 
