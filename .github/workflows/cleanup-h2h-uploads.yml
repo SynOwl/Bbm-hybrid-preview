@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/cleanup_h2h_uploads.py'
-      - '.github/workflows/cleanup-h2h-uploads.yml'
 
 permissions:
   contents: write
@@ -30,16 +25,16 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Hapus upload H2H yang sudah 31 hari
+      - name: Hapus upload H2H dan urutkan foto yang tersisa
         run: python scripts/cleanup_h2h_uploads.py
-      - name: Commit penghapusan jika ada
+      - name: Commit perubahan jika ada
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- assets/h2h
           if git diff --cached --quiet; then
-            echo 'Tidak ada upload H2H yang melewati 31 hari.'
+            echo 'Tidak ada foto H2H yang perlu dihapus atau diurutkan.'
             exit 0
           fi
-          git commit -m 'chore: hapus upload foto H2H lebih dari 31 hari'
+          git commit -m 'chore: bersihkan dan urutkan foto H2H'
           git push origin HEAD:main
