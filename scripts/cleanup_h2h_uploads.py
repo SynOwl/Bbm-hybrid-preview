@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Delete JPG/PNG images aged 31+ days and then renumber remaining H2H photos.
-
-Age is measured from each file's first Git addition. After at least one image
-is deleted, each non-logo folder is renumbered oldest-to-newest from 1.
-Videos, other formats, and the entire logo folder are left untouched.
-"""
+"""Delete H2H JPG/PNG images aged 31+ days, then number every folder oldest-first."""
 from datetime import datetime, timezone
 from pathlib import Path
+import json
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 H2H_DIR = ROOT / "assets" / "h2h"
+CATALOG = ROOT / "data" / "h2h-profile.json"
 RETENTION_DAYS = 31
 IMAGE_EXTENSIONS = {".jpg", ".png"}
 
@@ -31,83 +28,85 @@ def first_added_timestamp(path: Path):
 
 
 def is_managed_image(path: Path) -> bool:
-    relative_parts = path.relative_to(H2H_DIR).parts
-    return (
-        path.is_file()
-        and path.suffix.lower() in IMAGE_EXTENSIONS
-        and "logo" not in relative_parts[:-1]
-    )
+    return (path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS
+            and path.parent.name.lower() != "logo")
 
 
-def renumber_folder(folder: Path, timestamps: dict[Path, int]) -> bool:
+def renumber_folder(folder: Path, timestamps: dict[Path, int]):
     photos = sorted(
         (p for p in folder.iterdir() if is_managed_image(p)),
         key=lambda p: (timestamps[p], p.name.lower()),
     )
-    if len(photos) < 2:
-        return True
-
-    # Never guess the order when Git cannot establish an image's upload date.
-    if any(photo not in timestamps for photo in photos):
+    if any(p not in timestamps for p in photos):
         print(f"SKIP PENOMORAN (tanggal Git tidak diketahui): {folder.relative_to(ROOT)}")
-        return False
-
+        return {}
+    mapping = {}
     staged = []
     for index, photo in enumerate(photos, start=1):
-        temp = folder / f".__h2h_renumber_tmp_{index:06d}{photo.suffix.lower()}"
+        destination_name = f"{index}{photo.suffix.lower()}"
+        if photo.name == destination_name:
+            continue
+        temp = folder / f".__h2h_tmp_{index:06d}{photo.suffix.lower()}"
         if temp.exists():
             raise RuntimeError(f"Nama sementara sudah ada: {temp}")
         photo.rename(temp)
-        staged.append((temp, index))
-
-    for temp, index in staged:
-        destination = folder / f"{index}{temp.suffix.lower()}"
+        staged.append((photo, temp, destination_name))
+    for old, temp, destination_name in staged:
+        destination = folder / destination_name
         temp.rename(destination)
+        mapping[old.relative_to(ROOT).as_posix()] = destination.relative_to(ROOT).as_posix()
+    if photos:
+        print(f"DIURUTKAN {folder.relative_to(ROOT)}: {len(photos)} foto")
+    return mapping
 
-    print(f"DIURUTKAN {folder.relative_to(ROOT)}: {len(photos)} foto (paling lama = 1)")
-    return True
+
+def update_catalog(mapping):
+    if not mapping or not CATALOG.exists():
+        return
+    raw = CATALOG.read_text(encoding="utf-8")
+    updated = raw
+    for old, new in mapping.items():
+        old_suffix = old.replace("\\", "/")
+        new_suffix = new.replace("\\", "/")
+        updated = updated.replace(old_suffix, new_suffix)
+    if updated != raw:
+        CATALOG.write_text(updated, encoding="utf-8")
+        print("Referensi foto di data/h2h-profile.json diperbarui.")
 
 
 def main():
     if not H2H_DIR.is_dir():
-        print("assets/h2h tidak ditemukan; tidak ada yang dihapus.")
+        print("assets/h2h tidak ditemukan.")
         return 0
 
     now = datetime.now(timezone.utc).timestamp()
-    cutoff_seconds = RETENTION_DAYS * 24 * 60 * 60
+    cutoff = RETENTION_DAYS * 86400
     timestamps = {}
     deleted = []
-
     for path in sorted(H2H_DIR.rglob("*")):
         if not is_managed_image(path):
             continue
-
-        added_at = first_added_timestamp(path)
-        if added_at is None:
+        added = first_added_timestamp(path)
+        if added is None:
             print(f"SKIP (tanggal Git tidak diketahui): {path.relative_to(ROOT)}")
             continue
-
-        timestamps[path] = added_at
-        age_seconds = now - added_at
-        if age_seconds >= cutoff_seconds:
-            relative = path.relative_to(ROOT).as_posix()
+        timestamps[path] = added
+        age = now - added
+        if age >= cutoff:
             path.unlink()
-            deleted.append((relative, age_seconds / 86400))
+            deleted.append((path.relative_to(ROOT).as_posix(), age / 86400))
             timestamps.pop(path, None)
 
     for name, age in deleted:
         print(f"DIHAPUS {name} (umur {age:.1f} hari)")
 
-    # Keep current filenames untouched until a retention deletion actually occurs.
-    if deleted:
-        folders = sorted({p.parent for p in timestamps}, key=lambda p: p.as_posix())
-        for folder in folders:
-            renumber_folder(folder, timestamps)
+    mapping = {}
+    folders = sorted({p.parent for p in timestamps}, key=lambda p: p.as_posix())
+    for folder in folders:
+        mapping.update(renumber_folder(folder, timestamps))
+    update_catalog(mapping)
 
-    print(
-        f"Selesai. Total dihapus: {len(deleted)}; "
-        f"batas retensi: {RETENTION_DAYS} hari."
-    )
+    print(f"Selesai. Total dihapus: {len(deleted)}; folder dinomori ulang: {len(folders)}.")
     return 0
 
 
