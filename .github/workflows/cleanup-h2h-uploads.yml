@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - 'assets/h2h/.renumber-now'
 
 permissions:
   contents: write
@@ -31,7 +34,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- assets/h2h
+          git add -- assets/h2h data/h2h-profile.json
           if git diff --cached --quiet; then
             echo 'Tidak ada foto H2H yang perlu dihapus atau diurutkan.'
             exit 0
