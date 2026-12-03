@@ -10,7 +10,7 @@ export const MapelScreen: React.FC = () => {
  const [waktuSisaDetik,setWaktuSisaDetik]=useState(0);
  const [menunggu,setMenunggu]=useState(false);
  const [cobaKirimUlang,setCobaKirimUlang]=useState(0);
- const todaySunday=isHariMinggu(), sas=isSASMode();
+ const todaySunday=isHariMinggu();
  useEffect(()=>{
   const isMenunggu=localStorage.getItem('menungguSoal')==='true', batas=parseInt(localStorage.getItem('waktuBatasTunggu')||'0',10), coba=parseInt(localStorage.getItem('cobaKirimUlang')||'0',10);
   setCobaKirimUlang(coba);
