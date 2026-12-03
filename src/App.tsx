@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { showRewards } from './sasMode';
 import { useApp } from './context/AppContext';
 import { Header } from './components/Header';
 import { HariScreen } from './components/HariScreen';
@@ -93,7 +92,7 @@ export const App: React.FC = () => {
       {screen === 's-roda' && <RodaGame />}
       {screen === 's-bebek' && <TangkapBebekGame />}
       {screen === 's-bola' && <BolaRamalanGame />}
-      {showRewards() && screen === 's-klaim' && <KlaimScreen />}
+      {screen === 's-klaim' && <KlaimScreen />}
       {screen === 's-ai' && <AIScreen />}
       {screen === 's-ai-aman' && <AIAmanScreen />}
       {screen === 's-laporan' && <LaporanScreen />}
@@ -107,9 +106,9 @@ export const App: React.FC = () => {
 
       {/* Global Modals & Overlays */}
       <QuizGameModal gameType={activeQuiz} onClose={() => setActiveQuiz(null)} />
-      {showRewards() && <RewardModal />}
-      {showRewards() && <EventModal />}
-      {showRewards() && <LevelUpOverlay />}
+      <RewardModal />
+      <EventModal />
+      <LevelUpOverlay />
       <GoodbyeModal />
       <LightboxModal />
       <VideoReelsModal />
