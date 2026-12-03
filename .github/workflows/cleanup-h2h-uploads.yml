@@ -1,0 +1,45 @@
+name: Hapus upload foto H2H yang berumur 31 hari
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/cleanup_h2h_uploads.py'
+      - '.github/workflows/cleanup-h2h-uploads.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup-h2h-uploads
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Hapus upload H2H yang sudah 31 hari
+        run: python scripts/cleanup_h2h_uploads.py
+      - name: Commit penghapusan jika ada
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/h2h
+          if git diff --cached --quiet; then
+            echo 'Tidak ada upload H2H yang melewati 31 hari.'
+            exit 0
+          fi
+          git commit -m 'chore: hapus upload foto H2H lebih dari 31 hari'
+          git push origin HEAD:main
