@@ -1,16 +1,28 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-02T15:53:33Z",
+  "updatedAt": "2026-12-03T17:36:59Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
     {
+      "id": "UMecIfNn8PI",
+      "title": "[vlog] 부모님과 교토 여행 브이로그✈️ | 말차 카페와 파인 다이닝・헬스 유산소 루틴・본가에서 사촌 언니들과 어릴 적 썰 풀기🏡 | Twinkle Little STELLA",
+      "title_id": "[vlog] Vlog perjalanan Kyoto bersama orang tua✈️ | Kafe matcha dan santapan lezat・Rutinitas aerobik kesehatan・Mengungkap kisah masa kecil bersama sepupu di rumah🏡 | STELLA Kecil Berkelap-kelip",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-03T11:00:03Z",
+      "url": "https://www.youtube.com/watch?v=UMecIfNn8PI",
+      "thumbnail": "https://img.youtube.com/vi/UMecIfNn8PI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "5mekJMacf1w",
       "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
-      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "Ah, aku ingin jadi #Hearts2Hearts #HeartsToHearts #JUUN #A_NA #IAN",
       "type": "youtube",
       "kind": "video",
       "isShort": false,
@@ -22,7 +34,7 @@
     {
       "id": "5mekJMacf1w",
       "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
-      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "Ah, aku ingin jadi #Hearts2Hearts #HeartsToHearts #JUUN #A_NA #IAN",
       "type": "youtube",
       "kind": "short",
       "isShort": true,
@@ -34,7 +46,7 @@
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
-      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #YE_ON",
       "type": "youtube",
       "kind": "video",
       "isShort": false,
@@ -46,7 +58,7 @@
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
-      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #YE_ON",
       "type": "youtube",
       "kind": "short",
       "isShort": true,
@@ -1289,30 +1301,6 @@
       "published": "2026-11-04T11:30:01Z",
       "url": "https://www.youtube.com/watch?v=TgxtTjOCK3I",
       "thumbnail": "https://img.youtube.com/vi/TgxtTjOCK3I/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "KLUCXIGvx0c",
-      "title": "summer daydream ♾️ #Hearts2Hearts #하츠투하츠#ICONICHEART #Hearts2Hearts_ICONICHEART",
-      "title_id": "Lamunan musim panas ♾️ #Hearts2Hearts #하츠투하츠#ICONICHEART #Hearts2Hearts_ICONICHEART",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-03T08:30:03Z",
-      "url": "https://www.youtube.com/watch?v=KLUCXIGvx0c",
-      "thumbnail": "https://img.youtube.com/vi/KLUCXIGvx0c/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "KLUCXIGvx0c",
-      "title": "summer daydream ♾️ #Hearts2Hearts #하츠투하츠#ICONICHEART #Hearts2Hearts_ICONICHEART",
-      "title_id": "Lamunan musim panas ♾️ #Hearts2Hearts #하츠투하츠#ICONICHEART #Hearts2Hearts_ICONICHEART",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-03T08:30:03Z",
-      "url": "https://www.youtube.com/watch?v=KLUCXIGvx0c",
-      "thumbnail": "https://img.youtube.com/vi/KLUCXIGvx0c/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-02T15:53:33Z",
+  "updatedAt": "2026-12-03T17:36:59Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -9,9 +9,21 @@
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
     {
+      "id": "UMecIfNn8PI",
+      "title": "[vlog] 부모님과 교토 여행 브이로그✈️ | 말차 카페와 파인 다이닝・헬스 유산소 루틴・본가에서 사촌 언니들과 어릴 적 썰 풀기🏡 | Twinkle Little STELLA",
+      "title_id": "[vlog] Vlog perjalanan Kyoto bersama orang tua✈️ | Kafe matcha dan santapan lezat・Rutinitas aerobik kesehatan・Mengungkap kisah masa kecil bersama sepupu di rumah🏡 | STELLA Kecil Berkelap-kelip",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-03T11:00:03Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=UMecIfNn8PI",
+      "thumbnail": "https://img.youtube.com/vi/UMecIfNn8PI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "5mekJMacf1w",
       "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
-      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "Ah, aku ingin jadi #Hearts2Hearts #HeartsToHearts #JUUN #A_NA #IAN",
       "kind": "video",
       "isShort": false,
       "published": "2026-12-02T10:30:01Z",
@@ -23,7 +35,7 @@
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
-      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #YE_ON",
       "kind": "video",
       "isShort": false,
       "published": "2026-12-01T13:00:33Z",
@@ -4840,7 +4852,7 @@
     {
       "id": "5mekJMacf1w",
       "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
-      "title_id": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
+      "title_id": "Ah, aku ingin jadi #Hearts2Hearts #HeartsToHearts #JUUN #A_NA #IAN",
       "kind": "short",
       "isShort": true,
       "published": "2026-12-02T10:30:01Z",
@@ -4852,7 +4864,7 @@
     {
       "id": "wvYkwsJSrXI",
       "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
-      "title_id": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
+      "title_id": "just a little emo  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #YE_ON",
       "kind": "short",
       "isShort": true,
       "published": "2026-12-01T13:00:33Z",
