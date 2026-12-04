@@ -39,6 +39,53 @@ import { GoodbyeModal } from './components/Modals/GoodbyeModal';
 import { LightboxModal } from './components/Modals/LightboxModal';
 import { VideoReelsModal } from './components/Modals/VideoReelsModal';
 import { Toast } from './components/Modals/Toast';
+import { useApp as useAppContext } from './context/AppContext';
+import { EVENTS } from './data/constants';
+import { getUpdateNotices, clearUpdateNotices } from './utils/updateNotices';
+
+
+const UpdateNoticeModal: React.FC = () => {
+  const { screen, selectedDay } = useAppContext();
+  const [notices, setNotices] = useState<string[]>([]);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (screen !== 's-dash' || !selectedDay || visible) return;
+    const pending = getUpdateNotices();
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const lastEventNotice = localStorage.getItem('bbm_h2h_event_notice_date_v1');
+    const monthDay = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayEvents = EVENTS.filter((event) => event.tgl === monthDay);
+    const eventLines = lastEventNotice === today ? [] : todayEvents.map((event) => `${event.emoji} Hari ini: ${event.nama}`);
+    const all = [...pending, ...eventLines];
+    if (all.length) {
+      setNotices(all);
+      setVisible(true);
+    }
+  }, [screen, selectedDay, visible]);
+
+  const close = () => {
+    clearUpdateNotices();
+    try { localStorage.setItem('bbm_h2h_event_notice_date_v1', new Date().toISOString().slice(0, 10)); } catch {}
+    setVisible(false);
+  };
+
+  if (!visible) return null;
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Update terbaru" style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(10, 18, 35, .88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ width: '100%', maxWidth: 440, maxHeight: '85vh', overflowY: 'auto', background: 'var(--card-bg, #fff)', color: 'var(--text, #222)', borderRadius: 24, padding: 24, boxShadow: '0 20px 60px rgba(0,0,0,.35)' }}>
+        <div style={{ fontSize: 42, textAlign: 'center' }}>💌</div>
+        <h2 style={{ textAlign: 'center', margin: '8px 0' }}>Update Terbaru H2H</h2>
+        <p style={{ textAlign: 'center', opacity: .75, marginTop: 0 }}>Ada kabar baru sejak terakhir kamu membuka aplikasi!</p>
+        <div style={{ display: 'grid', gap: 10, margin: '20px 0' }}>
+          {notices.map((notice, index) => <div key={index} style={{ padding: 14, borderRadius: 14, background: 'rgba(120, 140, 180, .13)', lineHeight: 1.45 }}>{notice}</div>)}
+        </div>
+        <button className="btn-p" style={{ width: '100%' }} onClick={close}>Tutup dan lanjutkan 💙</button>
+      </div>
+    </div>
+  );
+};
 
 export const App: React.FC = () => {
   const { screen } = useApp();
@@ -113,6 +160,7 @@ export const App: React.FC = () => {
       <LightboxModal />
       <VideoReelsModal />
       <Toast />
+      <UpdateNoticeModal />
     </div>
   );
 };
