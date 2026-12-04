@@ -51,18 +51,23 @@ const UpdateNoticeModal: React.FC = () => {
 
   useEffect(() => {
     if (screen !== 's-dash' || !selectedDay || visible) return;
-    const pending = getUpdateNotices();
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const lastEventNotice = localStorage.getItem('bbm_h2h_event_notice_date_v1');
-    const monthDay = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const todayEvents = EVENTS.filter((event) => event.tgl === monthDay);
-    const eventLines = lastEventNotice === today ? [] : todayEvents.map((event) => `${event.emoji} Hari ini: ${event.nama}`);
-    const all = [...pending, ...eventLines];
-    if (all.length) {
-      setNotices(all);
-      setVisible(true);
-    }
+    const checkForNotices = () => {
+      const pending = getUpdateNotices();
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const lastEventNotice = localStorage.getItem('bbm_h2h_event_notice_date_v1');
+      const monthDay = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const todayEvents = EVENTS.filter((event) => event.tgl === monthDay);
+      const eventLines = lastEventNotice === today ? [] : todayEvents.map((event) => `${event.emoji} Hari ini: ${event.nama}`);
+      const all = [...pending, ...eventLines];
+      if (all.length) {
+        setNotices(all);
+        setVisible(true);
+      }
+    };
+    checkForNotices();
+    const interval = window.setInterval(checkForNotices, 1500);
+    return () => window.clearInterval(interval);
   }, [screen, selectedDay, visible]);
 
   const close = () => {
