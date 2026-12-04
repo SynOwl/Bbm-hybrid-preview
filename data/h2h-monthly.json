@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-03T17:36:59Z",
+  "updatedAt": "2026-12-04T18:02:43Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "XnbknuMsN54",
+      "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
+      "title_id": "LIHAT.  #Hearts2Hearts #HeartsToHearts #H2H #JIWOO #Jiwoo",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-04T09:30:07Z",
+      "url": "https://www.youtube.com/watch?v=XnbknuMsN54",
+      "thumbnail": "https://img.youtube.com/vi/XnbknuMsN54/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "XnbknuMsN54",
+      "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
+      "title_id": "LIHAT.  #Hearts2Hearts #HeartsToHearts #H2H #JIWOO #Jiwoo",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-04T09:30:07Z",
+      "url": "https://www.youtube.com/watch?v=XnbknuMsN54",
+      "thumbnail": "https://img.youtube.com/vi/XnbknuMsN54/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "UMecIfNn8PI",
       "title": "[vlog] 부모님과 교토 여행 브이로그✈️ | 말차 카페와 파인 다이닝・헬스 유산소 루틴・본가에서 사촌 언니들과 어릴 적 썰 풀기🏡 | Twinkle Little STELLA",
@@ -1277,30 +1301,6 @@
       "published": "2026-11-05T11:00:08Z",
       "url": "https://www.youtube.com/watch?v=EwZosfbK5Ec",
       "thumbnail": "https://img.youtube.com/vi/EwZosfbK5Ec/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "TgxtTjOCK3I",
-      "title": "daily routine",
-      "title_id": "Rutinitas harian",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-04T11:30:01Z",
-      "url": "https://www.youtube.com/watch?v=TgxtTjOCK3I",
-      "thumbnail": "https://img.youtube.com/vi/TgxtTjOCK3I/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "TgxtTjOCK3I",
-      "title": "daily routine",
-      "title_id": "Rutinitas harian",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-04T11:30:01Z",
-      "url": "https://www.youtube.com/watch?v=TgxtTjOCK3I",
-      "thumbnail": "https://img.youtube.com/vi/TgxtTjOCK3I/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

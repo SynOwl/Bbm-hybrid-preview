@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-03T17:36:59Z",
+  "updatedAt": "2026-12-04T18:02:43Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "XnbknuMsN54",
+      "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
+      "title_id": "LIHAT.  #Hearts2Hearts #HeartsToHearts #H2H #JIWOO #Jiwoo",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-04T09:30:07Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=XnbknuMsN54",
+      "thumbnail": "https://img.youtube.com/vi/XnbknuMsN54/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "UMecIfNn8PI",
       "title": "[vlog] 부모님과 교토 여행 브이로그✈️ | 말차 카페와 파인 다이닝・헬스 유산소 루틴・본가에서 사촌 언니들과 어릴 적 썰 풀기🏡 | Twinkle Little STELLA",
@@ -4849,6 +4861,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "XnbknuMsN54",
+      "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
+      "title_id": "LIHAT.  #Hearts2Hearts #HeartsToHearts #H2H #JIWOO #Jiwoo",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-04T09:30:07Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=XnbknuMsN54",
+      "thumbnail": "https://img.youtube.com/vi/XnbknuMsN54/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "5mekJMacf1w",
       "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
