@@ -24,6 +24,7 @@ import {
   ucapkanTeks,
 } from '../utils/audio';
 import { spawnConfettiCSS } from '../utils/confetti';
+import { addUpdateNotice } from '../utils/updateNotices';
 import {
   isSheetsConfigured,
   getSheetsConfig,
@@ -299,7 +300,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const runFetch = async (): Promise<{ status: 'updated' | 'unchanged' | 'failed'; message: string; source?: string }> => {
       try {
+        const previousCatalog = ambilDariLocalStorageAman();
         const best = await fetchBestCatalogFromMirrors();
+        if (best.status === 'updated' && previousCatalog) {
+          const previousIds = new Set([...(previousCatalog.videos || []), ...(previousCatalog.shorts || [])].map((item: any) => item?.id).filter(Boolean));
+          const addedVideos = [...(best.data.videos || []), ...(best.data.shorts || [])].filter((item: any) => item?.id && !previousIds.has(item.id));
+          if (addedVideos.length) addUpdateNotice(`🎬 YouTube H2H: ${addedVideos.length} video/Short baru`);
+        }
         const processed = filterAndProcessCatalog(best.data, best.source);
         setCatalogVideos(processed.videos);
         setCatalogShorts(processed.shorts);
@@ -599,6 +606,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (disposed || !data || !Array.isArray(data.members) || data.members.length !== 8 || !data.group) {
           throw new Error('Katalog profil H2H tidak lengkap.');
         }
+        const profileSignature = JSON.stringify({ group: data.group?.photoGallery || [], groupPhoto: data.group?.groupPhotoUrl || '', members: data.members.map((member: any) => ({ id: member.id, photoUrl: member.photoUrl, gallery: member.photoGallery || [] })) });
+        const previousProfileSignature = localStorage.getItem('bbm_h2h_photo_signature_v1');
+        if (previousProfileSignature && previousProfileSignature !== profileSignature) {
+          addUpdateNotice('📸 Foto profil atau galeri member H2H diperbarui');
+        }
+        localStorage.setItem('bbm_h2h_photo_signature_v1', profileSignature);
         setH2HProfile(data as H2HProfile);
         const map: Record<string, string> = {};
         data.members.forEach((member: { id?: string; photoUrl?: string }) => {
