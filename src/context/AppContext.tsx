@@ -609,7 +609,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const profileSignature = JSON.stringify({ group: data.group?.photoGallery || [], groupPhoto: data.group?.groupPhotoUrl || '', members: data.members.map((member: any) => ({ id: member.id, photoUrl: member.photoUrl, gallery: member.photoGallery || [] })) });
         const previousProfileSignature = localStorage.getItem('bbm_h2h_photo_signature_v1');
         if (previousProfileSignature && previousProfileSignature !== profileSignature) {
-          addUpdateNotice('📸 Foto profil atau galeri member H2H diperbarui');
+          try {
+            const previous = JSON.parse(previousProfileSignature);
+            const previousMembers = Array.isArray(previous.members) ? previous.members : [];
+            const photoNotices: string[] = [];
+
+            data.members.forEach((member: any) => {
+              const oldMember = previousMembers.find((item: any) => item?.id === member.id);
+              if (!oldMember) return;
+              const oldGallery = Array.isArray(oldMember.gallery) ? oldMember.gallery : [];
+              const newGallery = Array.isArray(member.photoGallery) ? member.photoGallery : [];
+              const oldPhotos = new Set(oldGallery.filter((photo: unknown) => typeof photo === 'string'));
+              const addedGalleryPhotos = newGallery.filter((photo: unknown) => typeof photo === 'string' && !oldPhotos.has(photo));
+              const profilePhotoChanged = Boolean(member.photoUrl && member.photoUrl !== oldMember.photoUrl && !newGallery.includes(member.photoUrl));
+              const addedCount = addedGalleryPhotos.length + (profilePhotoChanged ? 1 : 0);
+              if (addedCount > 0) photoNotices.push(`📸 ${member.id}: +${addedCount} foto baru`);
+            });
+
+            const oldGroupGallery = Array.isArray(previous.group?.photoGallery) ? previous.group.photoGallery : [];
+            const newGroupGallery = Array.isArray(data.group?.photoGallery) ? data.group.photoGallery : [];
+            const oldGroupPhotos = new Set(oldGroupGallery.filter((photo: unknown) => typeof photo === 'string'));
+            const addedGroupPhotos = newGroupGallery.filter((photo: unknown) => typeof photo === 'string' && !oldGroupPhotos.has(photo));
+            if (addedGroupPhotos.length > 0) photoNotices.push(`📸 Foto grup H2H: +${addedGroupPhotos.length} foto baru`);
+
+            if (photoNotices.length > 0) photoNotices.forEach(addUpdateNotice);
+            else addUpdateNotice('📸 Ada perubahan foto profil/galeri H2H');
+          } catch {
+            addUpdateNotice('📸 Ada perubahan foto profil/galeri H2H');
+          }
         }
         localStorage.setItem('bbm_h2h_photo_signature_v1', profileSignature);
         setH2HProfile(data as H2HProfile);
