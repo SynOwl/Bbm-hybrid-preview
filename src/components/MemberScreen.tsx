@@ -10,6 +10,26 @@ const sortPhotoEntries = (entries: Record<string, string>) =>
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
     .map(([, src]) => src);
 
+// Pilih sekali dari foto-foto terbaru; pilihan otomatis disimpan agar tidak berubah
+// setiap aplikasi dibuka. Foto yang dipilih pengguna tetap memiliki prioritas.
+const getStableRandomProfilePhoto = (memberId: string, photos: string[]): string => {
+  const storageKey = `bbm_h2h_auto_profile_photo_v1_${memberId}`;
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved && photos.includes(saved)) return saved;
+    const newestPhotos = photos.slice(-Math.min(5, photos.length));
+    if (newestPhotos.length === 0) return '';
+    const selected = newestPhotos[Math.floor(Math.random() * newestPhotos.length)];
+    localStorage.setItem(storageKey, selected);
+    return selected;
+  } catch {
+    const newestPhotos = photos.slice(-Math.min(5, photos.length));
+    return newestPhotos.length
+      ? newestPhotos[Math.floor(Math.random() * newestPhotos.length)]
+      : '';
+  }
+};
+
 // Foto per member memakai nama folder yang sama dengan ID member.
 const memberPhotos: Record<string, string[]> = {
   ana: sortPhotoEntries(import.meta.glob<string>('../../assets/h2h/ana/*.{jpg,jpeg,png,webp,avif}', { eager: true, query: '?url', import: 'default' })),
@@ -310,8 +330,12 @@ export const MemberScreen: React.FC = () => {
           const isExpanded = expandedId === m.id;
           const customPhoto = memberCustomPhotos[m.id];
           const officialPhoto = memberOfficialPhotos[m.id];
+          const automaticPhoto = customPhoto
+            ? ''
+            : getStableRandomProfilePhoto(m.id, memberPhotos[m.id] || []);
           const displayPhoto =
             customPhoto ||
+            automaticPhoto ||
             officialPhoto ||
             m.photoUrl ||
             `https://api.dicebear.com/7.x/bottts/svg?seed=${m.id}`;
