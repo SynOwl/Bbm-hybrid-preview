@@ -48,6 +48,25 @@ const ot8Photos = sortPhotoEntries(import.meta.glob<string>('../../assets/h2h/ot
   import: 'default',
 }));
 
+// Banner OT8: pilih sekali dari maksimal 5 foto terbaru dan simpan agar stabil.
+const getStableRandomOT8Banner = (photos: string[]): string => {
+  const storageKey = 'bbm_h2h_auto_group_banner_v1';
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved && photos.includes(saved)) return saved;
+    const newestPhotos = photos.slice(-Math.min(5, photos.length));
+    if (!newestPhotos.length) return '';
+    const selected = newestPhotos[Math.floor(Math.random() * newestPhotos.length)];
+    localStorage.setItem(storageKey, selected);
+    return selected;
+  } catch {
+    const newestPhotos = photos.slice(-Math.min(5, photos.length));
+    return newestPhotos.length
+      ? newestPhotos[Math.floor(Math.random() * newestPhotos.length)]
+      : '';
+  }
+};
+
 const ot8Videos = Object.entries(import.meta.glob<string>('../../assets/h2h/ot8/*.{mp4,webm,mov,m4v}', {
   eager: true,
   query: '?url',
@@ -135,6 +154,8 @@ export const MemberScreen: React.FC = () => {
 
   const members = h2hProfile?.members?.length === 8 ? h2hProfile.members : MEMBER;
   const defaultGroupPhoto = h2hProfile?.group?.groupPhotoUrl || 'https://hips.hearstapps.com/hmg-prod/images/eee8b03c-98a3-4740-b83b-b0953f98fd68.png?crop=0.492xw%3A0.984xh%3B0.00489xw%2C0.00977xh&resize=1200%3A%2A';
+  const savedManualGroupPhoto = localStorage.getItem('fotoGrupH2H') || '';
+  const bannerPhoto = savedManualGroupPhoto || getStableRandomOT8Banner(ot8Photos) || fotoGrup || defaultGroupPhoto;
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showGroupAlbum, setShowGroupAlbum] = useState(false);
   const [activeUploadMemberId, setActiveUploadMemberId] = useState<string | null>(null);
@@ -205,9 +226,9 @@ export const MemberScreen: React.FC = () => {
           else groupFileInputRef.current?.click();
         }}
       >
-        {fotoGrup ? (
+        {bannerPhoto ? (
           <>
-            <img src={fotoGrup} alt="Foto grup Hearts2Hearts OT8" />
+            <img src={bannerPhoto} alt="Foto grup Hearts2Hearts OT8" />
             <span
               className="edit-badge"
               onClick={(e) => {
