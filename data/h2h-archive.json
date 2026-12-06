@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-06T04:06:49Z",
+  "updatedAt": "2026-12-06T13:16:51Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -9,9 +9,21 @@
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
     {
+      "id": "8ILdIH87JnM",
+      "title": "산타 탱 #Hearts2Hearts #H2H #LemonTang #YE_ON #예온",
+      "title_id": "Santa Tang #Hearts2Hearts #H2H #LemonTang #YE_ON #Yeon",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-06T11:30:02Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=8ILdIH87JnM",
+      "thumbnail": "https://img.youtube.com/vi/8ILdIH87JnM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "eCoFnUeAo_8",
       "title": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
-      "title_id": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "title_id": "Terima kasih Hachu #Hearts2Hearts #HeartsToHearts #H2H #AAA #AAA2026",
       "kind": "video",
       "isShort": false,
       "published": "2026-12-06T03:30:26Z",
@@ -4874,9 +4886,21 @@
   ],
   "shorts": [
     {
+      "id": "8ILdIH87JnM",
+      "title": "산타 탱 #Hearts2Hearts #H2H #LemonTang #YE_ON #예온",
+      "title_id": "Santa Tang #Hearts2Hearts #H2H #LemonTang #YE_ON #Yeon",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-06T11:30:02Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=8ILdIH87JnM",
+      "thumbnail": "https://img.youtube.com/vi/8ILdIH87JnM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "eCoFnUeAo_8",
       "title": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
-      "title_id": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "title_id": "Terima kasih Hachu #Hearts2Hearts #HeartsToHearts #H2H #AAA #AAA2026",
       "kind": "short",
       "isShort": true,
       "published": "2026-12-06T03:30:26Z",
