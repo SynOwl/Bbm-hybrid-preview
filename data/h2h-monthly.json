@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-04T18:02:43Z",
+  "updatedAt": "2026-12-06T04:06:49Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "eCoFnUeAo_8",
+      "title": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "title_id": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-06T03:30:26Z",
+      "url": "https://www.youtube.com/watch?v=eCoFnUeAo_8",
+      "thumbnail": "https://img.youtube.com/vi/eCoFnUeAo_8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "eCoFnUeAo_8",
+      "title": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "title_id": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-06T03:30:26Z",
+      "url": "https://www.youtube.com/watch?v=eCoFnUeAo_8",
+      "thumbnail": "https://img.youtube.com/vi/eCoFnUeAo_8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "XnbknuMsN54",
       "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
@@ -1265,30 +1289,6 @@
       "published": "2026-11-07T08:30:29Z",
       "url": "https://www.youtube.com/watch?v=S7R46oVu-iA",
       "thumbnail": "https://img.youtube.com/vi/S7R46oVu-iA/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "zOz1XKXgy5k",
-      "title": "backseat 꽉 찼다 #Hearts2Hearts #하츠투하츠 #NCTDREAM @NCTDREAM  #Moonride #Hearts2Hearts_Moonride",
-      "title_id": "Kursi belakang sudah penuh #Hearts2Hearts #하츠투하츠 #NCTDREAM @NCTDREAM  #Moonride #Hearts2Hearts_Moonride",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-06T03:00:26Z",
-      "url": "https://www.youtube.com/watch?v=zOz1XKXgy5k",
-      "thumbnail": "https://img.youtube.com/vi/zOz1XKXgy5k/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "zOz1XKXgy5k",
-      "title": "backseat 꽉 찼다 #Hearts2Hearts #하츠투하츠 #NCTDREAM @NCTDREAM  #Moonride #Hearts2Hearts_Moonride",
-      "title_id": "Kursi belakang sudah penuh #Hearts2Hearts #하츠투하츠 #NCTDREAM @NCTDREAM  #Moonride #Hearts2Hearts_Moonride",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-06T03:00:26Z",
-      "url": "https://www.youtube.com/watch?v=zOz1XKXgy5k",
-      "thumbnail": "https://img.youtube.com/vi/zOz1XKXgy5k/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

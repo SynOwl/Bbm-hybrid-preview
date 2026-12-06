@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-04T18:02:43Z",
+  "updatedAt": "2026-12-06T04:06:49Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "eCoFnUeAo_8",
+      "title": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "title_id": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-06T03:30:26Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=eCoFnUeAo_8",
+      "thumbnail": "https://img.youtube.com/vi/eCoFnUeAo_8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "XnbknuMsN54",
       "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
@@ -4861,6 +4873,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "eCoFnUeAo_8",
+      "title": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "title_id": "고마워요 하츄 #Hearts2Hearts #하츠투하츠 #H2H #AAA #AAA2026",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-06T03:30:26Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=eCoFnUeAo_8",
+      "thumbnail": "https://img.youtube.com/vi/eCoFnUeAo_8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "XnbknuMsN54",
       "title": "LOOK. #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #지우",
