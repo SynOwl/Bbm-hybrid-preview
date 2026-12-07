@@ -24,7 +24,8 @@ export const DashboardScreen: React.FC = () => {
         <div className="xp-box"><div className="xp-header"><div className="xp-level">Lv {userLevel}</div><div className="xp-title">✨ Petualangan Grace</div></div><div className="xp-bar-wrap"><div className="xp-bar" style={{width:`${xpInLevel}%`}} /></div><div className="xp-info"><span>{xpInLevel} / {XP_PER_LEVEL} XP</span></div><div className="streak-row"><span className="streak-fire">🔥</span><span>{userStreak} hari berturut-turut!</span></div></div>
       <button className="btn-p" onClick={()=>handleNav('s-mode')}>⏰ Pakai HP</button>
       <div className="grid-2">
-        <div className="grid-item" onClick={()=>handleNav('s-upload')}><span className="g-icon">📤</span><div className="g-title">Upload Soal</div></div>
+        <div className="grid-item" onClick={()=>handleNav('s-bank-soal')}><span className="g-icon">📚</span><div className="g-title">Latihan Bank Soal</div></div>
+        <div className="grid-item" onClick={()=>handleNav('s-upload')}><span className="g-icon">📤</span><div className="g-title">Upload Soal Mami</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-main')}><span className="g-icon">🎮</span><div className="g-title">Game</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-video')}><span className="g-icon">🎬</span><div className="g-title">Video H2H</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-ai')}><span className="g-icon">🤖</span><div className="g-title">Belajar AI</div></div>
