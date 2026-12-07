@@ -1,0 +1,1562 @@
+[
+  {
+    "id": "bindo-pg-001",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Sinonim adalah kata yang memiliki arti…",
+    "opsi": [
+      "berlawanan",
+      "sama atau mirip",
+      "berbeda jauh",
+      "lebih pendek"
+    ],
+    "kunci": "sama atau mirip",
+    "hint": [
+      "Pahami hubungan makna antarkata dalam kamus.",
+      "Berkaitan dengan kesamaan makna, bukan kebalikan.",
+      "Coba ganti kata kunci dengan kata lain yang maknanya sejalan di kalimat.",
+      "Bandingkan makna tiap pilihan lalu pilih yang paling selaras dengan konsep kesamaan arti."
+    ],
+    "jelasan": "Sinonim adalah kata yang bermakna sama atau mirip.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-002",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Sinonim kata \"rajin\" adalah…",
+    "opsi": [
+      "malas",
+      "cepat",
+      "tekun",
+      "lemah"
+    ],
+    "kunci": "tekun",
+    "hint": [
+      "Fokus pada makna sikap dalam belajar dan bekerja.",
+      "Berkaitan dengan sikap ulet saat menjalani kegiatan rutin.",
+      "Bayangkan seseorang yang selalu menyelesaikan tugas tepat waktu dan rutin berlatih.",
+      "Coba masukkan tiap pilihan ke kalimat \"Anak itu ... berlatih setiap sore\" lalu rasakan maknanya."
+    ],
+    "jelasan": "Rajin bersinonim dengan tekun.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-003",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Antonim kata \"gelap\" adalah…",
+    "opsi": [
+      "malam",
+      "terang",
+      "hitam",
+      "sunyi"
+    ],
+    "kunci": "terang",
+    "hint": [
+      "Perhatikan konsep lawan kata atau kebalikan makna.",
+      "Terkait dengan kondisi cahaya di sekitar kita.",
+      "Bayangkan suasana kamar ketika lampu dinyalakan versus saat lampu dimatikan.",
+      "Pastikan pilihan yang dipilih bertolak belakang dengan keadaan minim cahaya."
+    ],
+    "jelasan": "Gelap berantonim dengan terang.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-004",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Antonim kata \"ramai\" adalah…",
+    "opsi": [
+      "banyak",
+      "senang",
+      "jauh",
+      "sepi"
+    ],
+    "kunci": "sepi",
+    "hint": [
+      "Fokus pada kebalikan makna dari suasana yang ditanyakan.",
+      "Berkaitan dengan jumlah orang atau suara di suatu tempat.",
+      "Bandingkan suasana pasar di pagi hari dengan suasana kelas saat jam istirahat sudah usai.",
+      "Pilih kata yang menggambarkan suasana lengang sebagai kebalikan dari keramaian."
+    ],
+    "jelasan": "Ramai berantonim dengan sepi.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-005",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat yang berisi pertanyaan diakhiri dengan tanda baca…",
+    "opsi": [
+      "tanda seru (!)",
+      "tanda titik (.)",
+      "tanda tanya (?)",
+      "tanda koma (,)"
+    ],
+    "kunci": "tanda tanya (?)",
+    "hint": [
+      "Ingat fungsi tanda baca di akhir kalimat sesuai jenisnya.",
+      "Dipakai ketika penutur meminta jawaban atau informasi.",
+      "Baca kalimat dengan nada bertanya, lalu ingat tanda akhir khusus untuk pertanyaan.",
+      "Cocokkan fungsi tanda akhir kalimat dengan tujuan bertanya."
+    ],
+    "jelasan": "Kalimat tanya diakhiri tanda tanya (?).",
+    "tags": [
+      "tanda baca",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-pg-006",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat \"Ayo, cepat kerjakan!\" termasuk kalimat…",
+    "opsi": [
+      "tanya",
+      "berita",
+      "perintah",
+      "pujian"
+    ],
+    "kunci": "perintah",
+    "hint": [
+      "Kenali jenis kalimat dari maksud pembicara dan tanda akhirnya.",
+      "Mengajak atau meminta seseorang melakukan suatu tindakan.",
+      "Perhatikan kata \"ayo\" dan \"cepat kerjakan\" serta tanda seru di akhir kalimat.",
+      "Tentukan apakah kalimat tersebut memberi kabar, bertanya, memuji, atau menyuruh bertindak."
+    ],
+    "jelasan": "Kalimat menyuruh seperti itu adalah kalimat perintah.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-pg-007",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Huruf kapital dipakai untuk…",
+    "opsi": [
+      "semua kata",
+      "awal kalimat dan nama diri",
+      "kata kerja saja",
+      "kata benda saja"
+    ],
+    "kunci": "awal kalimat dan nama diri",
+    "hint": [
+      "Ingat aturan penulisan huruf kapital pada EYD / pedoman ejaan.",
+      "Dipakai pada posisi tertentu, bukan sembarang kata.",
+      "Cek contoh penulisan nama orang, nama tempat, dan kata pertama sebuah kalimat.",
+      "Singkirkan aturan yang terlalu luas atau hanya membatasi satu jenis kata saja."
+    ],
+    "jelasan": "Huruf kapital dipakai untuk awal kalimat dan nama diri.",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-008",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Penulisan kata depan \"di\" yang benar adalah…",
+    "opsi": [
+      "disekolah (serangkai)",
+      "di-Sekolah",
+      "di sekolah (terpisah)",
+      "Di sekolah (huruf kapital)"
+    ],
+    "kunci": "di sekolah (terpisah)",
+    "hint": [
+      "Bedakan kata depan penunjuk tempat dengan imbuhan.",
+      "Kata depan \"di\" yang menunjukkan tempat ditulis terpisah dari kata yang mengikutinya.",
+      "Uji apakah kata setelahnya merupakan nama tempat yang bisa dikunjungi.",
+      "Periksa spasi antara kata \"di\" dan kata tempat tanpa tanda hubung."
+    ],
+    "jelasan": "Kata depan di ditulis terpisah: di sekolah (terpisah).",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-009",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Penulisan kata depan \"ke\" yang benar adalah…",
+    "opsi": [
+      "kepasar (serangkai)",
+      "ke pasar (terpisah)",
+      "ke-Pasar",
+      "Ke pasar (huruf kapital)"
+    ],
+    "kunci": "ke pasar (terpisah)",
+    "hint": [
+      "Ingat aturan penulisan kata depan penunjuk arah atau tujuan.",
+      "Kata depan \"ke\" ditulis terpisah dari kata tempat yang dituju.",
+      "Bayangkan arah gerak menuju suatu tempat, lalu cek penulisan terpisahnya.",
+      "Hindari pilihan yang menyatukan kata depan dengan nama tempat atau memakai tanda hubung."
+    ],
+    "jelasan": "Kata depan ke ditulis terpisah: ke pasar (terpisah).",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-010",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Imbuhan \"me-\" pada kata \"tulis\" menjadi…",
+    "opsi": [
+      "mentulis",
+      "metulis",
+      "me-tulis",
+      "menulis"
+    ],
+    "kunci": "menulis",
+    "hint": [
+      "Perhatikan proses peluluhan bunyi saat awalan me- bertemu kata dasar.",
+      "Awalan me- dapat berubah bentuk bunyi awal pada kata dasar tertentu.",
+      "Ucapkan perlahan gabungan awalan me- dan kata dasar \"tulis\" dalam bahasa Indonesia baku.",
+      "Pilih bentuk kata berimbuhan yang paling lazim dan baku digunakan."
+    ],
+    "jelasan": "me- + tulis menjadi menulis.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-011",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Bacalah paragraf: \"Kelinci Grace sangat lucu. Bulunya putih bersih dan lembut. Telinganya panjang menjuntai. Setiap hari Grace memberi makan wortel.\" Ide pokok paragraf tersebut adalah…",
+    "opsi": [
+      "bentuk telinga kelinci",
+      "kelinci Grace yang lucu",
+      "makanan kelinci",
+      "warna bulu kelinci"
+    ],
+    "kunci": "kelinci Grace yang lucu",
+    "hint": [
+      "Ide pokok adalah gagasan utama yang merangkum isi seluruh paragraf.",
+      "Kalimat lain biasanya memperjelas atau merinci gagasan utama tersebut.",
+      "Baca ulang seluruh kalimat lalu cari bagian yang paling mewakili keseluruhan cerita.",
+      "Pastikan pilihan tidak hanya menyebut satu bagian kecil seperti bulu atau makanan saja."
+    ],
+    "jelasan": "Ide pokoknya adalah kelinci Grace yang lucu.",
+    "tags": [
+      "paragraf",
+      "sulit"
+    ]
+  },
+  {
+    "id": "bindo-pg-012",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Ungkapan \"buah hati\" artinya…",
+    "opsi": [
+      "buah yang enak",
+      "jantung tubuh",
+      "anak kesayangan",
+      "buah dari pohon"
+    ],
+    "kunci": "anak kesayangan",
+    "hint": [
+      "Ungkapan memiliki arti kiasan, bukan arti kata secara harfiah.",
+      "Maknanya merujuk pada perasaan sayang dalam keluarga.",
+      "Jangan artikan kata \"buah\" dan \"hati\" secara huruf per huruf.",
+      "Cari makna kiasan yang biasa dipakai orang tua untuk menyebut anaknya."
+    ],
+    "jelasan": "Buah hati berarti anak kesayangan.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-013",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat tanya yang tepat untuk menanyakan nama seseorang adalah…",
+    "opsi": [
+      "Di mana namamu?",
+      "Siapa namamu?",
+      "Kapan namamu?",
+      "Berapa namamu?"
+    ],
+    "kunci": "Siapa namamu?",
+    "hint": [
+      "Setiap kata tanya memiliki sasaran informasi yang berbeda.",
+      "Menanyakan identitas atau diri seseorang memakai kata tanya khusus orang.",
+      "Cocokkan kata tanya di awal kalimat dengan jawaban berupa nama orang.",
+      "Bandingkan kata tanya untuk tempat, orang, waktu, dan jumlah."
+    ],
+    "jelasan": "Menanyakan nama memakai Siapa namamu?.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-pg-014",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Antonim kata \"panjang\" adalah…",
+    "opsi": [
+      "pendek",
+      "tinggi",
+      "lebar",
+      "jauh"
+    ],
+    "kunci": "pendek",
+    "hint": [
+      "Ingat bahwa antonim berarti lawan makna.",
+      "Berkaitan dengan ukuran mendatar atau jarak ujung ke ujung.",
+      "Bayangkan seutas tali yang panjang lalu bayangkan kebalikan ukurannya.",
+      "Pilih kata yang menunjukkan ukuran berlawanan dari panjang."
+    ],
+    "jelasan": "Panjang berantonim dengan pendek.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-015",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Sinonim kata \"pandai\" adalah…",
+    "opsi": [
+      "bodoh",
+      "pintar",
+      "rajin",
+      "cepat"
+    ],
+    "kunci": "pintar",
+    "hint": [
+      "Cari kata yang memiliki arti sama atau sangat dekat dengan \"pandai\".",
+      "Berkaitan dengan kecerdasan atau cepat mengerti pelajaran.",
+      "Coba ganti kata \"pandai\" pada kalimat \"Ia anak yang pandai\" dengan tiap pilihan.",
+      "Pilih kata yang maknanya paling sepadan tanpa mengubah arti kalimat."
+    ],
+    "jelasan": "Pandai bersinonim dengan pintar.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-016",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat berita diakhiri dengan tanda baca…",
+    "opsi": [
+      "tanda seru (!)",
+      "tanda tanya (?)",
+      "tanda koma (,)",
+      "tanda titik (.)"
+    ],
+    "kunci": "tanda titik (.)",
+    "hint": [
+      "Ingat fungsi tanda baca penutup kalimat pernyataan atau informasi.",
+      "Kalimat berita menyampaikan kabar atau fakta biasa.",
+      "Bayangkan sebuah kalimat yang memberi tahu suatu kejadian secara tenang.",
+      "Cocokkan tanda akhir yang baku untuk menutup kalimat berita."
+    ],
+    "jelasan": "Kalimat berita diakhiri tanda titik (.).",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-017",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat perintah diakhiri dengan tanda baca…",
+    "opsi": [
+      "tanda seru (!)",
+      "tanda tanya (?)",
+      "tanda koma (,)",
+      "tanda titik (.)"
+    ],
+    "kunci": "tanda seru (!)",
+    "hint": [
+      "Perhatikan tanda baca yang biasa dipakai pada kalimat perintah atau ajakan.",
+      "Menunjukkan penegasan permintaan, larangan, atau ajakan.",
+      "Ingat kembali bentuk tanda baca yang sering muncul di akhir kalimat perintah.",
+      "Pilih tanda baca yang sesuai untuk menutup kalimat yang memerintah."
+    ],
+    "jelasan": "Kalimat perintah diakhiri tanda seru (!).",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-018",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Penulisan kata depan \"dari\" yang benar adalah…",
+    "opsi": [
+      "dari pasar (terpisah)",
+      "darpasar (serangkai)",
+      "dari-Pasar",
+      "Dari pasar (huruf kapital)"
+    ],
+    "kunci": "dari pasar (terpisah)",
+    "hint": [
+      "Ingat aturan penulisan kata depan penunjuk asal tempat.",
+      "Kata depan \"dari\" ditulis terpisah dari kata yang mengikutinya.",
+      "Perhatikan jarak penulisan antara kata \"dari\" dan nama tempat asal.",
+      "Pilih penulisan yang terpisah rapi tanpa menghilangkan huruf atau menambah tanda hubung."
+    ],
+    "jelasan": "Kata depan dari ditulis terpisah: dari pasar (terpisah).",
+    "tags": [
+      "ejaan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-pg-019",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Imbuhan \"di-\" pada kata \"baca\" menjadi…",
+    "opsi": [
+      "di baca",
+      "dibacaa",
+      "dibaca",
+      "di-baca"
+    ],
+    "kunci": "dibaca",
+    "hint": [
+      "Ingat aturan penulisan awalan \"di-\" pada bentuk kata kerja pasif.",
+      "Awalan \"di-\" yang membentuk kata kerja ditulis serangkai dengan kata dasarnya.",
+      "Bedakan awalan \"di-\" pembentuk kata kerja dengan kata depan \"di\" penunjuk tempat.",
+      "Pilih bentuk yang ditulis serangkai dan ejaannya tepat."
+    ],
+    "jelasan": "Imbuhan di- pada baca menjadi dibaca.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-020",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Imbuhan \"ke-\" pada kata \"dua\" (urutan) menjadi…",
+    "opsi": [
+      "ke dua",
+      "kedua",
+      "ke-dua",
+      "Ke dua"
+    ],
+    "kunci": "kedua",
+    "hint": [
+      "Perhatikan aturan penulisan awalan \"ke-\" yang menyatakan tingkatan atau urutan.",
+      "Awalan \"ke-\" pada bilangan tingkat ditulis serangkai.",
+      "Bayangkan urutan juara atau urutan keberapa dalam suatu lomba.",
+      "Pilih penulisan yang serangkai sesuai kaidah bilangan tingkat."
+    ],
+    "jelasan": "Imbuhan ke- pada dua menjadi kedua.",
+    "tags": [
+      "imbuhan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-pg-021",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Ungkapan \"kaki tangan\" artinya…",
+    "opsi": [
+      "anak buah",
+      "kaki dan tangan",
+      "sepatu",
+      "sarung tangan"
+    ],
+    "kunci": "anak buah",
+    "hint": [
+      "Ingat bahwa ungkapan memiliki makna kiasan, bukan anggota tubuh sungguhan.",
+      "Sering dipakai untuk menyebut orang yang membantu atau bekerja di bawah perintah.",
+      "Jangan tafsirkan sebagai bagian tubuh atau perlengkapan kaki dan tangan.",
+      "Pilih arti kiasan yang menggambarkan orang yang membantu menjalankan tugas."
+    ],
+    "jelasan": "Kaki tangan berarti anak buah.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-022",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Ungkapan \"buah bibir\" artinya…",
+    "opsi": [
+      "obat bibir",
+      "bahan pembicaraan",
+      "buah untuk bibir",
+      "makanan"
+    ],
+    "kunci": "bahan pembicaraan",
+    "hint": [
+      "Pahami \"buah bibir\" sebagai ungkapan kiasan dalam bahasa Indonesia.",
+      "Menggambarkan sesuatu yang ramai diperbincangkan banyak orang.",
+      "Hindari makna hurufiah yang berhubungan dengan makanan atau obat.",
+      "Cari arti ungkapan yang paling tepat untuk hal yang sering dibahas orang."
+    ],
+    "jelasan": "Buah bibir berarti bahan pembicaraan.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-023",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Ide pokok biasanya terdapat di…",
+    "opsi": [
+      "kalimat terakhir saja",
+      "judul saja",
+      "gambar",
+      "kalimat pertama"
+    ],
+    "kunci": "kalimat pertama",
+    "hint": [
+      "Ingat posisi letak gagasan utama dalam paragraf deduktif/umum.",
+      "Kalimat pembuka sering memperkenalkan inti bahasan paragraf.",
+      "Baca kembali kalimat pertama pada paragraf pendek lalu cek hubungannya dengan kalimat lain.",
+      "Pilih posisi kalimat yang paling umum memuat gagasan utama paragraf."
+    ],
+    "jelasan": "Ide pokok biasanya terdapat di kalimat pertama.",
+    "tags": [
+      "paragraf",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-024",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat \"Siapa namamu?\" termasuk kalimat…",
+    "opsi": [
+      "berita",
+      "perintah",
+      "tanya",
+      "pujian"
+    ],
+    "kunci": "tanya",
+    "hint": [
+      "Kenali jenis kalimat berdasarkan tujuan komunikasi dan tanda di akhirnya.",
+      "Kalimat ini meminta seseorang menyebutkan namanya.",
+      "Perhatikan kata tanya di awal dan tanda baca di akhir kalimat.",
+      "Tentukan jenis kalimat yang dipakai untuk bertanya."
+    ],
+    "jelasan": "Kalimat Siapa namamu? termasuk kalimat tanya.",
+    "tags": [
+      "jenis kalimat",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-025",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kata tanya untuk tempat adalah…",
+    "opsi": [
+      "Di mana",
+      "Siapa",
+      "Kapan",
+      "Berapa"
+    ],
+    "kunci": "Di mana",
+    "hint": [
+      "Cocokkan kata tanya dengan jenis informasi yang ingin diketahui.",
+      "Menanyakan lokasi atau letak suatu tempat.",
+      "Bayangkan jawaban berupa nama kota, jalan, atau ruangan.",
+      "Pilih kata tanya yang tepat untuk menanyakan lokasi."
+    ],
+    "jelasan": "Kata tanya untuk tempat adalah Di mana.",
+    "tags": [
+      "jenis kalimat",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-026",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kata tanya untuk waktu adalah…",
+    "opsi": [
+      "Siapa",
+      "Di mana",
+      "Kapan",
+      "Berapa"
+    ],
+    "kunci": "Kapan",
+    "hint": [
+      "Hubungkan kata tanya dengan keterangan waktu.",
+      "Menanyakan hari, jam, tanggal, atau saat terjadinya peristiwa.",
+      "Bayangkan jawaban yang menunjukkan waktu kejadian.",
+      "Pilih kata tanya yang sesuai untuk menanyakan waktu."
+    ],
+    "jelasan": "Kata tanya untuk waktu adalah Kapan.",
+    "tags": [
+      "jenis kalimat",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-027",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kata tanya untuk jumlah adalah…",
+    "opsi": [
+      "Siapa",
+      "Berapa",
+      "Di mana",
+      "Kapan"
+    ],
+    "kunci": "Berapa",
+    "hint": [
+      "Sesuaikan kata tanya dengan jawaban yang berupa bilangan atau banyaknya sesuatu.",
+      "Dipakai saat ingin mengetahui jumlah benda, orang, atau nilai.",
+      "Bayangkan jawaban berupa angka atau hitungan banyak.",
+      "Pilih kata tanya yang tepat untuk menanyakan jumlah."
+    ],
+    "jelasan": "Kata tanya untuk jumlah adalah Berapa.",
+    "tags": [
+      "jenis kalimat",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-028",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Antonim kata \"bersih\" adalah…",
+    "opsi": [
+      "basah",
+      "rapi",
+      "baru",
+      "kotor"
+    ],
+    "kunci": "kotor",
+    "hint": [
+      "Ingat bahwa antonim berarti lawan kata.",
+      "Berkaitan dengan keadaan bebas dari noda atau debu.",
+      "Bayangkan baju yang terkena lumpur atau lantai yang berdebu.",
+      "Pilih kata yang menyatakan keadaan kebalikan dari bersih."
+    ],
+    "jelasan": "Bersih berantonim dengan kotor.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-029",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Sinonim kata \"senang\" adalah…",
+    "opsi": [
+      "sedih",
+      "gembira",
+      "marah",
+      "takut"
+    ],
+    "kunci": "gembira",
+    "hint": [
+      "Cari kata yang memiliki makna serupa dengan perasaan \"senang\".",
+      "Berkaitan dengan suasana hati yang riang dan ceria.",
+      "Bayangkan perasaan saat mendapat hadiah atau bermain bersama teman.",
+      "Pilih kata yang maknanya paling dekat dengan senang."
+    ],
+    "jelasan": "Senang bersinonim dengan gembira.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-030",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Tanda koma dipakai untuk…",
+    "opsi": [
+      "memisahkan pemerincian",
+      "mengakhiri kalimat",
+      "memulai kalimat",
+      "mengganti titik"
+    ],
+    "kunci": "memisahkan pemerincian",
+    "hint": [
+      "Ingat fungsi tanda koma di dalam susunan kalimat.",
+      "Sering dipakai saat menyebutkan beberapa hal secara berurutan.",
+      "Bayangkan daftar buah atau alat tulis yang ditulis dalam satu kalimat.",
+      "Pilih fungsi tanda baca yang paling sesuai dengan pemakaian koma."
+    ],
+    "jelasan": "Tanda koma dipakai untuk memisahkan pemerincian.",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-031",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Penulisan nama kota yang benar adalah…",
+    "opsi": [
+      "jakarta",
+      "Jakarta",
+      "JAKARTA",
+      "jAkarta"
+    ],
+    "kunci": "Jakarta",
+    "hint": [
+      "Ingat kaidah huruf kapital untuk nama geografis atau nama kota.",
+      "Nama diri diawali huruf kapital, sedangkan huruf berikutnya menyesuaikan ejaan baku.",
+      "Perhatikan huruf awal nama kota dan konsistensi huruf setelahnya.",
+      "Pilih penulisan yang mengikuti aturan ejaan baku bahasa Indonesia."
+    ],
+    "jelasan": "Nama kota ditulis Jakarta dengan huruf kapital.",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-032",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Penulisan nama orang yang benar adalah…",
+    "opsi": [
+      "BUDI",
+      "budi",
+      "Budi",
+      "bUdi"
+    ],
+    "kunci": "Budi",
+    "hint": [
+      "Ingat aturan penulisan huruf kapital pada nama orang.",
+      "Huruf pertama nama orang ditulis kapital, diikuti huruf kecil.",
+      "Cek kapitalisasi pada huruf awal dan huruf-huruf sesudahnya.",
+      "Pilih bentuk penulisan nama diri yang sesuai ejaan baku."
+    ],
+    "jelasan": "Nama orang ditulis Budi dengan huruf kapital.",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-033",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Imbuhan \"me-\" pada kata \"kayuh\" menjadi…",
+    "opsi": [
+      "mengayuh",
+      "mekayuh",
+      "menyayuh",
+      "me-kayuh"
+    ],
+    "kunci": "mengayuh",
+    "hint": [
+      "Perhatikan perubahan bunyi awal saat awalan me- bertemu huruf \"k\".",
+      "Pada banyak kata dasar berawalan huruf tertentu, bunyi awal dapat luluh.",
+      "Ucapkan perlahan gabungan awalan me- dengan kata dasar \"kayuh\".",
+      "Pilih bentuk kata berimbuhan yang baku dan terdengar wajar dalam bahasa Indonesia."
+    ],
+    "jelasan": "me- + kayuh menjadi mengayuh.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-034",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Imbuhan \"me-\" pada kata \"sapu\" menjadi…",
+    "opsi": [
+      "mesapu",
+      "menyapu",
+      "mensapu",
+      "me-sapu"
+    ],
+    "kunci": "menyapu",
+    "hint": [
+      "Perhatikan perubahan bunyi awal saat awalan me- bertemu huruf \"s\".",
+      "Pada kata dasar tertentu, huruf awal dapat luluh menjadi bunyi sengau lain.",
+      "Ucapkan perlahan gabungan awalan me- dengan kata dasar \"sapu\".",
+      "Pilih bentuk kata berimbuhan yang baku sesuai kaidah bahasa Indonesia."
+    ],
+    "jelasan": "me- + sapu menjadi menyapu.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-035",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Ungkapan \"ringan tangan\" artinya…",
+    "opsi": [
+      "suka membantu",
+      "tangan ringan",
+      "suka mencuri",
+      "pemalas"
+    ],
+    "kunci": "suka membantu",
+    "hint": [
+      "Pahami \"ringan tangan\" sebagai ungkapan dengan makna kiasan.",
+      "Menggambarkan sikap mau menolong tanpa merasa keberatan.",
+      "Jangan artikan secara harfiah sebagai berat atau ringannya tangan.",
+      "Pilih arti kiasan yang menggambarkan sikap siap meringankan pekerjaan orang lain."
+    ],
+    "jelasan": "Ringan tangan berarti suka membantu.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-036",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Ungkapan \"besar kepala\" artinya…",
+    "opsi": [
+      "kepala besar",
+      "sombong",
+      "pintar",
+      "berani"
+    ],
+    "kunci": "sombong",
+    "hint": [
+      "Ingat bahwa ungkapan memiliki arti kiasan, bukan ukuran fisik kepala.",
+      "Menggambarkan sikap merasa paling hebat atau tinggi hati.",
+      "Hindari makna yang mengartikan ukuran bagian kepala secara harfiah.",
+      "Pilih arti kiasan yang menunjukkan sikap menganggap diri paling unggul."
+    ],
+    "jelasan": "Besar kepala berarti sombong.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-037",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Kalimat ajakan memakai kata…",
+    "opsi": [
+      "ayo",
+      "siapa",
+      "kapan",
+      "di mana"
+    ],
+    "kunci": "ayo",
+    "hint": [
+      "Bedakan kata ajakan dengan kata tanya.",
+      "Kata ajakan mengajak orang lain melakukan sesuatu bersama.",
+      "Bayangkan ajakan bermain atau belajar bersama teman.",
+      "Pilih kata yang berfungsi mengajak, bukan menanyakan informasi."
+    ],
+    "jelasan": "Kalimat ajakan memakai kata ayo.",
+    "tags": [
+      "jenis kalimat",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-038",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Paragraf terdiri atas…",
+    "opsi": [
+      "satu kata",
+      "beberapa kalimat yang saling berkaitan",
+      "satu huruf",
+      "gambar saja"
+    ],
+    "kunci": "beberapa kalimat yang saling berkaitan",
+    "hint": [
+      "Ingat susunan pembentuk sebuah paragraf dalam bacaan.",
+      "Paragraf menyatukan beberapa kalimat dengan satu gagasan utama.",
+      "Bayangkan sebuah alinea pendek di buku cerita atau buku pelajaran.",
+      "Pilih pernyataan yang menjelaskan susunan kalimat dalam paragraf."
+    ],
+    "jelasan": "Paragraf terdiri atas beberapa kalimat yang saling berkaitan.",
+    "tags": [
+      "paragraf",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-039",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Antonim kata \"datang\" adalah…",
+    "opsi": [
+      "tiba",
+      "masuk",
+      "hadir",
+      "pergi"
+    ],
+    "kunci": "pergi",
+    "hint": [
+      "Fokus pada lawan kata atau kebalikan dari \"datang\".",
+      "Berkaitan dengan arah pergerakan seseorang menuju atau meninggalkan tempat.",
+      "Bayangkan seseorang tiba di rumah lalu bayangkan arah sebaliknya.",
+      "Pilih kata yang bermakna berlawanan dengan datang."
+    ],
+    "jelasan": "Datang berantonim dengan pergi.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-pg-040",
+    "mapel": "B. Indonesia",
+    "tipe": "pg",
+    "soal": "Sinonim kata \"indah\" adalah…",
+    "opsi": [
+      "jelek",
+      "cantik",
+      "kotor",
+      "rusak"
+    ],
+    "kunci": "cantik",
+    "hint": [
+      "Cari kata yang maknanya mirip atau sejalan dengan \"indah\".",
+      "Berkaitan dengan kesan bagus atau elok dipandang.",
+      "Bayangkan pemandangan atau lukisan yang membuat kita kagum.",
+      "Pilih kata yang memiliki makna serupa dengan indah."
+    ],
+    "jelasan": "Indah bersinonim dengan cantik.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-001",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat \"Ibu memasak di dapur.\" termasuk kalimat berita.",
+    "kunci": "BENAR",
+    "hint": [
+      "Perhatikan: kalimat ini memberitahu, bukan bertanya atau menyuruh."
+    ],
+    "jelasan": "BENAR. Kalimat berita memberitahukan sesuatu dan diakhiri tanda titik.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-002",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Tanda seru (!) dipakai di akhir kalimat tanya.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat bentuk tanda untuk kalimat tanya."
+    ],
+    "jelasan": "SALAH. Kalimat tanya diakhiri tanda tanya (?), bukan tanda seru.",
+    "tags": [
+      "tanda baca",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-003",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata \"di\" pada kalimat \"Adik bermain di taman\" ditulis terpisah.",
+    "kunci": "BENAR",
+    "hint": [
+      "Bandingkan dengan imbuhan di- seperti pada dimakan."
+    ],
+    "jelasan": "BENAR. Kata depan di penunjuk tempat ditulis terpisah: di taman.",
+    "tags": [
+      "ejaan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-004",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata \"ke\" pada kalimat \"Pergi ke pasar\" ditulis serangkai (kepasar).",
+    "kunci": "SALAH",
+    "hint": [
+      "Bandingkan dengan imbuhan ke- seperti pada ketua."
+    ],
+    "jelasan": "SALAH. Kata depan ke penunjuk tujuan ditulis terpisah: ke pasar.",
+    "tags": [
+      "ejaan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-005",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat \"Tolong tutup pintunya!\" termasuk kalimat perintah.",
+    "kunci": "BENAR",
+    "hint": [
+      "Perhatikan kata tolong dan tanda akhirnya."
+    ],
+    "jelasan": "BENAR. Kalimat perintah atau permintaan seperti Tolong diakhiri tanda seru.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-006",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Sinonim adalah kata yang artinya berlawanan.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat perbedaan sinonim dan antonim."
+    ],
+    "jelasan": "SALAH. Sinonim bermakna sama; yang berlawanan adalah antonim.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-007",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Huruf kapital dipakai pada awal kalimat.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat aturan awal kalimat."
+    ],
+    "jelasan": "BENAR. Setiap awal kalimat selalu dimulai dengan huruf kapital.",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-008",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Antonim kata \"besar\" adalah \"kecil\".",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat pasangan lawan kata besar."
+    ],
+    "jelasan": "BENAR. Besar dan kecil adalah pasangan antonim yang tepat.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-009",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Imbuhan \"di-\" pada kata \"dimakan\" ditulis terpisah dari kata dasarnya.",
+    "kunci": "SALAH",
+    "hint": [
+      "Bandingkan dengan kata depan di seperti pada di rumah."
+    ],
+    "jelasan": "SALAH. Imbuhan di- pasif ditulis serangkai: dimakan.",
+    "tags": [
+      "imbuhan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-010",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat \"Ayo kita belajar bersama!\" termasuk kalimat ajakan/perintah.",
+    "kunci": "BENAR",
+    "hint": [
+      "Perhatikan kata ayo dan tanda akhirnya."
+    ],
+    "jelasan": "BENAR. Kata ayo menandai kalimat ajakan, termasuk kelompok perintah.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-011",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Tanda koma dipakai untuk memisahkan unsur-unsur dalam suatu pemerincian.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat aturan pemerincian dengan koma."
+    ],
+    "jelasan": "BENAR. Pemerincian tiga unsur atau lebih dipisahkan tanda koma.",
+    "tags": [
+      "tanda baca",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-012",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ungkapan \"kaki tangan\" artinya orang yang membantu atau anak buah.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat bahwa ini ungkapan, bukan arti harfiah."
+    ],
+    "jelasan": "BENAR. Kaki tangan adalah ungkapan untuk anak buah atau orang yang membantu.",
+    "tags": [
+      "ungkapan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-013",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Antonim adalah kata yang bermakna sama.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat makna antonim."
+    ],
+    "jelasan": "SALAH. Antonim bermakna berlawanan; yang sama adalah sinonim.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-014",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat berita diakhiri tanda seru.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat tanda akhir kalimat berita."
+    ],
+    "jelasan": "SALAH. Kalimat berita diakhiri tanda titik, bukan tanda seru.",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-015",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata tanya \"siapa\" dipakai untuk menanyakan orang.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat fungsi kata tanya siapa."
+    ],
+    "jelasan": "BENAR. Siapa dipakai untuk menanyakan orang.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-016",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata tanya \"kapan\" dipakai untuk menanyakan tempat.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat fungsi kata tanya kapan."
+    ],
+    "jelasan": "SALAH. Kapan untuk waktu; tempat memakai di mana.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-017",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata tanya \"berapa\" dipakai untuk menanyakan jumlah.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat fungsi kata tanya berapa."
+    ],
+    "jelasan": "BENAR. Berapa dipakai untuk menanyakan jumlah.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-018",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Nama orang ditulis dengan huruf kecil semua.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat aturan nama diri."
+    ],
+    "jelasan": "SALAH. Nama orang diawali huruf kapital.",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-019",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Nama kota ditulis dengan huruf kapital.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat aturan nama tempat."
+    ],
+    "jelasan": "BENAR. Nama kota diawali huruf kapital.",
+    "tags": [
+      "ejaan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-020",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Imbuhan me- pada kata tulis menjadi menulis.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat peluluhan huruf t."
+    ],
+    "jelasan": "BENAR. me- + tulis menjadi menulis.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-021",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Imbuhan me- pada kata sapu menjadi mensapu.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat peluluhan huruf s."
+    ],
+    "jelasan": "SALAH. me- + sapu menjadi menyapu, bukan mensapu.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-022",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata depan dari ditulis terpisah dari kata yang mengikuti.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat aturan kata depan dari."
+    ],
+    "jelasan": "BENAR. dari pasar ditulis terpisah.",
+    "tags": [
+      "ejaan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-023",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ungkapan buah hati berarti anak kesayangan.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat makna ungkapan buah hati."
+    ],
+    "jelasan": "BENAR. Buah hati berarti anak kesayangan.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-024",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ungkapan buah bibir berarti obat bibir.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat makna ungkapan buah bibir."
+    ],
+    "jelasan": "SALAH. Buah bibir berarti bahan pembicaraan.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-025",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Paragraf hanya terdiri dari satu kalimat.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat pengertian paragraf."
+    ],
+    "jelasan": "SALAH. Paragraf terdiri atas beberapa kalimat yang berkaitan.",
+    "tags": [
+      "paragraf",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-026",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ide pokok biasanya terdapat di kalimat pertama.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat letak gagasan utama."
+    ],
+    "jelasan": "BENAR. Ide pokok umumnya ada di kalimat pertama.",
+    "tags": [
+      "paragraf",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-027",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat perintah diakhiri tanda titik.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat tanda akhir kalimat perintah."
+    ],
+    "jelasan": "SALAH. Kalimat perintah diakhiri tanda seru.",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-028",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Tanda koma dipakai untuk mengakhiri kalimat.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat fungsi tanda koma."
+    ],
+    "jelasan": "SALAH. Koma memisahkan pemerincian; akhir kalimat memakai titik.",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-029",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Antonim kata datang adalah pergi.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat pasangan lawan kata datang."
+    ],
+    "jelasan": "BENAR. Datang berantonim dengan pergi.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-030",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Sinonim kata indah adalah cantik.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat pasangan sinonim indah."
+    ],
+    "jelasan": "BENAR. Indah bersinonim dengan cantik.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-031",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ungkapan ringan tangan berarti suka membantu.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat makna ungkapan ringan tangan."
+    ],
+    "jelasan": "BENAR. Ringan tangan berarti suka membantu.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-032",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ungkapan besar kepala berarti sombong.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat makna ungkapan besar kepala."
+    ],
+    "jelasan": "BENAR. Besar kepala berarti sombong.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-033",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kata depan ke ditulis serangkai dengan kata yang mengikuti.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat aturan kata depan ke."
+    ],
+    "jelasan": "SALAH. ke pasar ditulis terpisah.",
+    "tags": [
+      "ejaan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-034",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Imbuhan ke- pada kata dua menjadi kedua.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat imbuhan ke- urutan."
+    ],
+    "jelasan": "BENAR. ke- + dua menjadi kedua.",
+    "tags": [
+      "imbuhan",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-035",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat \"Di mana rumahmu?\" termasuk kalimat tanya.",
+    "kunci": "BENAR",
+    "hint": [
+      "Perhatikan kata di mana dan tanda akhirnya."
+    ],
+    "jelasan": "BENAR. Kalimat dengan di mana dan tanda kait adalah kalimat tanya.",
+    "tags": [
+      "jenis kalimat",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-036",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Tanda tanya bentuknya seperti kait.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat bentuk tanda tanya."
+    ],
+    "jelasan": "BENAR. Tanda tanya (?) berbentuk seperti kait.",
+    "tags": [
+      "tanda baca",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-037",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Huruf kapital dipakai untuk semua kata dalam kalimat.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat aturan huruf kapital."
+    ],
+    "jelasan": "SALAH. Kapital hanya untuk awal kalimat dan nama diri.",
+    "tags": [
+      "ejaan",
+      "sedang"
+    ]
+  },
+  {
+    "id": "bindo-bs-038",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Sinonim kata pandai adalah pintar.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat pasangan sinonim pandai."
+    ],
+    "jelasan": "BENAR. Pandai bersinonim dengan pintar.",
+    "tags": [
+      "kosakata",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-039",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Kalimat berita memberitahukan sesuatu.",
+    "kunci": "BENAR",
+    "hint": [
+      "Ingat fungsi kalimat berita."
+    ],
+    "jelasan": "BENAR. Kalimat berita memberitahukan sesuatu.",
+    "tags": [
+      "jenis kalimat",
+      "mudah"
+    ]
+  },
+  {
+    "id": "bindo-bs-040",
+    "mapel": "B. Indonesia",
+    "tipe": "bs",
+    "soal": "Ungkapan ringan tangan berarti suka mencuri.",
+    "kunci": "SALAH",
+    "hint": [
+      "Ingat ungkapan untuk suka mencuri."
+    ],
+    "jelasan": "SALAH. Suka mencuri adalah panjang tangan; ringan tangan berarti suka membantu.",
+    "tags": [
+      "ungkapan",
+      "mudah"
+    ]
+  }
+]
