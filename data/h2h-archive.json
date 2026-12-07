@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-06T13:16:51Z",
+  "updatedAt": "2026-12-07T12:03:16Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "gQnB2BABrqI",
+      "title": "[vlog] 인생 첫 발리 가족여행! (w.르멘핑) 🥥🌴| 달밤의 수영 ・ 시푸드 레스토랑 ・ 옥수수 굽기 ・ 워터 스포츠 ・ 셀프 메이크업 ・ 본가 룸투어 | 이안에 너 있다",
+      "title_id": "[vlog] Perjalanan keluarga pertama kami ke Bali! (w.Lemenping) 🥥🌴| Berenang di bawah sinar bulan ・ Restoran hidangan laut ・ Memanggang jagung ・ Olahraga air ・ Riasan diri ・ Tur ke rumah dan ke rumah | kamu ada di sini",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-07T11:00:35Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=gQnB2BABrqI",
+      "thumbnail": "https://img.youtube.com/vi/gQnB2BABrqI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "8ILdIH87JnM",
       "title": "산타 탱 #Hearts2Hearts #H2H #LemonTang #YE_ON #예온",
