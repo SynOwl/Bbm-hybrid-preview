@@ -5,7 +5,7 @@ import {bukaWA} from '../utils/whatsapp';
 import bankBindo from '../data/bank-bindo.json';
 type Q={id:string;mapel:string;tipe:'pg'|'bs';soal:string;opsi?:string[];kunci:string;hint:string[];jelasan:string;tags:string[]};
 type Mode='baru'|'ulang'|'semua';
-const BANK=bankBindo as Q[], KEY='grace_bank_bindo_history_v1', LIMIT=60;
+const BANK=bankBindo as Q[], KEY='grace_bank_bindo_history_v1', LIMIT=120;
 const readHistory=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"answered":[],"wrong":[]}')}catch{return{answered:[],wrong:[]}}};
 const shuffle=<T,>(a:T[])=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
 export const BankSoalScreen:React.FC=()=>{
@@ -32,7 +32,7 @@ export const BankSoalScreen:React.FC=()=>{
  <label>Tema</label><select className="gm-input" value={tema} onChange={e=>setTema(e.target.value)}>{themes.map(t=><option key={t}>{t}</option>)}</select>
  <label>Topik khusus</label><input className="gm-input" value={topik} onChange={e=>setTopik(e.target.value)} placeholder="sinonim, imbuhan, paragraf..."/>
  <label>Mode</label><select className="gm-input" value={mode} onChange={e=>setMode(e.target.value as Mode)}><option value="baru">Soal baru</option><option value="ulang">Ulangi soal salah</option><option value="semua">Semua soal</option></select>
- <p>Tersedia: <b>{available.length}</b> soal · timer 60 detik/soal.</p></div>
+ <p>Tersedia: <b>{available.length}</b> soal · timer 2 menit/soal.</p></div>
  {available.length>=jumlah?<button className="btn-p" style={btn} onClick={start}>▶ Mulai latihan</button>:<button className="btn-s" style={btn} onClick={request}>💬 Minta paket baru ke WhatsApp Mami</button>}
  <button className="btn-s" style={btn} onClick={()=>go('s-dash')}>← Kembali</button></>}
  {started&&!finished&&q&&<><div style={panel}><b>{mapel} · {index+1}/{questions.length}</b><b style={{float:'right'}}>⏱ {seconds} dtk</b><div style={{height:6,background:'#ffffff55',marginTop:10,borderRadius:9}}><div style={{height:6,width:(seconds/LIMIT*100)+'%',background:'#ffd166'}}/></div><small>{q.tags[0]} · {q.tags[1]}</small><h3>{q.soal}</h3><button className="btn-s" onClick={()=>speak(q.soal)}>🔊 Dengarkan soal</button></div>
