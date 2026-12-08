@@ -8,7 +8,7 @@ export const MetodeScreen: React.FC = () => {
   const handleSelect = () => {
     suaraKlik();
     setCurrentMetode('HTML Aplikasi');
-    go('s-rincian');
+    go('s-bank-soal');
   };
 
   return (
@@ -18,7 +18,7 @@ export const MetodeScreen: React.FC = () => {
         <div className="o-icon">📱</div>
         <div>
           <div className="o-title">HTML Aplikasi</div>
-          <div className="o-sub">Soal dibuka langsung di aplikasi BBM x H2H</div>
+          <div className="o-sub">Latihan langsung dari bank soal di aplikasi BBM x H2H</div>
         </div>
       </div>
 
