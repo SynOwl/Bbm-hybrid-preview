@@ -1278,30 +1278,6 @@
       "url": "https://www.youtube.com/watch?v=GMG12fhsNH0",
       "thumbnail": "https://img.youtube.com/vi/GMG12fhsNH0/hqdefault.jpg",
       "source": "youtube-official"
-    },
-    {
-      "id": "F0_J7lqVGV4",
-      "title": "BEYOND YOUR EXPECTATIONS #Hearts2Hearts #하츠투하츠 #H2H",
-      "title_id": "Melampaui ekspektasimu #Hearts2Hearts #하츠투하츠 #H2H",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-08T13:00:30Z",
-      "url": "https://www.youtube.com/watch?v=F0_J7lqVGV4",
-      "thumbnail": "https://img.youtube.com/vi/F0_J7lqVGV4/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "F0_J7lqVGV4",
-      "title": "BEYOND YOUR EXPECTATIONS #Hearts2Hearts #하츠투하츠 #H2H",
-      "title_id": "Melampaui ekspektasimu #Hearts2Hearts #하츠투하츠 #H2H",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-08T13:00:30Z",
-      "url": "https://www.youtube.com/watch?v=F0_J7lqVGV4",
-      "thumbnail": "https://img.youtube.com/vi/F0_J7lqVGV4/hqdefault.jpg",
-      "source": "youtube-official"
     }
   ]
 }
