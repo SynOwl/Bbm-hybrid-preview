@@ -10,7 +10,6 @@ import { MetodeScreen } from './components/MetodeScreen';
 import { RincianScreen } from './components/RincianScreen';
 import { TungguScreen } from './components/TungguScreen';
 import { UploadSoalScreen } from './components/UploadSoalScreen';
-import { BankSoalScreen } from './components/BankSoalScreen';
 import { SoalViewScreen } from './components/SoalViewScreen';
 import { MainScreen } from './components/MainScreen';
 import { KlaimScreen } from './components/KlaimScreen';
@@ -136,7 +135,6 @@ export const App: React.FC = () => {
       {screen === 's-metode' && <MetodeScreen />}
       {screen === 's-rincian' && <RincianScreen />}
       {screen === 's-tunggu' && <TungguScreen />}
-      {screen === 's-bank-soal' && <BankSoalScreen />}
       {screen === 's-upload' && <UploadSoalScreen onLoadHtml={setActiveHtml} />}
       {screen === 's-soal-view' && <SoalViewScreen htmlContent={activeHtml} />}
       {screen === 's-main' && <MainScreen onOpenQuiz={setActiveQuiz} />}
