@@ -18,7 +18,7 @@ export const MetodeScreen: React.FC = () => {
         <div className="o-icon">📱</div>
         <div>
           <div className="o-title">HTML Aplikasi</div>
-          <div className="o-sub">Latihan langsung dari bank soal di aplikasi BBM x H2H</div>
+          <div className="o-sub">Bank soal aplikasi sedang nonaktif · Permintaan dikirim ke WhatsApp Mami</div>
         </div>
       </div>
 
