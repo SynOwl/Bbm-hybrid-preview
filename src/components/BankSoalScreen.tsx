@@ -13,12 +13,11 @@ export const BankSoalScreen:React.FC=()=>{
  const {go,showToast,currentMapel,currentJumlah}=useApp();
  const mapel=currentMapel||'B. Indonesia',historyKey='grace_bank_'+(mapel==='B. Inggris'?'binggris':'bindo')+'_history_v1';
  const bank=useMemo(()=>mapel==='B. Inggris'?bankBinggris as Q[]:mapel==='B. Indonesia'?bankBindo as Q[]:[],[mapel]);
- const [jumlah,setJumlah]=useState(currentJumlah||10),[mode,setMode]=useState<Mode>('baru'),[tema,setTema]=useState('Semua tema'),[topik,setTopik]=useState('');
+ const jumlah=Math.min(currentJumlah>0?currentJumlah:bank.length,bank.length);
  const [history,setHistory]=useState(()=>readHistory(historyKey)),[questions,setQuestions]=useState<Q[]>([]),[answers,setAnswers]=useState<Record<string,string|null>>({});
  const [index,setIndex]=useState(0),[seconds,setSeconds]=useState(LIMIT),[hint,setHint]=useState(0),[started,setStarted]=useState(false),[finished,setFinished]=useState(false),[paused,setPaused]=useState(false),[answerText,setAnswerText]=useState('');
  useEffect(()=>{setHistory(readHistory(historyKey));setStarted(false);setFinished(false);setQuestions([]);setAnswers({});setIndex(0);},[historyKey]);
- const themes=useMemo(()=>['Semua tema',...Array.from(new Set(bank.map(q=>q.tags[0])))],[bank]);
- const available=useMemo(()=>{let a=bank;if(tema!=='Semua tema')a=a.filter(q=>q.tags[0]===tema);const k=topik.trim().toLowerCase();if(k)a=a.filter(q=>(q.soal+' '+q.tags.join(' ')).toLowerCase().includes(k));if(mode==='baru')a=a.filter(q=>!history.answered.includes(q.id));if(mode==='ulang')a=a.filter(q=>history.wrong.includes(q.id));return a;},[bank,tema,topik,mode,history]);
+ const available=useMemo(()=>{const answered=new Set(history.answered);const wrong=new Set(history.wrong);const baru=bank.filter(q=>!answered.has(q.id));const salah=bank.filter(q=>wrong.has(q.id)&&!answered.has(q.id));const lainnya=bank.filter(q=>answered.has(q.id)&&!wrong.has(q.id));return [...baru,...salah,...lainnya];},[bank,history]);
  const q=questions[index],correct=questions.filter(x=>answers[x.id]!==undefined&&answers[x.id]!==null&&answers[x.id]!.trim().toLowerCase()===x.kunci.toLowerCase()).length,score=questions.length?Math.round(correct/questions.length*100):0,stars=questions.length?Math.round(correct/questions.length*5):0;
  const scrambled=useMemo(()=>q?.tipe==='anagram'?shuffle(q.kunci.split('')).join(' · '):'', [q?.id]);
  useEffect(()=>{if(!started||finished||paused||!q||answers[q.id]!==undefined)return;const t=window.setInterval(()=>setSeconds(s=>{if(s<=1){setAnswers(a=>({...a,[q.id]:null}));setIndex(i=>i+1);setHint(0);setAnswerText('');return LIMIT;}return s-1;}),1000);return()=>window.clearInterval(t);},[started,finished,paused,q,answers]);
@@ -31,14 +30,9 @@ export const BankSoalScreen:React.FC=()=>{
  const panel:React.CSSProperties={background:'rgba(255,255,255,.12)',border:'1px solid rgba(255,255,255,.25)',borderRadius:16,padding:14,marginBottom:12},btn:React.CSSProperties={width:'100%',padding:12,border:0,borderRadius:12,fontWeight:800,marginTop:8};
  return <div className="screen"><div className="head">📚 Bank Soal · {mapel}</div>
  {!started&&<><div className="info">Latihan {mapel} berjalan langsung di HTML aplikasi dan dapat digunakan offline. Setiap soal mendapat waktu 2 menit.</div>
- {bank.length>0?<div style={panel}><label>Jumlah soal</label><select className="gm-input" value={jumlah} onChange={e=>setJumlah(+e.target.value)}>{[5,10,15,20,25,30,35,40].map(n=><option key={n}>{n}</option>)}</select>
- <label>Tema</label><select className="gm-input" value={tema} onChange={e=>setTema(e.target.value)}>{themes.map(t=><option key={t}>{t}</option>)}</select>
- <label>Topik khusus</label><input className="gm-input" value={topik} onChange={e=>setTopik(e.target.value)} placeholder="Cari tema atau kata..."/>
- <label>Mode</label><select className="gm-input" value={mode} onChange={e=>setMode(e.target.value as Mode)}><option value="baru">Soal baru</option><option value="ulang">Ulangi soal salah</option><option value="semua">Semua soal</option></select>
- <p>Tersedia: <b>{available.length}</b> soal · timer 2 menit/soal.</p></div>
+ {bank.length>0?<div style={panel}><p>Jumlah soal otomatis mengikuti pilihan di Buka Kunci HP: <b>{jumlah} soal</b>.</p><p>Tema: <b>Semua tema</b> · Topik: <b>otomatis</b> · Mode: <b>otomatis</b>.</p><p>Soal baru diprioritaskan, lalu soal yang pernah salah, kemudian soal lainnya jika diperlukan.</p><p>Tersedia: <b>{available.length}</b> soal · timer 2 menit/soal.</p></div>
  :<div className="info">Bank soal untuk mapel ini belum tersedia.</div>}
- {bank.length>0&&available.length>=jumlah&&<button className="btn-p" style={btn} onClick={start}>▶ Mulai latihan</button>}
- {bank.length>0&&available.length<jumlah&&<div className="info">Stok soal belum cukup untuk jumlah pilihan ini.</div>}
+ {bank.length>0&&<button className="btn-p" style={btn} onClick={start}>▶ Mulai latihan</button>}
  <button className="btn-s" style={btn} onClick={()=>go('s-dash')}>← Kembali</button></>}
  {started&&!finished&&q&&!paused&&<><div style={panel}><b>{mapel} · {index+1}/{questions.length}</b><button className="btn-s" style={{float:'right',padding:'6px 12px',marginTop:0}} onClick={()=>setPaused(true)}>Ⅱ Jeda</button><div style={{clear:'both'}}/><small>{q.tags[0]} · {q.tags[1]}</small><h3>{q.tipe==='anagram'?'Susun huruf menjadi kata bahasa Inggris':q.tipe==='jodoh'?'Pilih arti yang tepat':q.soal}</h3>
  {q.tipe==='anagram'?<><p style={{fontSize:23,fontWeight:900,letterSpacing:3,textAlign:'center'}}>{scrambled}</p><p>{q.clue||q.soal}</p><input className="gm-input" autoComplete="off" autoCapitalize="none" value={answerText} disabled={answers[q.id]!==undefined} onChange={e=>setAnswerText(e.target.value)} placeholder="Ketik jawaban bahasa Inggris..."/><button className="btn-p" style={btn} disabled={!answerText.trim()||answers[q.id]!==undefined} onClick={()=>choose(answerText.trim())}>Periksa jawaban</button></>:q.tipe==='jodoh'?<><p style={{fontSize:24,fontWeight:900,textAlign:'center'}}>{q.soal}</p><p>Pilih arti dalam Bahasa Indonesia:</p></>:null}
