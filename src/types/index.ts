@@ -3,6 +3,7 @@ export type ScreenId =
   | 's-dash'
   | 's-upload'
   | 's-soal-view'
+  | 's-bank-soal'
   | 's-mode'
   | 's-mapel'
   | 's-soal'
