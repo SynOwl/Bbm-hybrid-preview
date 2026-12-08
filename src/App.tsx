@@ -11,6 +11,7 @@ import { RincianScreen } from './components/RincianScreen';
 import { TungguScreen } from './components/TungguScreen';
 import { UploadSoalScreen } from './components/UploadSoalScreen';
 import { SoalViewScreen } from './components/SoalViewScreen';
+import { BankSoalScreen } from './components/BankSoalScreen';
 import { MainScreen } from './components/MainScreen';
 import { KlaimScreen } from './components/KlaimScreen';
 import { AIScreen } from './components/AIScreen';
@@ -137,6 +138,7 @@ export const App: React.FC = () => {
       {screen === 's-tunggu' && <TungguScreen />}
       {screen === 's-upload' && <UploadSoalScreen onLoadHtml={setActiveHtml} />}
       {screen === 's-soal-view' && <SoalViewScreen htmlContent={activeHtml} />}
+      {screen === 's-bank-soal' && <BankSoalScreen />}
       {screen === 's-main' && <MainScreen onOpenQuiz={setActiveQuiz} />}
       {screen === 's-mancing' && <MancingGame />}
       {screen === 's-sasaran' && <SasaranGame />}
