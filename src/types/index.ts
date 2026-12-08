@@ -1,7 +1,6 @@
 export type ScreenId =
   | 's-hari'
   | 's-dash'
-  | 's-bank-soal'
   | 's-upload'
   | 's-soal-view'
   | 's-mode'
