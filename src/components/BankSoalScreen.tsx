@@ -1,7 +1,6 @@
 import React, {useEffect,useMemo,useState} from 'react';
 import {useApp} from '../context/AppContext';
 import {MAPEL} from '../data/constants';
-import {bukaWA} from '../utils/whatsapp';
 import bankBindo from '../data/bank-bindo.json';
 type Q={id:string;mapel:string;tipe:'pg'|'bs';soal:string;opsi?:string[];kunci:string;hint:string[];jelasan:string;tags:string[]};
 type Mode='baru'|'ulang'|'semua';
@@ -9,8 +8,8 @@ const BANK=bankBindo as Q[], KEY='grace_bank_bindo_history_v1', LIMIT=120;
 const readHistory=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{"answered":[],"wrong":[]}')}catch{return{answered:[],wrong:[]}}};
 const shuffle=<T,>(a:T[])=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
 export const BankSoalScreen:React.FC=()=>{
- const {go,showToast}=useApp();
- const [mapel,setMapel]=useState('B. Indonesia'),[jumlah,setJumlah]=useState(10),[mode,setMode]=useState<Mode>('baru'),[tema,setTema]=useState('Semua tema'),[topik,setTopik]=useState('');
+ const {go,showToast,currentMapel,currentJumlah}=useApp();
+ const [mapel,setMapel]=useState(currentMapel || 'B. Indonesia'),[jumlah,setJumlah]=useState(currentJumlah || 10),[mode,setMode]=useState<Mode>('baru'),[tema,setTema]=useState('Semua tema'),[topik,setTopik]=useState('');
  const [history,setHistory]=useState(readHistory),[questions,setQuestions]=useState<Q[]>([]),[answers,setAnswers]=useState<Record<string,string|null>>({});
  const [index,setIndex]=useState(0),[seconds,setSeconds]=useState(LIMIT),[hint,setHint]=useState(0),[started,setStarted]=useState(false),[finished,setFinished]=useState(false),[paused,setPaused]=useState(false);
  const themes=useMemo(()=>['Semua tema',...Array.from(new Set(BANK.map(q=>q.tags[0])))],[]);
@@ -33,7 +32,7 @@ export const BankSoalScreen:React.FC=()=>{
  <label>Topik khusus</label><input className="gm-input" value={topik} onChange={e=>setTopik(e.target.value)} placeholder="sinonim, imbuhan, paragraf..."/>
  <label>Mode</label><select className="gm-input" value={mode} onChange={e=>setMode(e.target.value as Mode)}><option value="baru">Soal baru</option><option value="ulang">Ulangi soal salah</option><option value="semua">Semua soal</option></select>
  <p>Tersedia: <b>{available.length}</b> soal · timer 2 menit/soal.</p></div>
- {available.length>=jumlah?<button className="btn-p" style={btn} onClick={start}>▶ Mulai latihan</button>:<button className="btn-s" style={btn} onClick={request}>💬 Minta paket baru ke WhatsApp Mami</button>}
+ {available.length>=jumlah?<button className="btn-p" style={btn} onClick={start}>▶ Mulai latihan</button>:<div className="info">Paket soal untuk pilihan ini belum tersedia di bank lokal. Silakan pilih B. Indonesia atau kembali nanti setelah Mami menambahkan paketnya.</div>}
  <button className="btn-s" style={btn} onClick={()=>go('s-dash')}>← Kembali</button></>}
  {started&&!finished&&q&&!paused&&<><div style={panel}><b>{mapel} · {index+1}/{questions.length}</b><button className="btn-s" style={{float:'right',padding:'6px 12px',marginTop:0}} onClick={()=>setPaused(true)}>Ⅱ Jeda</button><div style={{clear:'both'}}/><small>{q.tags[0]} · {q.tags[1]}</small><h3>{q.soal}</h3><button className="btn-s" onClick={()=>speak(q.soal)}>🔊 Dengarkan soal</button></div>
  <div style={panel}>{(q.tipe==='pg'?q.opsi||[]:['BENAR','SALAH']).map((v,i)=><button key={v} disabled={answers[q.id]!==undefined} style={{...btn,textAlign:'left',background:answers[q.id]===v?'#ffe08a':'white',color:'#321'}} onClick={()=>choose(v)}>{q.tipe==='pg'?String.fromCharCode(65+i)+'. ':''}{v}</button>)}{answers[q.id]!==undefined&&<b>{answers[q.id]===q.kunci?'✅ Benar! ⭐⭐⭐⭐⭐':'💡 Belum tepat.'}</b>}</div>
