@@ -17,6 +17,8 @@ export const BankSoalScreen: React.FC = () => {
 
   const mapel = currentMapel || 'B. Indonesia';
   const modeNama = currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci';
+  const waktuPengerjaanMenit = Math.max(0, currentJumlah) * 2;
+  const labelHadiahWaktu = currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ';
 
   const mintaBankSoal = () => {
     suaraKlik();
@@ -44,7 +46,8 @@ export const BankSoalScreen: React.FC = () => {
           '📌 ATURAN MODE BUKA KUNCI',
           '• Kerjakan semua soal dengan teliti sampai selesai.',
           '• Nilai harus 100% benar untuk memenuhi syarat buka kunci.',
-          '• Ikuti batas waktu belajar yang tercantum pada permintaan.',
+          '• Setiap soal mendapat waktu 2 menit.',
+          '• Total waktu pengerjaan dihitung dari jumlah soal × 2 menit.',
         ];
 
     const pesan = [
@@ -56,7 +59,8 @@ export const BankSoalScreen: React.FC = () => {
       '🎮 Mode: ' + modeNama,
       '📚 Mapel: ' + mapel,
       '🔢 Soal: ' + (currentJumlah > 0 ? currentJumlah : '-') ,
-      '⏱️ Waktu: ' + (currentWaktu || '-'),
+      labelHadiahWaktu + (currentWaktu || '-'),
+      '⏱️ Waktu pengerjaan: ' + (currentJumlah > 0 ? waktuPengerjaanMenit + ' menit (' + currentJumlah + ' soal × 2 menit)' : '-'),
       '📍 Metode: ' + (currentMetode || 'HTML Aplikasi'),
       '',
       ...aturanMode,
@@ -89,7 +93,7 @@ export const BankSoalScreen: React.FC = () => {
         <div style={{ fontSize: 13, color: '#7b8199', fontWeight: 800 }}>RINCIAN PERMINTAAN</div>
         <div style={{ fontSize: 16, fontWeight: 900, color: '#303957', marginTop: 8 }}>{mapel}</div>
         <div style={{ fontSize: 13, color: '#7b8199', marginTop: 7 }}>
-          {currentJumlah > 0 ? currentJumlah + ' soal' : 'Jumlah soal belum dipilih'} · {currentWaktu || 'Waktu belum dipilih'} · Mode {modeNama}
+          {currentJumlah > 0 ? currentJumlah + ' soal · pengerjaan ' + waktuPengerjaanMenit + ' menit' : 'Jumlah soal belum dipilih'} · hadiah {currentWaktu || 'belum dipilih'} · Mode {modeNama}
         </div>
       </div>
 
