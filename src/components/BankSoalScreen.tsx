@@ -1,110 +1,60 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {useApp} from '../context/AppContext';
-import {bukaWA} from '../utils/whatsapp';
-import bankBindo from '../data/bank-bindo.json';
-import {bankBinggris} from '../data/bank-binggris';
-type Q={id:string;mapel:string;tipe:'pg'|'bs'|'anagram'|'jodoh';soal:string;opsi?:string[];kunci:string;hint:string[];jelasan:string;tags:string[];clue?:string;arti?:string};
-const LIMIT=120;
-const readHistory=(key:string)=>{try{return JSON.parse(localStorage.getItem(key)||'{"answered":[],"wrong":[]}')}catch{return{answered:[],wrong:[]}}};
-const shuffle=<T,>(a:T[])=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
-export const BankSoalScreen:React.FC=()=>{
- const {go,showToast,currentMapel,currentJumlah,potongKuota}=useApp();
-  const quotaRecorded=useRef(false);
- const mapel=currentMapel||'B. Indonesia',isEnglish=mapel==='B. Inggris',historyKey='grace_bank_'+(isEnglish?'binggris':'bindo')+'_history_v1';
- const bank=useMemo(()=>isEnglish?bankBinggris as Q[]:mapel==='B. Indonesia'?bankBindo as Q[]:[],[mapel,isEnglish]);
- const jumlah=Math.min(currentJumlah>0?currentJumlah:bank.length,bank.length);
- const [history,setHistory]=useState(()=>readHistory(historyKey)),[questions,setQuestions]=useState<Q[]>([]),[answers,setAnswers]=useState<Record<string,string|null>>({});
- const [wrongAttempts,setWrongAttempts]=useState<Record<string,number>>({}),[hintCounts,setHintCounts]=useState<Record<string,number>>({}),[questionTimes,setQuestionTimes]=useState<Record<string,number>>({});
- const [index,setIndex]=useState(0),[seconds,setSeconds]=useState(LIMIT),[hint,setHint]=useState(0),[started,setStarted]=useState(false),[finished,setFinished]=useState(false),[paused,setPaused]=useState(false),[answerText,setAnswerText]=useState('');
- const [deviceVoices,setDeviceVoices]=useState<SpeechSynthesisVoice[]>([]),[selectedIdVoice,setSelectedIdVoice]=useState(()=>{try{return localStorage.getItem('grace_bank_id_voice')||'';}catch{return '';}}),[voicePickerOpen,setVoicePickerOpen]=useState(false),[voiceTested,setVoiceTested]=useState(false);
- useEffect(()=>{setHistory(readHistory(historyKey));setStarted(false);setFinished(false);setQuestions([]);setAnswers({});setIndex(0);},[historyKey]);
- useEffect(()=>{if(!('speechSynthesis'in window))return;const load=()=>{const list=window.speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('id'));setDeviceVoices(list);setSelectedIdVoice(current=>current&&list.some(v=>v.name===current)?current:(list.find(v=>/female|woman|girl|perempuan|wanita|siti|gadis/i.test(v.name))||list[0])?.name||'');};load();window.speechSynthesis.addEventListener('voiceschanged',load);return()=>window.speechSynthesis.removeEventListener('voiceschanged',load);},[]);
- const available=useMemo(()=>{const answered=new Set(history.answered);const wrong=new Set(history.wrong);const baru=bank.filter(q=>!answered.has(q.id));const salah=bank.filter(q=>wrong.has(q.id)&&!answered.has(q.id));const lainnya=bank.filter(q=>answered.has(q.id)&&!wrong.has(q.id));return [...baru,...salah,...lainnya];},[bank,history]);
- const q=questions[index],isCorrectAnswer=(x:Q)=>answers[x.id]!==undefined&&answers[x.id]!==null&&answers[x.id]!.trim().toLowerCase()===x.kunci.toLowerCase(),correct=questions.filter(isCorrectAnswer).length,score=questions.length?Math.round(correct/questions.length*100):0,stars=questions.length?Math.round(correct/questions.length*5):0;
- const totalHints=Object.values(hintCounts).reduce((a,b)=>a+b,0),totalTime=questions.reduce((sum,x)=>sum+(questionTimes[x.id]??(q?.id===x.id?LIMIT-seconds:0)),0);
- const scrambled=useMemo(()=>q?.tipe==='anagram'?shuffle(q.kunci.split('')).join(' · '):'', [q?.id]);
- useEffect(()=>{if(!started||finished||paused||!q||isCorrectAnswer(q))return;const t=window.setInterval(()=>setSeconds(s=>{if(s<=1){setQuestionTimes(v=>({...v,[q.id]:LIMIT}));setAnswers(a=>a[q.id]===undefined?({...a,[q.id]:null}):a);setIndex(i=>i+1);setHint(0);setAnswerText('');return LIMIT;}return s-1;}),1000);return()=>window.clearInterval(t);},[started,finished,paused,q,answers]);
- useEffect(()=>{if(!started||finished||index<questions.length||!questions.length)return;setFinished(true);if(!quotaRecorded.current){quotaRecorded.current=true;potongKuota(mapel);}const wrongIds=questions.filter(x=>answers[x.id]===undefined||answers[x.id]===null||answers[x.id]!.trim().toLowerCase()!==x.kunci.toLowerCase()).map(x=>x.id);const h={answered:Array.from(new Set(history.answered.concat(questions.map(x=>x.id)))),wrong:Array.from(new Set(history.wrong.filter((id:string)=>!questions.some(x=>x.id===id)).concat(wrongIds)))};setHistory(h);try{localStorage.setItem(historyKey,JSON.stringify(h));}catch{}},[started,finished,index,questions,answers,history,historyKey,potongKuota,mapel]);
- const start=()=>{quotaRecorded.current=false;if(available.length<jumlah){showToast('Stok soal yang tersedia hanya '+available.length+'.');return;}setQuestions(shuffle(available).slice(0,jumlah));setAnswers({});setWrongAttempts({});setHintCounts({});setQuestionTimes({});setIndex(0);setSeconds(LIMIT);setHint(0);setAnswerText('');setFinished(false);setPaused(false);setStarted(true);};
- const choose=(v:string)=>{if(!q||isCorrectAnswer(q))return;const right=v.trim().toLowerCase()===q.kunci.toLowerCase();setAnswers(a=>({...a,[q.id]:v}));if(!right)setWrongAttempts(a=>({...a,[q.id]:(a[q.id]||0)+1}));};
- const next=()=>{if(!q||!isCorrectAnswer(q))return;setQuestionTimes(t=>({...t,[q.id]:Math.max(0,LIMIT-seconds)}));setIndex(i=>i+1);setSeconds(LIMIT);setHint(0);setAnswerText('');};
- const showNextHint=()=>{if(!q||hint>=q.hint.length)return;const n=hint+1;setHint(n);setHintCounts(a=>({...a,[q.id]:n}));};
- const speak=(v:string,language:'id-ID'|'en-US'='id-ID')=>{if(!('speechSynthesis'in window)){showToast('Fitur suara tidak tersedia.');return;}window.speechSynthesis.cancel();const voices=window.speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance(v);u.lang=language;u.rate=.9;if(language==='id-ID'){const chosen=voices.find(x=>x.lang.toLowerCase().startsWith('id')&&x.name===selectedIdVoice);if(chosen)u.voice=chosen;else{const indo=voices.filter(x=>x.lang.toLowerCase().startsWith('id'));const preferred=indo.find(x=>/female|woman|girl|perempuan|wanita|siti|gadis/i.test(x.name));if(preferred)u.voice=preferred;}}else{const english=voices.filter(x=>x.lang.toLowerCase().startsWith('en'));const preferred=english.find(x=>x.lang.toLowerCase()==='en-us')||english[0];if(preferred)u.voice=preferred;}window.speechSynthesis.speak(u);};
- const send=()=>{const d=questions.map((x,i)=>{const type=x.tipe==='pg'?'PG':x.tipe==='bs'?'B/S':x.tipe==='anagram'?'ANAGRAM':'JODOH';const opts=x.opsi?.map((v,j)=>String.fromCharCode(65+j)+'. '+v).join(' | ');const answer=answers[x.id]??'Tidak dijawab';const time=questionTimes[x.id]??(q?.id===x.id?LIMIT-seconds:0);return [(i+1)+'. ['+type+'] '+x.soal,opts?'Pilihan: '+opts:'',x.clue&&x.clue!==x.soal?'Petunjuk soal: '+x.clue:'','Jawaban Grace: '+answer,'Kunci: '+x.kunci,'Pembahasan: '+x.jelasan,'(S:'+(wrongAttempts[x.id]||0)+' H:'+(hintCounts[x.id]||0)+' T:'+time+'s)'].filter(Boolean).join('\n');}).join('\n\n');const mins=Math.floor(totalTime/60),secs=totalTime%60,avg=questions.length?Math.round(totalTime/questions.length):0;const date=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});bukaWA(['📚 LAPORAN BELAJAR GRACE','Mapel: '+mapel,'Tanggal: '+date,'Skor: '+score+' ('+correct+'/'+questions.length+')','Bintang: '+stars+'/5','Hint: '+totalHints+' kali','','JAWABAN GRACE:',d,'','TOTAL WAKTU PENGERJAAN: '+mins+' menit '+secs+' detik','Rata-rata per soal: '+avg+' detik','Hadiah cair: '+(questions.length*6)+' menit ('+questions.length+' soal × 6 menit, tanpa dipotong)','Mode normal: hadiah aktif.'].join('\n'),showToast);};
- const dateLabel=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const btn=(kind:'primary'|'soft'|'white'='soft'):React.CSSProperties=>({width:'100%',minHeight:50,padding:'13px 16px',border:kind==='white'?'1px solid #e7e9f4':'1px solid transparent',borderRadius:17,fontWeight:850,fontSize:15,letterSpacing:.1,marginTop:9,cursor:'pointer',background:kind==='primary'?'linear-gradient(115deg,#6659d9,#9274ed)':kind==='white'?'#fff':'#f0efff',color:kind==='primary'?'#fff':'#514a87',boxShadow:kind==='primary'?'0 8px 18px #7665d333':'0 4px 12px #35406a0d'});
- const card:React.CSSProperties={background:'#fff',border:'1px solid #edf0f8',borderRadius:23,padding:17,marginBottom:13,boxShadow:'0 8px 24px rgba(48,57,105,.055)'};
- const stageLabel=isEnglish?'Anagram & arti':'Pilihan Ganda & Benar/Salah';
- const formatTime=(n:number)=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
- return <div className="screen bank-soal-screen">
- <style>{`
- .bank-soal-screen{--ink:#283252;--muted:#79819c;--purple:#6c60d9;--lav:#f1efff;--mint:#e9f8f2;--gold:#fff5d9;max-width:760px;margin:0 auto;padding:10px 12px 34px;color:var(--ink);font-family:inherit}
- .bank-soal-screen *{box-sizing:border-box}.bank-soal-screen button{font-family:inherit;transition:transform .16s ease,filter .16s ease}.bank-soal-screen button:not(:disabled):active{transform:scale(.985)}.bank-soal-screen button:disabled{opacity:.45;cursor:not-allowed}
- .bank-soal-screen .identity{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 3px 12px;color:#737c98;font-size:12px;font-weight:800;letter-spacing:.3px}
- .bank-soal-screen .identity strong{color:#5d56bd}.bank-soal-screen .hero{position:relative;overflow:hidden;border-radius:26px;padding:21px 19px 18px;color:white;background:linear-gradient(135deg,#514fc2 0%,#7866dc 58%,#ad8ce8 100%);box-shadow:0 14px 28px #665cc333;margin-bottom:13px}
- .bank-soal-screen .hero:after{content:'✦';position:absolute;right:17px;top:-20px;font-size:110px;line-height:1;color:#ffffff18;transform:rotate(15deg)}
- .bank-soal-screen .hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}.bank-soal-screen .hero-kicker{font-size:11px;font-weight:900;letter-spacing:1.4px;opacity:.82;text-transform:uppercase}
- .bank-soal-screen .hero h1{font-size:clamp(23px,6vw,31px);line-height:1.12;margin:8px 0 7px;font-weight:950;letter-spacing:-.8px;position:relative;z-index:1}
- .bank-soal-screen .hero-sub{font-size:12px;opacity:.88;font-weight:650;position:relative;z-index:1}.bank-soal-screen .hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;position:relative;z-index:1}
- .bank-soal-screen .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:99px;background:#ffffff22;border:1px solid #ffffff38;font-size:12px;font-weight:850}
- .bank-soal-screen .mascots{font-size:25px;letter-spacing:3px;white-space:nowrap}.bank-soal-screen .section-title{font-size:16px;font-weight:950;margin:0 0 11px;letter-spacing:-.2px}
- .bank-soal-screen .muted{color:var(--muted);font-size:12px;line-height:1.55}.bank-soal-screen .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
- .bank-soal-screen .stat{padding:13px;border-radius:17px;background:#f7f7ff;border:1px solid #eeedff}.bank-soal-screen .stat b{display:block;font-size:22px;line-height:1.1;color:#5d56bd}.bank-soal-screen .stat span{display:block;margin-top:5px;font-size:11px;color:#858ba4;font-weight:750}
- .bank-soal-screen .topic-box{padding:14px;border-radius:18px;background:linear-gradient(135deg,#f0f8ff,#f7f2ff);color:#4c5579;font-size:13px;line-height:1.7}
- .bank-soal-screen .step{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid #f0f1f7}.bank-soal-screen .step:first-of-type{border-top:0}.bank-soal-screen .step-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:#f0efff;font-size:21px}.bank-soal-screen .step h3{font-size:14px;margin:1px 0 4px}.bank-soal-screen .step p{font-size:12px;line-height:1.5;color:#7c849e;margin:0}
- .bank-soal-screen .primary{background:linear-gradient(115deg,#6559d7,#9275ed)!important;color:white!important;box-shadow:0 8px 18px #7665d333!important}.bank-soal-screen .soft{background:#f0efff!important;color:#514a87!important;border:1px solid #e8e5ff!important}.bank-soal-screen .white{background:white!important;color:#515a79!important;border:1px solid #e8ebf3!important}
- .bank-soal-screen .progress-track{height:9px;background:#eeeff8;border-radius:99px;overflow:hidden;margin:12px 0 5px}.bank-soal-screen .progress-fill{height:100%;background:linear-gradient(90deg,#6c60d9,#a58be9);border-radius:99px;transition:width .25s}
- .bank-soal-screen .question-card{background:#fff;border:1px solid #eceefa;border-radius:24px;padding:18px;box-shadow:0 9px 26px #313d690d;margin-bottom:12px}
- .bank-soal-screen .question-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:900;color:#6962c7}.bank-soal-screen .question-text{font-size:19px;line-height:1.48;font-weight:900;letter-spacing:-.3px;margin:17px 0;color:#2d3656}
- .bank-soal-screen .answer-option{display:flex;align-items:center;gap:11px;width:100%;padding:13px 14px;margin:8px 0;border-radius:16px;border:1.5px solid #e9eaf4;background:#fff;color:#343d5c;text-align:left;font-weight:750;font-size:14px;min-height:52px}
- .bank-soal-screen .answer-option.selected{border-color:#8275e6;background:#f1efff;color:#4f45b1}.bank-soal-screen .option-letter{width:29px;height:29px;display:grid;place-items:center;flex:0 0 29px;border-radius:10px;background:#f2f3f9;color:#6e7390;font-size:12px;font-weight:950}
- .bank-soal-screen .timer{font-variant-numeric:tabular-nums;font-size:17px;font-weight:950;color:#5d56bd;background:#f1efff;border-radius:13px;padding:7px 10px}
- .bank-soal-screen .feedback{padding:13px 14px;border-radius:17px;background:#effaf4;border:1px solid #d9f1e4;color:#347552;font-size:13px;line-height:1.5;margin-top:12px}
- .bank-soal-screen .gm-input{width:100%;border:2px solid #dedafa;border-radius:15px;padding:14px;font-size:16px;background:#fff;color:#283252;outline:none}.bank-soal-screen .gm-input:focus{border-color:#8376e8}
- .bank-soal-screen .result-score{font-size:48px;line-height:1;font-weight:1000;letter-spacing:-2px;color:#5d56bd}.bank-soal-screen .result-star{font-size:28px;letter-spacing:3px}
- .bank-soal-screen .review{padding:12px 0;border-top:1px solid #eef0f6;font-size:13px;line-height:1.5}.bank-soal-screen .review:first-of-type{border-top:0}
- @media(max-width:390px){.bank-soal-screen{padding-left:9px;padding-right:9px}.bank-soal-screen .hero{padding:18px 15px}.bank-soal-screen .question-card{padding:15px}.bank-soal-screen .mascots{font-size:21px}}
- `}</style>
- {!started&&!finished&&<><div className="identity"><span>Literasi & Belajar · Grace</span><strong>ID 🇮🇩</strong></div>
- <div className="hero"><div className="hero-top"><span className="hero-kicker">Ruang belajar Grace</span><span className="pill">🔊 Suara</span></div><h1>Literasi<br/>{mapel}</h1><div className="hero-sub">{dateLabel} · {jumlah} soal · Mode Buka Kunci 🔓</div><div className="hero-bottom"><span className="pill">📚 {available.length} soal tersedia</span><span className="mascots">🐰 🐢 🐼</span></div></div>
- <div style={card}><h2 className="section-title">✨ Fokus latihan</h2><div className="topic-box">{isEnglish?'Kosakata bahasa Inggris · susun huruf · arti kata · pemahaman makna.':'Kalimat dan pemahaman bahasa · kosakata · tanda baca · huruf kapital · kata depan · imbuhan · ide pokok · ungkapan.'}</div><div className="info-grid"><div className="stat"><b>{jumlah}</b><span>SOAL LATIHAN</span></div><div className="stat"><b>2 menit</b><span>WAKTU PER SOAL</span></div></div><div className="muted">Jumlah soal mengikuti pilihan di Buka Kunci HP. Semua tema digunakan dan urutan soal dipilih otomatis.</div></div>
- <div style={card}><h2 className="section-title">📋 Data sesi</h2><div className="step"><div className="step-icon">📖</div><div><h3>Mapel</h3><p>{mapel}</p></div></div><div className="step"><div className="step-icon">🗓️</div><div><h3>Hari ini</h3><p>{dateLabel}</p></div></div><div className="step"><div className="step-icon">🔓</div><div><h3>Mode latihan</h3><p>Buka Kunci HP · pilihan otomatis</p></div></div><div className="step"><div className="step-icon">🧩</div><div><h3>Tipe soal</h3><p>{stageLabel} · disesuaikan dengan mapel</p></div></div><div className="step"><div className="step-icon">💾</div><div><h3>Riwayat latihan</h3><p>Riwayat soal disimpan di perangkat setelah sesi selesai. Progres sesi berjalan tidak disimpan.</p></div></div></div>
- <div style={card}><h2 className="section-title">🧩 Cara belajar</h2>
- <div className="step"><div className="step-icon">📝</div><div><h3>{isEnglish?'Susun huruf & pilih arti':'Jawab soal pilihan'}</h3><p>{isEnglish?'Susun kata dengan mengetik jawaban, atau pilih arti yang tepat.':'Baca soal, lalu pilih jawaban yang menurutmu tepat.'}</p></div></div>
- <div className="step"><div className="step-icon">💡</div><div><h3>Gunakan petunjuk</h3><p>Petunjuk membantu Grace memahami soal. Jawab dengan tenang dan teliti.</p></div></div>
- <div className="step"><div className="step-icon">🐢</div><div><h3>Pelan tapi sampai</h3><p>Waktu tersedia untuk setiap soal. Bisa jeda kapan saja.</p></div></div>
- <button className="white" style={btn('white')} onClick={() => {setVoicePickerOpen(v => !v);setVoiceTested(false);if ('speechSynthesis' in window) {const list=window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('id'));setDeviceVoices(list);}}}>🔈 Pilih & tes suara Indonesia</button>
- {voicePickerOpen && (
-  <div style={{marginTop:12,padding:14,borderRadius:17,background:'#f8f7ff',border:'1px solid #e8e5ff'}}>
-   <b style={{fontSize:13}}>Pilih suara Bahasa Indonesia</b>
-   {deviceVoices.length > 0 ? (
-    <div>
-     <select value={selectedIdVoice} onChange={e => {setSelectedIdVoice(e.target.value);setVoiceTested(false);}} style={{width:'100%',padding:12,marginTop:10,borderRadius:12,border:'1px solid #dedafa',background:'#fff',color:'#343d5c'}}>
-      {deviceVoices.map(v => <option key={v.name+'-'+v.lang} value={v.name}>{v.name} ({v.lang})</option>)}
-     </select>
-     <button className="soft" style={btn('soft')} onClick={() => {speak('Halo Grace! Ini contoh suara Bahasa Indonesia. Apakah suara ini cocok?','id-ID');setVoiceTested(true);}}>▶️ Tes suara yang dipilih</button>
-     <button className="primary" style={btn('primary')} disabled={!voiceTested || !selectedIdVoice} onClick={() => {try {localStorage.setItem('grace_bank_id_voice',selectedIdVoice);} catch {} setVoicePickerOpen(false);showToast('Pilihan suara disimpan.');}}>OK, gunakan suara ini</button>
-     <div className="muted" style={{marginTop:8}}>Dengarkan dulu. Kalau belum cocok, pilih suara lain lalu tes lagi. Tombol OK aktif setelah tes.</div>
+import React from 'react';
+import { useApp } from '../context/AppContext';
+import { bukaWA } from '../utils/whatsapp';
+
+export const BankSoalScreen: React.FC = () => {
+  const { go, currentMapel, currentJumlah, showToast } = useApp();
+  const mapel = currentMapel || 'B. Indonesia';
+
+  const mintaBankSoal = () => {
+    const jumlah = currentJumlah > 0 ? currentJumlah + ' soal' : 'sesuai kebutuhan';
+    const pesan = [
+      '📚 PERMINTAAN BANK SOAL GRACE',
+      '',
+      'Mami, Grace ingin meminta bank soal untuk mapel: ' + mapel + '.',
+      'Jumlah: ' + jumlah + '.',
+      'Gunakan semua tema yang tersedia untuk mapel ini.',
+      'Mohon kirim/siapkan bank soal melalui Mami ya.',
+      '',
+      'Permintaan ini hanya untuk mapel ' + mapel + '.'
+    ].join('\n');
+    bukaWA(pesan, showToast);
+  };
+
+  return (
+    <div className="screen" style={{ maxWidth: 620, margin: '0 auto', padding: '18px 16px 32px' }}>
+      <div style={{ background: 'linear-gradient(135deg,#514fc2,#9275ed)', color: '#fff', borderRadius: 22, padding: 22, marginBottom: 16 }}>
+        <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: 1 }}>MODE BANK SOAL</div>
+        <h2 style={{ margin: '9px 0 6px', fontSize: 24 }}>Latihan soal dinonaktifkan</h2>
+        <div style={{ fontSize: 14, lineHeight: 1.55, opacity: .94 }}>
+          Bank soal di aplikasi sedang dimatikan dulu. Tidak ada soal, kunci jawaban, atau penilaian yang ditampilkan.
+        </div>
+      </div>
+
+      <div style={{ background: '#fff', border: '1px solid #e9eaf4', borderRadius: 20, padding: 18, marginBottom: 14 }}>
+        <div style={{ fontSize: 13, color: '#7b8199', fontWeight: 800 }}>MAPEL YANG DIPILIH</div>
+        <div style={{ fontSize: 21, fontWeight: 900, color: '#303957', marginTop: 5 }}>{mapel}</div>
+        <div style={{ fontSize: 13, color: '#7b8199', marginTop: 7 }}>
+          Jumlah permintaan: {currentJumlah > 0 ? currentJumlah + ' soal' : 'sesuai kebutuhan'} · Semua tema
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={mintaBankSoal}
+        style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}
+      >
+        📲 Kirim Permintaan ke WhatsApp Mami
+      </button>
+
+      <button
+        type="button"
+        className="btn-s back-button-floating"
+        onClick={() => go('s-metode')}
+        style={{ width: '100%', marginTop: 10 }}
+      >
+        ← Kembali
+      </button>
     </div>
-   ) : (
-    <p className="muted" style={{marginTop:8}}>Belum ada suara Bahasa Indonesia yang tersedia di HP ini.</p>
-   )}
-  </div>
- )}
- </div>
- {bank.length>0?<button className="primary" style={btn('primary')} onClick={start}>▶️ Mulai Belajar</button>:<div style={card}><h2 className="section-title">📨 Bank soal belum tersedia</h2><p style={{fontSize:13,lineHeight:1.6,color:'#68718d'}}>Bank soal yang sudah tersedia saat ini hanya Bahasa Indonesia dan Bahasa Inggris. Untuk {mapel}, Grace bisa meminta Mami mengirimkan bank soal khusus mapel ini melalui WhatsApp.</p><button className="primary" style={btn('primary')} onClick={()=>bukaWA('💖 PERMINTAAN BANK SOAL GRACE 💖\n\nMami, bank soal untuk '+mapel+' belum tersedia di aplikasi. Tolong kirim/buatkan bank soal untuk mapel '+mapel+' ya, Mami.\n\nJumlah soal: '+(currentJumlah>0?currentJumlah:'sesuai kebutuhan')+'\nSemua tema mapel ini digunakan.\n\nCatatan: Permintaan ini hanya untuk '+mapel+'. Bank soal Bahasa Indonesia dan Bahasa Inggris yang sudah ada jangan diubah.\n\nTerima kasih Mami 💙',showToast)}>📲 Minta Bank Soal ke WhatsApp Mami</button></div>}
- <button className="white" style={btn('white')} onClick={()=>go('s-dash')}>← Kembali</button><div className="muted" style={{textAlign:'center',padding:'17px 5px 0'}}>🐰 Semangat belajar, Grace! 🐢💙</div></>}
- {started&&!finished&&q&&!paused&&<><div className="identity"><span>Literasi & Belajar · Grace</span><strong>{mapel}</strong></div><div className="hero" style={{padding:'17px 18px'}}><div className="hero-top"><span className="hero-kicker">Misi belajar · {index+1} dari {questions.length}</span><button className="pill" onClick={()=>setPaused(true)} style={{color:'white',cursor:'pointer'}}>Ⅱ Jeda</button></div><div className="progress-track" style={{background:'#ffffff44'}}><div className="progress-fill" style={{width:((index+1)/questions.length*100)+'%',background:'#fff'}}/></div><div className="hero-bottom" style={{marginTop:10}}><span className="pill">{q.tipe==='anagram'?'🔤 Susun huruf':q.tipe==='jodoh'?'🔎 Pilih arti':q.tipe==='bs'?'⚖️ Benar / Salah':'📝 Pilihan ganda'}</span><span className="timer">{formatTime(seconds)}</span></div></div>
- <div className="question-card"><div className="question-meta"><span>🎯 SOAL {index+1} / {questions.length}</span><span>💡 Hint {hint}/{q.hint.length}</span></div><h2 className="question-text">{q.tipe==='anagram'?'Susun huruf menjadi kata bahasa Inggris':q.tipe==='jodoh'?'Pilih arti yang tepat':q.soal}</h2>{q.tags?.length>0&&<div className="muted">{q.tags.filter(Boolean).join(' · ')}</div>}
- {q.tipe==='anagram'?<><div style={{textAlign:'center',fontSize:22,fontWeight:950,letterSpacing:2,padding:'16px 8px',margin:'12px 0',borderRadius:17,background:'#f5f2ff',color:'#5b50bd'}}>{scrambled}</div><p className="muted">{q.clue||q.soal}</p><input className="gm-input" autoComplete="off" autoCapitalize="none" value={answerText} disabled={isCorrectAnswer(q)} onChange={e=>setAnswerText(e.target.value)} placeholder="Ketik jawaban bahasa Inggris..."/><button className="primary" style={btn('primary')} disabled={!answerText.trim()||isCorrectAnswer(q)} onClick={()=>choose(answerText.trim())}>✓ Periksa jawaban</button></>:q.tipe==='jodoh'?<><p style={{fontSize:23,fontWeight:950,textAlign:'center',padding:10,color:'#5b50bd'}}>{q.soal}</p><p className="muted">Pilih arti dalam Bahasa Indonesia:</p></>:null}
- <button className="white" style={btn('white')} onClick={()=>speak(q.soal,isEnglish&&q.tipe==='jodoh'?'en-US':'id-ID')}>🔊 Dengarkan soal</button></div>
- {q.tipe!=='anagram'&&<div className="question-card"><div className="muted" style={{fontWeight:900,marginBottom:8}}>PILIH JAWABANMU</div>{(q.tipe==='bs'?['BENAR','SALAH']:q.opsi||[]).map((v,i)=>{const selected=answers[q.id]===v;const answered=answers[q.id]!==undefined&&answers[q.id]!==null;const correctChoice=selected&&isCorrectAnswer(q);return <button key={v} className={'answer-option'+(selected?' selected':'')} disabled={isCorrectAnswer(q)} onClick={()=>choose(v)}><span className="option-letter">{q.tipe==='pg'?String.fromCharCode(65+i):i===0?'BENAR':'SALAH'}</span><span>{v}</span>{selected&&answered&&<span style={{marginLeft:'auto',fontWeight:950,color:correctChoice?'#25865a':'#bd5662'}}>{correctChoice?'✓':'✕'}</span>}</button>;})}</div>}
- {answers[q.id]!==undefined&&<div className="feedback"><b>{isCorrectAnswer(q)?'🎉 Jawaban benar!':'💛 Jawaban belum tepat, coba lagi ya!'}</b><p style={{margin:'6px 0 0'}}>{isCorrectAnswer(q)?'Jawabanmu sudah tersimpan. Tekan Soal berikutnya untuk lanjut.':'Kunci jawaban tidak ditampilkan saat latihan. Pilih jawaban lain sampai menemukan jawabannya.'}</p></div>}
- <div style={card}><div className="question-meta"><span>💡 PETUNJUK</span><span>{hint} / {q.hint.length}</span></div>{hint>0&&<p style={{fontSize:13,lineHeight:1.5,color:'#505a7b'}}>{q.hint[hint-1]}</p>}<button className="soft" style={btn('soft')} disabled={hint>=q.hint.length} onClick={showNextHint}>🤔 Petunjuk berikutnya</button><button className="primary" style={btn('primary')} disabled={!isCorrectAnswer(q)} onClick={next}>{index===questions.length-1?'🏁 Lihat hasil':'➡️ Soal berikutnya'}</button><button className="white" style={btn('white')} onClick={()=>{setStarted(false);setPaused(false);}}>Keluar dari latihan</button></div><div className="mascots" style={{textAlign:'center',padding:8}}>🐰 🐢 🐼</div></>}
- {started&&!finished&&paused&&<><div className="identity"><span>Literasi & Belajar · Grace</span><strong>{mapel}</strong></div><div style={{...card,textAlign:'center',padding:'28px 20px'}}><div style={{fontSize:45}}>⏸️</div><h2 className="section-title" style={{fontSize:23,marginTop:12}}>Sesi dijeda</h2><p style={{fontSize:14,lineHeight:1.6,color:'#727b96'}}>Grace boleh istirahat dulu. Saat ini sesi belum disimpan otomatis, jadi lanjutkan dari layar ini agar tetap di soal yang sama.</p><div className="mascots" style={{padding:12}}>🐰 🐢 🐼</div><button className="primary" style={btn('primary')} onClick={()=>setPaused(false)}>▶️ Lanjutkan Sekarang</button><button className="white" style={btn('white')} onClick={()=>{setPaused(false);setStarted(false);}}>Keluar dari latihan</button></div></>}
- {finished&&<><div className="identity"><span>Literasi & Belajar · Grace</span><strong>{mapel}</strong></div><div className="hero" style={{textAlign:'center'}}><div style={{fontSize:42}}>🎉🏆</div><h1>Hebat, Grace!</h1><div className="hero-sub">Satu sesi latihan berhasil diselesaikan.</div><div className="result-star" style={{marginTop:18}}>{'⭐'.repeat(stars)||'☆'}</div><div className="result-score" style={{color:'white',marginTop:10}}>{score}<span style={{fontSize:20}}>/100</span></div><div className="hero-sub" style={{marginTop:7}}>{correct} benar dari {questions.length} soal</div></div>
- <div style={card}><h2 className="section-title">📊 Hasil latihan</h2><div className="info-grid"><div className="stat"><b>{correct}</b><span>JAWABAN BENAR</span></div><div className="stat"><b>{questions.length-correct}</b><span>PERLU DIPELAJARI</span></div></div><div className="muted">Nilai dihitung dari jawaban benar dibandingkan jumlah soal.</div></div>
- <div style={card}><h2 className="section-title">🔎 Rincian {questions.length} soal</h2>{questions.map((x,i)=><div className="review" key={x.id}><b>{i+1}. {x.soal}</b>{x.opsi&&x.opsi.length>0&&<p style={{margin:'5px 0',color:'#6d7692'}}>Pilihan: {x.opsi.join(' · ')}</p>}<p style={{margin:'5px 0',color:'#6d7692'}}>Jawaban Grace: {answers[x.id]??'Tidak dijawab'} · Kunci: {x.kunci}</p><span className="muted">{x.jelasan}</span></div>)}</div>
- <button className="primary" style={btn('primary')} onClick={send}>📨 Kirim hasil ke WhatsApp Mami</button><button className="soft" style={btn('soft')} onClick={start}>🔁 Ulangi latihan</button><button className="white" style={btn('white')} onClick={()=>go('s-dash')}>🏠 Kembali ke beranda</button></>}
- </div>;
+  );
 };
