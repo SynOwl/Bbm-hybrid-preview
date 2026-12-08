@@ -33,7 +33,8 @@ export const RincianScreen: React.FC = () => {
     pesan += '🎮 Mode: ' + (currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci') + '\n';
     pesan += '📚 Mapel: ' + currentMapel + '\n';
     pesan += '🔢 Soal: ' + currentJumlah + '\n';
-    pesan += '⏱️ Waktu: ' + currentWaktu + '\n';
+    pesan += (currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ') + currentWaktu + '\n';
+    pesan += '⏱️ Waktu pengerjaan: ' + (currentJumlah > 0 ? (currentJumlah * 2) + ' menit (' + currentJumlah + ' soal × 2 menit)' : '-') + '\n';
     pesan += '📍 Metode: ' + currentMetode + '\n';
 
     if (currentMetode.startsWith('HTML')) {
@@ -62,7 +63,8 @@ export const RincianScreen: React.FC = () => {
         <b>🎮 Mode:</b> {currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci'}<br />
         <b>📚 Mapel:</b> {currentMapel || '-'}<br />
         <b>🔢 Soal:</b> {currentJumlah ? `${currentJumlah} soal` : '-'}<br />
-        <b>⏱️ Waktu:</b> {currentWaktu || '-'}<br />
+        <b>🎁 {currentMode === 2 ? 'Hadiah Buka Kunci' : 'Hadiah Tambah Waktu'}:</b> {currentWaktu || '-'}<br />
+        <b>⏱️ Waktu pengerjaan:</b> {currentJumlah > 0 ? `${currentJumlah * 2} menit (${currentJumlah} soal × 2 menit)` : '-'}<br />
         <b>📍 Metode:</b> {currentMetode || '-'}
       </div>
 
