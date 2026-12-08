@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {useApp} from '../context/AppContext';
 import {bukaWA} from '../utils/whatsapp';
 import bankBindo from '../data/bank-bindo.json';
@@ -8,7 +8,8 @@ const LIMIT=120;
 const readHistory=(key:string)=>{try{return JSON.parse(localStorage.getItem(key)||'{"answered":[],"wrong":[]}')}catch{return{answered:[],wrong:[]}}};
 const shuffle=<T,>(a:T[])=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
 export const BankSoalScreen:React.FC=()=>{
- const {go,showToast,currentMapel,currentJumlah}=useApp();
+ const {go,showToast,currentMapel,currentJumlah,potongKuota}=useApp();
+  const quotaRecorded=useRef(false);
  const mapel=currentMapel||'B. Indonesia',isEnglish=mapel==='B. Inggris',historyKey='grace_bank_'+(isEnglish?'binggris':'bindo')+'_history_v1';
  const bank=useMemo(()=>isEnglish?bankBinggris as Q[]:mapel==='B. Indonesia'?bankBindo as Q[]:[],[mapel,isEnglish]);
  const jumlah=Math.min(currentJumlah>0?currentJumlah:bank.length,bank.length);
@@ -23,8 +24,8 @@ export const BankSoalScreen:React.FC=()=>{
  const totalHints=Object.values(hintCounts).reduce((a,b)=>a+b,0),totalTime=questions.reduce((sum,x)=>sum+(questionTimes[x.id]??(q?.id===x.id?LIMIT-seconds:0)),0);
  const scrambled=useMemo(()=>q?.tipe==='anagram'?shuffle(q.kunci.split('')).join(' · '):'', [q?.id]);
  useEffect(()=>{if(!started||finished||paused||!q||isCorrectAnswer(q))return;const t=window.setInterval(()=>setSeconds(s=>{if(s<=1){setQuestionTimes(v=>({...v,[q.id]:LIMIT}));setAnswers(a=>a[q.id]===undefined?({...a,[q.id]:null}):a);setIndex(i=>i+1);setHint(0);setAnswerText('');return LIMIT;}return s-1;}),1000);return()=>window.clearInterval(t);},[started,finished,paused,q,answers]);
- useEffect(()=>{if(!started||finished||index<questions.length||!questions.length)return;setFinished(true);const wrongIds=questions.filter(x=>answers[x.id]===undefined||answers[x.id]===null||answers[x.id]!.trim().toLowerCase()!==x.kunci.toLowerCase()).map(x=>x.id);const h={answered:Array.from(new Set(history.answered.concat(questions.map(x=>x.id)))),wrong:Array.from(new Set(history.wrong.filter((id:string)=>!questions.some(x=>x.id===id)).concat(wrongIds)))};setHistory(h);try{localStorage.setItem(historyKey,JSON.stringify(h));}catch{}},[started,finished,index,questions,answers,history,historyKey]);
- const start=()=>{if(available.length<jumlah){showToast('Stok soal yang tersedia hanya '+available.length+'.');return;}setQuestions(shuffle(available).slice(0,jumlah));setAnswers({});setWrongAttempts({});setHintCounts({});setQuestionTimes({});setIndex(0);setSeconds(LIMIT);setHint(0);setAnswerText('');setFinished(false);setPaused(false);setStarted(true);};
+ useEffect(()=>{if(!started||finished||index<questions.length||!questions.length)return;setFinished(true);if(!quotaRecorded.current){quotaRecorded.current=true;potongKuota(mapel);}const wrongIds=questions.filter(x=>answers[x.id]===undefined||answers[x.id]===null||answers[x.id]!.trim().toLowerCase()!==x.kunci.toLowerCase()).map(x=>x.id);const h={answered:Array.from(new Set(history.answered.concat(questions.map(x=>x.id)))),wrong:Array.from(new Set(history.wrong.filter((id:string)=>!questions.some(x=>x.id===id)).concat(wrongIds)))};setHistory(h);try{localStorage.setItem(historyKey,JSON.stringify(h));}catch{}},[started,finished,index,questions,answers,history,historyKey,potongKuota,mapel]);
+ const start=()=>{quotaRecorded.current=false;if(available.length<jumlah){showToast('Stok soal yang tersedia hanya '+available.length+'.');return;}setQuestions(shuffle(available).slice(0,jumlah));setAnswers({});setWrongAttempts({});setHintCounts({});setQuestionTimes({});setIndex(0);setSeconds(LIMIT);setHint(0);setAnswerText('');setFinished(false);setPaused(false);setStarted(true);};
  const choose=(v:string)=>{if(!q||isCorrectAnswer(q))return;const right=v.trim().toLowerCase()===q.kunci.toLowerCase();setAnswers(a=>({...a,[q.id]:v}));if(!right)setWrongAttempts(a=>({...a,[q.id]:(a[q.id]||0)+1}));};
  const next=()=>{if(!q||!isCorrectAnswer(q))return;setQuestionTimes(t=>({...t,[q.id]:Math.max(0,LIMIT-seconds)}));setIndex(i=>i+1);setSeconds(LIMIT);setHint(0);setAnswerText('');};
  const showNextHint=()=>{if(!q||hint>=q.hint.length)return;const n=hint+1;setHint(n);setHintCounts(a=>({...a,[q.id]:n}));};
