@@ -79,11 +79,11 @@ export const BankSoalScreen: React.FC = () => {
       '• Tampilkan soal untuk dikerjakan Grace tanpa menampilkan kunci jawaban atau pembahasan.',
       '• Pastikan soal sesuai materi kelas 4 semester gasal, jelas, tidak ambigu, dan tidak berulang.', '',
       '📄 Mami, tolong kirim file HTML soal untuk Grace ya 💖',
-      '⏳ Grace tunggu minimal 30 menit ya Mami...', '', '✍️ Dari Grace 💖',
+      '⏳ Grace tunggu minimal 1 jam ya Mami...', '', '✍️ Dari Grace 💖',
     ].join('\n');
     bukaWA(pesan, showToast);
     localStorage.setItem('menungguSoal', 'true');
-    localStorage.setItem('waktuBatasTunggu', String(Date.now() + 30 * 60 * 1000));
+    localStorage.setItem('waktuBatasTunggu', String(Date.now() + 60 * 60 * 1000));
     localStorage.setItem('cobaKirimUlang', '0');
     setTimeout(() => go('s-tunggu'), 600);
   };
