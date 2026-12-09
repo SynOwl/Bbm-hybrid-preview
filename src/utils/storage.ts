@@ -140,7 +140,7 @@ export function deteksiMapelDariHTML(htmlText: string): string | null {
     { nama: 'PABD', kunci: ['pabd', 'alkitab', 'agama'] },
     { nama: 'Pem. Literasi', kunci: ['literasi', 'pahlawan'] },
     { nama: 'POTEK', kunci: ['potek', 'komputer'] },
-    { nama: 'PPKn', kunci: ['ppkn', 'pancasila'] },
+    { nama: 'PPKn', kunci: ['ppkn', 'pkn', 'pendidikan kewarganegaraan', 'pancasila'] },
     { nama: 'SBdP', kunci: ['sbdp', 'seni budaya', 'menggambar'] },
   ];
 
