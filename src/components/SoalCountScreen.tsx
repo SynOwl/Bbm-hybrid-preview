@@ -4,14 +4,15 @@ import { MODE1_OPTIONS, MODE2_OPTIONS } from '../data/constants';
 import { suaraKlik } from '../utils/audio';
 
 export const SoalCountScreen: React.FC = () => {
-  const { go, currentMode, setCurrentJumlah, setCurrentWaktu } = useApp();
+  const { go, currentMode, setCurrentJumlah, setCurrentWaktu, setCurrentMetode } = useApp();
   const options = currentMode === 1 ? MODE1_OPTIONS : MODE2_OPTIONS;
 
   const handleSelect = (soal: number, waktu: string) => {
     suaraKlik();
     setCurrentJumlah(soal);
     setCurrentWaktu(waktu);
-    go('s-metode');
+    setCurrentMetode('HTML Aplikasi');
+    go('s-bank-soal');
   };
 
   return (
