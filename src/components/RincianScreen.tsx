@@ -34,6 +34,12 @@ export const RincianScreen: React.FC = () => {
     pesan += '📚 Mapel: ' + currentMapel + '\n';
     pesan += '🔢 Soal: ' + currentJumlah + '\n';
     pesan += (currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ') + currentWaktu + '\n';
+    if (currentMode === 1) {
+      pesan += '\n📌 ATURAN MODE 1 — TAMBAH WAKTU HP\n';
+      pesan += '• Pilihan Mode 1: 5–60 soal, hadiah tambah waktu 5 menit per soal.\n';
+      pesan += '• Waktu pengerjaan dihitung terpisah: 2 menit per soal.\n';
+      pesan += '• Waktu tambahan tidak masuk hitungan batas penggunaan HP 7 jam harian.\n';
+    }
     pesan += '⏱️ Waktu pengerjaan: ' + (currentJumlah > 0 ? (currentJumlah * 2) + ' menit (' + currentJumlah + ' soal × 2 menit)' : '-') + '\n';
     pesan += '📍 Metode: ' + currentMetode + '\n';
 
