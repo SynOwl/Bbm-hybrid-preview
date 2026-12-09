@@ -9,6 +9,9 @@ function getBankPath(mapel: string, jumlah: number): string | null {
   if ((nama === 'pabd' || nama.includes('pabd kristen')) && [25, 30, 35].includes(jumlah)) {
     return 'pabd-kristen-budi-pekerti-' + jumlah + '.html';
   }
+  if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && jumlah === 30) {
+    return 'pkn-pendidikan-kewarganegaraan-30.html';
+  }
   return null;
 }
 
