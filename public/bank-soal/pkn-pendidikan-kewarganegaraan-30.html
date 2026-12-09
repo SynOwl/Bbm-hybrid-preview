@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a1633"><title>PKN Lab · Pendidikan Kewarganegaraan · Grace</title>
+<style>
+:root{--i:#0a1633;--i2:#10204a;--s:#3b74ff;--s2:#1c46cf;--g:#ffcf3d;--g2:#eda616;--m:#2fd08a;--m2:#0d9a5f;--p:#ff5fa2;--r:#ff5d72;--r2:#c81f36;--pa:#eef4ff;--cr:#fff9e8;--is:#3f5480;--dm:#62749c;--tx:#1c46cf;--tx2:#3b74ff;--d:'Trebuchet MS',sans-serif;--k:'Comic Sans MS','Trebuchet MS',sans-serif;--u:ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--i);color:var(--pa);font:16px/1.5 system-ui,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track{background:var(--i2);border-radius:9px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--g),var(--s2));border-radius:9px;border:3px solid var(--i2)}
+html,.lst{scrollbar-width:thin;scrollbar-color:var(--s2) var(--i2)}
+.w{max-width:640px;margin:0 auto;padding:12px}
+.r{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:7px;padding:9px 12px;margin:-12px -12px 14px;background:var(--i2);border-bottom:2px solid #5fd0ff70;font:900 12px/1.2 var(--d);text-transform:uppercase;letter-spacing:.08em}
+.r b{flex:1}.r i{font-style:normal;color:var(--g)}
+.sb,.pz{cursor:pointer;font:800 11px/1 system-ui;border-radius:99px;padding:7px 8px;transition:.2s}
+.sb{border:2px solid #5fd0ff;background:#5fd0ff28;color:#5fd0ff}.sb.off{border-color:var(--dm);color:var(--dm);background:none}
+.pz{background:#fff;color:#7a5300;border:3px solid var(--g2);border-radius:10px;font-weight:900}
+.c{background:var(--cr);color:var(--i);border:3px solid var(--s);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 7px 0 #0a163373}
+.c.g{border-color:var(--g2)}.c.m{border-color:var(--m)}.c.d{background:var(--i2);color:var(--pa);border-color:#3756a0}
+h1{font:900 clamp(21px,6vw,29px)/1.05 var(--d);text-align:center;text-transform:uppercase;margin:5px 0;text-shadow:0 3px 0 var(--s2)}
+h1 span{display:block;color:var(--g)}
+.su{text-align:center;color:#5fd0ff;font:800 12px/1.4 system-ui;margin-bottom:12px}
+.t{font:900 13px/1.2 var(--d);text-transform:uppercase;color:var(--s2);margin-bottom:6px}.c.d .t{color:var(--g)}
+.n{font:600 12.5px/1.5 system-ui;color:var(--is)}.c.d .n{color:#94a8d6}
+.btn{display:block;width:100%;border:0;border-radius:15px;font:900 16px/1 system-ui;cursor:pointer;padding:14px;margin-bottom:9px;transition:transform .1s,filter .2s}
+.btn:active{transform:translateY(2px)}.btn:disabled{filter:grayscale(.6) opacity(.6)}
+.by{background:linear-gradient(140deg,#ffe887,var(--g) 45%,var(--g2));color:#4a3200;font-size:20px;padding:17px;border:3px solid #fff;border-bottom-width:7px}
+.bg{background:linear-gradient(140deg,#5fe0a8,var(--m));color:#06231c;border-bottom:6px solid var(--m2)}
+.bs2{background:linear-gradient(140deg,#5fd0ff,var(--s));color:#06231c;border-bottom:6px solid var(--s2)}
+.br2{background:linear-gradient(140deg,#c81f36,#8d1020);color:#fff;border-bottom:6px solid #5c0a15}
+.bt{background:#fff;color:var(--s2);border:3px solid var(--s);font-size:13px;padding:11px 5px;margin:0}.bt.y{color:#7a5300;border-color:var(--g2)}
+.fx{display:flex;gap:7px;margin-top:10px}.fx .btn{flex:1}
+.hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font:900 11px/1.3 var(--u);color:var(--g)}
+.hd u{text-decoration:none}.hd b{font:900 13px/1.3 system-ui;color:#fff}
+.hd s{margin-left:auto;text-decoration:none;background:var(--g);color:#4a3200;padding:4px 8px;border-radius:99px;font:900 10px/1.4 system-ui}.hd s.rp{background:var(--r2);color:#fff}
+.tk{display:flex;gap:1px;margin-bottom:7px}.tk i{flex:1;min-width:0;height:8px;border-radius:9px;background:#eef4ff2e;transition:.3s}
+.tk i.now{background:#fff;transform:scaleY(1.7)}.tk i.ok{background:var(--m)}.tk i.no{background:var(--r)}
+.sl{display:flex;align-items:center;gap:7px;font:800 11px/1 system-ui;margin-bottom:9px}
+.sl u{flex:1;height:7px;border-radius:9px;background:#eef4ff2e;overflow:hidden;text-decoration:none}
+.sl u i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--m),var(--g),var(--p));transition:width .45s}
+.ql{font:800 10.5px/1.4 system-ui;text-transform:uppercase;color:#6d7fa8;display:block;margin-bottom:5px}
+.qt{font:900 16.5px/1.45 var(--k);color:var(--s2);display:block;margin-bottom:8px}
+.one{font:800 9px/1 var(--u);color:var(--r2);background:#ff5d7224;border:1px solid #ff5d7280;border-radius:5px;padding:3px 5px;margin-left:5px}
+.bk{display:flex;flex-wrap:wrap;gap:6px;background:#e6edff;border:3px dashed var(--s);border-radius:13px;padding:8px;min-height:48px}
+.bk i{font:800 12.5px/1.3 system-ui;font-style:normal;color:#fff;background:var(--s2);border:2px solid #ffffff73;border-radius:10px;padding:8px 10px;cursor:pointer;box-shadow:0 3px 0 #0a16334d;transition:transform .1s;animation:up .2s}
+.bk i.d{background:none;border-style:dashed;color:#6d7fa8;box-shadow:none;cursor:default}
+.st{display:grid;gap:5px;background:#fff3cf;border:3px solid var(--g2);border-radius:13px;padding:8px;margin-top:8px;min-height:48px}
+.st div{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--g2);border-radius:10px;padding:7px 9px;cursor:pointer;font:800 12.5px/1.3 system-ui;color:#6b4a00;animation:up .2s}
+.st u{flex:none;width:21px;height:21px;border-radius:6px;background:var(--g2);color:#4a3200;display:grid;place-items:center;font:900 11px/1 var(--u);text-decoration:none}
+.st span{flex:1}.st b{color:#6d7fa8}
+.st.ok div{border-color:var(--m);background:#eafaf2}.st.ok u{background:var(--m);color:#06231c}
+.st .ph{background:none;border:0;justify-content:center;color:#6d7fa8;cursor:default}
+.op{display:grid;gap:8px;margin-top:8px}
+.op button{background:#fff;color:var(--s2);border:3px solid var(--s);border-radius:14px;padding:16px;font:900 18px/1.2 var(--k);cursor:pointer;box-shadow:0 4px 0 #1c46cf4d;transition:transform .1s,background .2s}
+.op .sel{background:linear-gradient(150deg,var(--g),var(--g2));color:#4a3200;border-color:#fff}
+.op .right{background:linear-gradient(150deg,#5fe0a8,var(--m));color:#06231c;border-color:#bff0d8}
+.op .bad{filter:grayscale(.6) opacity(.7)}
+.ec{font:800 12px/1.4 system-ui;color:var(--is);margin-top:6px;word-break:break-word}.ec b{color:#b26a00}
+.fb,.cd,.hb,.rv{margin-top:9px;border-radius:13px;padding:10px;font:600 13px/1.5 system-ui;animation:up .22s}
+.cd{background:#fff2e0;border:3px solid var(--g2);color:#8a4b00;font-weight:900;text-align:center}
+.fb{font:900 16.5px/1.3 var(--k);text-align:center}
+.fb.ok{background:#dff7ea;color:#0a6b45;border:3px solid var(--m)}.fb.no{background:#e6edff;color:var(--s2);border:3px solid var(--s)}
+.sg{margin-top:5px;text-align:center;font:900 12.5px/1 system-ui;color:#7a5300}
+.hb{background:#fff3cf;border:3px solid var(--g2);color:#6b4a00}
+.hb h4{font:900 12px/1.3 system-ui;color:#7a5300;margin-bottom:4px}
+.rv{background:#ffe8e8;border:3px solid var(--r);color:#7a2b2b}
+.rv h4{font:900 14px/1.3 var(--d);color:#8d1f1f;margin-bottom:4px}.rv ol{margin-left:16px}
+.rv s{display:block;text-decoration:none;margin-top:6px;background:#fff;border-radius:7px;padding:6px 8px;font:800 11px/1.4 system-ui;color:#8d1f1f}
+.sh{animation:sk .34s}@keyframes sk{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.cert{background:linear-gradient(150deg,#ffe887,var(--g));border:4px solid #fff;border-radius:17px;padding:14px;text-align:center;margin-bottom:11px;color:#4a3200;box-shadow:0 8px 0 #0a163366}
+.cert b{display:block;font:900 clamp(25px,8vw,36px)/1 var(--d)}
+.cert span{display:block;font:900 11.5px/1.4 system-ui;text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.cert em{display:block;font:800 11px/1.4 system-ui;font-style:normal;color:#6b4a00}
+.sc{font:900 clamp(48px,15vw,64px)/1 var(--d);color:var(--s2);text-align:center}.sc em{font:400 16px/1 system-ui;font-style:normal;color:#6d7fa8}
+.sr{text-align:center;min-height:44px;font-size:34px}.sr span{display:inline-block;margin:0 2px}
+.sr .on{animation:pop .6s cubic-bezier(.34,1.56,.64,1) both}.sr .off{color:#b9c3da}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.msg{font:900 14.5px/1.3 var(--k);color:var(--s2);text-align:center;margin-bottom:8px}
+.stt{border-top:2px dashed #ccd8f5;padding-top:8px;font:800 13px/1.7 system-ui;text-align:left}
+.bl{font:900 11.5px/1.3 system-ui;color:var(--is);display:flex;justify-content:space-between;margin:9px 0 4px}
+.bu{display:block;height:12px;border-radius:9px;background:#dde5f7;border:2px solid #c8d4ee;overflow:hidden;text-decoration:none}
+.bu i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--s));transition:width 1s cubic-bezier(.2,.9,.25,1)}
+.bu i.b2{background:linear-gradient(90deg,var(--p),#9b7bff)}
+.mm{margin-top:10px;border-radius:13px;padding:10px;font:900 12.5px/1.45 system-ui;text-align:center;border:3px solid}
+.mm.ok{background:#dff7ea;border-color:var(--m);color:#0a6b45}.mm.ag{background:#fff3cf;border-color:var(--g2);color:#6b4a00}
+.lst{max-height:290px;overflow:auto;margin-top:6px;padding-right:3px}
+.vc,.rl{border-radius:11px;padding:8px;margin-bottom:5px;font:800 12px/1.4 system-ui}
+.vc{background:#e6edff;border:2px solid var(--s)}.vc.miss{background:#ffe8e8;border-color:var(--r)}
+.vc b{display:block;font:900 12.5px/1.3 var(--d);color:var(--s2)}.vc.miss b{color:#a81f34}
+.vc span{display:block;font:700 11px/1.4 system-ui;color:var(--is);margin-top:2px}
+.vc em{display:block;font:800 10px/1.3 var(--u);font-style:normal;color:#6d7fa8;margin-top:2px}
+.rl{display:flex;gap:7px;background:#fff;border:2px solid var(--r);color:#8d1f1f}
+.rl u{flex:none;width:21px;height:21px;border-radius:6px;background:var(--r2);color:#fff;display:grid;place-items:center;font:900 10px/1 var(--u);text-decoration:none}
+details{margin-bottom:11px}
+summary{cursor:pointer;list-style:none;font:900 12px/1.3 system-ui;color:var(--g);padding:10px;border:2px dashed #5fd0ff80;border-radius:12px}
+summary::-webkit-details-marker{display:none}
+.wa{display:block;background:linear-gradient(140deg,#3ee89a,#12b070);color:#04231a;font:900 18px/1.2 system-ui;padding:17px;text-align:center;text-decoration:none;border-radius:16px;border-bottom:7px solid #066b42;margin-bottom:9px}
+.ft{text-align:center;color:var(--dm);font:700 10.5px/1.5 var(--u);margin-top:10px}
+.rw{width:96px;height:96px;display:block;margin:0 auto;filter:drop-shadow(0 6px 16px #3b74ff80)}
+.rw .gl{transform-origin:60px 60px;animation:rot 60s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.em2{text-align:center;font-size:23px;margin:4px 0;letter-spacing:4px}
+.cf{position:fixed;z-index:80;width:9px;height:9px;border-radius:2px;pointer-events:none;animation:cf .95s ease-out forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(320deg);opacity:0}}
+@media(max-width:420px){.qt{font-size:15px}.op button{font-size:16px;padding:14px}.rw{width:80px;height:80px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="w">
+<header class="r">🇮🇩 <b>PKN Lab <i>· Pendidikan Kewarganegaraan</i></b><button id="snd" class="sb">🔊 Suara</button></header>
+<section id="s1">
+<svg class="rw" viewBox="0 0 120 120" aria-label="Lambang Garuda Pancasila"><circle cx="60" cy="60" r="57" fill="#0a1633"/><circle cx="60" cy="60" r="55" fill="none" stroke="#ffcf3d" stroke-width="3"/><g class="gl"><path d="M60 10 L75 45 L110 45 L82 65 L92 100 L60 78 L28 100 L38 65 L10 45 L45 45 Z" fill="#ffcf3d" stroke="#0a1633" stroke-width="2"/></g><circle cx="60" cy="60" r="15" fill="#ff5d72" stroke="#0a1633" stroke-width="2"/><text x="60" y="65" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">🦅</text></svg>
+<div class="em2" aria-hidden="true">🇮🇩🦅📜🐰🐢🐼</div>
+<h1>Pendidikan Kewarganegaraan<span>&amp; Budi Pekerti</span></h1><p class="su" id="su"></p>
+<div id="rc" class="c d" hidden><div class="t">💾 Sesi tersimpan</div><p class="n" id="rct"></p><div class="fx"><button id="rs" class="btn bs2">▶️ Lanjutkan</button><button id="ru" class="btn bt y">🔄 Mulai ulang</button></div></div>
+<div class="c g"><div class="t">📋 Data sesi</div><p class="n" id="ds"></p></div>
+<div class="c d"><div class="t">📖 Aturan</div><p class="n">1. <b>Urutan:</b> tap potongan untuk menaruh, tap baris untuk batal. Salah → petunjuk bertahap (maks 4×), jeda 3 detik, coba lagi.<br>2. <b>Benar/Salah:</b> SATU kesempatan, BENAR di atas. Petunjuk hanya dari 🤔 Gatau (1×).<br>3. <b>Waktu:</b> satu pool TOTAL 2 menit × jumlah soal, bebas dibagi antar soal — tidak diburu per soal. Habis petunjuk/waktu pool → soal belum benar masuk <b>Ronde Perbaikan</b>.<br>4. Syarat buka kunci <b>100% benar</b>; hadiah utuh, tidak dipotong.<br>5. Tiap petunjuk −1 bintang (bintang = nilai belajar).<br>6. Bisa ⏸ Jeda; keluar aplikasi otomatis dijeda 💾</p></div>
+<button id="tv" class="btn bs2">🔈 Tes Suara</button><button id="go" class="btn by">▶️ Mulai Belajar</button>
+<p class="ft">Tahap 1 selesai dulu, baru Tahap 2 💛</p></section>
+<section id="s2" hidden>
+<div class="hd"><u id="stg">TAHAP 1</u><b id="qn">Soal 1/30</b><s id="qt">Urutan</s><button id="pz" class="pz">⏸ Jeda</button></div>
+<div class="tk" id="tk"></div><div class="sl"><span id="ok">✅ 0/30</span><u><i id="pf"></i></u><span id="st">⭐ 0</span><span id="hi">💡 0</span></div>
+<div class="c"><div id="tx"></div><div class="bk" id="bk" hidden></div><div class="st" id="slot" hidden></div><div class="op" id="op" hidden></div>
+<button id="sd" class="btn bg" style="margin-top:10px">✅ Kirim Jawaban</button>
+<div class="ec" id="ec"></div><div id="cd" class="cd" hidden></div><div id="fb" class="fb" role="status" hidden></div><div id="sg" class="sg" hidden></div><div id="hb" class="hb" hidden></div><div id="rv" class="rv" hidden></div>
+<div class="fx"><button id="ls" class="btn bt">🔊 Dengar Soal</button><button id="gt" class="btn bt y">🤔 Gatau</button></div><button id="nx" class="btn bs2" hidden>➡️ Lanjut</button></div></section>
+<section id="s3" hidden><div class="c g"><div style="text-align:center;font-size:38px">🔁</div><div class="t" style="text-align:center">Ronde Perbaikan</div><p class="n" id="rpt" style="text-align:center"></p><div class="lst" id="rpl"></div><p class="n" style="margin-top:8px">Diulang sampai Grace menjawab <b>benar</b>. Pool waktu baru diberikan 💪</p><button id="rg" class="btn by" style="margin-top:10px">🔁 Mulai Perbaikan</button><button id="rp" class="btn bt y">⏸ Istirahat dulu</button></div></section>
+<section id="s4" hidden><div class="c g" style="text-align:center"><div style="font-size:40px">⏸️</div><div class="t">Sesi dijeda</div><p class="n" id="pzt"></p><button id="rz" class="btn by" style="margin-top:10px">▶️ Lanjutkan</button><p class="ft">Waktu istirahat tidak dihitung.</p></div></section>
+<section id="s5" hidden><h1 style="font-size:21px">🎉 Selesai, Grace!</h1>
+<div class="cert"><b>🔓 100% BENAR</b><span>Syarat Buka Kunci Terpenuhi</span><em id="crt"></em></div>
+<div class="c g"><div class="sc"><span id="bs">0</span><em>/100</em></div><div class="sr" id="sr"></div><div class="msg" id="ch"></div><div class="stt" id="stt"></div>
+<div class="bl"><span>Tahap 1 · Urutan</span><span id="p1"></span></div><u class="bu"><i id="b1"></i></u>
+<div class="bl"><span>Tahap 2 · Benar/Salah</span><span id="p2"></span></div><u class="bu"><i id="b2" class="b2"></i></u>
+<div class="mm ok" id="mm"></div></div>
+<div class="c m"><div class="t">📚 Kartu PKN</div><p class="n">Kartu merah = tadi perlu diulang 💛</p><div class="lst" id="voc"></div></div>
+<div class="c"><div class="t">🔎 Rincian soal</div><div class="lst" id="det"></div><div id="pr"></div></div>
+<details><summary>🔐 Kunci &amp; Pembahasan (khusus Mami)</summary><div id="kb" style="margin-top:8px"></div></details>
+<a id="wa" class="wa" target="_blank" rel="noopener">📨 Kirim Hasil ke Mami</a>
+<button id="dl" class="btn by" style="font-size:15px;padding:13px;background:linear-gradient(140deg,#ffe887,var(--g))">📥 Unduh Laporan Lengkap (.txt)</button>
+<button id="rl" class="btn bt" style="color:var(--pa);border-color:#eef4ff4d;background:#eef4ff14">🔁 Ulangi Latihan</button>
+<p class="ft" id="ftx"></p></section>
+</div>
+<script>
+var NOW=new Date(),BUL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HRI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+var P2=function(x){return(x<10?'0':'')+x},DS8=''+NOW.getFullYear()+P2(NOW.getMonth()+1)+P2(NOW.getDate());
+var TGL=HRI[NOW.getDay()]+', '+NOW.getDate()+' '+BUL[NOW.getMonth()]+' '+NOW.getFullYear();
+var D=[
+['Susun urutan sila Pancasila',['Ketuhanan Yang Maha Esa','Kemanusiaan yang adil dan beradab','Persatuan Indonesia','Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan/perwakilan','Keadilan sosial bagi seluruh rakyat Indonesia'],['Sila pertama tentang Tuhan.','Sila kedua tentang manusia.','Sila ketiga tentang bangsa.','Sila keempat tentang musyawarah.','Sila kelima tentang keadilan.'],'Urutan sila Pancasila: 1. Ketuhanan, 2. Kemanusiaan, 3. Persatuan, 4. Kerakyatan, 5. Keadilan sosial.'],
+['Susun tingkatan norma dari yang paling mengikat',['Norma agama','Norma kesusilaan','Norma kesopanan','Norma hukum'],['Norma agama dari Tuhan paling tinggi.','Norma hati nurani manusia.','Norma pergaulan masyarakat.','Norma negara yang ditegakkan paksa.'],'Tingkatan norma: agama → kesusilaan → kesopanan → hukum.'],
+['Susun tingkatan pemerintahan dari terkecil',['RT/RW','Desa/Kelurahan','Kecamatan','Kabupaten/Kota','Provinsi'],['Tingkatan paling kecil di lingkungan rumah.','Tingkatan wilayah pedesaan/perkotaan.','Gabungan beberapa desa.','Wilayah yang lebih besar dari kecamatan.','Wilayah terluas di bawah negara.'],'Tingkatan pemerintahan: RT/RW → Desa/Kelurahan → Kecamatan → Kabupaten/Kota → Provinsi.'],
+['Susun urutan peristiwa Proklamasi Kemerdekaan',['Soekarno-Hatta menyusun teks proklamasi','Teks proklamasi dibacakan 17 Agustus 1945','Bendera Merah Putih dikibarkan','Indonesia merdeka dan berdaulat'],['Penyusunan teks di rumah Laksamana Maeda.','Pembacaan di Jalan Pegangsaan Timur 56.','Pengibaran bendera oleh Latief Hendraningrat.','Kemerdekaan diakui dunia.'],'Urutan Proklamasi: penyusunan teks → pembacaan 17 Agustus → pengibaran bendera → kemerdekaan.'],
+['Susun langkah musyawarah yang baik',['Mengemukakan pendapat','Mendengarkan pendapat orang lain','Mencari kesepakatan bersama','Melaksanakan hasil musyawarah'],['Setiap peserta bicara.','Saling menghargai.','Mufakat dicapai.','Keputusan dijalankan bersama.'],'Langkah musyawarah: mengemukakan → mendengarkan → kesepakatan → melaksanakan.'],
+['Susun hak dan kewajiban anak di rumah',['Mendapat kasih sayang orang tua','Belajar dengan rajin','Bermain dan istirahat','Membantu pekerjaan rumah'],['Hak anak dari orang tua.','Kewajiban sebagai pelajar.','Hak untuk tumbuh sehat.','Kewajiban membantu keluarga.'],'Hak & kewajiban anak: kasih sayang → belajar → bermain → membantu.'],
+['Susun sikap menghargai keberagaman',['Mengenal perbedaan suku dan budaya','Menghormati teman yang berbeda','Bekerja sama tanpa membedakan','Menjaga persatuan dan kesatuan'],['Langkah pertama mengenal.','Sikap saling menghargai.','Kolaborasi lintas perbedaan.','Tujuan akhir persatuan.'],'Sikap menghargai keberagaman: mengenal → menghormati → bekerja sama → menjaga persatuan.'],
+['Susun simbol negara Indonesia',['Bendera Merah Putih','Lambang Garuda Pancasila','Lagu Indonesia Raya','Bahasa Indonesia'],['Warna kebangsaan.','Lambang negara.','Lagu kebangsaan.','Bahasa persatuan.'],'Simbol negara: Bendera → Garuda → Indonesia Raya → Bahasa Indonesia.'],
+['Susun makna gotong royong',['Saling membantu tanpa pamrih','Bekerja bersama untuk tujuan bersama','Membangun kebersamaan','Menciptakan masyarakat yang kuat'],['Niat tulus menolong.','Kerja kolektif.','Ikatan sosial.','Hasil akhir gotong royong.'],'Makna gotong royong: saling membantu → bekerja bersama → kebersamaan → masyarakat kuat.'],
+['Susun nilai-nilai Pancasila dalam kehidupan',['Saling menghormati antar umat beragama','Menolong sesama yang kesusahan','Menjaga persatuan bangsa','Bermusyawarah untuk mufakat','Bersikap adil kepada semua orang'],['Sila pertama dalam kehidupan.','Sila kedua dalam tindakan.','Sila ketiga dalam sikap.','Sila keempat dalam keputusan.','Sila kelima dalam perlakuan.'],'Nilai Pancasila: menghormati agama → menolong sesama → menjaga persatuan → bermusyawarah → bersikap adil.'],
+['Susun sejarah Sumpah Pemuda',['Kongres Pemuda I tahun 1926','Kongres Pemuda II tahun 1928','Ikrar satu tanah air, satu bangsa, satu bahasa','Semangat persatuan pemuda Indonesia'],['Pertemuan pertama pemuda Nusantara.','Peristiwa bersejarah 28 Oktober.','Isi ikrar Sumpah Pemuda.','Makna bagi bangsa.'],'Sejarah Sumpah Pemuda: Kongres I → Kongres II → Ikrar → Semangat persatuan.'],
+['Susun tugas warga negara yang baik',['Membayar pajak','Mematuhi hukum','Ikut serta dalam pembangunan','Menjaga kelestarian lingkungan'],['Kewajiban finansial kepada negara.','Ketaatan pada peraturan.','Kontribusi untuk kemajuan.','Tanggung jawab terhadap alam.'],'Tugas warga negara: membayar pajak → mematuhi hukum → ikut pembangunan → menjaga lingkungan.'],
+['Susun cara menyelesaikan konflik dengan damai',['Mengidentifikasi masalah','Berdiskusi dengan pihak terkait','Mencari solusi bersama','Menjaga hubungan baik setelahnya'],['Langkah pertama memahami.','Komunikasi terbuka.','Mufakat bersama.','Pasca-konflik harmonis.'],'Cara menyelesaikan konflik: identifikasi → diskusi → solusi → menjaga hubungan.'],
+['Susun ciri-ciri negara demokrasi',['Kebebasan berpendapat','Pemilu yang jujur dan adil','Pemisahan kekuasaan','Partisipasi rakyat dalam pemerintahan'],['Hak warga menyampaikan pikiran.','Proses pemilihan pemimpin.','Pembagian wewenang negara.','Peran aktif rakyat.'],'Ciri negara demokrasi: kebebasan berpendapat → Pemilu jujur → pemisahan kekuasaan → partisipasi rakyat.'],
+['Susun manfaat belajar PKN',['Mengetahui hak dan kewajiban','Menjadi warga negara yang baik','Menghargai keberagaman','Mencintai tanah air'],['Pemahaman dasar.','Tujuan pembentukan karakter.','Sikap terhadap perbedaan.','Rasa cinta negara.'],'Manfaat belajar PKN: mengetahui hak & kewajiban → warga negara baik → menghargai keberagaman → cinta tanah air.'],
+['Susun sikap terhadap bendera Merah Putih',['Mengibarkan dengan hormat','Merawat dengan baik','Tidak menginjak atau merusak','Menjaga kemurnian warna'],['Sikap saat upacara.','Perawatan fisik bendera.','Larangan merendahkan.','Menjaga simbol negara.'],'Sikap terhadap bendera: mengibarkan hormat → merawat → tidak merusak → menjaga kemurnian.'],
+['Susun peran siswa di sekolah',['Belajar dengan tekun','Menghormati guru dan teman','Menjaga kebersihan sekolah','Mengikuti kegiatan ekstrakurikuler'],['Tugas utama siswa.','Sikap sosial di sekolah.','Tanggung jawab lingkungan.','Pengembangan diri.'],'Peran siswa: belajar tekun → menghormati → menjaga kebersihan → mengikuti ekstrakurikuler.'],
+['Susun makna Bhinneka Tunggal Ika',['Berbeda-beda suku dan budaya','Tetap satu bangsa Indonesia','Saling menghormati perbedaan','Bersatu dalam keberagaman'],['Kenyataan masyarakat Indonesia.','Identitas nasional.','Sikap yang diperlukan.','Hasil akhir semboyan.'],'Makna Bhinneka Tunggal Ika: berbeda suku → satu bangsa → saling menghormati → bersatu dalam keberagaman.']];
+var B=[
+['Pancasila memiliki 5 sila.',1,'Ingat jumlah sila dalam dasar negara.','Pancasila terdiri dari 5 sila.'],
+['Sila pertama Pancasila adalah Kemanusiaan yang adil dan beradab.',0,'Ingat sila pertama tentang apa.','Sila pertama: Ketuhanan Yang Maha Esa.'],
+['Norma hukum adalah norma yang paling mengikat dan ditegakkan negara.',1,'Ingat norma yang memiliki sanksi tegas.','Norma hukum ditegakkan dengan sanksi negara.'],
+['Gotong royong artinya bekerja sendiri-sendiri.',0,'Ingat makna gotong royong.','Gotong royong artinya bekerja bersama-sama.'],
+['Bendera Indonesia berwarna Merah Putih.',1,'Ingat warna bendera negara.','Bendera Indonesia: Merah Putih.'],
+['Musyawarah adalah cara menyelesaikan masalah dengan kekerasan.',0,'Ingat prinsip musyawarah.','Musyawarah menyelesaikan masalah dengan damai dan mufakat.'],
+['Sumpah Pemuda diikrarkan pada tanggal 28 Oktober 1928.',1,'Ingat tanggal bersejarah pemuda.','Sumpah Pemuda: 28 Oktober 1928.'],
+['Hak anak hanya mendapat kasih sayang, tidak ada kewajiban.',0,'Ingat apakah anak punya kewajiban.','Anak memiliki hak dan kewajiban.'],
+['Garuda Pancasila adalah lambang negara Indonesia.',1,'Ingat lambang negara.','Garuda Pancasila lambang negara Indonesia.'],
+['Demokrasi artinya kekuasaan di tangan satu orang.',0,'Ingat makna demokrasi.','Demokrasi: kekuasaan di tangan rakyat.'],
+['Bhinneka Tunggal Ika artinya berbeda-beda tetapi tetap satu.',1,'Ingat arti semboyan negara.','Bhinneka Tunggal Ika: berbeda-beda tetapi tetap satu.'],
+['Warga negara yang baik tidak perlu membayar pajak.',0,'Ingat kewajiban warga negara.','Warga negara yang baik membayar pajak.']];
+(function(){'use strict';
+var NN=30,SNn=18;
+var MAPID='pkn-n'+NN+'-'+DS8,KEY='grace_'+MAPID,DUR=120,$=function(x){return document.getElementById(x)},E=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+var Q=D.slice(0,SNn).map(function(o){return{k:'u',t:o[0],it:o[1],c:o[1].join(' → '),h:o[2],e:o[3]}}).concat(B.slice(0,NN-SNn).map(function(o){return{k:'b',q:o[0],b:!!o[1],c:o[1]?'BENAR':'SALAH',h:[o[2]],e:o[3]}}));
+var N=Q.length,SN=SNn,M1=SN*5,M2=(N-SN)*5,MAX=N*5,CO=N*6,TOTMEN=N*2;
+var PAL=['#3b74ff','#ffcf3d','#ff5fa2','#2fd08a','#5fd0ff','#ff9f1c'];
+var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('su').textContent=TGL+' · '+N+' soal · Buka Kunci 🔓';
+$('ds').innerHTML='<b>'+N+' soal</b> = Susun Urutan '+SN+' + Benar/Salah '+(N-SN)+' · pool waktu TOTAL <b>'+TOTMEN+' menit</b> (2 menit × '+N+' soal, bebas dibagi) · hadiah <b>'+CO+' menit</b>.<br>Materi kelas 4 Kurikulum Merdeka: Pancasila, norma, hak & kewajiban, gotong royong, musyawarah, keberagaman, pemerintahan, simbol negara, Sumpah Pemuda, Bhinneka Tunggal Ika.';
+$('ftx').innerHTML='Hadiah '+CO+' menit · ketik "cair" di WA 💛<br>Jam tidur 21.00 🐢💙';
+var i=0,ps=1,scr='q',qu=[],rep=0,tb=0,th=0,ft=0,lg=Array(N).fill(null),q=null,on=0,fin=0,t0=0,dl=0,TM,CD,pau=0,p0=0,pa=0,SV,CS=1,lt=0,msg='',txt='',kb2=0;
+function cur(){return ps===1?(i<N?i:-1):(qu.length?qu[0]:-1)}
+function eL(k){return lg[k]||(lg[k]={a:'Belum dijawab',w:0,h:0,b:0,t:0,ok:0,rp:0,t2:0})}
+function foc(el){if(el&&el.focus)try{el.focus({preventScroll:true})}catch(e){el.focus()}}
+function key(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();kb2=1;this.click();kb2=0}}
+function tapable(el){el.tabIndex=0;el.setAttribute('role','button');el.onkeydown=key}
+function nextFocus(){foc($('bk').querySelector('i:not(.d)')||$('op').querySelector('button')||$('sd'))}
+function save(){if(!CS)return;try{localStorage.setItem(KEY,JSON.stringify({mapel:MAPID,i:i,ps:ps,scr:scr,qu:qu,rep:rep,lg:lg,tb:tb,th:th,ft:ft,on:on,fin:fin,a:Math.max(0,(pau?p0:Date.now())-t0-pa),dx:dl-t0-pa,q:q?{w:q.w,h:q.h,wr:q.wr,g:q.g,d:q.d,s:q.s,bk:q.bk,an:q.an,el:q.el!=null?q.el:(q.d?0:Date.now()-q.t)}:null}))}catch(e){CS=0}}
+function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.random()*(k+1)|0,t=a[k];a[k]=a[j];a[j]=t}return a}
+function can(n){return Array.from({length:n},function(_,k){return k}).join(',')}
+function CF(x,y,n){if(RM)return;for(var k=0;k<n;k++){var s=document.createElement('i');s.className='cf';s.style.left=x+'px';s.style.top=y+'px';s.style.background=PAL[k%PAL.length];s.style.setProperty('--dx',((Math.random()*2-1)*170)+'px');s.style.setProperty('--dy',(50+Math.random()*200)+'px');s.style.animationDelay=(Math.random()*.12)+'s';document.body.appendChild(s);(function(el){setTimeout(function(){el.remove()},1150)})(s)}}
+function cfAt(el,n){var r=(el||$('sd')).getBoundingClientRect();CF(r.left+r.width/2,r.top+r.height/2,n)}
+var snd=1,ac,mg;
+function AI(){if(ac)return;var A=window.AudioContext||window.webkitAudioContext;if(A)try{ac=new A();mg=ac.createGain();mg.gain.value=snd?.8:0;mg.connect(ac.destination)}catch(e){}}
+function TN(f,d,t,v,z){if(!snd||!ac)return;if(ac.state==='suspended')ac.resume();var s=ac.currentTime+(z||0),o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(1e-4,s);g.gain.exponentialRampToValueAtTime(v||.14,s+.012);g.gain.exponentialRampToValueAtTime(1e-4,s+d);o.connect(g);g.connect(mg);o.start(s);o.stop(s+d+.03)}
+function bell(){TN(880,1.1,'sine',.12);TN(1320,.9,'sine',.06,.02);TN(1760,.7,'sine',.04,.04)}
+var S={tap:function(){TN(720,.07,'sine',.11)},ok:function(){[523,659,784,1046].forEach(function(f,k){TN(f,.22,'triangle',.14,k*.06)});bell()},no:function(){TN(233,.16,'sine',.14);TN(174,.2,'sine',.12,.09)},hi:function(){TN(880,.2,'sine',.11)},st:function(){TN(392,.2,'triangle',.13);TN(784,.24,'triangle',.1,.14)}};
+$('snd').onclick=function(){AI();snd=!snd;if(mg)mg.gain.value=snd?.8:0;if(!snd&&window.speechSynthesis)speechSynthesis.cancel();this.textContent=snd?'🔊 Suara':'🔇 Mati';this.classList.toggle('off',!snd)};
+addEventListener('pointerdown',function o(){AI();removeEventListener('pointerdown',o)},{once:1});
+function SP(a){if(!snd||!window.speechSynthesis)return;try{speechSynthesis.cancel();a.forEach(function(t){var u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.92;u.pitch=1.05;var v=(speechSynthesis.getVoices()||[]).filter(function(x){return/^id/i.test(x.lang)})[0];if(v)u.voice=v;speechSynthesis.speak(u)})}catch(e){}}
+function show(id){['s1','s2','s3','s4','s5'].forEach(function(x){$(x).hidden=x!==id});scrollTo(0,0)}
+function jump(){var n=Date.now();if(lt&&n-lt>5e3){var g=n-lt;if(q&&!q.d)q.t+=g;t0+=g;dl+=g;lt=n;pause(1);return 1}lt=n}
+function cdOff(){clearInterval(CD);CD=null;$('cd').hidden=1}
+function cool(f){var n=3;cdOff();$('cd').hidden=0;var t=function(){$('cd').textContent='⏳ Pikirkan dulu ya… '+n+' detik'};t();CD=setInterval(function(){if(--n<=0){cdOff();f()}else t()},1e3)}
+function gT(){clearInterval(TM);lt=Date.now();TM=setInterval(function(){if(pau||jump())return;if(scr==='r'){dl+=500;return}if(Date.now()>=dl)after()},500)}
+$('tk').innerHTML=Array(N+1).join('<i></i>');
+function bar(){var c=$('tk').children,k0=cur(),o=0;for(var k=0;k<N;k++){c[k].className=lg[k]?(lg[k].ok?'ok':'no'):'';if(!fin&&k===k0)c[k].className='now';if(lg[k]&&lg[k].ok)o++}
+$('ok').textContent='✅ '+o+'/'+N;$('pf').style.width=(o/N*100)+'%';$('st').textContent='⭐ '+tb;$('hi').textContent='💡 '+th}
+function cap(){var k=cur();if(k<0)return 1;if(ps===2)return 1;return Math.min(4,Q[k].h.length)}
+function gtl(){var c=cap();$('gt').disabled=q.g||q.h>=c;$('gt').textContent=q.g?'🤔 terpakai':q.h>=c?'🤔 maks':'🤔 Gatau'}
+function lock(v){$('sd').disabled=v;[].forEach.call($('op').children,function(x){x.disabled=v})}
+function drawU(){$('bk').innerHTML='';$('slot').innerHTML='';$('slot').classList.toggle('ok',!!q.d&&!!q.ok);
+q.bk.forEach(function(it,p){if(q.an.indexOf(p)>=0)return;var b=document.createElement('i');b.textContent=it.t;tapable(b);b.onclick=function(){if(q.d||CD||pau)return;q.an.push(p);S.tap();drawU();save();if(kb2)nextFocus()};$('bk').appendChild(b)});
+if(q.an.length===q.bk.length){var e=document.createElement('i');e.className='d';e.textContent='semua potongan dipakai';$('bk').appendChild(e)}
+q.an.forEach(function(p,x){var it=q.bk[p];if(!it)return;var r=document.createElement('div');r.innerHTML='<u>'+(x+1)+'</u><span>'+E(it.t)+'</span><b>✕</b>';tapable(r);r.onclick=function(){if(q.d||CD||pau)return;q.an.splice(x,1);S.tap();drawU();save();if(kb2)nextFocus()};$('slot').appendChild(r)});
+if(!q.an.length){var h=document.createElement('div');h.className='ph';h.textContent='tap potongan di atas sesuai urutan…';$('slot').appendChild(h)}}
+function render(){var k=cur();if(k<0)return;var o=Q[k];q.k=o.k;
+$('stg').textContent=ps===1?'TAHAP '+(k<SN?1:2):'🔁 PERBAIKAN';$('qn').textContent=ps===1?'Soal '+(k+1)+'/'+N:'Sisa '+qu.length;
+$('qt').textContent=ps===2?'Ulang':o.k==='u'?'Urutan':'Benar/Salah';$('qt').className=ps===2?'rp':'';
+['fb','sg','hb','rv','nx'].forEach(function(x){$(x).hidden=1});$('hb').innerHTML='';$('rv').innerHTML='';$('ec').textContent='';$('nx').className='btn bs2';gtl();$('sd').disabled=0;
+if(o.k==='u'){$('tx').innerHTML='<span class="ql">🔢 Susun urutan yang benar</span><span class="qt">'+E(o.t)+'</span>';$('bk').hidden=0;$('slot').hidden=0;$('op').hidden=1;$('op').innerHTML='';
+if(!q.bk||q.bk.length!==o.it.length){q.bk=shuf(o.it.map(function(t,x){return{t:t,i:x}}));if(q.bk.map(function(x){return x.i}).join(',')===can(o.it.length))q.bk.reverse()}
+if(!q.an)q.an=[];var s={};q.an=q.an.filter(function(p){if(typeof p!=='number'||p<0||p>=q.bk.length||s[p])return 0;s[p]=1;return 1});drawU()}
+else{$('tx').innerHTML='<span class="ql">⚖️ Benar atau Salah?<span class="one">1× JAWAB</span></span><span class="qt">'+E(o.q)+'</span>';$('bk').hidden=1;$('slot').hidden=1;$('op').hidden=0;$('op').innerHTML='';
+[['BENAR',1],['SALAH',0]].forEach(function(p){var b=document.createElement('button');b.dataset.v=p[1]?'true':'false';b.textContent=(p[1]?'✓ ':'✗ ')+p[0];if(q.s===b.dataset.v)b.className='sel';
+b.onclick=function(){if(q.d||CD||pau)return;q.s=b.dataset.v;S.tap();[].forEach.call($('op').children,function(x){x.className=x.dataset.v===q.s?'sel':''});save()};$('op').appendChild(b)})}
+if(q.h>0)hint(1);bar();if(kb2)nextFocus()}
+function rq(){cdOff();scr='q';q={w:0,h:0,wr:[],g:0,d:0,ok:0,t:Date.now(),s:null,bk:null,an:null,el:null};render()}
+function hint(s){var k=cur();if(k<0)return;var o=Q[k],h='<h4>💡 Petunjuk '+q.h+'/'+cap()+'</h4>';for(var x=0;x<q.h;x++)h+='<p>'+(x+1)+'. '+E(o.h[x])+'</p>';$('hb').innerHTML=h;$('hb').hidden=0;if(!s)S.hi()}
+function addH(){var c=cap(),b=q.h;q.h=Math.min(c,Math.max(q.h+1,q.w));th+=Math.max(0,q.h-b);hint();gtl();bar()}
+function aw(v){v=String(v).trim();if(v&&q.wr.indexOf(v)<0)q.wr.push(v)}
+function ch(c){return q.wr.length?q.wr.join(' | ')+' → '+c:c}
+function mark(o,g){if(o.k==='u')return drawU();[].forEach.call($('op').children,function(x){if((x.dataset.v==='true')===o.b)x.className='right';else if(!g&&x.dataset.v===q.s)x.className='bad'})}
+function good(s){q.ok=1;$('sg').textContent=ps===1?'Bintang soal ini: '+s+'/5 ⭐':'✅ Soal ini sudah benar!';$('sg').hidden=0;
+$('fb').textContent=ps===1?'Benar! 🎉':'Benar! Soal ini tuntas 💪';$('fb').className='fb ok';$('fb').hidden=0;
+$('nx').hidden=0;$('nx').textContent='➡️ Lanjut';$('nx').className='btn bs2';$('gt').disabled=1;lock(1);mark(Q[cur()],1);S.ok();cfAt($('sd'),s>=5?26:14);bar();save();if(kb2)foc($('nx'))}
+function reveal(o){cdOff();q.ok=0;$('fb').textContent='Belum tepat. Ini jawabannya ya, Grace 💙';$('fb').className='fb no';$('fb').hidden=0;
+$('rv').innerHTML=(o.k==='u'?'<h4>Urutan yang benar:</h4><ol>'+o.it.map(function(x){return '<li>'+E(x)+'</li>'}).join('')+'</ol><p style="margin-top:5px">💡 '+E(o.e)+'</p>':'<h4>Jawaban: '+E(o.c)+'</h4><p>💡 '+E(o.e)+'</p>')+'<s>🔁 Diulang di Ronde Perbaikan sampai benar.</s>';$('rv').hidden=0;
+if(ps===1){$('sg').textContent='Bintang soal ini: 0/5';$('sg').hidden=0}
+$('nx').hidden=0;$('nx').textContent=ps===1?'➡️ Lanjut':'🔁 Coba lagi nanti';$('nx').className='btn '+(ps===2?'br2':'bs2');$('gt').disabled=1;lock(1);mark(o,0);S.no();bar();save();if(kb2)foc($('nx'))}
+function shake(el){el.classList.add('sh');setTimeout(function(){el.classList.remove('sh')},360)}
+$('sd').onclick=function(){if(fin||!q||q.d||CD||pau||scr!=='q')return;var k=cur();if(k<0)return;var o=Q[k],ok,my;
+if(o.k==='u'){if(q.an.length<o.it.length){shake($('slot'));$('ec').innerHTML='<b>Pakai semua potongan dulu ya 😊</b>';return}
+my=q.an.map(function(p){return q.bk[p].t}).join(' → ');ok=q.an.map(function(p){return q.bk[p].i}).join(',')===can(o.it.length)}
+else{if(q.s==null){shake($('op'));$('ec').innerHTML='<b>Pilih BENAR atau SALAH dulu ya 😊</b>';return}my=q.s==='true'?'BENAR':'SALAH';ok=(q.s==='true')===o.b}
+var el=Math.max(1,Math.round((Date.now()-q.t)/1e3));
+if(ok){q.d=1;if(ps===1){var s=5-q.h;lg[k]={a:ch(o.c),w:q.w,h:q.h,b:s,t:el,ok:1,rp:0,t2:0};tb+=s;if(!q.w)ft++;good(s)}else{var L=eL(k);L.ok=1;L.rp++;L.t2+=el;good(5)}return}
+aw(my);q.w++;S.no();$('ec').innerHTML=(o.k==='u'?'Susunanmu: ':'Pilihanmu: ')+'<b>'+E(my)+'</b>';
+if(ps===1&&o.k==='u'&&q.h<cap()){addH();$('fb').textContent='Belum tepat. Pikirkan dulu ya 💙';$('fb').className='fb no';$('fb').hidden=0;lock(1);save();var wk=kb2;cool(function(){if(!q.d&&!fin&&!pau){lock(0);if(wk)nextFocus()}});return}
+q.d=1;if(ps===1)lg[k]={a:ch(o.c),w:q.w,h:q.h,b:0,t:el,ok:0,rp:0,t2:0};else{var M=eL(k);M.rp++;M.t2+=el}reveal(o)};
+$('gt').onclick=function(){if(fin||!q||q.d||q.g||CD||pau||scr!=='q'||q.h>=cap())return;q.g=1;addH();save()};
+$('nx').onclick=function(){if(fin||!q||!q.d||pau)return;
+if(ps===1){i++;if(i>=N)return after();rq();save();if(i===SN){S.st();CF(innerWidth/2,innerHeight*.3,22)}scrollTo(0,0);return}
+var k=cur();if(k<0)return FIN();rep++;if(lg[k]&&lg[k].ok)qu.shift();else qu.push(qu.shift());
+if(!qu.length)return FIN();rq();save();scrollTo(0,0)};
+function ttl(k){return Q[k].k==='u'?Q[k].t:Q[k].q}
+function rlist(a){return a.map(function(k,n){return '<div class="rl"><u>'+(n+1)+'</u><span>'+E(ttl(k))+'</span></div>'}).join('')}
+function after(){var nd=[];for(var k=0;k<N;k++)if(!lg[k]||!lg[k].ok){eL(k);nd.push(k)}
+if(!nd.length)return FIN();qu=nd.slice();scr='r';cdOff();
+$('rpt').textContent='Pool waktu habis / ada '+nd.length+' soal belum benar. Diulang sampai semua benar — hadiah '+CO+' menit tetap utuh 💪';$('rpl').innerHTML=rlist(qu);show('s3');bar();save();if(kb2)foc($('rg'))}
+$('rg').onclick=function(){if(!qu.length||pau)return;ps=2;scr='q';dl=Date.now()+DUR*qu.length*1e3;show('s2');rq();gT();save();S.st()};
+function pause(a){if(fin||!on||pau)return;pau=1;p0=Date.now();if(q)q.el=Date.now()-q.t;cdOff();if(window.speechSynthesis)speechSynthesis.cancel();
+$('pzt').textContent=a?'Grace meninggalkan layar, sesi dijeda otomatis. Semua jawaban tersimpan.':'Progres tersimpan. Istirahat dulu, nanti lanjut dari soal yang sama.';show('s4');save()}
+$('pz').onclick=$('rp').onclick=function(){pause(0)};
+$('rz').onclick=function(){if(!pau)return;var d=Date.now()-p0;pau=0;pa+=d;dl+=d;
+if(scr==='r')show('s3');else{show('s2');if(q){q.t=Date.now()-(q.el||0);q.el=null;if(q.d){lock(1);var L=lg[cur()]||{ok:0,b:0};L.ok?good(L.b):reveal(Q[cur()]);if(q.h>0)hint(1)}else{lock(0);gtl()}}}gT();save()};
+$('ls').onclick=function(){if(fin||pau||scr!=='q')return;var k=cur();if(k<0)return;var o=Q[k];SP(o.k==='u'?[o.t,'Tap potongan sesuai urutan yang benar.']:[o.q,'Tentukan benar atau salah. Hanya satu kesempatan.'])};
+$('tv').onclick=function(){AI();SP(['Halo Grace!','Ayo belajar PKN bersama Mami. Merdeka!'])};
+function fmt(s){var m=Math.floor(s/60);return m?m+' menit '+(s%60)+' detik':s+' detik'}
+function vc(k,txt,miss,em){return '<div class="vc'+(miss?' miss':'')+'"><b>'+(k+1)+'. '+E(ttl(k))+'</b><span>'+E(txt)+'</span>'+(em?'<em>'+E(em)+'</em>':'')+'</div>'}
+function FIN(){if(fin)return;for(var z=0;z<N;z++)if(!lg[z]||!lg[z].ok)return after();
+fin=1;pau=0;scr='d';cdOff();clearInterval(TM);if(window.speechSynthesis)speechSynthesis.cancel();try{localStorage.removeItem(KEY)}catch(e){}
+var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
+var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
+for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
+var q1=Math.round(a/M1*100),q2=Math.round(b/M2*100);
+var wk=[];for(k=0;k<N;k++)if(lg[k].rp)wk.push(k);
+var L=['LAPORAN BELAJAR GRACE','Mapel: PKN','ID Sesi: '+MAPID,'Tanggal: '+TGL,'Mode: Buka Kunci',
+'KETUNTASAN: 100% ('+N+'/'+N+' benar) ✅ SYARAT BUKA KUNCI TERPENUHI',
+'Nilai belajar (percobaan pertama): '+Math.round(ft/N*100)+'% ('+ft+'/'+N+')',
+'Bintang: '+ds+'/5 · total '+tb+'/'+MAX,'Hint: '+th+' kali','Ronde perbaikan: '+rep+' ulang',
+'Tahap 1 Urutan: '+a+'/'+M1+' ('+q1+'%)','Tahap 2 B/S: '+b+'/'+M2+' ('+q2+'%)','',
+'PER SOAL (S=salah H=hint T=detik):'];
+for(k=0;k<N;k++){var g=lg[k];L.push((k+1)+'. '+(g.rp?'❌→✅':'✅')+' S'+g.w+' H'+g.h+' T'+g.t+(g.rp?' ulang'+g.rp+'x':''))}
+if(wk.length)L.push('','PERLU DIULANG (nomor): '+wk.map(function(k){return k+1}).join(', '));
+L.push('','TOTAL WAKTU: '+fmt(tot)+' (pool '+TOTMEN+' menit)','Rata-rata: '+av+' detik/soal','Hadiah: '+CO+' menit ('+N+' × 6 menit, tanpa dipotong)','Syarat 100% benar: TERPENUHI.','Rincian jawaban + kunci: tombol Unduh Laporan di aplikasi.');
+msg=L.join('\n');
+txt=msg+'\n\nRINCIAN JAWABAN GRACE:\n'+Q.map(function(o,x){var g=lg[x];return (x+1)+'. ['+(o.k==='u'?'URUTAN':'B/S')+'] '+g.a+' (S:'+g.w+' H:'+g.h+' T:'+g.t+'s'+(g.rp?' ulang '+g.rp+'x':'')+')'}).join('\n')+'\n\nKUNCI JAWABAN (KHUSUS MAMI):\n'+Q.map(function(o,x){return (x+1)+'. ['+(o.k==='u'?'URUTAN':'B/S')+'] '+o.c+' — '+o.e}).join('\n');
+$('wa').href='https://wa.me/6285778843327?text='+encodeURIComponent(msg);
+$('crt').textContent=N+'/'+N+' soal benar'+(rep?' · lewat '+rep+' pengulangan':' · tanpa pengulangan');
+$('bs').textContent=sc;
+$('sr').innerHTML=Array.from({length:5},function(_,x){return '<span class="'+(x<ds?'on':'off')+'" style="animation-delay:'+(x*.2)+'s">'+(x<ds?'⭐':'☆')+'</span>'}).join('');
+$('ch').textContent=['Terus semangat seperti kura-kura! 🐢','Semangat, Grace! 💙','Bagus! Terus berlatih 🐢','Keren! PKN makin dipahami 🐰','Hebat sekali, Grace! 🐼','Sempurna! Merdeka! 🇮🇩⭐'][ds];
+$('stt').innerHTML=['🔓 Ketuntasan 100% ('+N+'/'+N+')','✅ Benar percobaan pertama: '+ft+'/'+N,'⭐ Bintang '+ds+'/5 · total '+tb+'/'+MAX,'💡 Petunjuk '+th+' kali','🔁 Perbaikan '+rep+' ulang','⏱️ '+fmt(tot)+' dari pool '+TOTMEN+' menit'].map(function(x){return '<div>'+x+'</div>'}).join('');
+$('p1').textContent=q1+'% ('+a+'/'+M1+')';$('p2').textContent=q2+'% ('+b+'/'+M2+')';
+setTimeout(function(){$('b1').style.width=q1+'%';$('b2').style.width=q2+'%'},220);
+$('mm').className='mm '+(!th&&!rep?'ok':'ag');$('mm').innerHTML=!th&&!rep?'🏆 SEMPURNA! '+N+' soal benar tanpa hint & tanpa ulang. Merdeka! 🇮🇩':'💪 Grace tidak menyerah: '+th+' petunjuk dan '+rep+' pengulangan sampai semua benar 🐢';
+$('voc').innerHTML=Q.map(function(o,k){return vc(k,o.k==='u'?o.c:o.c+' — '+o.e,lg[k].rp)}).join('');
+$('det').innerHTML=Q.map(function(o,k){return vc(k,lg[k].a,lg[k].rp,'⭐'+lg[k].b+'/5 · S:'+lg[k].w+' H:'+lg[k].h+' · '+(lg[k].t||0)+(lg[k].t2?'+'+lg[k].t2:'')+'s'+(lg[k].rp?' · ulang '+lg[k].rp+'x':''))}).join('');
+$('pr').innerHTML=wk.length?'<div class="t" style="margin-top:9px">📌 Tadi perlu diulang ('+wk.length+')</div>'+wk.map(function(k){return vc(k,Q[k].c+' — '+Q[k].e,1)}).join(''):'<div class="mm ok">🎉 Semua '+N+' soal benar pada percobaan pertama!</div>';
+$('kb').innerHTML=Q.map(function(o,k){return vc(k,o.c+' — '+o.e,0)}).join('');
+show('s5');CF(innerWidth/2,innerHeight*.28,46);[523,659,784,1046,1318,1568].forEach(function(f,x){TN(f,.5,'triangle',.14,x*.11)});bell()}
+function start(){on=1;fin=0;pau=0;pa=0;t0=Date.now();i=0;ps=1;scr='q';qu=[];rep=0;tb=0;th=0;ft=0;lg=Array(N).fill(null);q=null;
+try{localStorage.removeItem(KEY)}catch(e){}show('s2');rq();dl=t0+DUR*N*1e3;gT();save()}
+$('go').onclick=function(){if(on)return;AI();bell();SV=null;start()};
+$('ru').onclick=function(){SV=null;start()};
+$('rs').onclick=function(){if(!SV)return;var a=SV.a;if(a==null){a=0;(SV.lg||[]).forEach(function(x){if(x)a+=((x.t||0)+(x.t2||0))*1e3})}
+on=1;fin=0;pau=0;pa=0;t0=Date.now()-a;i=SV.i||0;ps=SV.ps||1;scr=SV.scr||'q';qu=(SV.qu||[]).slice();rep=SV.rep||0;
+lg=(SV.lg&&SV.lg.length===N)?SV.lg:Array(N).fill(null);tb=SV.tb||0;th=SV.th||0;ft=SV.ft||0;dl=t0+(SV.dx||DUR*N*1e3);var s=SV.q;
+if(ps===2&&!qu.length)return FIN();
+if(ps===1&&i>=N){after();gT();save();return}
+if(scr==='r'){$('rpt').textContent='Sisa '+qu.length+' soal belum benar.';$('rpl').innerHTML=rlist(qu);show('s3');gT();save();return}
+if(s){q={w:s.w||0,h:s.h||0,wr:s.wr||[],g:!!s.g,d:!!s.d,ok:0,t:Date.now()-Math.min(DUR*N*1e3,s.el||0),s:s.s||null,bk:s.bk||null,an:s.an||null,el:null};render();if(q.d){var L=lg[cur()]||{ok:0,b:0};L.ok?good(L.b):reveal(Q[cur()]);if(q.h>0)hint(1)}}else rq();
+show('s2');gT();save()};
+$('dl').onclick=function(){var u=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='Laporan_PKN_Grace_'+DS8+'_n'+NN+'.txt';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},2e3)};
+$('rl').onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+addEventListener('pagehide',function(){pause(1)});addEventListener('blur',function(){pause(1)});
+document.addEventListener('visibilitychange',function(){if(document.hidden)pause(1);else if(ac&&ac.state==='suspended'&&snd)ac.resume()});
+try{localStorage.setItem('__p'+MAPID,'1');localStorage.removeItem('__p'+MAPID)}catch(e){CS=0}
+if(CS)try{var r=localStorage.getItem(KEY),o=r&&JSON.parse(r);if(o&&o.mapel===MAPID&&o.on&&!o.fin)SV=o}catch(e){}
+if(SV){$('rct').textContent='Grace berhenti di '+(SV.ps===2||SV.scr==='r'?('ronde perbaikan, sisa '+(SV.qu||[]).length+' soal'):('soal '+((SV.i||0)+1)+'/'+N))+'. Lanjutkan tanpa mengulang yang sudah benar.';$('rc').hidden=0}
+})();
+</script></body></html>
