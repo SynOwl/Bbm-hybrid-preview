@@ -20,6 +20,7 @@ export const BankSoalScreen: React.FC = () => {
   const [status, setStatus] = useState<'checking' | 'ready' | 'missing'>('checking');
   const [html, setHtml] = useState('');
   const mapel = currentMapel || 'B. Indonesia';
+  const mapelLabelWA = mapel === 'PABD' ? 'PABD — Kristen' : mapel;
   const modeNama = currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci';
   const waktuPengerjaanMenit = Math.max(0, currentJumlah) * 2;
   const labelHadiahWaktu = currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ';
@@ -61,7 +62,7 @@ export const BankSoalScreen: React.FC = () => {
       : ['📌 ATURAN MODE BUKA KUNCI', '• Kerjakan semua soal dengan teliti sampai selesai.', '• Nilai harus 100% benar untuk memenuhi syarat buka kunci.', '• Setiap soal mendapat waktu 2 menit.', '• Total waktu pengerjaan dihitung dari jumlah soal × 2 menit.'];
     const pesan = [
       '💖 BELAJAR BARENG MAMI 💖', '📅 Hari: ' + hari, '🕐 Jam: ' + jam + ' WIB', '',
-      '🏫 Hari Belajar: ' + (selectedDay || '-'), '🎮 Mode: ' + modeNama, '📚 Mapel: ' + mapel,
+      '🏫 Hari Belajar: ' + (selectedDay || '-'), '🎓 Kelas: 4 SD', '📘 Kurikulum: Kurikulum Merdeka (acuan nasional)', '🎮 Mode: ' + modeNama, '📚 Mapel: ' + mapelLabelWA,
       '🔢 Soal: ' + (currentJumlah > 0 ? currentJumlah : '-'),
       labelHadiahWaktu + (currentWaktu || '-'),
       '⏱️ Waktu pengerjaan: ' + (currentJumlah > 0 ? waktuPengerjaanMenit + ' menit (' + currentJumlah + ' soal × 2 menit)' : '-'),
