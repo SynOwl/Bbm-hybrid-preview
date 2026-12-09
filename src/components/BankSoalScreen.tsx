@@ -58,7 +58,7 @@ export const BankSoalScreen: React.FC = () => {
       '🏫 Hari Belajar: ' + (selectedDay || '-'),
       '🎮 Mode: ' + modeNama,
       '📚 Mapel: ' + mapel,
-      '🔢 Soal: ' + (currentJumlah > 0 ? currentJumlah : '-') ,
+      '🔢 Soal: ' + (currentJumlah > 0 ? currentJumlah : '-'),
       labelHadiahWaktu + (currentWaktu || '-'),
       '⏱️ Waktu pengerjaan: ' + (currentJumlah > 0 ? waktuPengerjaanMenit + ' menit (' + currentJumlah + ' soal × 2 menit)' : '-'),
       '📍 Metode: ' + (currentMetode || 'HTML Aplikasi'),
@@ -66,7 +66,7 @@ export const BankSoalScreen: React.FC = () => {
       ...aturanMode,
       '',
       '📄 Mami, tolong kirim file HTML soal untuk Grace ya 💖',
-      '⏳ Grace tunggu minimal 30 menit ya Mami...',
+      '⏳ Grace tunggu minimal 1 jam ya Mami...',
       '',
       '✍️ Dari Grace 💖',
     ].join('\n');
@@ -74,7 +74,7 @@ export const BankSoalScreen: React.FC = () => {
     bukaWA(pesan, showToast);
 
     localStorage.setItem('menungguSoal', 'true');
-    localStorage.setItem('waktuBatasTunggu', String(Date.now() + 30 * 60 * 1000));
+    localStorage.setItem('waktuBatasTunggu', String(Date.now() + 60 * 60 * 1000));
     localStorage.setItem('cobaKirimUlang', '0');
     setTimeout(() => go('s-tunggu'), 600);
   };
