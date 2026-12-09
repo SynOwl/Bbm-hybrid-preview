@@ -4,12 +4,12 @@ import { suaraBenar, suaraKlik } from '../utils/audio';
 
 export const TungguScreen: React.FC = () => {
   const { go } = useApp();
-  const [sisaDetik, setSisaDetik] = useState<number>(30 * 60);
+  const [sisaDetik, setSisaDetik] = useState<number>(60 * 60);
 
   useEffect(() => {
     let batas = parseInt(localStorage.getItem('waktuBatasTunggu') || '0', 10);
     if (!batas || batas <= Date.now()) {
-      batas = Date.now() + 30 * 60 * 1000;
+      batas = Date.now() + 60 * 60 * 1000;
       localStorage.setItem('waktuBatasTunggu', String(batas));
     }
 
@@ -37,7 +37,7 @@ export const TungguScreen: React.FC = () => {
   const s = sisaDetik % 60;
   const mm = (m < 10 ? '0' : '') + m;
   const ss = (s < 10 ? '0' : '') + s;
-  const persen = (sisaDetik / (30 * 60)) * 100;
+  const persen = (sisaDetik / (60 * 60)) * 100;
 
   let statusText = '⏰ Mami lagi nyiapin soal...';
   if (sisaDetik <= 0) {
@@ -75,7 +75,7 @@ export const TungguScreen: React.FC = () => {
             {mm}:{ss}
           </div>
           <div style={{ fontSize: '11px', opacity: 0.8, marginTop: '8px' }}>
-            dari 30 menit
+            dari 1 jam
           </div>
         </div>
 
