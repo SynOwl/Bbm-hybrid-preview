@@ -12,7 +12,7 @@ export const SoalCountScreen: React.FC = () => {
     setCurrentJumlah(soal);
     setCurrentWaktu(waktu);
     setCurrentMetode('HTML Aplikasi');
-    go('s-bank-soal');
+    go(currentMode === 1 ? 's-rincian' : 's-bank-soal');
   };
 
   return (
