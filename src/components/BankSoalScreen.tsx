@@ -30,7 +30,8 @@ export const BankSoalScreen: React.FC = () => {
       .then((response) => { if (!response.ok) throw new Error('HTTP ' + response.status); return response.text(); })
       .then((content) => {
         const mapIdMatch = content.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
-          || content.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
+          || content.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i)
+          || content.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
         const countMatch = content.match(/\bvar\s+NN\s*=\s*(\d+)/i);
         if (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah) throw new Error('MAPID/jumlah tidak cocok');
         if (aktif) { setHtml(content); setStatus('ready'); }
