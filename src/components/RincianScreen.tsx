@@ -29,9 +29,12 @@ export const RincianScreen: React.FC = () => {
     let pesan = '💖 BELAJAR BARENG MAMI 💖\n';
     pesan += '📅 Hari: ' + hari + '\n';
     pesan += '🕐 Jam: ' + jam + ' WIB\n\n';
+    const mapelUntukWA = currentMapel === 'PABD' ? 'PABD — Kristen' : currentMapel;
     pesan += '🏫 Hari Belajar: ' + selectedDay + '\n';
+    pesan += '🎓 Kelas: 4 SD\n';
+    pesan += '📘 Kurikulum: Kurikulum Merdeka (acuan nasional)\n';
     pesan += '🎮 Mode: ' + (currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci') + '\n';
-    pesan += '📚 Mapel: ' + currentMapel + '\n';
+    pesan += '📚 Mapel: ' + mapelUntukWA + '\n';
     pesan += '🔢 Soal: ' + currentJumlah + '\n';
     pesan += (currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ') + currentWaktu + '\n';
     if (currentMode === 1) {
