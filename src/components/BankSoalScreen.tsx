@@ -62,17 +62,28 @@ export const BankSoalScreen: React.FC = () => {
       : ['📌 ATURAN MODE BUKA KUNCI', '• Kerjakan semua soal dengan teliti sampai selesai.', '• Nilai harus 100% benar untuk memenuhi syarat buka kunci.', '• Setiap soal mendapat waktu 2 menit.', '• Total waktu pengerjaan dihitung dari jumlah soal × 2 menit.'];
     const pesan = [
       '💖 BELAJAR BARENG MAMI 💖', '📅 Hari: ' + hari, '🕐 Jam: ' + jam + ' WIB', '',
-      '🏫 Hari Belajar: ' + (selectedDay || '-'), '🎓 Kelas: 4 SD', '📘 Kurikulum: Kurikulum Merdeka (acuan nasional)', '🎮 Mode: ' + modeNama, '📚 Mapel: ' + mapelLabelWA,
+      '🏫 Hari Belajar: ' + (selectedDay || '-'), '🎮 Mode: ' + modeNama, '📚 Mapel: ' + mapelLabelWA,
       '🔢 Soal: ' + (currentJumlah > 0 ? currentJumlah : '-'),
       labelHadiahWaktu + (currentWaktu || '-'),
       '⏱️ Waktu pengerjaan: ' + (currentJumlah > 0 ? waktuPengerjaanMenit + ' menit (' + currentJumlah + ' soal × 2 menit)' : '-'),
       '📍 Metode: ' + (currentMetode || 'HTML Aplikasi'), '', ...aturanMode, '',
+      '🤖 TAMBAHAN UNTUK AI PEMBUAT BANK SOAL',
+      '🏫 Sekolah: SDN Gelamjaya II',
+      '🎓 Kelas: 4 SD',
+      '📘 Kurikulum: Kurikulum Merdeka',
+      '📅 Tahun Pelajaran: 2026/2027',
+      '📖 Semester: Gasal',
+      '📚 Buat soal khusus untuk mapel: ' + mapelLabelWA,
+      '🔢 Jumlah soal yang dibuat: ' + (currentJumlah > 0 ? currentJumlah : '-'),
+      '📄 Hasil berupa file HTML yang bisa digunakan di aplikasi Belajar Bareng Mami.',
+      '• Tampilkan soal untuk dikerjakan Grace tanpa menampilkan kunci jawaban atau pembahasan.',
+      '• Pastikan soal sesuai materi kelas 4 semester gasal, jelas, tidak ambigu, dan tidak berulang.', '',
       '📄 Mami, tolong kirim file HTML soal untuk Grace ya 💖',
-      '⏳ Grace tunggu minimal 1 jam ya Mami...', '', '✍️ Dari Grace 💖',
+      '⏳ Grace tunggu minimal 30 menit ya Mami...', '', '✍️ Dari Grace 💖',
     ].join('\n');
     bukaWA(pesan, showToast);
     localStorage.setItem('menungguSoal', 'true');
-    localStorage.setItem('waktuBatasTunggu', String(Date.now() + 60 * 60 * 1000));
+    localStorage.setItem('waktuBatasTunggu', String(Date.now() + 30 * 60 * 1000));
     localStorage.setItem('cobaKirimUlang', '0');
     setTimeout(() => go('s-tunggu'), 600);
   };
