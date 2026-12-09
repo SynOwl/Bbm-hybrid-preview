@@ -45,7 +45,7 @@ import { EVENTS } from './data/constants';
 import { getUpdateNotices, clearUpdateNotices } from './utils/updateNotices';
 
 
-const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; showToast: (message: string) => void }> = ({ screen, potongKuota, showToast }) => {
+const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
   const [session, setSession] = useState<any>(null);
 
   useEffect(() => {
@@ -68,6 +68,10 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
     }
     const confirmedAt = new Date().toISOString();
     const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: confirmedAt, laporan_wa_dikonfirmasi: true };
+    const hasil = session.hasil || {};
+    const skor = Number(hasil.skor_percobaan_pertama ?? hasil.skor ?? hasil.score ?? 0);
+    const menit = Number(hasil.waktu_pengerjaan_menit ?? hasil.waktuMenit ?? 0);
+    catatRekap({ id: session.sesi_id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0, skor, menit, waktu: confirmedAt });
     try {
       localStorage.setItem('bbm_confirmed_session_' + session.sesi_id, JSON.stringify(confirmed));
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
@@ -149,7 +153,7 @@ const UpdateNoticeModal: React.FC = () => {
 };
 
 export const App: React.FC = () => {
-  const { screen, potongKuota, showToast } = useApp();
+  const { screen, potongKuota, catatRekap, showToast } = useApp();
   const [activeHtml, setActiveHtml] = useState<string>('');
   useEffect(() => {
     // Ringankan galeri panjang: browser memuat gambar saat mendekati layar.
@@ -223,7 +227,7 @@ export const App: React.FC = () => {
       <VideoReelsModal />
       <Toast />
       <UpdateNoticeModal />
-      <SessionConfirmationOverlay screen={screen} potongKuota={potongKuota} showToast={showToast} />
+      <SessionConfirmationOverlay screen={screen} potongKuota={potongKuota} catatRekap={catatRekap} showToast={showToast} />
     </div>
   );
 };
