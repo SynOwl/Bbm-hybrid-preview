@@ -8,30 +8,53 @@ interface UploadSoalScreenProps {
 }
 
 export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }) => {
-  const { go, currentMapel, potongKuota, tutupMinggu, showToast } = useApp();
+  const { go, currentMapel, currentJumlah, tutupMinggu, showToast } = useApp();
   const [linkInput, setLinkInput] = useState<string>('');
   const [pasteInput, setPasteInput] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
     const mapelPakai = deteksiMapelDariHTML(html) || currentMapel;
-    if (mapelPakai) potongKuota(mapelPakai);
+    const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
+      || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
+    const sesiId = mapIdMatch?.[1]?.trim();
 
+    if (!sesiId) {
+      showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi. Minta Mami menambahkan ID sesi unik.');
+      return;
+    }
+    if (!mapelPakai) {
+      showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.');
+      return;
+    }
+
+    let sesiAktif: any = null;
+    try { sesiAktif = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
+    if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' && sesiAktif.sesi_id !== sesiId) {
+      showToast('⏳ Selesaikan dan konfirmasi sesi sebelumnya dulu, ya.');
+      return;
+    }
+    let idsTerhitung: string[] = [];
+    try { idsTerhitung = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]'); } catch {}
+    if (idsTerhitung.includes(sesiId)) {
+      showToast('⚠️ ID sesi ini sudah pernah dihitung. Minta HTML dengan ID sesi baru.');
+      return;
+    }
+
+    localStorage.setItem('bbm_active_session_v1', JSON.stringify({
+      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: currentJumlah || 0,
+      status: 'BERJALAN', dibuat_pada: new Date().toISOString()
+    }));
+    localStorage.removeItem('bbm_session_ready_confirmation_v1');
     localStorage.removeItem('menungguSoal');
     localStorage.removeItem('waktuBatasTunggu');
     localStorage.removeItem('cobaKirimUlang');
 
-    try {
-      localStorage.setItem('soalHTMLTerakhir', html);
-    } catch {}
-
-    if (isHariMinggu()) {
-      tutupMinggu();
-    }
-
+    try { localStorage.setItem('soalHTMLTerakhir', html); } catch {}
+    if (isHariMinggu()) tutupMinggu();
     onLoadHtml(html);
     go('s-soal-view');
-    showToast('📄 Soal dimuat!');
+    showToast('📄 Soal dimuat. Kuota belum dipotong sampai konfirmasi.');
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
