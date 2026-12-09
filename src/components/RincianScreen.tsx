@@ -39,7 +39,7 @@ export const RincianScreen: React.FC = () => {
 
     if (currentMetode.startsWith('HTML')) {
       pesan += '\n📄 Mami, tolong kirim file HTML soal untuk Grace ya 💖\n';
-      pesan += '⏳ Grace tunggu minimal 30 menit ya Mami...\n';
+      pesan += '⏳ Grace tunggu minimal 1 jam ya Mami...\n';
     }
     pesan += '\n✍️ Dari Grace 💖\n\n';
 
@@ -47,7 +47,7 @@ export const RincianScreen: React.FC = () => {
 
     if (currentMetode.startsWith('HTML')) {
       localStorage.setItem('menungguSoal', 'true');
-      localStorage.setItem('waktuBatasTunggu', String(Date.now() + 30 * 60 * 1000));
+      localStorage.setItem('waktuBatasTunggu', String(Date.now() + 60 * 60 * 1000));
       localStorage.setItem('cobaKirimUlang', '0');
       setTimeout(() => {
         go('s-tunggu');
