@@ -270,13 +270,13 @@ function vc(k,txt,miss,em){return '<div class="vc'+(miss?' miss':'')+'"><b>'+(k+
 function FIN(){if(fin)return;for(var z=0;z<N;z++)if(!lg[z]||!lg[z].ok)return after();
 fin=1;pau=0;scr='d';cdOff();clearInterval(TM);if(window.speechSynthesis)speechSynthesis.cancel();try{localStorage.removeItem(KEY)}catch(e){}
 var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
-var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.floor(sc/20)),av=Math.round(tot/N),a=0,b=0;
+var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
 for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
 var q1=Math.round(a/M1*100),q2=Math.round(b/M2*100);
 var wk=[];for(k=0;k<N;k++)if(lg[k].rp)wk.push(k);
 var L=['LAPORAN BELAJAR GRACE','Mapel: PABD Kristen','ID Sesi: '+MAPID,'Tanggal: '+TGL,'Mode: Buka Kunci',
 'KETUNTASAN: 100% ('+N+'/'+N+' benar) ✅ SYARAT BUKA KUNCI TERPENUHI',
-'Nilai belajar (percobaan pertama): '+sc+' ('+ft+'/'+N+')',
+'Nilai belajar (percobaan pertama): '+Math.round(ft/N*100)+'% ('+ft+'/'+N+')',
 'Bintang: '+ds+'/5 · total '+tb+'/'+MAX,'Hint: '+th+' kali','Ronde perbaikan: '+rep+' ulang',
 'Tahap 1 Urutan: '+a+'/'+M1+' ('+q1+'%)','Tahap 2 B/S: '+b+'/'+M2+' ('+q2+'%)','',
 'PER SOAL (S=salah H=hint T=detik):'];
