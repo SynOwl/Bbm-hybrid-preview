@@ -3,11 +3,11 @@ import { useApp } from '../context/AppContext';
 import { suaraKlik } from '../utils/audio';
 
 export const MetodeScreen: React.FC = () => {
-  const { go, setCurrentMetode } = useApp();
+  const { go, currentMode, setCurrentMetode } = useApp();
   const handleSelect = () => {
     suaraKlik();
     setCurrentMetode('HTML Aplikasi');
-    go('s-bank-soal');
+    go(currentMode === 1 ? 's-rincian' : 's-bank-soal');
   };
   return (
     <div className="screen">
