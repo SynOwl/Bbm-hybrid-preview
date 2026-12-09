@@ -30,7 +30,8 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
     let sesiAktif: any = null;
     try { sesiAktif = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
-    if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' && sesiAktif.sesi_id !== sesiId) {
+    if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' &&
+      (sesiAktif.sesi_id !== sesiId || sesiAktif.status === 'MENUNGGU_KONFIRMASI')) {
       showToast('⏳ Selesaikan dan konfirmasi sesi sebelumnya dulu, ya.');
       return;
     }
