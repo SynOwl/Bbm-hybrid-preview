@@ -16,13 +16,12 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
     const dynamicMapId = html.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
+    const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
     const sesiId = mapIdMatch?.[1]?.trim() || (dynamicMapId && countMatch ? 'pabdk-n' + Number(countMatch[1]) + '-' + dateKey : '');
-    const sesiId = mapIdMatch?.[1]?.trim();
     if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
-    const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     if (countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
       showToast('⚠️ Jumlah soal pada bank tidak cocok dengan pilihan Grace.'); return;
     }
