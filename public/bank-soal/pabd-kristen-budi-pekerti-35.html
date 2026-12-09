@@ -141,45 +141,42 @@ var NOW=new Date(),BUL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','O
 var P2=function(x){return(x<10?'0':'')+x},DS8=''+NOW.getFullYear()+P2(NOW.getMonth()+1)+P2(NOW.getDate());
 var TGL=HRI[NOW.getDay()]+', '+NOW.getDate()+' '+BUL[NOW.getMonth()]+' '+NOW.getFullYear();
 var D=[
-['Susun kisah Yesus memberi makan 5000 orang',['Yesus melihat orang banyak yang lapar','Murid menemukan 5 roti dan 2 ikan','Yesus mengucap syukur dan memecah roti','Semua kenyang dan sisa 12 bakul'],['Kisah tanda besar di tempat sunyi.','Bekal kecil ditemukan lebih dulu.','Doa syukur mendahului pembagian.','Sisa makanan dikumpulkan terakhir.'],'Yesus memberi makan 5000 orang dengan 5 roti dan 2 ikan.'],
-['Susun perumpamaan anak yang hilang',['Anak bungsu minta bagian warisan','Ia pergi dan menghabiskan hartanya','Ia pulang dan minta maaf','Bapak memeluk dan mengadakan pesta'],['Kisah tentang pulang dan diampuni.','Permintaan berani mengawali cerita.','Harta habis di negeri jauh.','Pelukan bapak menutup kisah.'],'Perumpamaan anak yang hilang (Lukas 15).'],
-['Susun perumpamaan orang Samaria yang baik hati',['Seorang traveler dirampok dan dibiarkan','Imam melewati begitu saja','Orang Lewi melewati begitu saja','Orang Samaria menolong dan merawat'],['Kisah tentang siapa sesama kita.','Korban dibiarkan dua orang lewat.','Orang asing justru berhenti menolong.','Perawatan dilanjutkan ke penginapan.'],'Orang Samaria yang baik hati (Lukas 10).'],
-['Susun kisah Yesus di Bait Allah usia 12 tahun',['Keluarga pergi ke Yerusalem untuk hari raya','Rombongan pulang, Yesus tertinggal','Maria dan Yusuf mencari tiga hari','Yesus ditemukan mengajar di Bait Allah'],['Kisah Yesus remaja di Yerusalem.','Rombongan pulang lebih dulu.','Orang tua cemas mencari.','Guru-guru heran mendengar jawaban-Nya.'],'Yesus di Bait Allah usia 12 tahun (Lukas 2).'],
-['Susun peristiwa baptisan Yesus',['Yesus datang kepada Yohanes','Yohanes membaptis Yesus di Sungai Yordan','Roh Kudus turun seperti burung merpati','Suara Bapa terdengar dari sorga'],['Peristiwa di sungai Yordan.','Sang Pembaptis mula-mula ragu.','Air menjadi tempat peristiwa.','Langit terbuka sesudahnya.'],'Baptisan Yesus (Matius 3).'],
-['Susun peristiwa pencobaan di padang gurun',['Yesus berpuasa empat puluh hari','Iblis menyuruh batu menjadi roti','Iblis menyuruh menjatuhkan diri dari puncak','Iblis menawarkan kerajaan dunia'],['Peristiwa setelah baptisan.','Lapar di padang gurun jadi celah pertama.','Tiga tawaran ditolak dengan firman.','Iblis meninggalkan Dia.'],'Pencobaan di padang gurun (Matius 4).'],
-['Susun kisah Yesus membangkitkan Lazarus',['Lazarus jatuh sakit di Betania','Yesus datang setelah Lazarus mati','Yesus berdoa dan berseru keras','Lazarus keluar dari kubur'],['Kisah duka di Betania.','Kabar sakit sampai kepada Yesus.','Yesus sengaja datang sesudahnya.','Seruan keras memanggil keluar.'],'Yesus membangkitkan Lazarus (Yohanes 11).'],
-['Susun penetapan Perjamuan Kudus',['Yesus mengambil roti','Yesus mengucap syukur','Yesus memecah dan memberikan roti','Yesus memberikan cawan kepada murid'],['Malam sebelum sengsara.','Roti diambil lebih dulu.','Ucapan syukur disampaikan.','Cawan menyusul sesudah roti.'],'Penetapan Perjamuan Kudus (Lukas 22).'],
+['Susun mukjizat Yesus berjalan di atas air',['Murid-murid naik perahu mendahului Yesus','Angin ribut dan ombak besar','Yesus berjalan di atas air menuju mereka','Petrus tenggelam lalu diselamatkan'],['Kisah di Danau Galilea malam hari.','Perahu murid lebih dulu.','Yesus datang di atas air.','Petrus mencoba lalu takut.'],'Yesus berjalan di atas air (Matius 14).'],
+['Susun perumpamaan talenta',['Tuhan memberikan talenta berbeda','Hamba pertama dan kedua menggandakan','Hamba ketiga menyembunyikan talenta','Tuhan memuji hamba yang setia'],['Kisah tentang tanggung jawab.','Pemberian berbeda-beda.','Dua hamba bekerja keras.','Satu hamba takut dan sembunyi.'],'Perumpamaan talenta (Matius 25).'],
+['Susun kisah Sadrakh, Mesakh, Abednego',['Raja Nebukadnezar membuat patung emas','Mereka menolak menyembah patung','Mereka dilempar ke dapur api','Malaikat Tuhan melindungi mereka'],['Ujian kesetiaan di Babel.','Perintah menyembah berhala.','Penolakan dengan berani.','Keajaiban di tengah api.'],'Sadrakh, Mesakh, Abednego (Daniel 3).'],
+['Susun perumpamaan penabur',['Penabur menabur benih','Benih jatuh di jalan, batu, semak, tanah baik','Burung, panas, semak memakan benih','Tanah baik menghasilkan buah'],['Kisah tentang mendengar firman.','Penabur bekerja.','Empat jenis tanah.','Hasil berbeda-beda.'],'Perumpamaan penabur (Matius 13).'],
+['Susun kisah Yesus menyembuhkan orang buta',['Yesus melihat orang buta sejak lahir','Yesus melumuri matanya dengan lumpur','Orang itu pergi mencuci di kolam Siloam','Ia pulang dengan melihat'],['Kisah mukjizat di Yerusalem.','Orang buta di tepi jalan.','Lumpur dan air.','Penglihatan kembali.'],'Yesus menyembuhkan orang buta (Yohanes 9).'],
+['Susun kisah Nehemia membangun tembok',['Nehemia mendengar Yerusalem hancur','Ia berdoa dan berpuasa','Raja mengizinkan ia pulang','Tembok dibangun dalam 52 hari'],['Kisah pemulihan kota kudus.','Kabar buruk dari tanah air.','Doa dan permohonan.','Kerja keras dan selesai.'],'Nehemia membangun tembok (Nehemia 1-6).'],
+['Susun perumpamaan domba yang hilang',['Gembala memiliki 100 domba','Satu domba hilang','Gembala mencari yang hilang','Domba ditemukan dan dibawa pulang'],['Kisah tentang kasih Tuhan.','Kawanan besar.','Satu hilang dicari.','Ditemukan dengan sukacita.'],'Perumpamaan domba yang hilang (Lukas 15).'],
+['Susun kisah Yesus dan Zakheus',['Zakheus memanjat pohon ara','Yesus melihat dan memanggilnya','Zakheus turun dan menerima Yesus','Zakheus bertobat dan memberi separuh hartanya'],['Kisah pemungut cukai yang bertobat.','Orang pendek ingin melihat Yesus.','Panggilan pribadi.','Pertobatan nyata.'],'Yesus dan Zakheus (Lukas 19).'],
+['Susun Khotbah di Bukit - Beatitudes',['Yesus naik ke bukit','Ia mengajar murid-murid','"Berbahagialah orang yang..."','Orang banyak takjub mendengar-Nya'],['Khotbah terkenal Yesus.','Tempat tinggi.','Ucapan bahagia.','Reaksi pendengar.'],'Khotbah di Bukit - Beatitudes (Matius 5).'],
+['Susun Amanat Agung',['Yesus bangkit dan menampakkan diri','Ia bertemu murid-murid di Galilea','"Pergilah jadikan semua bangsa murid-Ku"','"Aku menyertai kamu senantiasa"'],['Perintah terakhir Yesus.','Kebangkitan.','Pengutusan.','Janji penyertaan.'],'Amanat Agung (Matius 28).'],
+['Susun kisah Debora dan Barak',['Sisera menekan Israel','Debora hakim perempuan Israel','Barak memimpin pasukan','Tuhan memberi kemenangan'],['Kisah pemimpin perempuan.','Penindasan musuh.','Panglima perang.','Kemenangan dari Tuhan.'],'Debora dan Barak (Hakim-hakim 4-5).'],
+['Susun kisah Yesus dan perempuan Samaria',['Yesus sampai di Sumur Yakub','Perempuan Samaria datang menimba air','Yesus meminta minum','Ia mengakui Yesus sebagai Mesias'],['Pertemuan di Sumur Yakub.','Perempuan asing.','Permintaan sederhana.','Pengakuan iman.'],'Yesus dan perempuan Samaria (Yohanes 4).'],
+['Susun kisah Timotius dan nenek Lois',['Lois dan Eunike mengajarkan iman','Timotius tumbuh dalam iman','Paulus memanggil Timotius','Timotius menjadi pemimpin jemaat'],['Warisan iman dalam keluarga.','Nenek dan ibu.','Panggilan pelayanan.','Kepemimpinan muda.'],'Timotius dan nenek Lois (2 Timotius 1).'],
 ['Susun kisah Yunus',['Tuhan menyuruh Yunus ke Niniwe','Yunus lari naik kapal ke Tarsis','Yunus dilempar ke laut dan ditelan ikan','Yunus berdoa lalu taat ke Niniwe'],['Kisah nabi yang lari.','Perintah datang lebih dulu.','Kapal ke arah berlawanan.','Perut ikan jadi tempat berdoa.'],'Kisah Yunus.'],
 ['Susun kisah Elia di gunung Karmel',['Nabi-nabi Baal gagal memanggil api','Elia memperbaiki mezbah Tuhan','Api Tuhan turun membakar persembahan','Rakyat mengakui Tuhanlah Allah'],['Ujian siapa Allah yang benar.','Nabi lawan gagal dahulu.','Mezbah Tuhan dibasahi air.','Api menjawab dari sorga.'],'Elia di gunung Karmel (1 Raja-raja 18).'],
 ['Susun kisah Gideon',['Tuhan memanggil Gideon','Gideon minta tanda bulu domba','Pasukan diciutkan jadi 300 orang','Midian dikalahkan'],['Panggilan kepada pemuda penakut.','Tanda bulu domba diminta.','Pasukan diciutkan sampai sedikit.','Obor dan sangkakala jadi senjata.'],'Gideon (Hakim-hakim 6–7).'],
-['Susun kisah runtuhnya tembok Yerikho',['Bangsa mengelilingi kota enam hari','Hari ketujuh mengelilingi tujuh kali','Imam meniup sangkakala dan bangsa bersorak','Tembok Yerikho roboh'],['Kota berkubur tinggi.','Instruksi aneh diberikan.','Enam hari berjalan sunyi.','Hari ketujuh sorak memecah tembok.'],'Yosua 6.'],
-['Susun kisah Rut',['Rut memilih ikut Naomi ke Betlehem','Rut memungut jelai di ladang Boas','Boas menebus Rut','Rut masuk garis keturunan Daud'],['Kisah setia seorang menantu.','Pilihan ikut mertua.','Ladang orang kaya jadi tempat bekerja.','Penebusan membawa berkat besar.'],'Kitab Rut.'],
-['Susun kisah hikmat Salomo',['Salomo meminta hikmat kepada Tuhan','Tuhan memberi hikmat dan kekayaan','Dua perempuan berperkara soal bayi','Salomo memutuskan dengan bijak'],['Raja muda meminta satu hal.','Permintaan itu menyenangkan Tuhan.','Perkara sulit datang menguji.','Keputusan bijak membuat takjub.'],'Hikmat Salomo (1 Raja-raja 3).'],
-['Susun kisah pertobatan Paulus',['Saulus mengejar orang Kristen','Cahaya dari sorga menghentikan Saulus','Saulus buta tiga hari','Ananias berdoa dan Saulus melihat lagi'],['Kisah perubahan besar.','Surat kuasa mengejar dibawa.','Cahaya menghentikan perjalanan.','Buta tiga hari lalu melihat kembali.'],'Pertobatan Paulus (Kisah Rasul 9).'],
-['Susun perjalanan misi Paulus',['Jemaat Antiokhia berpuasa dan berdoa','Paulus dan Barnabas diutus','Injil diberitakan kota demi kota','Jemaat-jemaat baru didirikan'],['Kisah jemaat pertama mengutus.','Doa dan puasa mendahului.','Kota demi kota dikunjungi.','Jemaat baru didirikan lalu dilaporkan.'],'Perjalanan misi pertama (Kisah Rasul 13–14).'],
-['Susun langkah mengampuni',['Seseorang menyakiti hati kita','Kita mengakui luka itu','Kita memilih mengampuni seperti Tuhan','Hati menjadi damai'],['Langkah hati yang disembuhkan.','Luka diakui lebih dulu.','Keputusan melepaskan utang.','Damai menjadi buahnya.'],'Pengampunan (Matius 18:21-35).'],
-['Susun makna Sakramen Baptisan',['Seseorang percaya kepada Yesus','Ia menerima pengajaran firman','Ia dibaptis dalam nama Bapa, Anak, dan Roh Kudus','Ia menjadi anggota gereja'],['Langkah masuk keluarga Tuhan.','Percaya dan diajar dahulu.','Air dan nama Tritunggal.','Masuk persekutuan jemaat.'],'Makna Baptisan (Matius 28:19).']];
+['Susun kisah Nuh dan air bah',['Tuhan melihat kejahatan manusia bertambah','Nuh taat membuat bahtera','Air bah melanda bumi','Nuh dan keluarganya selamat'],['Kisah tentang air bah besar.','Seorang laki-laki benar dipilih Tuhan menyelamatkan keluarganya.','Kapal besar dibuat bertahun-tahun sebelum hujan turun.','Urutannya: kejahatan manusia → bahtera dibuat → air bah → selamat.'],'Urutan: kejahatan manusia → Nuh membuat bahtera → air bah → Nuh selamat.'],
+['Susun kisah Ester',['Ester menjadi ratu','Haman merencanakan membinasakan bangsa Yahudi','Ester berpuasa dan berdoa','Ester menghadap raja menyelamatkan bangsanya'],['Kisah ratu yang berani menyelamatkan bangsanya.','Ancaman jahat muncul setelah ia menjadi ratu.','Puasa dan doa mendahului tindakan berani.','Keberanian itu akhirnya membawa keselamatan bagi banyak orang.'],'Urutan: menjadi ratu → ancaman Haman → puasa & doa → menghadap raja.']];
 var B=[
-['Yesus mengubah air menjadi anggur di pesta pernikahan Kana.',1,'Ingat pesta pernikahan tempat Yesus melakukan tanda pertama.','Mukjizat pertama Yesus: air menjadi anggur di Kana (Yohanes 2).'],
-['Yesus memberi makan 5000 orang dengan 5 roti dan 2 ikan.',1,'Ingat jumlah bekal yang dibawa seorang anak.','5 roti dan 2 ikan untuk 5000 orang.'],
-['Perumpamaan anak yang hilang mengajarkan bahwa Tuhan mengampuni orang yang bertobat.',1,'Ingat sikap bapak saat anaknya pulang.','Bapak mengampuni dan merayakan kepulangan anaknya.'],
-['Orang Samaria yang baik hati menolong orang yang dirampok.',1,'Ingat siapa yang berhenti dan merawat korban.','Orang Samaria yang menolong, bukan imam atau orang Lewi.'],
-['Yesus dibaptis oleh Yohanes di Sungai Yordan.',1,'Ingat sungai tempat Yohanes membaptis.','Yesus dibaptis di Sungai Yordan.'],
-['Paulus dulu bernama Saulus yang mengejar orang Kristen.',1,'Ingat nama Paulus sebelum bertobat.','Saulus berubah menjadi Paulus setelah bertobat.'],
-['Salomo meminta hikmat kepada Tuhan.',1,'Ingat permintaan Salomo saat Tuhan menawarinya.','Salomo meminta hikmat, bukan kekayaan.'],
-['Baptisan dilakukan dalam nama Bapa, Anak, dan Roh Kudus.',1,'Ingat rumusan kata baptisan dalam Matius 28.','Baptisan dalam nama Tritunggal.'],
-['Perjamuan Kudus mengingatkan kita pada kematian Tuhan Yesus.',1,'Ingat apa yang kita ingat saat menerima roti dan cawan.','Perjamuan Kudus = peringatan kematian Tuhan.'],
-['Tembok Yerikho roboh setelah bangsa Israel mengelilinginya.',1,'Ingat berapa hari bangsa Israel mengelilingi kota.','Tembok Yerikho roboh setelah dikelilingi sesuai perintah Tuhan.'],
-['Yesus dicobai iblis di taman Getsemani.',0,'Ingat tempat Yesus berpuasa dan dicobai iblis.','Yesus dicobai di padang gurun, bukan Getsemani.'],
-['Lazarus dibangkitkan setelah satu hari di kubur.',0,'Ingat berapa hari Lazarus sudah berada di kubur.','Lazarus sudah empat hari di kubur.'],
+['Yesus berjalan di atas air Danau Galilea.',1,'Ingat mukjizat Yesus di danau.','Yesus berjalan di atas air Danau Galilea.'],
+['Perumpamaan talenta mengajarkan kita untuk menyembunyikan bakat.',0,'Ingat makna talenta dalam perumpamaan.','Talent harus dikembangkan, bukan disembunyikan.'],
+['Sadrakh, Mesakh, Abednego dilempar ke gua singa.',0,'Ingat hukuman yang mereka terima.','Mereka dilempar ke dapur api, bukan gua singa.'],
+['Perumpamaan penabur ada 4 jenis tanah.',1,'Ingat jumlah tanah dalam perumpamaan.','Empat jenis tanah: jalan, batu, semak, baik.'],
+['Yesus menyembuhkan orang buta dengan lumpur.',1,'Ingat cara Yesus menyembuhkan.','Yesus melumuri mata dengan lumpur.'],
+['Nehemia membangun tembok Yerusalem dalam 52 hari.',1,'Ingat berapa lama pembangunan.','Tembok selesai dalam 52 hari.'],
+['Perumpamaan domba yang hilang tentang 100 domba.',1,'Ingat jumlah domba dalam perumpamaan.','Gembala punya 100 domba, 1 hilang.'],
+['Zakheus adalah pemungut cukai yang pendek.',1,'Ingat pekerjaan dan tinggi badan Zakheus.','Zakheus pemungut cukai dan pendek.'],
+['Beatitudes artinya "berbahagialah".',1,'Ingat kata pembuka Khotbah di Bukit.','Beatitudes = berbahagialah.'],
+['Amanat Agung adalah perintah membuat murid.',1,'Ingat isi Amanat Agung.','Amanat Agung: jadikan semua bangsa murid-Ku.'],
+['Debora adalah hakim perempuan.',1,'Ingat pemimpin Israel zaman itu.','Debora hakim perempuan Israel.'],
+['Yesus bertemu perempuan Samaria di Bait Allah.',0,'Ingat tempat pertemuan mereka.','Mereka bertemu di Sumur Yakub, bukan Bait Allah.'],
 ['Yunus langsung taat dan pergi ke Niniwe tanpa lari.',0,'Ingat arah kapal yang ditumpangi Yunus saat lari.','Yunus lari ke Tarsis sebelum akhirnya taat.'],
 ['Gideon memimpin 30.000 orang saat mengalahkan Midian.',0,'Ingat jumlah pasukan yang Tuhan pilih untuk Gideon.','Tuhan memilih 300 orang saja.'],
 ['Elia kalah melawan nabi-nabi Baal di gunung Karmel.',0,'Ingat hasil pertandingan di gunung Karmel.','Elia menang; api Tuhan turun.'],
-['Orang yang menolong dalam perumpamaan adalah orang Farisi.',0,'Ingat profesi orang yang akhirnya menolong korban.','Orang Samaria, bukan Farisi.'],
-['Yesus memberi makan 5000 orang dengan 7 roti dan 3 ikan.',0,'Ingat jumlah roti dan ikan yang sebenarnya.','5 roti dan 2 ikan.'],
-['Perjamuan Kudus hanya boleh diikuti orang dewasa.',0,'Ingat siapa yang diundang Tuhan ke meja-Nya.','Perjamuan Kudus untuk seluruh jemaat yang percaya.'],
-['Baptisan tidak ada hubungannya dengan menjadi anggota gereja.',0,'Ingat hubungan baptisan dengan keluarga gereja.','Baptisan menandakan masuk persekutuan gereja.'],
-['Paulus tidak pernah melakukan perjalanan misi.',0,'Ingat perjalanan Paulus setelah bertobat.','Paulus melakukan beberapa perjalanan misi.']];
+['Nuh membuat bahtera karena taat kepada Tuhan.',1,'Ingat alasan Nuh mau bekerja bertahun-tahun.','Nuh taat membuat bahtera sesuai perintah Tuhan (Kejadian 6).'],
+['Berdoa hanya boleh dilakukan di gedung gereja.',0,'Ingat tempat-tempat Yesus dan rasul berdoa.','Berdoa bisa di mana saja; Tuhan mendengar di setiap tempat.']];
 (function(){'use strict';
 var NN=35,SNn=18;
 var MAPID='pabdk-n'+NN+'-'+DS8,KEY='grace_'+MAPID,DUR=120,$=function(x){return document.getElementById(x)},E=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
@@ -188,7 +185,7 @@ var N=Q.length,SN=SNn,M1=SN*5,M2=(N-SN)*5,MAX=N*5,CO=N*6,TOTMEN=N*2;
 var PAL=['#8b5cf6','#ffcf3d','#ff5fa2','#2fd08a','#5fd0ff','#ff9f1c'];
 var RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('su').textContent=TGL+' · '+N+' soal · Buka Kunci 🔓';
-$('ds').innerHTML='<b>'+N+' soal</b> = Susun Urutan '+SN+' + Benar/Salah '+(N-SN)+' · pool waktu TOTAL <b>'+TOTMEN+' menit</b> (2 menit × '+N+' soal, bebas dibagi) · hadiah <b>'+CO+' menit</b>.<br>Materi kelas 4 Kurikulum Merdeka: mukjizat & perumpamaan Yesus, baptisan & pencobaan, Lazarus, Perjamuan Kudus, Yunus, Elia, Gideon, Yerikho, Rut, Salomo, Paulus, Sakramen, nilai mengampuni.';
+$('ds').innerHTML='<b>'+N+' soal</b> = Susun Urutan '+SN+' + Benar/Salah '+(N-SN)+' · pool waktu TOTAL <b>'+TOTMEN+' menit</b> (2 menit × '+N+' soal, bebas dibagi) · hadiah <b>'+CO+' menit</b>.<br>Materi kelas 4 Kurikulum Merdeka: mukjizat & perumpamaan Yesus, tokoh PL & PB, Sakramen, nilai mengampuni.';
 $('ftx').innerHTML='Hadiah '+CO+' menit · ketik "cair" di WA 💛<br>Jam tidur 21.00 🐢💙';
 var i=0,ps=1,scr='q',qu=[],rep=0,tb=0,th=0,ft=0,lg=Array(N).fill(null),q=null,on=0,fin=0,t0=0,dl=0,TM,CD,pau=0,p0=0,pa=0,SV,CS=1,lt=0,msg='',txt='',kb2=0;
 function cur(){return ps===1?(i<N?i:-1):(qu.length?qu[0]:-1)}
@@ -283,13 +280,13 @@ function vc(k,txt,miss,em){return '<div class="vc'+(miss?' miss':'')+'"><b>'+(k+
 function FIN(){if(fin)return;for(var z=0;z<N;z++)if(!lg[z]||!lg[z].ok)return after();
 fin=1;pau=0;scr='d';cdOff();clearInterval(TM);if(window.speechSynthesis)speechSynthesis.cancel();try{localStorage.removeItem(KEY)}catch(e){}
 var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
-var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.floor(sc/20)),av=Math.round(tot/N),a=0,b=0;
+var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
 for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
 var q1=Math.round(a/M1*100),q2=Math.round(b/M2*100);
 var wk=[];for(k=0;k<N;k++)if(lg[k].rp)wk.push(k);
 var L=['LAPORAN BELAJAR GRACE','Mapel: PABD Kristen','ID Sesi: '+MAPID,'Tanggal: '+TGL,'Mode: Buka Kunci',
 'KETUNTASAN: 100% ('+N+'/'+N+' benar) ✅ SYARAT BUKA KUNCI TERPENUHI',
-'Nilai belajar (percobaan pertama): '+sc+' ('+ft+'/'+N+')',
+'Nilai belajar (percobaan pertama): '+Math.round(ft/N*100)+'% ('+ft+'/'+N+')',
 'Bintang: '+ds+'/5 · total '+tb+'/'+MAX,'Hint: '+th+' kali','Ronde perbaikan: '+rep+' ulang',
 'Tahap 1 Urutan: '+a+'/'+M1+' ('+q1+'%)','Tahap 2 B/S: '+b+'/'+M2+' ('+q2+'%)','',
 'PER SOAL (S=salah H=hint T=detik):'];
