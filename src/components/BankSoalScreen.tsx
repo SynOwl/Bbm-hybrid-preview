@@ -5,8 +5,8 @@ import { suaraKlik } from '../utils/audio';
 
 const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/main/public/bank-soal/';
 function getBankPath(mapel: string, jumlah: number): string | null {
-  const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  if ((nama === 'pabd' || nama.includes('pabd kristen')) && [25, 30, 35].includes(jumlah)) {
+  const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  if (nama.startsWith('pabd') && [25, 30, 35].includes(jumlah)) {
     return 'pabd-kristen-budi-pekerti-' + jumlah + '.html';
   }
   if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && jumlah === 30) {
