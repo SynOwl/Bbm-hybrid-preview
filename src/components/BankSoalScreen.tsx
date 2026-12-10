@@ -30,7 +30,7 @@ export const BankSoalScreen: React.FC = () => {
 
   useEffect(() => {
     let aktif = true;
-    const path = getBankPath(mapel, currentJumlah);
+    const path = currentMode === 2 ? getBankPath(mapel, currentJumlah) : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
     fetch(BANK_BASE + path + '?v=' + Date.now(), { cache: 'no-store' })
