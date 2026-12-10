@@ -46,62 +46,49 @@ import { getUpdateNotices, clearUpdateNotices } from './utils/updateNotices';
 
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
-  const [session, setSession] = useState<any>(null);
-
   useEffect(() => {
-    if (screen === 's-soal-view') { setSession(null); return; }
+    // Sesi lama yang sudah selesai otomatis dianggap tuntas agar Grace bisa lanjut.
+    // Pencatatan kuota tetap idempoten berdasarkan ID sesi.
+    if (screen === 's-soal-view') return;
     try {
       const raw = localStorage.getItem('bbm_session_ready_confirmation_v1');
-      setSession(raw ? JSON.parse(raw) : null);
-    } catch { setSession(null); }
-  }, [screen]);
+      if (!raw) return;
+      const session = JSON.parse(raw);
+      if (!session?.sesi_id || !session?.mapel) return;
 
-  const confirmSent = () => {
-    if (!session?.sesi_id || !session?.mapel) {
-      showToast('⚠️ Data sesi tidak lengkap. Kuota belum dihitung.');
-      return;
-    }
-    const counted = potongKuota(session.mapel, session.sesi_id);
-    if (!counted) {
-      showToast('Sesi ini sudah pernah dihitung atau gagal disimpan. Tidak ada pemotongan ulang.');
-      return;
-    }
-    const confirmedAt = new Date().toISOString();
-    const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: confirmedAt, laporan_wa_dikonfirmasi: true };
-    const hasil = session.hasil || {};
-    const skor = Number(hasil.skor_percobaan_pertama ?? hasil.skor ?? hasil.score ?? 0);
-    const menit = Number(hasil.waktu_pengerjaan_menit ?? hasil.waktuMenit ?? 0);
-    catatRekap({ id: session.sesi_id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0, skor, menit, waktu: confirmedAt });
-    try {
+      const counted = potongKuota(session.mapel, session.sesi_id);
+      if (counted) {
+        const completedAt = new Date().toISOString();
+        const hasil = session.hasil || {};
+        const skor = Number(hasil.skor_percobaan_pertama ?? hasil.skor ?? hasil.score ?? 0);
+        const menit = Number(hasil.waktu_pengerjaan_menit ?? hasil.waktuMenit ?? 0);
+        catatRekap({
+          id: session.sesi_id,
+          jenis: 'Belajar',
+          mapel: session.mapel,
+          jumlahSoal: session.jumlah_soal || 0,
+          skor,
+          menit,
+          waktu: completedAt,
+        });
+        showToast('✅ Sesi sebelumnya dianggap selesai. Grace bisa lanjut ke soal berikutnya.');
+      }
+
+      const confirmed = {
+        ...session,
+        status: 'TERKONFIRMASI',
+        waktu_konfirmasi: new Date().toISOString(),
+        konfirmasi_otomatis: true,
+      };
       localStorage.setItem('bbm_confirmed_session_' + session.sesi_id, JSON.stringify(confirmed));
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
-    } catch {}
-    setSession(null);
-    showToast('✅ Konfirmasi tersimpan. Satu sesi masuk hitungan kuota ' + session.mapel + '.');
-  };
+    } catch {
+      showToast('⚠️ Sesi lama belum bisa dibereskan. Data pengerjaan tetap disimpan.');
+    }
+  }, [screen, potongKuota, catatRekap, showToast]);
 
-  if (!session || screen === 's-soal-view') return null;
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Konfirmasi hasil latihan" style={{ position: 'fixed', inset: 0, zIndex: 20000, background: 'linear-gradient(145deg,#17132d,#30204d)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 22 }}>
-      <div style={{ width: '100%', maxWidth: 460, borderRadius: 26, padding: 24, background: 'rgba(255,255,255,.09)', border: '1px solid rgba(255,255,255,.18)', boxShadow: '0 24px 70px rgba(0,0,0,.35)' }}>
-        <div style={{ textAlign: 'center', fontSize: 42 }}>💖</div>
-        <h2 style={{ textAlign: 'center', margin: '8px 0 6px', color: '#ffe29a' }}>Konfirmasi Hasil Latihan</h2>
-        <p style={{ textAlign: 'center', lineHeight: 1.55, opacity: .92 }}>Grace, sebelum lanjut, pastikan laporan hasil latihan ini sudah dikirim ke WhatsApp Mami.</p>
-        <div style={{ borderRadius: 16, padding: 16, background: 'rgba(0,0,0,.2)', lineHeight: 1.8, margin: '18px 0' }}>
-          <b>Mapel:</b> {session.mapel}<br />
-          <b>Jumlah soal:</b> {session.jumlah_soal || '-'}<br />
-          <b>ID sesi:</b> {session.sesi_id}<br />
-          <b>Status:</b> Menunggu konfirmasi<br />
-          <b>Kuota:</b> Belum dihitung
-        </div>
-        <button type="button" onClick={confirmSent} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#f5c95b,#e7a72f)', color: '#281c37', fontWeight: 900, fontSize: 16, cursor: 'pointer' }}>
-          ✓ Saya Sudah Kirim ke Mami
-        </button>
-        <p style={{ textAlign: 'center', fontSize: 11, opacity: .72, marginBottom: 0 }}>Kuota baru dihitung setelah Grace menekan tombol ini. Konfirmasi merupakan pernyataan Grace; aplikasi tidak dapat memeriksa status kirim WhatsApp secara langsung.</p>
-      </div>
-    </div>
-  );
+  return null;
 };
 
 const UpdateNoticeModal: React.FC = () => {
