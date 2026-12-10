@@ -6,20 +6,20 @@ import { suaraKlik } from '../utils/audio';
 interface UploadSoalScreenProps { onLoadHtml: (html: string) => void; }
 
 export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }) => {
-  const { go, currentMapel, currentJumlah, tutupMinggu, showToast } = useApp();
+  const { go, currentMapel, currentJumlah, tutupMinggu, showToast, potongKuota, catatRekap } = useApp();
   const [linkInput, setLinkInput] = useState<string>('');
   const [pasteInput, setPasteInput] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
     const mapelPakai = deteksiMapelDariHTML(html) || currentMapel;
+    const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
-    const dynamicMapId = html.match(/\bvar\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const sesiId = mapIdMatch?.[1]?.trim() || (dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : '');
+    const sesiId = dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '';
     if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
     if (countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
@@ -28,9 +28,41 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
     let sesiAktif: any = null;
     try { sesiAktif = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
+    // Pemulihan sesi lintas hari: Mami sudah memastikan sesi agama kemarin selesai,
+    // tetapi versi lama tidak merekam klik WhatsApp. Tutup sesi lama sekali agar bank baru bisa dibuka.
+    if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' && sesiAktif.dibuat_pada) {
+      const dibuat = new Date(sesiAktif.dibuat_pada);
+      const tanggalDibuat = Number.isNaN(dibuat.getTime()) ? '' :
+        String(dibuat.getFullYear()) + String(dibuat.getMonth() + 1).padStart(2, '0') + String(dibuat.getDate()).padStart(2, '0');
+      if (tanggalDibuat && tanggalDibuat < dateKey && sesiAktif.sesi_id && sesiAktif.mapel) {
+        const completedAt = new Date().toISOString();
+        const counted = potongKuota(sesiAktif.mapel, sesiAktif.sesi_id);
+        if (counted) {
+          catatRekap({
+            id: sesiAktif.sesi_id,
+            jenis: 'Belajar',
+            mapel: sesiAktif.mapel,
+            jumlahSoal: sesiAktif.jumlah_soal || 0,
+            waktu: completedAt,
+          });
+        }
+        const recovered = {
+          ...sesiAktif,
+          status: 'TERKONFIRMASI',
+          waktu_konfirmasi: completedAt,
+          pemulihan_sesi_lama: true,
+          catatan_pemulihan: 'Sesi lama dinyatakan selesai oleh Mami; laporan skor tidak tersedia pada versi sebelumnya.',
+        };
+        localStorage.setItem('bbm_confirmed_session_' + sesiAktif.sesi_id, JSON.stringify(recovered));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify(recovered));
+        localStorage.removeItem('bbm_session_ready_confirmation_v1');
+        sesiAktif = recovered;
+        showToast('✅ Sesi agama kemarin dibereskan. Grace bisa membuka bank soal berikutnya.');
+      }
+    }
     if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' &&
       (sesiAktif.sesi_id !== sesiId || sesiAktif.status === 'MENUNGGU_KONFIRMASI')) {
-      showToast('⏳ Selesaikan dan konfirmasi sesi sebelumnya dulu, ya.'); return;
+      showToast('⏳ Selesaikan sesi yang sedang berjalan dulu, ya.'); return;
     }
     let idsTerhitung: string[] = [];
     try { idsTerhitung = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]'); } catch {}
@@ -50,7 +82,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     if (isHariMinggu()) tutupMinggu();
     onLoadHtml(html);
     go('s-soal-view');
-    showToast('📄 Soal dimuat. Kuota belum dipotong sampai konfirmasi.');
+    showToast('📄 Soal dimuat. Kuota baru dipotong saat Grace klik “Kirim Hasil ke Mami”.');
   };
 
   useEffect(() => {
