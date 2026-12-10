@@ -63,6 +63,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
         if (htmlLama && Array.isArray(antrean) && !antrean.some((item: any) => item?.session?.sesi_id === sesiAktif.sesi_id)) {
           antrean.push({ session: sesiAktif, html: htmlLama, disimpan_pada: new Date().toISOString() });
           localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(antrean));
+          refreshPendingSessions();
         }
         showToast(htmlLama
           ? '📌 Sesi sebelumnya disimpan ke Sesi Tertunda.'
