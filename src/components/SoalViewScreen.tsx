@@ -100,6 +100,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       iframe.removeEventListener('load', attach);
       if (attachedDocument) attachedDocument.removeEventListener('click', onFrameClick, true);
     };
+  }, [htmlContent, potongKuota, catatRekap, showToast, go]);
 
   useEffect(() => {
     const iframe = iframeRef.current;
