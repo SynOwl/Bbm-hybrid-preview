@@ -35,7 +35,9 @@ export const MonthlyReportReminder: React.FC<{ screen: string; showToast: (messa
     } catch {
       showToast('⚠️ Rekap bulanan belum bisa dibaca dari penyimpanan perangkat.');
     }
-  }, [screen, targetKey, showToast]);
+  // showToast sengaja tidak menjadi dependency: fungsi context berubah tiap render.
+  // Tanpanya modal bisa terbuka ulang tepat setelah Grace menutupnya.
+  }, [screen, targetKey]);
 
   const counts = MAPEL_DEFAULT.map((mapel) => ({
     mapel,
