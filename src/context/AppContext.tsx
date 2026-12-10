@@ -544,6 +544,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Rekap
       const rkp = JSON.parse(localStorage.getItem('bbm_rekap_mingguan_v2') || '[]');
       setRekapList(rkp);
+      // Migrasikan riwayat belajar yang sudah ada ke arsip bulanan permanen.
+      // Arsip memakai ID sesi agar sesi yang sama tidak tercatat dua kali.
+      try {
+        const ledger = JSON.parse(localStorage.getItem('bbm_monthly_usage_ledger_v1') || '[]');
+        const safeLedger = Array.isArray(ledger) ? ledger : [];
+        const known = new Set(safeLedger.map((x: any) => x?.id).filter(Boolean));
+        (Array.isArray(rkp) ? rkp : []).filter((x: any) => x?.jenis === 'Belajar' && x?.mapel && x?.waktu && x?.id && !known.has(x.id))
+          .forEach((x: any) => safeLedger.push({ id: x.id, mapel: x.mapel, jumlahSoal: x.jumlahSoal || 0, waktu: x.waktu }));
+        localStorage.setItem('bbm_monthly_usage_ledger_v1', JSON.stringify(safeLedger));
+      } catch {}
 
       // Member custom photos from DB
       MEMBER.forEach((m) => {
@@ -1128,6 +1138,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRekapList(nextList);
     try {
       localStorage.setItem('bbm_rekap_mingguan_v2', JSON.stringify(nextList));
+      // Arsip khusus sesi belajar dipisahkan dari tampilan rekap mingguan.
+      // Arsip ini tidak dihapus saat rekap mingguan direset.
+      if (itemWithTime.jenis === 'Belajar' && itemWithTime.mapel) {
+        const ledger = JSON.parse(localStorage.getItem('bbm_monthly_usage_ledger_v1') || '[]');
+        const safeLedger = Array.isArray(ledger) ? ledger : [];
+        if (!safeLedger.some((x: any) => x?.id === uniqueId)) {
+          safeLedger.push({
+            id: uniqueId,
+            mapel: itemWithTime.mapel,
+            jumlahSoal: itemWithTime.jumlahSoal || 0,
+            waktu: itemWithTime.waktu,
+          });
+          localStorage.setItem('bbm_monthly_usage_ledger_v1', JSON.stringify(safeLedger));
+        }
+      }
     } catch {}
 
     // Otomatis sinkronkan di latar belakang jika Google Sheets terhubung
