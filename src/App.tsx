@@ -43,6 +43,7 @@ import { Toast } from './components/Modals/Toast';
 import { useApp as useAppContext } from './context/AppContext';
 import { EVENTS } from './data/constants';
 import { getUpdateNotices, clearUpdateNotices } from './utils/updateNotices';
+import { MonthlyReportReminder } from './components/MonthlyReportReminder';
 
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
@@ -214,6 +215,7 @@ export const App: React.FC = () => {
       <VideoReelsModal />
       <Toast />
       <UpdateNoticeModal />
+      <MonthlyReportReminder screen={screen} showToast={showToast} />
       <SessionConfirmationOverlay screen={screen} potongKuota={potongKuota} catatRekap={catatRekap} showToast={showToast} />
     </div>
   );
