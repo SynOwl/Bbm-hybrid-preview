@@ -10,10 +10,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const { go, showToast, potongKuota, catatRekap } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [resultWaUrl, setResultWaUrl] = useState<string>('');
 
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
+    setResultWaUrl('');
     let attachedDocument: Document | null = null;
 
     const onFrameClick = (event: Event) => {
@@ -76,7 +78,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         localStorage.removeItem('bbm_session_ready_confirmation_v1');
         showToast(counted ? '✅ Sesi selesai. Rekap tersimpan dan kuota dihitung satu kali.' : '✅ Sesi sudah tercatat selesai. Tidak ada pemotongan kuota ganda.');
-        window.setTimeout(() => go('s-upload'), 700);
+        // Jangan pindahkan layar setelah tautan WA ditekan; biarkan halaman hasil tetap terbuka.
       } catch {
         showToast('⚠️ Laporan WhatsApp terbuka, tetapi penyelesaian sesi belum dapat dicatat.');
       }
@@ -100,7 +102,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       iframe.removeEventListener('load', attach);
       if (attachedDocument) attachedDocument.removeEventListener('click', onFrameClick, true);
     };
-  }, [htmlContent, potongKuota, catatRekap, showToast, go]);
+  }, [htmlContent, potongKuota, catatRekap, showToast]);
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -140,6 +142,13 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         return;
       }
       if (data.type !== 'bbm-result') return;
+      // Ambil tautan WA dari bank dan sediakan tombol cadangan di luar iframe.
+      window.setTimeout(() => {
+        try {
+          const link = iframe.contentDocument?.querySelector('#wa') as HTMLAnchorElement | null;
+          if (link?.href) setResultWaUrl(link.href);
+        } catch {}
+      }, 0);
       if (!idPattern.test(String(data.mapid || '')) || data.mode !== 2) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
       if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== weekKeyWIB()) return;
@@ -214,6 +223,15 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-forms"
         style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
       />
+      {resultWaUrl && (
+        <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" style={{
+          position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10000,
+          display: 'block', padding: '15px 18px', borderRadius: '14px',
+          background: '#16A34A', color: '#FFFFFF', textAlign: 'center',
+          fontWeight: 800, fontSize: '16px', textDecoration: 'none',
+          boxShadow: '0 4px 18px rgba(0,0,0,.28)',
+        }}>📨 Kirim Hasil + Log Jawaban ke Mami</a>
+      )}
       <div
         style={{
           position: 'fixed',
