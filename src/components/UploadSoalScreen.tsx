@@ -13,8 +13,18 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
   const refreshPendingSessions = () => {
     try {
+      const today = new Date();
+      const todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
       const list = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
-      setPendingSessions(Array.isArray(list) ? list.filter((item) => item?.session?.sesi_id && item?.html) : []);
+      const valid = Array.isArray(list) ? list.filter((item) => {
+        if (!item?.session?.sesi_id || !item?.html || !item?.disimpan_pada) return false;
+        const saved = new Date(item.disimpan_pada);
+        if (Number.isNaN(saved.getTime())) return false;
+        const savedKey = saved.getFullYear() + '-' + String(saved.getMonth() + 1).padStart(2, '0') + '-' + String(saved.getDate()).padStart(2, '0');
+        return savedKey === todayKey;
+      }) : [];
+      localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(valid));
+      setPendingSessions(valid);
     } catch { setPendingSessions([]); }
   };
 
