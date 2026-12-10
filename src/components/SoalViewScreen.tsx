@@ -27,6 +27,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (!/LAPORAN BELAJAR GRACE/i.test(laporan)) return;
 
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+        // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
+        if (/^bindo-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
         if (!sesi?.sesi_id || !sesi?.mapel) {
           showToast('⚠️ ID sesi tidak ditemukan. Laporan WhatsApp tetap bisa dikirim.');
           return;
@@ -94,6 +96,64 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       iframe.removeEventListener('load', attach);
       if (attachedDocument) attachedDocument.removeEventListener('click', onFrameClick, true);
     };
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    const weekKeyWIB = () => {
+      const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      const day = (d.getUTCDay() + 6) % 7;
+      d.setUTCDate(d.getUTCDate() - day);
+      return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframe.contentWindow) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object' || !/^bindo$/i.test(String(data.mapel || ''))) return;
+      const idPattern = /^bindo-n(5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$/;
+      if (data.type === 'bbm-start') {
+        if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
+        const count = Number(String(data.mapid).match(/^bindo-n(\\d+)-/)?.[1] || 0);
+        if (count !== Number(data.n)) return;
+        const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+        if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id && !String(active.sesi_id).startsWith('bindo-pending-') && active.sesi_id !== data.mapid) {
+          showToast('⏳ Ada sesi lain yang belum selesai. Sesi B. Indonesia tidak menggantikannya.');
+          return;
+        }
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify({
+          sesi_id: data.mapid, mapel: 'B. Indonesia', jumlah_soal: count,
+          status: 'BERJALAN', mode: 2, dibuat_pada: new Date().toISOString()
+        }));
+        return;
+      }
+      if (data.type !== 'bbm-result') return;
+      if (!idPattern.test(String(data.mapid || '')) || data.mode !== 2) return;
+      const count = Number(String(data.mapid).match(/^bindo-n(\\d+)-/)?.[1] || 0);
+      if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== weekKeyWIB()) return;
+      const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+      if (!active || active.sesi_id !== data.mapid || active.mapel !== 'B. Indonesia') return;
+      const completedAt = new Date().toISOString();
+      const counted = potongKuota('B. Indonesia', data.mapid);
+      if (counted) {
+        catatRekap({
+          id: data.mapid, jenis: 'Belajar', mapel: 'B. Indonesia',
+          jumlahSoal: count, skor: Number(data.nilai) || 0,
+          waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60)
+        });
+      }
+      const confirmed = {
+        ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
+        konfirmasi_via: 'BBM_RESULT', hasil: data
+      };
+      localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+      localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+      localStorage.removeItem('bbm_session_ready_confirmation_v1');
+      showToast(counted ? '✅ B. Indonesia tuntas 100%. Kuota dan rekap tercatat satu kali.' : '✅ Hasil B. Indonesia sudah pernah tercatat; tidak dihitung ulang.');
+      window.setTimeout(() => go('s-upload'), 900);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [htmlContent, potongKuota, catatRekap, showToast, go]);
   }, [htmlContent]);
 
   const toggleFullscreen = () => {
