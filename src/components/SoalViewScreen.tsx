@@ -28,7 +28,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
-        if (/^bindo-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
+        if (/^bindo-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
         if (!sesi?.sesi_id || !sesi?.mapel) {
           showToast('⚠️ ID sesi tidak ditemukan. Laporan WhatsApp tetap bisa dikirim.');
           return;
@@ -110,10 +110,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (event.source !== iframe.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== 'object' || !/^bindo$/i.test(String(data.mapel || ''))) return;
-      const idPattern = /^bindo-n(5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$/;
+      const idPattern = /^bindo-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/;
       if (data.type === 'bbm-start') {
         if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
-        const count = Number(String(data.mapid).match(/^bindo-n(\\d+)-/)?.[1] || 0);
+        const count = Number(String(data.mapid).match(/^bindo-n(\d+)-/)?.[1] || 0);
         if (count !== Number(data.n)) return;
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id && !String(active.sesi_id).startsWith('bindo-pending-') && active.sesi_id !== data.mapid) {
@@ -128,7 +128,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       }
       if (data.type !== 'bbm-result') return;
       if (!idPattern.test(String(data.mapid || '')) || data.mode !== 2) return;
-      const count = Number(String(data.mapid).match(/^bindo-n(\\d+)-/)?.[1] || 0);
+      const count = Number(String(data.mapid).match(/^bindo-n(\d+)-/)?.[1] || 0);
       if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== weekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.sesi_id !== data.mapid || active.mapel !== 'B. Indonesia') return;
