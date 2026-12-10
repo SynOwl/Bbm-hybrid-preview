@@ -9,6 +9,27 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   const { go, currentMapel, currentJumlah, tutupMinggu, showToast, potongKuota, catatRekap } = useApp();
   const [linkInput, setLinkInput] = useState<string>('');
   const [pasteInput, setPasteInput] = useState<string>('');
+  const [pendingSessions, setPendingSessions] = useState<any[]>([]);
+
+  const refreshPendingSessions = () => {
+    try {
+      const list = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+      setPendingSessions(Array.isArray(list) ? list.filter((item) => item?.session?.sesi_id && item?.html) : []);
+    } catch { setPendingSessions([]); }
+  };
+
+  const resumePendingSession = (item: any) => {
+    suaraKlik();
+    if (!item?.session?.sesi_id || !item?.html) { showToast('⚠️ Data sesi tertunda tidak lengkap.'); return; }
+    const restored = { ...item.session, status: 'BERJALAN' };
+    localStorage.setItem('bbm_active_session_v1', JSON.stringify(restored));
+    localStorage.setItem('soalHTMLTerakhir', item.html);
+    localStorage.removeItem('bbm_session_ready_confirmation_v1');
+    onLoadHtml(item.html);
+    go('s-soal-view');
+    showToast('📖 Sesi lama dibuka kembali. Lanjutkan dari soal yang tersimpan.');
+  };
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
@@ -32,46 +53,24 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
     let sesiAktif: any = null;
     try { sesiAktif = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
-    // Pemulihan sesi lintas hari: Mami sudah memastikan sesi agama kemarin selesai,
-    // tetapi versi lama tidak merekam klik WhatsApp. Tutup sesi lama sekali agar bank baru bisa dibuka.
-    if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' && sesiAktif.dibuat_pada) {
-      const dibuat = new Date(sesiAktif.dibuat_pada);
-      const tanggalDibuat = Number.isNaN(dibuat.getTime()) ? '' :
-        String(dibuat.getFullYear()) + String(dibuat.getMonth() + 1).padStart(2, '0') + String(dibuat.getDate()).padStart(2, '0');
-      const mapelLamaAgama = /pabd|agama|kristen|katolik|islam|pak/i.test(String(sesiAktif.mapel || ''));
-      const sesiBerbeda = Boolean(sesiAktif.sesi_id && sesiAktif.sesi_id !== sesiId);
-      // Mami sudah memastikan sesi agama sebelumnya selesai melalui WhatsApp.
-      // Pulihkan juga jika metadata tanggal sesi lama tidak ada/keliru, selama bank baru berbeda.
-      const sesiLamaSudahLewat = Boolean(tanggalDibuat && tanggalDibuat < dateKey);
-      if ((sesiLamaSudahLewat || (mapelLamaAgama && sesiBerbeda)) && sesiAktif.sesi_id && sesiAktif.mapel) {
-        const completedAt = new Date().toISOString();
-        const counted = potongKuota(sesiAktif.mapel, sesiAktif.sesi_id);
-        if (counted) {
-          catatRekap({
-            id: sesiAktif.sesi_id,
-            jenis: 'Belajar',
-            mapel: sesiAktif.mapel,
-            jumlahSoal: sesiAktif.jumlah_soal || 0,
-            waktu: completedAt,
-          });
-        }
-        const recovered = {
-          ...sesiAktif,
-          status: 'TERKONFIRMASI',
-          waktu_konfirmasi: completedAt,
-          pemulihan_sesi_lama: true,
-          catatan_pemulihan: 'Sesi lama dinyatakan selesai oleh Mami; laporan skor tidak tersedia pada versi sebelumnya.',
-        };
-        localStorage.setItem('bbm_confirmed_session_' + sesiAktif.sesi_id, JSON.stringify(recovered));
-        localStorage.setItem('bbm_active_session_v1', JSON.stringify(recovered));
-        localStorage.removeItem('bbm_session_ready_confirmation_v1');
-        sesiAktif = recovered;
-        showToast('✅ Sesi agama kemarin dibereskan. Grace bisa membuka bank soal berikutnya.');
-      }
-    }
+    // Simpan sesi yang belum selesai ke daftar tertunda sebelum sesi baru dibuka.
+    // HTML disimpan bersama metadata agar sesi lama dapat dibuka kembali di perangkat ini.
     if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' &&
-      (sesiAktif.sesi_id !== sesiId || sesiAktif.status === 'MENUNGGU_KONFIRMASI')) {
-      showToast('⏳ Selesaikan sesi yang sedang berjalan dulu, ya.'); return;
+      sesiAktif.sesi_id && sesiAktif.sesi_id !== sesiId) {
+      try {
+        const htmlLama = localStorage.getItem('soalHTMLTerakhir') || '';
+        const antrean = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+        if (htmlLama && Array.isArray(antrean) && !antrean.some((item: any) => item?.session?.sesi_id === sesiAktif.sesi_id)) {
+          antrean.push({ session: sesiAktif, html: htmlLama, disimpan_pada: new Date().toISOString() });
+          localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(antrean));
+        }
+        showToast(htmlLama
+          ? '📌 Sesi sebelumnya disimpan ke Sesi Tertunda.'
+          : '⚠️ Sesi sebelumnya belum selesai, tetapi file soalnya tidak ditemukan untuk dipulihkan.');
+      } catch {
+        showToast('⚠️ Sesi sebelumnya belum bisa disimpan ke daftar tertunda.');
+        return;
+      }
     }
     let idsTerhitung: string[] = [];
     try { idsTerhitung = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]'); } catch {}
@@ -95,6 +94,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   };
 
   useEffect(() => {
+    refreshPendingSessions();
     const pending = localStorage.getItem('bbm_pending_github_html_v1');
     if (!pending) return;
     localStorage.removeItem('bbm_pending_github_html_v1');
@@ -143,6 +143,15 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     <div className="screen">
       <div className="head">💖 Upload Soal dari Mami</div>
       <div className="info">Bank GitHub dibuka otomatis dari menu HTML Aplikasi. Bagian ini tetap tersedia untuk upload manual.</div>
+      {pendingSessions.length > 0 && <section style={{ background: '#fff', color: '#4A148C', borderRadius: 18, padding: 16, marginBottom: 16, border: '2px solid #F8BBD0' }}>
+        <h3 style={{ margin: '0 0 8px' }}>🕘 Sesi Tertunda ({pendingSessions.length})</h3>
+        <p style={{ margin: '0 0 12px', fontSize: 13 }}>Sesi yang belum selesai tersimpan di HP ini. Pilih untuk melanjutkan.</p>
+        {pendingSessions.map((item) => <div key={item.session.sesi_id} style={{ padding: 12, borderRadius: 12, background: '#FFF3F8', marginBottom: 8 }}>
+          <div style={{ fontWeight: 800 }}>{item.session.mapel || 'Mapel'} · {item.session.jumlah_soal || '?'} soal</div>
+          <div style={{ fontSize: 12, opacity: .75, margin: '4px 0 8px' }}>ID: {item.session.sesi_id}</div>
+          <button type="button" className="btn-s" style={{ width: '100%' }} onClick={() => resumePendingSession(item)}>▶ Lanjutkan Sesi Ini</button>
+        </div>)}
+      </section>}
       <div className="upload-big" onClick={() => fileInputRef.current?.click()} style={{ background: 'rgba(255,255,255,.15)', border: '2px dashed rgba(255,255,255,.5)', borderRadius: '20px', padding: '20px', textAlign: 'center', marginBottom: '14px', cursor: 'pointer' }}>
         <span style={{ fontSize: '36px' }}>📄</span><div style={{ fontWeight: 800, marginTop: '8px' }}>Pilih File HTML Soal</div>
       </div>
