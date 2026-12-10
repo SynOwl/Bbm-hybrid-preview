@@ -34,7 +34,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
       const dibuat = new Date(sesiAktif.dibuat_pada);
       const tanggalDibuat = Number.isNaN(dibuat.getTime()) ? '' :
         String(dibuat.getFullYear()) + String(dibuat.getMonth() + 1).padStart(2, '0') + String(dibuat.getDate()).padStart(2, '0');
-      const mapelLamaAgama = /pabd|agama|kristen|katolik|islam|\\bpak\\b/i.test(String(sesiAktif.mapel || ''));
+      const mapelLamaAgama = /pabd|agama|kristen|katolik|islam|pak/i.test(String(sesiAktif.mapel || ''));
       const sesiBerbeda = Boolean(sesiAktif.sesi_id && sesiAktif.sesi_id !== sesiId);
       // Mami sudah memastikan sesi agama sebelumnya selesai melalui WhatsApp.
       // Pulihkan juga jika metadata tanggal sesi lama tidak ada/keliru, selama bank baru berbeda.
