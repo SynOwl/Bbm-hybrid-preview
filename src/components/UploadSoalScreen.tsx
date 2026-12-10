@@ -12,17 +12,17 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
-    const mapelPakai = deteksiMapelDariHTML(html) || currentMapel;
+    const bindoBank = html.includes('bbm_active_bindo_v3');\n    let bindoN = 0;\n    try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}\n    const mapelPakai = bindoBank ? 'B. Indonesia' : (deteksiMapelDariHTML(html) || currentMapel);
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
     const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const sesiId = dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '';
-    if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }
+    const sesiId = bindoBank ? 'bindo-pending-' + Date.now() : (dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '');
+    if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }\n    if (bindoBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(bindoN)) { showToast('⚠️ Pilihan jumlah soal B. Indonesia tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
-    if (countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
+    if (!bindoBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
       showToast('⚠️ Jumlah soal pada bank tidak cocok dengan pilihan Grace.'); return;
     }
 
@@ -76,7 +76,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     }
 
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: currentJumlah || 0,
+      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : (currentJumlah || 0),
       status: 'BERJALAN', dibuat_pada: new Date().toISOString()
     }));
     localStorage.removeItem('bbm_session_ready_confirmation_v1');
