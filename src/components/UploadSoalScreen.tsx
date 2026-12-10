@@ -6,7 +6,7 @@ import { suaraKlik } from '../utils/audio';
 interface UploadSoalScreenProps { onLoadHtml: (html: string) => void; }
 
 export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }) => {
-  const { go, currentMapel, currentJumlah, tutupMinggu, showToast, potongKuota, catatRekap } = useApp();
+  const { go, currentMapel, currentJumlah, tutupMinggu, showToast } = useApp();
   const [linkInput, setLinkInput] = useState<string>('');
   const [pasteInput, setPasteInput] = useState<string>('');
   const [pendingSessions, setPendingSessions] = useState<any[]>([]);
@@ -44,27 +44,31 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
   const processAndOpenHtml = (html: string) => {
     const bindoBank = html.includes('bbm_active_bindo_v3');
+    const bingBank = html.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(html);
     let bindoN = 0;
+    let bingN = 0;
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}
-    const mapelPakai = bindoBank ? 'B. Indonesia' : (deteksiMapelDariHTML(html) || currentMapel);
+    try { const cfg = JSON.parse(localStorage.getItem('bbm_bing_selection_v1') || 'null'); bingN = Number(cfg?.n || 0); } catch {}
+    const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : (deteksiMapelDariHTML(html) || currentMapel);
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
     const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const sesiId = bindoBank ? 'bindo-pending-' + Date.now() : (dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '');
+    const sesiId = bindoBank ? 'bindo-pending-' + Date.now()
+      : bingBank ? 'bing-pending-' + Date.now()
+      : (dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '');
     if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }
     if (bindoBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(bindoN)) { showToast('⚠️ Pilihan jumlah soal B. Indonesia tidak valid. Pilih ulang jumlah 5–40.'); return; }
+    if (bingBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(bingN)) { showToast('⚠️ Pilihan jumlah soal B. Inggris tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
-    if (!bindoBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
+    if (!bindoBank && !bingBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
       showToast('⚠️ Jumlah soal pada bank tidak cocok dengan pilihan Grace.'); return;
     }
 
     let sesiAktif: any = null;
     try { sesiAktif = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
-    // Simpan sesi yang belum selesai ke daftar tertunda sebelum sesi baru dibuka.
-    // HTML disimpan bersama metadata agar sesi lama dapat dibuka kembali di perangkat ini.
     if (sesiAktif && sesiAktif.status !== 'TERKONFIRMASI' &&
       sesiAktif.sesi_id && sesiAktif.sesi_id !== sesiId) {
       try {
@@ -90,7 +94,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     }
 
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : (currentJumlah || 0),
+      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : (currentJumlah || 0),
       status: 'BERJALAN', dibuat_pada: new Date().toISOString()
     }));
     localStorage.removeItem('bbm_session_ready_confirmation_v1');
@@ -101,7 +105,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     if (isHariMinggu()) tutupMinggu();
     onLoadHtml(html);
     go('s-soal-view');
-    showToast('📄 Soal dimuat. Kuota baru dipotong saat Grace klik “Kirim Hasil ke Mami”.');
+    showToast('📄 Soal dimuat. Kuota baru dipotong saat hasil belajar dikirim ke Mami.');
   };
 
   useEffect(() => {
@@ -172,7 +176,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
       <div className="info" style={{ marginTop: '14px' }}>Atau masukkan Link / Paste HTML dari Mami:</div>
       <input type="url" value={linkInput} onChange={(e) => setLinkInput(e.target.value)} className="gm-input" placeholder="https://link-soal.com" style={{ color: '#4A148C', borderColor: '#F8BBD0', marginBottom: '8px' }} />
       <button className="btn-s" onClick={handleSimpanLink}>🌐 Simpan & Buka Link</button>
-      <textarea value={pasteInput} onChange={(e) => setPasteInput(e.target.value)} className="gm-input" placeholder="Paste kode HTML di sini..." style={{ color: '#4A148C', borderColor: '#F8BBD0', minHeight: '100px', marginBottom: '8px' }} />
+      <textarea value={pasteInput} onChange={(e) => setPasteInput(e.target.value)} className="gm-input" placeholder="Paste kode HTML dari Mami..." style={{ color: '#4A148C', borderColor: '#F8BBD0', minHeight: '100px', marginBottom: '8px' }} />
       <button className="btn-s" onClick={handleSimpanPaste}>📄 Simpan & Buka HTML</button>
       <button className="btn-s back-button-floating" onClick={() => { suaraKlik(); go('s-dash'); }}>← Kembali</button>
     </div>
