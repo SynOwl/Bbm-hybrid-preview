@@ -28,7 +28,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
-        if (/^bindo-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
+        if (/^(?:bindo|bing)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
         if (!sesi?.sesi_id || !sesi?.mapel) {
           showToast('⚠️ ID sesi tidak ditemukan. Laporan WhatsApp tetap bisa dikirim.');
           return;
@@ -113,42 +113,45 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframe.contentWindow) return;
       const data = event.data;
-      if (!data || typeof data !== 'object' || !/^bindo$/i.test(String(data.mapel || ''))) return;
-      const idPattern = /^bindo-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/;
+      if (!data || typeof data !== 'object') return;
+      const subject = String(data.mapel || '').toLowerCase();
+      if (!['bindo', 'bing'].includes(subject)) return;
+      const isBing = subject === 'bing';
+      const mapelNama = isBing ? 'B. Inggris' : 'B. Indonesia';
+      const idPattern = isBing
+        ? /^bing-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
+        : /^bindo-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/;
+      const countPattern = isBing ? /^bing-n(\d+)-/ : /^bindo-n(\d+)-/;
       if (data.type === 'bbm-start') {
         if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
-        const count = Number(String(data.mapid).match(/^bindo-n(\d+)-/)?.[1] || 0);
+        const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-        if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id && !String(active.sesi_id).startsWith('bindo-pending-') && active.sesi_id !== data.mapid) {
-          showToast('⏳ Ada sesi lain yang belum selesai. Sesi B. Indonesia tidak menggantikannya.');
+        const pendingPrefix = isBing ? 'bing-pending-' : 'bindo-pending-';
+        if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id && !String(active.sesi_id).startsWith(pendingPrefix) && active.sesi_id !== data.mapid) {
+          showToast('⏳ Ada sesi lain yang belum selesai. Sesi baru tidak menggantikannya.');
           return;
         }
         localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-          sesi_id: data.mapid, mapel: 'B. Indonesia', jumlah_soal: count,
+          sesi_id: data.mapid, mapel: mapelNama, jumlah_soal: count,
           status: 'BERJALAN', mode: 2, dibuat_pada: new Date().toISOString()
         }));
         return;
       }
       if (data.type !== 'bbm-result') return;
       if (!idPattern.test(String(data.mapid || '')) || data.mode !== 2) return;
-      const count = Number(String(data.mapid).match(/^bindo-n(\d+)-/)?.[1] || 0);
+      const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
       if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== weekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-      if (!active || active.sesi_id !== data.mapid || active.mapel !== 'B. Indonesia') return;
+      if (!active || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
       const completedAt = new Date().toISOString();
-      const counted = potongKuota('B. Indonesia', data.mapid);
-      if (counted) {
-        catatRekap({
-          id: data.mapid, jenis: 'Belajar', mapel: 'B. Indonesia',
-          jumlahSoal: count, skor: Number(data.nilai) || 0,
-          waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60)
-        });
-      }
-      const confirmed = {
-        ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
-        konfirmasi_via: 'BBM_RESULT', hasil: data
-      };
+      const counted = potongKuota(mapelNama, data.mapid);
+      if (counted) catatRekap({
+        id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
+        skor: Number(data.nilai) || 0, waktu: completedAt,
+        menit: Math.round((Number(data.waktuDetik) || 0) / 60)
+      });
+      const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt, konfirmasi_via: 'BBM_RESULT', hasil: data };
       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
       try {
         const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
@@ -156,13 +159,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       } catch {}
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
-      showToast(counted ? '✅ B. Indonesia tuntas 100%. Kuota dan rekap tercatat satu kali.' : '✅ Hasil B. Indonesia sudah pernah tercatat; tidak dihitung ulang.');
+      showToast(counted ? '✅ ' + mapelNama + ' tuntas 100%. Kuota dan rekap tercatat satu kali.' : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
       window.setTimeout(() => go('s-upload'), 900);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [htmlContent, potongKuota, catatRekap, showToast, go]);
-  }, [htmlContent]);
 
   const toggleFullscreen = () => {
     suaraKlik();
