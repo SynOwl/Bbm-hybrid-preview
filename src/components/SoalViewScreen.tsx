@@ -69,6 +69,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           konfirmasi_via: 'KIRIM_KE_WA_MAMI',
         };
         localStorage.setItem('bbm_confirmed_session_' + sesi.sesi_id, JSON.stringify(confirmed));
+        try {
+          const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+          if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== sesi.sesi_id)));
+        } catch {}
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         localStorage.removeItem('bbm_session_ready_confirmation_v1');
         showToast(counted ? '✅ Sesi selesai. Rekap tersimpan dan kuota dihitung satu kali.' : '✅ Sesi sudah tercatat selesai. Tidak ada pemotongan kuota ganda.');
@@ -146,6 +150,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         konfirmasi_via: 'BBM_RESULT', hasil: data
       };
       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+      try {
+        const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+        if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
+      } catch {}
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
       showToast(counted ? '✅ B. Indonesia tuntas 100%. Kuota dan rekap tercatat satu kali.' : '✅ Hasil B. Indonesia sudah pernah tercatat; tidak dihitung ulang.');
