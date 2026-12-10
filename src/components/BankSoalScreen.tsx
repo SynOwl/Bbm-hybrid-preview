@@ -12,6 +12,9 @@ function getBankPath(mapel: string, jumlah: number): string | null {
   if (nama === 'b indonesia' || nama === 'bahasa indonesia' || nama.includes('bahasa indonesia')) {
     return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;
   }
+  if (nama === 'b inggris' || nama === 'bahasa inggris' || nama.includes('bahasa inggris')) {
+    return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bing-kelas4.html' : null;
+  }
   if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && jumlah === 30) {
     return 'pkn-pendidikan-kewarganegaraan-30.html';
   }
@@ -41,18 +44,26 @@ export const BankSoalScreen: React.FC = () => {
           || content.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
         const countMatch = content.match(/\bvar\s+NN\s*=\s*(\d+)/i);
         const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_v3');
-        if (bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) throw new Error('MAPID/jumlah tidak cocok');
+        const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
+        if (bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : bingBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) {
+          throw new Error('MAPID/jumlah tidak cocok');
+        }
         if (aktif) { setHtml(content); setStatus('ready'); }
       })
       .catch(() => { if (aktif) setStatus('missing'); });
     return () => { aktif = false; };
-  }, [mapel, currentJumlah]);
+  }, [mapel, currentJumlah, currentMode]);
 
   const bukaBankTersedia = () => {
     suaraKlik();
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
-    try { if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah })); localStorage.setItem('bbm_pending_github_html_v1', html); }
-    catch { showToast('⚠️ Penyimpanan perangkat tidak cukup.'); return; }
+    try {
+      if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah }));
+      if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
+      localStorage.setItem('bbm_pending_github_html_v1', html);
+    } catch { showToast('⚠️ Penyimpanan perangkat tidak cukup.'); return; }
     go('s-upload');
   };
 
