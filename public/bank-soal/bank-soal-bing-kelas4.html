@@ -356,8 +356,8 @@ if(!c){var SS=[];try{SS.push(localStorage)}catch(e){}try{if(parent&&parent!==win
 for(var a=0;a<SS.length&&!c;a++){var st=SS[a],ks=[];try{for(var b=0;b<st.length;b++)ks.push(st.key(b))}catch(e){}
 for(var d2=0;d2<ks.length;d2++){var k=ks[d2];if(k===AKEY||k===SKEY||!/bbm|belajar|mami|grace|soal|pilih|sesi|quiz/i.test(k))continue;
 var v=null;try{v=JSON.parse(st.getItem(k))}catch(e){}
-if(v&&typeof v==='object'){var mm=String(v.mapel||v.subject||'').toLowerCase();if(mm&&!/inggr|english|eng/.test(mm))continue;
-var nn=snap(v.n||v.soal||v.jumlah||v.jumlahSoal);if(nn){c={n:nn,sure:/inggr|english|eng/.test(mm)};break}}}}}
+if(v&&typeof v==='object'){var mm=String(v.mapel||v.subject||'').toLowerCase();if(mm&&!/bing|inggr|english|eng/.test(mm))continue;
+var nn=snap(v.n||v.soal||v.jumlah||v.jumlahSoal);if(nn){c={n:nn,sure:/bing|inggr|english|eng/.test(mm)};break}}}}}
 if(!c){var o=store();if(o.last&&o.last.m===SEL&&snap(o.last.n))c={n:snap(o.last.n),sure:false}}
 return c}
 function refresh(){PAIR=pairOf();
@@ -380,7 +380,7 @@ $('pl').onclick=function(){CNT=Math.min(40,CNT+5);S.tap();refresh()};
 $('rb').onclick=function(){var o=store();if(o.used)o.used[SEL]={};put(o);S.st();refresh();this.textContent='✅ Direset';var b=this;setTimeout(function(){b.textContent='♻️ Reset soal terpakai'},1600)};
 $('tv').onclick=function(){AU();SP(['Hello Grace!','Press start for '+CNT+' English questions. Good luck!'])};
 addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object')return;
-var mm=String(d.mapel||d.subject||'').toLowerCase();if(mm&&!/inggr|english|eng/.test(mm))return;
+var mm=String(d.mapel||d.subject||'').toLowerCase();if(mm&&!/bing|inggr|english|eng/.test(mm))return;
 var nn=snap(d.n||d.soal);if(!nn)return;CNT=nn;SRC='aplikasi';LOCKED=true;refresh();
 if((d.type==='bbm-config'||d.type==='bbm-start-request')&&!on&&!fin&&qOf(WK,SEL)<QMAX)go()});
 function emit(p){try{if(parent&&parent!==window)parent.postMessage(p,'*')}catch(e){}}
