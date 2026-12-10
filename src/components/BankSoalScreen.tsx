@@ -9,7 +9,10 @@ function getBankPath(mapel: string, jumlah: number): string | null {
   if (nama.startsWith('pabd') && [25, 30, 35].includes(jumlah)) {
     return 'pabd-kristen-budi-pekerti-' + jumlah + '.html';
   }
-  if (nama === 'b indonesia' || nama === 'bahasa indonesia' || nama.includes('bahasa indonesia')) {\n    return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;\n  }\n  if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && jumlah === 30) {
+  if (nama === 'b indonesia' || nama === 'bahasa indonesia' || nama.includes('bahasa indonesia')) {
+    return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;
+  }
+  if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && jumlah === 30) {
     return 'pkn-pendidikan-kewarganegaraan-30.html';
   }
   return null;
@@ -37,7 +40,8 @@ export const BankSoalScreen: React.FC = () => {
           || content.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i)
           || content.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
         const countMatch = content.match(/\bvar\s+NN\s*=\s*(\d+)/i);
-        const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_v3');\n        if (bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) throw new Error('MAPID/jumlah tidak cocok');
+        const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_v3');
+        if (bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) throw new Error('MAPID/jumlah tidak cocok');
         if (aktif) { setHtml(content); setStatus('ready'); }
       })
       .catch(() => { if (aktif) setStatus('missing'); });
