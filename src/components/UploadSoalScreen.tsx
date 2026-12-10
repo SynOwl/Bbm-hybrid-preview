@@ -12,7 +12,10 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
-    const bindoBank = html.includes('bbm_active_bindo_v3');\n    let bindoN = 0;\n    try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}\n    const mapelPakai = bindoBank ? 'B. Indonesia' : (deteksiMapelDariHTML(html) || currentMapel);
+    const bindoBank = html.includes('bbm_active_bindo_v3');
+    let bindoN = 0;
+    try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}
+    const mapelPakai = bindoBank ? 'B. Indonesia' : (deteksiMapelDariHTML(html) || currentMapel);
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
