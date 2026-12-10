@@ -160,8 +160,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       } catch {}
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
-      showToast(counted ? '✅ ' + mapelNama + ' tuntas 100%. Kuota dan rekap tercatat satu kali.' : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
-      window.setTimeout(() => go('s-upload'), 900);
+      showToast(counted ? '✅ ' + mapelNama + ' tuntas 100%. Kuota dan rekap tercatat satu kali. Silakan kirim laporan ke Mami dari halaman hasil.' : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang. Silakan kirim laporan ke Mami dari halaman hasil.');
+      // Tetap di halaman hasil agar tombol Kirim WA bisa ditekan. Jangan paksa kembali ke upload.
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
