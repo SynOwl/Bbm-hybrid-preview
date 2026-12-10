@@ -1194,30 +1194,6 @@
       "url": "https://www.youtube.com/watch?v=_cw7q5gkOCE",
       "thumbnail": "https://img.youtube.com/vi/_cw7q5gkOCE/hqdefault.jpg",
       "source": "youtube-official"
-    },
-    {
-      "id": "1e7cAWYFAwg",
-      "title": "jealous much? #Hearts2Hearts #하츠투하츠 #JIWOO #A_NA #YE_ON",
-      "title_id": "Cemburu, ya? #Hearts2Hearts #하츠투하츠 #JIWOO #A_NA #YE_ON",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-10T08:00:20Z",
-      "url": "https://www.youtube.com/watch?v=1e7cAWYFAwg",
-      "thumbnail": "https://img.youtube.com/vi/1e7cAWYFAwg/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "1e7cAWYFAwg",
-      "title": "jealous much? #Hearts2Hearts #하츠투하츠 #JIWOO #A_NA #YE_ON",
-      "title_id": "Cemburu, ya? #Hearts2Hearts #하츠투하츠 #JIWOO #A_NA #YE_ON",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-10T08:00:20Z",
-      "url": "https://www.youtube.com/watch?v=1e7cAWYFAwg",
-      "thumbnail": "https://img.youtube.com/vi/1e7cAWYFAwg/hqdefault.jpg",
-      "source": "youtube-official"
     }
   ]
 }
