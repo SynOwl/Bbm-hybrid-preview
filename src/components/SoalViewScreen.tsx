@@ -129,7 +129,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         : isPpkn ? /^ppkn-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
         : isPotek ? /^potek-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
         : /^bindo-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/;
-      const countPattern = isBing ? /^bing-n(\d+)-/ : isPpkn ? /^ppkn-n(\d+)-/ : isPotek ? /^potek-n(\d+)-/ : /^bindo-n(\d+)-/;
+      const countPattern = isPabd ? /^pabd-n(\d+)-/ : isBing ? /^bing-n(\d+)-/ : isPpkn ? /^ppkn-n(\d+)-/ : isPotek ? /^potek-n(\d+)-/ : /^bindo-n(\d+)-/;
       if (data.type === 'bbm-start') {
         if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
