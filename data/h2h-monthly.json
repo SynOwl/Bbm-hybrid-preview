@@ -1170,30 +1170,6 @@
       "url": "https://www.youtube.com/watch?v=FqpYYVcTRWY",
       "thumbnail": "https://img.youtube.com/vi/FqpYYVcTRWY/hqdefault.jpg",
       "source": "youtube-official"
-    },
-    {
-      "id": "_cw7q5gkOCE",
-      "title": "no charlie, but angels #Hearts2Hearts #하츠투하츠 #CARMEN #YUHA #STELLA",
-      "title_id": "Tidak ada Charlie, tetapi ada malaikat #Hearts2Hearts #하츠투하츠 #CARMEN #YUHA #STELLA",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-10T12:30:10Z",
-      "url": "https://www.youtube.com/watch?v=_cw7q5gkOCE",
-      "thumbnail": "https://img.youtube.com/vi/_cw7q5gkOCE/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "_cw7q5gkOCE",
-      "title": "no charlie, but angels #Hearts2Hearts #하츠투하츠 #CARMEN #YUHA #STELLA",
-      "title_id": "Tidak ada Charlie, tetapi ada malaikat #Hearts2Hearts #하츠투하츠 #CARMEN #YUHA #STELLA",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-10T12:30:10Z",
-      "url": "https://www.youtube.com/watch?v=_cw7q5gkOCE",
-      "thumbnail": "https://img.youtube.com/vi/_cw7q5gkOCE/hqdefault.jpg",
-      "source": "youtube-official"
     }
   ]
 }
