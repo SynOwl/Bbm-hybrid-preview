@@ -73,7 +73,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     if (ppknBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(ppknN)) { showToast('⚠️ Pilihan jumlah soal PPKn tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (potekBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(potekN)) { showToast('⚠️ Pilihan jumlah soal POTEK tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
-    if (!pabdBank && !bindoBank && !bingBank && !ppknBank && !potekBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
+    if (!bindoBank && !bingBank && !ppknBank && !potekBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
       showToast('⚠️ Jumlah soal pada bank tidak cocok dengan pilihan Grace.'); return;
     }
 
