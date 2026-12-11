@@ -1978,6 +1978,8 @@ body.has-custom-bg::before {
 }
 
 .soal-frame {
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
   width: 100%;
   height: 100vh;
   border: none;
