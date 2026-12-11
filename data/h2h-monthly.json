@@ -1,12 +1,48 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-07T12:03:16Z",
+  "updatedAt": "2026-12-11T20:25:32Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "eNX_B-FJ3wI",
+      "title": "우린 무슨 사이다? 사랑하는 사이다 (´∀｀*)ゞ | Hearts2Hearts 하츠투하츠 칠성사이다 RICH AD BH2ND",
+      "title_id": "우린 무슨 사이다? 사랑하는 사이다 (´∀｀*)ゞ | Hearts2Hearts 하츠투하츠 칠성사이다 RICH AD BH2ND",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-11T11:00:02Z",
+      "url": "https://www.youtube.com/watch?v=eNX_B-FJ3wI",
+      "thumbnail": "https://img.youtube.com/vi/eNX_B-FJ3wI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "BtvgjCGeC1g",
+      "title": "love me? #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "title_id": "Sayang aku? #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-11T09:30:05Z",
+      "url": "https://www.youtube.com/watch?v=BtvgjCGeC1g",
+      "thumbnail": "https://img.youtube.com/vi/BtvgjCGeC1g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "BtvgjCGeC1g",
+      "title": "love me? #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "title_id": "Sayang aku? #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-11T09:30:05Z",
+      "url": "https://www.youtube.com/watch?v=BtvgjCGeC1g",
+      "thumbnail": "https://img.youtube.com/vi/BtvgjCGeC1g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "gQnB2BABrqI",
       "title": "[vlog] 인생 첫 발리 가족여행! (w.르멘핑) 🥥🌴| 달밤의 수영 ・ 시푸드 레스토랑 ・ 옥수수 굽기 ・ 워터 스포츠 ・ 셀프 메이크업 ・ 본가 룸투어 | 이안에 너 있다",
@@ -1109,66 +1145,6 @@
       "published": "2026-11-13T11:00:15Z",
       "url": "https://www.youtube.com/watch?v=OSs7tSLzIRY",
       "thumbnail": "https://img.youtube.com/vi/OSs7tSLzIRY/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "qorvG8TYFL8",
-      "title": "meowㅋㅋ #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
-      "title_id": "meongㅋㅋ #Hearts2Hearts #HeartsToHearts #H2H #STELLA #Stella",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-11T12:00:07Z",
-      "url": "https://www.youtube.com/watch?v=qorvG8TYFL8",
-      "thumbnail": "https://img.youtube.com/vi/qorvG8TYFL8/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "qorvG8TYFL8",
-      "title": "meowㅋㅋ #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
-      "title_id": "meongㅋㅋ #Hearts2Hearts #HeartsToHearts #H2H #STELLA #Stella",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-11T12:00:07Z",
-      "url": "https://www.youtube.com/watch?v=qorvG8TYFL8",
-      "thumbnail": "https://img.youtube.com/vi/qorvG8TYFL8/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "yKsGhsb97u4",
-      "title": "제1회 하투하 볼링대회 : 일본 편의점 내기🎳",
-      "title_id": "Kompetisi Bowling Hatuha Pertama: Taruhan Toko Serba Ada Jepang🎳",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-11T11:00:29Z",
-      "url": "https://www.youtube.com/watch?v=yKsGhsb97u4",
-      "thumbnail": "https://img.youtube.com/vi/yKsGhsb97u4/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "FqpYYVcTRWY",
-      "title": "we been alright #Hearts2Hearts #하츠투하츠  #H2H #JUUN #IAN",
-      "title_id": "we been alright  #Hearts2Hearts  #하츠투하츠   #H2H   #JUUN   #IAN",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-11T08:00:25Z",
-      "url": "https://www.youtube.com/watch?v=FqpYYVcTRWY",
-      "thumbnail": "https://img.youtube.com/vi/FqpYYVcTRWY/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "FqpYYVcTRWY",
-      "title": "we been alright #Hearts2Hearts #하츠투하츠  #H2H #JUUN #IAN",
-      "title_id": "we been alright  #Hearts2Hearts  #하츠투하츠   #H2H   #JUUN   #IAN",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-11T08:00:25Z",
-      "url": "https://www.youtube.com/watch?v=FqpYYVcTRWY",
-      "thumbnail": "https://img.youtube.com/vi/FqpYYVcTRWY/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]
