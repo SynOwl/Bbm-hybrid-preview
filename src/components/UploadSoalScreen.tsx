@@ -43,36 +43,31 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
-    const pabdBank = html.includes('bbm_active_pabd_v2') && /\bSEL\s*=\s*['"]pabd['"]/i.test(html);
     const bindoBank = html.includes('bbm_active_bindo_v3');
     const bingBank = html.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(html);
     const ppknBank = html.includes('bbm_active_ppkn_v3') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(html);
     const potekBank = html.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(html);
-    let pabdN = 0;
     let bindoN = 0;
     let bingN = 0;
     let ppknN = 0;
     let potekN = 0;
-    try { const cfg = JSON.parse(localStorage.getItem('bbm_pabd_selection_v1') || 'null'); pabdN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bing_selection_v1') || 'null'); bingN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_ppkn_selection_v1') || 'null'); ppknN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_potek_selection_v1') || 'null'); potekN = Number(cfg?.n || 0); } catch {}
-    const mapelPakai = pabdBank ? 'PABD' : bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : (deteksiMapelDariHTML(html) || currentMapel);
+    const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : (deteksiMapelDariHTML(html) || currentMapel);
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
     const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const sesiId = pabdBank ? 'pabd-pending-' + Date.now()
-      : bindoBank ? 'bindo-pending-' + Date.now()
+    const sesiId = bindoBank ? 'bindo-pending-' + Date.now()
       : bingBank ? 'bing-pending-' + Date.now()
       : ppknBank ? 'ppkn-pending-' + Date.now()
       : potekBank ? 'potek-pending-' + Date.now()
       : (dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '');
     if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }
-    if (pabdBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(pabdN)) { showToast('⚠️ Pilihan jumlah soal PABD tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (bindoBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(bindoN)) { showToast('⚠️ Pilihan jumlah soal B. Indonesia tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (bingBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(bingN)) { showToast('⚠️ Pilihan jumlah soal B. Inggris tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (ppknBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(ppknN)) { showToast('⚠️ Pilihan jumlah soal PPKn tidak valid. Pilih ulang jumlah 5–40.'); return; }
@@ -109,7 +104,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     }
 
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: pabdBank ? pabdN : bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : (currentJumlah || 0),
+      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : (currentJumlah || 0),
       status: 'BERJALAN', dibuat_pada: new Date().toISOString()
     }));
     localStorage.removeItem('bbm_session_ready_confirmation_v1');
