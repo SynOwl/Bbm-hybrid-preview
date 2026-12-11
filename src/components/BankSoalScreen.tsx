@@ -18,6 +18,9 @@ function getBankPath(mapel: string, jumlah: number): string | null {
   if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) {
     return 'bank-soal-ppkn-kelas4.html';
   }
+  if ((nama === 'potek' || nama.includes('prakarya') || nama.includes('teknologi')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) {
+    return 'bank-soal-potek-kelas4.html';
+  }
   return null;
 }
 
@@ -65,6 +68,7 @@ export const BankSoalScreen: React.FC = () => {
       if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah }));
       if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_ppkn_v3/.test(html)) localStorage.setItem('bbm_ppkn_selection_v1', JSON.stringify({ mapel: 'ppkn', n: currentJumlah }));
+      if (/bbm_active_potek_v2/.test(html)) localStorage.setItem('bbm_potek_selection_v1', JSON.stringify({ mapel: 'potek', n: currentJumlah }));
       localStorage.setItem('bbm_pending_github_html_v1', html);
     } catch { showToast('⚠️ Penyimpanan perangkat tidak cukup.'); return; }
     go('s-upload');
