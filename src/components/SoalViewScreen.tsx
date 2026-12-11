@@ -30,7 +30,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
-        if (/^(?:pabd|bindo|bing|ppkn|potek)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
+        if (/^(?:bindo|bing|ppkn|potek)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
         if (!sesi?.sesi_id || !sesi?.mapel) {
           showToast('⚠️ ID sesi tidak ditemukan. Laporan WhatsApp tetap bisa dikirim.');
           return;
@@ -118,12 +118,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const data = event.data;
       if (!data || typeof data !== 'object') return;
       const subject = String(data.mapel || '').toLowerCase();
-      if (!['pabd', 'bindo', 'bing', 'ppkn', 'potek'].includes(subject)) return;
-      const isPabd = subject === 'pabd';
+      if (!['bindo', 'bing', 'ppkn', 'potek'].includes(subject)) return;
       const isBing = subject === 'bing';
       const isPpkn = subject === 'ppkn';
       const isPotek = subject === 'potek';
-      const mapelNama = isPabd ? 'PABD' : isBing ? 'B. Inggris' : isPpkn ? 'PPKn' : isPotek ? 'POTEK' : 'B. Indonesia';
+      const mapelNama = isBing ? 'B. Inggris' : isPpkn ? 'PPKn' : isPotek ? 'POTEK' : 'B. Indonesia';
       const idPattern = isPabd ? /^pabd-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/ : isBing
         ? /^bing-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
         : isPpkn ? /^ppkn-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
@@ -135,7 +134,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-        const pendingPrefix = isPabd ? 'pabd-pending-' : isBing ? 'bing-pending-' : isPpkn ? 'ppkn-pending-' : isPotek ? 'potek-pending-' : 'bindo-pending-';
+        const pendingPrefix = isBing ? 'bing-pending-' : isPpkn ? 'ppkn-pending-' : isPotek ? 'potek-pending-' : 'bindo-pending-';
         if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id && !String(active.sesi_id).startsWith(pendingPrefix) && active.sesi_id !== data.mapid) {
           showToast('⏳ Ada sesi lain yang belum selesai. Sesi baru tidak menggantikannya.');
           return;
