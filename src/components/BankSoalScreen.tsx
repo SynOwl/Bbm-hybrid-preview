@@ -6,8 +6,8 @@ import { suaraKlik } from '../utils/audio';
 const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/main/public/bank-soal/';
 function getBankPath(mapel: string, jumlah: number): string | null {
   const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  if (nama.startsWith('pabd') && [25, 30, 35].includes(jumlah)) {
-    return 'pabd-kristen-budi-pekerti-' + jumlah + '.html';
+  if (nama.startsWith('pabd') && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) {
+    return 'bank-soal-pabd-kelas4.html';
   }
   if (nama === 'b indonesia' || nama === 'bahasa indonesia' || nama.includes('bahasa indonesia')) {
     return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;
@@ -46,11 +46,13 @@ export const BankSoalScreen: React.FC = () => {
           || content.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i)
           || content.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
         const countMatch = content.match(/\bvar\s+NN\s*=\s*(\d+)/i);
+        const pabdBank = path === 'bank-soal-pabd-kelas4.html' && content.includes('bbm_active_pabd_v2') && /\bSEL\s*=\s*['"]pabd['"]/i.test(content);
         const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_v3');
         const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
         const ppknBank = path === 'bank-soal-ppkn-kelas4.html' && content.includes('bbm_active_ppkn_v3') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(content);
         const potekBank = path === 'bank-soal-potek-kelas4.html' && content.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(content);
-        if (bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+        if (pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bingBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : ppknBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : potekBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
@@ -77,6 +79,7 @@ export const BankSoalScreen: React.FC = () => {
     suaraKlik();
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
     try {
+      if (/bbm_active_pabd_v2/.test(html)) localStorage.setItem('bbm_pabd_selection_v1', JSON.stringify({ mapel: 'pabd', n: currentJumlah }));
       if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah }));
       if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_ppkn_v3/.test(html)) localStorage.setItem('bbm_ppkn_selection_v1', JSON.stringify({ mapel: 'ppkn', n: currentJumlah }));
