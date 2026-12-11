@@ -421,7 +421,7 @@ MAPID='pabd-n'+N+'-m2-'+stamp();TGL=tglW();LOG=[];
 var o=store();o.last={m:SEL,n:CNT};put(o);
 i=0;ps=1;scr='q';qu=[];rep=0;tb=0;th=0;ft=0;lg=new Array(N).fill(null);q=null;on=1;fin=0;pau=0;pa=0;t0=Date.now();dl=t0+DUR*N*1e3;
 $('tk').innerHTML=new Array(N+1).join('<i></i>');$('ok').textContent='✅ 0/'+N}
-function go(){if(on||fin||qOf(WK,SEL)>=QMAX)return;AU();build();if(!N)return;show('s2');rq();gT();save();emit({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2})}
+function go(){if(qOf(WK,SEL)>=QMAX)return;AU();build();show('s2');rq();gT();save();emit({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2})}
 function cur(){return ps===1?(i<N?i:-1):(qu.length?qu[0]:-1)}
 function eL(k){return lg[k]||(lg[k]={a:'Belum dijawab',w:0,h:0,b:0,t:0,ok:0,rp:0,t2:0})}
 function save(){if(!CS||!on||fin)return;sv(AKEY,{v:2,sel:SEL,mapid:MAPID,tgl:TGL,wk:WK,pair:PAIR,Q:Q,N:N,SN:SN,CO:CO,TOT:TOT,i:i,ps:ps,scr:scr,qu:qu,rep:rep,lg:lg,tb:tb,th:th,ft:ft,on:on,log:LOG,a:Math.max(0,(pau?p0:Date.now())-t0-pa),dx:dl-t0-pa,q:q?{w:q.w,h:q.h,wr:q.wr,g:q.g,d:q.d,bk:q.bk,an:q.an,lb:q.lb,k:q.k,el:q.el!=null?q.el:(q.d?0:Date.now()-q.t)}:null})}
