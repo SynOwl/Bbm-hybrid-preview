@@ -43,7 +43,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processAndOpenHtml = (html: string) => {
-    const pabdBank = html.includes('bbm_active_pabd_v2') && /\\bSEL\\s*=\\s*['\"]pabd['\"]/i.test(html);
+    const pabdBank = html.includes('bbm_active_pabd_v2') && /\bSEL\s*=\s*['"]pabd['"]/i.test(html);
     const bindoBank = html.includes('bbm_active_bindo_v3');
     const bingBank = html.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(html);
     const ppknBank = html.includes('bbm_active_ppkn_v3') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(html);
