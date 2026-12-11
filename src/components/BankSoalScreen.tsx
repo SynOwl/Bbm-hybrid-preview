@@ -57,7 +57,17 @@ export const BankSoalScreen: React.FC = () => {
           : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) {
           throw new Error('MAPID/jumlah tidak cocok');
         }
-        if (aktif) { setHtml(content); setStatus('ready'); }
+        if (aktif) {
+          // Bank POTEK sudah tersedia di repo; hapus timer permintaan lama khusus POTEK.
+          const waitingMapel = (localStorage.getItem('menungguMapel') || '').toLowerCase();
+          if (potekBank && (!waitingMapel || waitingMapel === 'potek' || waitingMapel.includes('prakarya') || waitingMapel.includes('teknologi'))) {
+            localStorage.removeItem('menungguSoal');
+            localStorage.removeItem('waktuBatasTunggu');
+            localStorage.removeItem('cobaKirimUlang');
+            localStorage.removeItem('menungguMapel');
+          }
+          setHtml(content); setStatus('ready');
+        }
       })
       .catch(() => { if (aktif) setStatus('missing'); });
     return () => { aktif = false; };
@@ -107,6 +117,7 @@ export const BankSoalScreen: React.FC = () => {
     ].join('\n');
     bukaWA(pesan, showToast);
     localStorage.setItem('menungguSoal', 'true');
+    localStorage.setItem('menungguMapel', mapel.toLowerCase());
     localStorage.setItem('waktuBatasTunggu', String(Date.now() + 60 * 60 * 1000));
     localStorage.setItem('cobaKirimUlang', '0');
     setTimeout(() => go('s-tunggu'), 600);
