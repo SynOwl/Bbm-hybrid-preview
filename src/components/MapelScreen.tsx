@@ -12,6 +12,11 @@ export const MapelScreen: React.FC = () => {
  const [cobaKirimUlang,setCobaKirimUlang]=useState(0);
  const todaySunday=isHariMinggu();
  useEffect(()=>{
+  const waitingMapel=(localStorage.getItem('menungguMapel')||'').toLowerCase();
+  // Timer lama/global dibersihkan karena bank POTEK kini sudah tersedia.
+  if(localStorage.getItem('menungguSoal')==='true'&&(!waitingMapel||waitingMapel==='potek'||waitingMapel.includes('prakarya')||waitingMapel.includes('teknologi'))){
+   localStorage.removeItem('menungguSoal');localStorage.removeItem('waktuBatasTunggu');localStorage.removeItem('cobaKirimUlang');localStorage.removeItem('menungguMapel');
+  }
   const isMenunggu=localStorage.getItem('menungguSoal')==='true', batas=parseInt(localStorage.getItem('waktuBatasTunggu')||'0',10), coba=parseInt(localStorage.getItem('cobaKirimUlang')||'0',10);
   setCobaKirimUlang(coba);
   if(isMenunggu&&batas>Date.now()){setMenunggu(true);setWaktuSisaDetik(Math.max(0,Math.floor((batas-Date.now())/1000)));const interval=setInterval(()=>{const cur=Math.max(0,Math.floor((batas-Date.now())/1000));setWaktuSisaDetik(cur);if(cur<=0){clearInterval(interval);setMenunggu(false);}},1000);return()=>clearInterval(interval);}
