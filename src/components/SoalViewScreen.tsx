@@ -11,6 +11,41 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
+  const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
+  const waSendingRef = useRef<boolean>(false);
+  const waResetTimerRef = useRef<number | null>(null);
+
+  const finishWaSending = () => {
+    waSendingRef.current = false;
+    setIsSendingWa(false);
+    if (waResetTimerRef.current !== null) {
+      window.clearTimeout(waResetTimerRef.current);
+      waResetTimerRef.current = null;
+    }
+  };
+
+  const beginWaSending = () => {
+    if (waSendingRef.current) return false;
+    waSendingRef.current = true;
+    setIsSendingWa(true);
+    waResetTimerRef.current = window.setTimeout(finishWaSending, 20000);
+    return true;
+  };
+
+  useEffect(() => {
+    const resume = () => {
+      if (document.visibilityState !== 'visible' || !waSendingRef.current) return;
+      if (waResetTimerRef.current !== null) window.clearTimeout(waResetTimerRef.current);
+      waResetTimerRef.current = window.setTimeout(finishWaSending, 900);
+    };
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      window.removeEventListener('focus', resume);
+      document.removeEventListener('visibilitychange', resume);
+      if (waResetTimerRef.current !== null) window.clearTimeout(waResetTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const iframe = iframeRef.current;
@@ -27,6 +62,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const url = new URL(anchor.href);
         const laporan = url.searchParams.get('text') || '';
         if (!/LAPORAN BELAJAR GRACE/i.test(laporan)) return;
+        if (!beginWaSending()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
 
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
@@ -228,13 +268,36 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
       />
       {resultWaUrl && (
-        <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" style={{
+        <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
+          if (!beginWaSending()) event.preventDefault();
+        }} style={{
           position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10000,
           display: 'block', padding: '15px 18px', borderRadius: '14px',
           background: '#16A34A', color: '#FFFFFF', textAlign: 'center',
           fontWeight: 800, fontSize: '16px', textDecoration: 'none',
           boxShadow: '0 4px 18px rgba(0,0,0,.28)',
         }}>📨 Kirim Hasil + Log Jawaban ke Mami</a>
+      )}
+      {isSendingWa && (
+        <div role="status" aria-live="polite" style={{
+          position: 'fixed', inset: 0, zIndex: 20000,
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          padding: '28px', background: 'rgba(6, 11, 30, 0.97)', color: '#FFFFFF',
+          textAlign: 'center',
+        }}>
+          <style>{'@keyframes bbm-wa-spin { to { transform: rotate(360deg); } }'}</style>
+          <div style={{
+            width: '58px', height: '58px', borderRadius: '50%',
+            border: '5px solid rgba(255,255,255,.22)', borderTopColor: '#2FD08A',
+            animation: 'bbm-wa-spin .85s linear infinite', marginBottom: '24px',
+          }} />
+          <div style={{ fontSize: '25px', fontWeight: 900, marginBottom: '12px' }}>
+            Tunggu sebentar…
+          </div>
+          <div style={{ maxWidth: '310px', fontSize: '16px', lineHeight: 1.6, color: '#DCE6FF' }}>
+            Laporan sedang dibuka di WhatsApp. Jangan tekan tombol kirim berulang kali.
+          </div>
+        </div>
       )}
       <div
         style={{
