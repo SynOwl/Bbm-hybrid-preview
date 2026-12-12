@@ -5,12 +5,13 @@ import { bukaWA } from '../utils/whatsapp';
 
 export const LaporanScreen: React.FC = () => {
   const { go, currentJumlah, cekBadge, catatRekap, showToast } = useApp();
-  const [jenis, setJenis] = useState<'belajar' | 'bonus'>('belajar');
+  const [jenis, setJenis] = useState<'belajar' | 'bonus' | 'harian'>('belajar');
   const [mapel, setMapel] = useState<string>('');
   const [skor, setSkor] = useState<string>('');
   const [catatan, setCatatan] = useState<string>('');
   const [namaGame, setNamaGame] = useState<string>('');
   const [menitBonus, setMenitBonus] = useState<string>('');
+  const [aktivitasHarian, setAktivitasHarian] = useState<string>('Gereja');
 
   const handleKirimWA = () => {
     suaraKlik();
@@ -27,13 +28,15 @@ export const LaporanScreen: React.FC = () => {
       pesan += `📚 Mapel: ${mapel}\n`;
       if (skor) pesan += `📈 Skor: ${skor}\n`;
       if (catatan) pesan += `📝 Catatan: ${catatan}\n`;
-    } else {
+    } else if (jenis === 'bonus') {
       if (!namaGame.trim() || !menitBonus.trim()) {
         showToast('⚠️ Game dan Menit harus diisi');
         return;
       }
       pesan += `🎮 Game: ${namaGame}\n`;
       pesan += `⏱️ Bonus: ${menitBonus} menit\n`;
+    } else {
+      pesan += `🗓️ Aktivitas harian: ${aktivitasHarian}\n`;
     }
 
     bukaWA(pesan, showToast);
@@ -53,7 +56,7 @@ export const LaporanScreen: React.FC = () => {
       };
       if (skor) item.skor = parseInt(skor, 10);
       catatRekap(item);
-    } else {
+    } else if (jenis === 'bonus') {
       const m = parseInt(menitBonus, 10);
       if (!namaGame.trim() || isNaN(m)) {
         showToast('⚠️ Game dan Menit harus diisi');
@@ -63,6 +66,11 @@ export const LaporanScreen: React.FC = () => {
         jenis: 'Bonus',
         nama: namaGame.trim(),
         menit: m,
+      });
+    } else {
+      catatRekap({
+        jenis: 'Harian',
+        nama: aktivitasHarian,
       });
     }
     showToast('💾 Disimpan ke Rekap Mingguan!');
@@ -83,6 +91,7 @@ export const LaporanScreen: React.FC = () => {
       >
         <option value="belajar">📚 Laporan Belajar</option>
         <option value="bonus">🎮 Laporan Bonus Game</option>
+        <option value="harian">🗓️ Aktivitas Harian</option>
       </select>
 
       {jenis === 'belajar' ? (
@@ -115,7 +124,7 @@ export const LaporanScreen: React.FC = () => {
             }}
           />
         </div>
-      ) : (
+      ) : jenis === 'bonus' ? (
         <div>
           <input
             type="text"
@@ -133,6 +142,24 @@ export const LaporanScreen: React.FC = () => {
             onChange={(e) => setMenitBonus(e.target.value)}
             style={{ color: '#4A148C', borderColor: '#F8BBD0' }}
           />
+        </div>
+      ) : (
+        <div>
+          <select
+            className="gm-input"
+            value={aktivitasHarian}
+            onChange={(e) => setAktivitasHarian(e.target.value)}
+            style={{ color: '#4A148C', borderColor: '#F8BBD0' }}
+          >
+            <option value="Gereja">⛪ Kegiatan Gereja</option>
+            <option value="Sekolah">🏫 Sekolah</option>
+            <option value="Libur">🌤️ Libur</option>
+            <option value="Membaca / Mengaji">📖 Membaca / Mengaji</option>
+            <option value="Membantu di rumah">🏠 Membantu di rumah</option>
+            <option value="Kegiatan keluarga">👨‍👩‍👧 Kegiatan keluarga</option>
+            <option value="Lainnya">✨ Kegiatan lainnya</option>
+          </select>
+          <div className="info">Pilih kegiatan utama Grace hari ini. Tanggal dan jam dicatat otomatis.</div>
         </div>
       )}
 
