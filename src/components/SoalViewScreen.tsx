@@ -89,8 +89,9 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   ].join('\n')).join('\n') : 'Log jawaban tidak tersedia.';
   const activityLines = [
     '📅 CATATAN HARI INI:',
-    '• Status: ' + (dayNote?.status || 'Belum dipilih') + (dayNote?.reason ? ' (' + dayNote.reason + ')' : ''),
-    '• Ibadah: ' + (dayNote?.ibadah ? dayNote.ibadah + (dayNote?.ibadahTime ? ' (' + dayNote.ibadahTime + ')' : '') : '-'),
+    '• Status: ' + (dayNote?.status || '-'),
+    ...(dayNote?.status === 'Libur Sekolah' ? ['• Alasan: ' + (dayNote?.reason || '-')] : []),
+    '• Ibadah: ' + (dayNote?.ibadah || '-'),
     '• Kegiatan: ' + (dayNote?.kegiatan || '-'),
   ];
   const message = isHoliday ? [
