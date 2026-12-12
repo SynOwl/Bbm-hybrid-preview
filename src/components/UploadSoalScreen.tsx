@@ -48,24 +48,28 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     const ppknBank = html.includes('bbm_active_ppkn_v3') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(html);
     const potekBank = html.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(html);
     const ipasBank = html.includes('bbm_active_ipas_v1') && /\bSEL\s*=\s*['"]ipas['"]/i.test(html);
+    const literasiBank = html.includes('bbm_active_literasi_v2') && /\bSEL\s*=\s*['"]literasi['"]/i.test(html);
     let bindoN = 0;
     let bingN = 0;
     let ppknN = 0;
     let potekN = 0;
     let ipasN = 0;
+    let literasiN = 0;
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bing_selection_v1') || 'null'); bingN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_ppkn_selection_v1') || 'null'); ppknN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_potek_selection_v1') || 'null'); potekN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_ipas_selection_v1') || 'null'); ipasN = Number(cfg?.n || 0); } catch {}
-    const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : ipasBank ? 'IPAS' : (deteksiMapelDariHTML(html) || currentMapel);
+    try { const cfg = JSON.parse(localStorage.getItem('bbm_literasi_selection_v1') || 'null'); literasiN = Number(cfg?.n || 0); } catch {}
+    const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : ipasBank ? 'IPAS' : literasiBank ? 'Pem. Literasi' : (deteksiMapelDariHTML(html) || currentMapel);
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
     const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const sesiId = ipasBank ? 'ipas-pending-' + Date.now()
+    const sesiId = literasiBank ? 'literasi-pending-' + Date.now()
+      : ipasBank ? 'ipas-pending-' + Date.now()
       : bindoBank ? 'bindo-pending-' + Date.now()
       : bingBank ? 'bing-pending-' + Date.now()
       : ppknBank ? 'ppkn-pending-' + Date.now()
@@ -77,8 +81,9 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     if (ppknBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(ppknN)) { showToast('⚠️ Pilihan jumlah soal PPKn tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (potekBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(potekN)) { showToast('⚠️ Pilihan jumlah soal POTEK tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (ipasBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(ipasN)) { showToast('⚠️ Pilihan jumlah soal IPAS tidak valid. Pilih ulang jumlah 5–40.'); return; }
+    if (literasiBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(literasiN)) { showToast('⚠️ Pilihan jumlah soal Pem. Literasi tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
-    if (!bindoBank && !bingBank && !ppknBank && !potekBank && !ipasBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
+    if (!bindoBank && !bingBank && !ppknBank && !potekBank && !ipasBank && !literasiBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
       showToast('⚠️ Jumlah soal pada bank tidak cocok dengan pilihan Grace.'); return;
     }
 
@@ -109,7 +114,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     }
 
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : ipasBank ? ipasN : (currentJumlah || 0),
+      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : ipasBank ? ipasN : literasiBank ? literasiN : (currentJumlah || 0),
       status: 'BERJALAN', dibuat_pada: new Date().toISOString()
     }));
     localStorage.removeItem('bbm_session_ready_confirmation_v1');
