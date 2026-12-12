@@ -6,6 +6,8 @@ import { suaraKlik } from '../utils/audio';
 export const DashboardScreen: React.FC = () => {
   const { go, selectedDay, ubahHari, saving, userXP, userLevel, userStreak, battery, setGoodbyeModal } = useApp();
   const savingPercent = Math.min(100, Math.round((saving / MAX_SAVING) * 100));
+  const dailyNote = (() => { try { const x = JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1') || 'null'); return x && x.date === new Date().toLocaleDateString('en-CA') ? x : null; } catch { return null; } })();
+  const santaiHariIni = dailyNote?.status === 'Hari Libur' || dailyNote?.status === 'Libur Sekolah';
   const jam = Math.floor(saving / 60), menit = saving % 60;
   const savingAmountText = saving >= 60 ? `${jam > 0 ? jam + ' jam ' : ''}${menit > 0 ? menit + ' menit' : ''} / 5 jam`.trim() : `${saving} menit / 5 jam`;
   const xpInLevel = userXP % XP_PER_LEVEL;
@@ -17,6 +19,7 @@ export const DashboardScreen: React.FC = () => {
         <div className="chip">🏫 <span>{selectedDay || 'Hari Belajar'}</span></div>
       </div>
       <button className="btn-p" onClick={ubahHari}>🔄 Ubah hari</button>
+      {santaiHariIni && <div className="card" style={{ padding: 14, margin: '12px 0', background: '#fff7df', color: '#624600' }}><strong>🏖️ Mode Santai</strong><div>Hari ini tidak ada latihan wajib. Grace boleh istirahat; latihan tetap bisa dibuka jika ingin.</div></div>}
       <div className="saving-box">
           <div className="saving-header"><div className="s-title">⏱️ Tabungan Waktu</div><div className="s-badge">{savingPercent}%</div></div>
           <div className="saving-amount">{savingAmountText}</div><div className="progress-bar"><div className="progress-fill" style={{width:`${savingPercent}%`}} /></div><div className="saving-note">Reset otomatis tiap hari 🔄</div>
