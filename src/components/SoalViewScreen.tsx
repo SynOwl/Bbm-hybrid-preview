@@ -57,13 +57,15 @@ const formatMinutesForWhatsApp = (value: number) => {
   return readable + ' (' + total + ' menit)';
 };
 const getDailyActivityNote = () => {
+  const d = new Date();
+  const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   try {
+    const all = JSON.parse(localStorage.getItem('bbm_daily_activity_notes_v1') || '{}');
+    if (all && all[today]) return all[today];
     const saved = JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1') || 'null');
-    const today = new Date().toLocaleDateString('en-CA');
     if (saved && saved.date === today) return saved;
   } catch {}
-  const selected = localStorage.getItem('selectedDay') || '';
-  return { status: selected.startsWith('Libur Sekolah') ? 'Libur Sekolah' : selected || '', reason: '', ibadah: '', ibadahTime: '', kegiatan: '' };
+  return { date: today, status: '', reason: '', ibadah: '', ibadahTime: '', kegiatan: '' };
 };
 const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number, dayNote: any, isHoliday: boolean) => {
   const logs = Array.isArray(data.log) ? data.log : [];
@@ -87,12 +89,13 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   ].join('\n')).join('\n') : 'Log jawaban tidak tersedia.';
   const activityLines = [
     '📅 CATATAN HARI INI:',
-    '• Status: ' + (dayNote?.status || 'Belum dicatat') + (dayNote?.reason ? ' (' + dayNote.reason + ')' : ''),
-    '• Ibadah: ' + (dayNote?.ibadah ? dayNote.ibadah + (dayNote?.ibadahTime ? ' (' + dayNote.ibadahTime + ')' : '') : 'Belum dicatat'),
-    '• Kegiatan: ' + (dayNote?.kegiatan || 'Belum dicatat'),
+    '• Status: ' + (dayNote?.status || 'Belum dipilih') + (dayNote?.reason ? ' (' + dayNote.reason + ')' : ''),
+    '• Ibadah: ' + (dayNote?.ibadah ? dayNote.ibadah + (dayNote?.ibadahTime ? ' (' + dayNote.ibadahTime + ')' : '') : '-'),
+    '• Kegiatan: ' + (dayNote?.kegiatan || '-'),
   ];
   const message = isHoliday ? [
     '🏖️ HARI LIBUR - TIDAK ADA LATIHAN WAJIB',
+    '🏖️ Catatan: Hari ini libur, tidak ada target latihan wajib.',
     'Grace istirahat hari ini. Tidak ada hadiah buka kunci yang perlu di-add.',
     '',
     ...activityLines,
@@ -329,6 +332,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (!active || active.mode !== 2 || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
 
       const completedAt = new Date().toISOString();
+      const todayLocal = new Date();
+      const todayStudyKey = todayLocal.getFullYear() + '-' + String(todayLocal.getMonth() + 1).padStart(2, '0') + '-' + String(todayLocal.getDate()).padStart(2, '0');
+      try { localStorage.setItem('bbm_study_done_' + todayStudyKey, '1'); } catch {}
       const counted = potongKuota(mapelNama, data.mapid, true);
       if (counted) {
         const dayNote = getDailyActivityNote();
