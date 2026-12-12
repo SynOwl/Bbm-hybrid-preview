@@ -334,14 +334,14 @@ export const RekapScreen: React.FC = () => {
           <div style={{ fontSize: 12, opacity: .8, marginTop: 3 }}>Minggu mulai {weeklyProgress.week} · tersimpan di perangkat ini</div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '12px 0' }}>
             <div><b>{Object.values(weeklyProgress.mapel || {}).filter((x: any) => Number(x?.sesi || 0) > 0).length}/10</b><div style={{ fontSize: 11, opacity: .8 }}>Mapel selesai</div></div>
-            <div><b>{(() => { const values = Object.values(weeklyProgress.mapel || {}).filter((x: any) => Number(x?.bintang || 0) > 0).map((x: any) => Number(x.bintang)); return values.length ? (values.reduce((a: number,b: number)=>a+b,0)/values.length).toFixed(1) : '—'; })()}/5</b><div style={{ fontSize: 11, opacity: .8 }}>Rata-rata bintang</div></div>
+            <div><b>{(() => { const values = Object.values(weeklyProgress.mapel || {}).filter((x: any) => Number(x?.rating || 0) > 0).map((x: any) => Number(x.rating)); return values.length ? (values.reduce((a: number,b: number)=>a+b,0)/values.length).toFixed(1) : '—'; })()}/5</b><div style={{ fontSize: 11, opacity: .8 }}>Rata-rata bintang</div></div>
             <div><b>{Number(weeklyProgress.totalHadiah || 0)} menit</b><div style={{ fontSize: 11, opacity: .8 }}>Hadiah cair</div></div>
           </div>
           <div style={{ display: 'grid', gap: 7 }}>
             {Object.entries(weeklyProgress.mapel || {}).filter(([, value]: any) => Number(value?.sesi || 0) > 0).map(([key, value]: any) => (
               <div key={key} style={{ background: 'rgba(255,255,255,.09)', borderRadius: 11, padding: '9px 11px', fontSize: 12 }}>
                 <b>{key === 'bing' ? 'B. Inggris' : key === 'bindo' ? 'B. Indonesia' : key === 'ppkn' ? 'PPKn' : key === 'pabd' ? 'PABD Kristen' : key === 'potek' ? 'POTEK' : key === 'ipas' ? 'IPAS' : key === 'mtk' ? 'Matematika' : key === 'literasi' ? 'Pem. Literasi' : key === 'pjok' ? 'PJOK' : 'SBdP'}</b>
-                <span> · {'⭐'.repeat(Math.max(0, Math.min(5, Number(value.bintang || 0))))}{'☆'.repeat(Math.max(0, 5 - Math.min(5, Number(value.bintang || 0))))} · {Number(value.nilai || 0)}% {value.mood || ''}</span>
+                <span> · {'⭐'.repeat(Math.max(0, Math.min(5, Number(value.rating || value.bintang || 0))))}{'☆'.repeat(Math.max(0, 5 - Math.min(5, Number(value.rating || value.bintang || 0))))} · {Number(value.nilai || 0)}% {value.mood || ''}</span>
                 {value.komen && <div style={{ opacity: .85, marginTop: 3 }}>“{value.komen}”</div>}
               </div>
             ))}
