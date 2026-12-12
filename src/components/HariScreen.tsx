@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
-type DayStatus = 'Hari Sekolah' | 'Hari Libur' | 'Libur Sekolah';
+type DayStatus = 'Hari Sekolah' | 'Hari Libur' | 'Libur Sekolah' | '';
 
 export const HariScreen: React.FC = () => {
   const { pilihHari } = useApp();
-  const [status, setStatus] = useState<DayStatus>('Hari Sekolah');
+  const [status, setStatus] = useState<DayStatus>('');
   const [reason, setReason] = useState('Izin');
   const [ibadah, setIbadah] = useState('');
   const [ibadahTime, setIbadahTime] = useState('');
@@ -17,7 +17,7 @@ export const HariScreen: React.FC = () => {
   const submit = () => {
     const note = {
       date: new Date().toLocaleDateString('en-CA'),
-      status,
+      status: status || '',
       reason: status === 'Libur Sekolah' ? reason : '',
       ibadah: ibadah.trim(),
       ibadahTime: ibadahTime.trim(),
@@ -25,7 +25,7 @@ export const HariScreen: React.FC = () => {
       updatedAt: new Date().toISOString(),
     };
     try { localStorage.setItem('bbm_daily_activity_note_v1', JSON.stringify(note)); } catch {}
-    pilihHari(status === 'Libur Sekolah' ? 'Libur Sekolah (' + reason + ')' : status);
+    pilihHari(status === 'Libur Sekolah' ? 'Libur Sekolah (' + reason + ')' : status || 'Belum dicatat');
   };
 
   return (
