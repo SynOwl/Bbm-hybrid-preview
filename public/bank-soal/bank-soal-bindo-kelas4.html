@@ -414,7 +414,7 @@ $('coin').textContent='💰 '+rw+' mnt';
 $('pick').hidden=LOCKED;
 if(LOCKED){$('locked').hidden=0;$('locked').innerHTML='✅ <b>B. Indonesia · '+CNT+' soal</b> — dari '+E(SRC||'aplikasi')+'. Hadiah '+rw+' menit, pool '+(CNT*2)+' menit.<button class="ub" type="button" id="ub">Ubah jumlah soal</button>';$('ub').onclick=function(){LOCKED=false;SRC='';S.tap();refresh()}}else $('locked').hidden=1;
 $('su0').textContent='Mode 2 · Buka Kunci HP · 60 soal/tipe · kuota '+qOf(WK,SEL)+'/3';
-var full=false; // Kuota resmi dikelola aplikasi BBM.
+var full=false;
 $('go').disabled=full;$('go').textContent=full?'🔒 Kuota minggu ini penuh':(LOCKED?'▶️ Mulai '+CNT+' Soal':'▶️ Mulai Kerjakan');
 $('tp').innerHTML=PAIR.map(function(t,ix){return '<div><u>TIPE '+(ix?'B':'A')+'</u><b>'+TN_[t]+'</b><s>'+TD_[t]+' · sisa '+leftOf(t)+'/60</s></div>'}).join('');
 var lastL=null,w=store().weeks[WK];if(w&&w.s.length)for(var z=w.s.length-1;z>=0;z--)if(w.s[z].mapel===SEL){lastL=w.s[z].lulus;break}
