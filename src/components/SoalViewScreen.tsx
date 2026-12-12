@@ -40,6 +40,58 @@ const saveWeeklyProgress = (progress: any) => {
   try { localStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(progress)); } catch {}
 };
 
+const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
+const DAILY_REWARD_LIMIT = 420;
+const getTodayKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
+  timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+});
+const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number) => {
+  const logs = Array.isArray(data.log) ? data.log : [];
+  const firstAttempts = new Map<number, any>();
+  logs.forEach((entry: any) => {
+    const no = Number(entry?.no);
+    if (!Number.isFinite(no) || no < 1) return;
+    if (!firstAttempts.has(no) || Number(entry?.round || 1) < Number(firstAttempts.get(no)?.round || 1)) firstAttempts.set(no, entry);
+  });
+  const correct = [...firstAttempts.values()].filter((entry: any) => Number(entry?.ok) === 1).length;
+  const score = Number(data.nilai);
+  const percent = Number.isFinite(score) ? score : Math.round((correct / Math.max(1, count)) * 100);
+  const starCount = Math.max(0, Math.min(5, Math.round(Number(data.bintang) || 0)));
+  const stars = starCount ? '⭐'.repeat(starCount) : '☆';
+  const minutes = Math.max(0, Math.round((Number(data.waktuDetik) || 0) / 60));
+  const detail = logs.length ? logs.map((entry: any, index: number) => [
+    (Number(entry?.no) || index + 1) + '. ' + String(entry?.topik || entry?.q || 'Soal').slice(0, 180),
+    '   Jawaban: ' + String(entry?.jawab ?? '-').slice(0, 180),
+    '   Kunci: ' + String(entry?.kunci ?? '-').slice(0, 180),
+    '   ' + (Number(entry?.ok) === 1 ? '✅ Benar' : '❌ Belum tepat')
+  ].join('\\n')).join('\\n') : 'Log jawaban tidak tersedia.';
+  const message = [
+    '🎉 LAPORAN BELAJAR GRACE 🎉',
+    'Mapel: ' + mapelNama,
+    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
+    '',
+    '📊 NILAI:',
+    '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
+    '• Bintang: ' + stars,
+    '• Waktu: ' + minutes + ' menit',
+    '',
+    '💰 HADIAH BUKA KUNCI:',
+    '• Perolehan: ' + rewardMinutes + ' menit',
+    '• Sisa Kuota Harian: ' + dailyRemaining + ' menit',
+    '',
+    '👉 MOHON BUKA FAMILY LINK SELAMA ' + rewardMinutes + ' MENIT YA MI.',
+    '(Laporan detail terlampir di bawah)',
+    '',
+    '--- LOG JAWABAN ---',
+    detail
+  ].join('\\n');
+  return 'https://wa.me/6285778843327?text=' + encodeURIComponent(message);
+};
+
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
   const { go, showToast, potongKuota, catatRekap, addSaving } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -100,15 +152,18 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const url = new URL(anchor.href);
         const laporan = url.searchParams.get('text') || '';
         if (!/LAPORAN BELAJAR GRACE/i.test(laporan)) return;
+        const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+        // Bank mingguan memakai tautan laporan yang dihitung Wrapper, bukan tautan bawaan HTML.
+        if (/^(?:bindo|bing|ppkn|potek|ipas|literasi|pabd|mtk|pjok|sbdp)-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$/.test(String(sesi?.sesi_id || ''))) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
         if (!beginWaSending()) {
           event.preventDefault();
           event.stopImmediatePropagation();
           return;
         }
-
-        const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-        // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
-        if (/^(?:bindo|bing|ppkn|potek|ipas|literasi|pabd|mtk|pjok|sbdp)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
         if (!sesi?.sesi_id || !sesi?.mapel) {
           showToast('⚠️ ID sesi tidak ditemukan. Laporan WhatsApp tetap bisa dikirim.');
           return;
@@ -231,12 +286,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       }
 
       if (data.type !== 'bbm-result') return;
-      window.setTimeout(() => {
-        try {
-          const link = iframe.contentDocument?.querySelector('#wa') as HTMLAnchorElement | null;
-          if (link?.href) setResultWaUrl(link.href);
-        } catch {}
-      }, 0);
       if (!idPattern.test(String(data.mapid || ''))) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
       if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== getWeekKeyWIB()) return;
@@ -246,8 +295,25 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const completedAt = new Date().toISOString();
       const counted = potongKuota(mapelNama, data.mapid, true);
       if (counted) {
-        const rewardMinutes = Math.max(0, Number(data.hadiah) || 0);
+        const dailyKey = getTodayKeyWIB();
+        let dailyLedger: any = null;
+        try { dailyLedger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
+        if (!dailyLedger || dailyLedger.date !== dailyKey) dailyLedger = { date: dailyKey, total: 0, sessions: [] };
+        dailyLedger.sessions = Array.isArray(dailyLedger.sessions) ? dailyLedger.sessions : [];
+        const priorAward = dailyLedger.sessions.find((item: any) => item?.mapid === data.mapid);
+        const requestedReward = count * 6;
+        const dailyUsedBefore = Math.max(0, Number(dailyLedger.total) || 0);
+        const rewardMinutes = priorAward
+          ? Math.max(0, Number(priorAward.reward) || 0)
+          : Math.min(requestedReward, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
+        if (!priorAward) {
+          dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
+          dailyLedger.total = dailyUsedBefore + rewardMinutes;
+          try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
+        }
+        const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         if (rewardMinutes) addSaving(rewardMinutes);
+        setResultWaUrl(buildWeeklyWhatsAppUrl(data, mapelNama, count, rewardMinutes, dailyRemaining));
         catatRekap({
           id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
           skor: Number(data.nilai) || 0, waktu: completedAt,
@@ -417,7 +483,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           background: '#16A34A', color: '#FFFFFF', textAlign: 'center',
           fontWeight: 800, fontSize: '16px', textDecoration: 'none',
           boxShadow: '0 4px 18px rgba(0,0,0,.28)',
-        }}>📨 Kirim Hasil + Log Jawaban ke Mami</a>
+        }}>📤 Kirim Laporan &amp; Minta Buka Kunci ke WA Mami</a>
       )}
       {isSendingWa && (
         <div role="status" aria-live="polite" style={{
