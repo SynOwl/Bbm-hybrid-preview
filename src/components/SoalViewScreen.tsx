@@ -68,7 +68,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '   Jawaban: ' + String(entry?.jawab ?? '-').slice(0, 180),
     '   Kunci: ' + String(entry?.kunci ?? '-').slice(0, 180),
     '   ' + (Number(entry?.ok) === 1 ? '✅ Benar' : '❌ Belum tepat')
-  ].join('\\n')).join('\\n') : 'Log jawaban tidak tersedia.';
+  ].join('\n')).join('\n') : 'Log jawaban tidak tersedia.';
   const message = [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
     'Mapel: ' + mapelNama,
@@ -88,7 +88,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '',
     '--- LOG JAWABAN ---',
     detail
-  ].join('\\n');
+  ].join('\n');
   return 'https://wa.me/6285778843327?text=' + encodeURIComponent(message);
 };
 
