@@ -49,7 +49,23 @@ const getTodayKeyWIB = () => {
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
 });
-const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number) => {
+const formatMinutesForWhatsApp = (value: number) => {
+  const total = Math.max(0, Math.round(Number(value) || 0));
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  const readable = hours ? (hours + ' jam' + (minutes ? ' ' + minutes + ' menit' : '')) : (minutes + ' menit');
+  return readable + ' (' + total + ' menit)';
+};
+const getDailyActivityNote = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1') || 'null');
+    const today = new Date().toLocaleDateString('en-CA');
+    if (saved && saved.date === today) return saved;
+  } catch {}
+  const selected = localStorage.getItem('selectedDay') || '';
+  return { status: selected.startsWith('Libur Sekolah') ? 'Libur Sekolah' : selected || '', reason: '', ibadah: '', ibadahTime: '', kegiatan: '' };
+};
+const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number, dayNote: any, isHoliday: boolean) => {
   const logs = Array.isArray(data.log) ? data.log : [];
   const firstAttempts = new Map<number, any>();
   logs.forEach((entry: any) => {
@@ -69,26 +85,46 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '   Kunci: ' + String(entry?.kunci ?? '-').slice(0, 180),
     '   ' + (Number(entry?.ok) === 1 ? '✅ Benar' : '❌ Belum tepat')
   ].join('\n')).join('\n') : 'Log jawaban tidak tersedia.';
-  const message = [
+  const activityLines = [
+    '📅 CATATAN HARI INI:',
+    '• Status: ' + (dayNote?.status || 'Belum dicatat') + (dayNote?.reason ? ' (' + dayNote.reason + ')' : ''),
+    '• Ibadah: ' + (dayNote?.ibadah ? dayNote.ibadah + (dayNote?.ibadahTime ? ' (' + dayNote.ibadahTime + ')' : '') : 'Belum dicatat'),
+    '• Kegiatan: ' + (dayNote?.kegiatan || 'Belum dicatat'),
+  ];
+  const message = isHoliday ? [
+    '🏖️ HARI LIBUR - TIDAK ADA LATIHAN WAJIB',
+    'Grace istirahat hari ini. Tidak ada hadiah buka kunci yang perlu di-add.',
+    '',
+    ...activityLines,
+    '',
+    'Mapel: ' + mapelNama,
+    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
+    'Latihan opsional selesai. Tidak ada hadiah buka kunci.',
+    '',
+    '--- LOG JAWABAN (LATIHAN OPSIONAL) ---',
+    detail
+  ].join('\\n') : [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
     'Mapel: ' + mapelNama,
     'Tanggal: ' + (data.tanggal || formatTodayWIB()),
     '',
+    ...activityLines,
+    '',
     '📊 NILAI:',
     '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
     '• Bintang: ' + stars,
-    '• Waktu: ' + minutes + ' menit',
+    '• Waktu: ' + formatMinutesForWhatsApp(minutes),
     '',
     '💰 HADIAH BUKA KUNCI:',
-    '• Perolehan: ' + rewardMinutes + ' menit',
-    '• Sisa Kuota Harian: ' + dailyRemaining + ' menit',
+    '• Perolehan: ' + formatMinutesForWhatsApp(rewardMinutes),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemaining),
     '',
-    '👉 MOHON BUKA FAMILY LINK SELAMA ' + rewardMinutes + ' MENIT YA MI.',
+    '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(rewardMinutes) + ' YA MI.',
     '(Laporan detail terlampir di bawah)',
     '',
     '--- LOG JAWABAN ---',
     detail
-  ].join('\n');
+  ].join('\\n');
   return 'https://wa.me/6285778843327?text=' + encodeURIComponent(message);
 };
 
@@ -295,6 +331,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const completedAt = new Date().toISOString();
       const counted = potongKuota(mapelNama, data.mapid, true);
       if (counted) {
+        const dayNote = getDailyActivityNote();
+        const isHoliday = dayNote.status === 'Hari Libur' || dayNote.status === 'Libur Sekolah';
         const dailyKey = getTodayKeyWIB();
         let dailyLedger: any = null;
         try { dailyLedger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
@@ -303,17 +341,17 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const priorAward = dailyLedger.sessions.find((item: any) => item?.mapid === data.mapid);
         const requestedReward = count * 6;
         const dailyUsedBefore = Math.max(0, Number(dailyLedger.total) || 0);
-        const rewardMinutes = priorAward
+        const rewardMinutes = isHoliday ? 0 : priorAward
           ? Math.max(0, Number(priorAward.reward) || 0)
           : Math.min(requestedReward, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
-        if (!priorAward) {
+        if (!isHoliday && !priorAward) {
           dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
           dailyLedger.total = dailyUsedBefore + rewardMinutes;
           try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         }
         const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         if (rewardMinutes) addSaving(rewardMinutes);
-        setResultWaUrl(buildWeeklyWhatsAppUrl(data, mapelNama, count, rewardMinutes, dailyRemaining));
+        setResultWaUrl(buildWeeklyWhatsAppUrl(data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday));
         catatRekap({
           id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
           skor: Number(data.nilai) || 0, waktu: completedAt,
@@ -336,7 +374,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           tanggal: data.tanggal || completedAt
         };
         weekly.bonus = weekly.bonus || {};
-        if (firstSession && rewardMinutes >= 0) weekly.bonus[subject] = Number(weekly.bonus[subject] || 0) + 30;
+        if (firstSession && !isHoliday) weekly.bonus[subject] = Number(weekly.bonus[subject] || 0) + 30;
         weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
         weekly.results.push({
@@ -365,7 +403,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
       showToast(counted
-        ? '✅ ' + mapelNama + ' tuntas. Hadiah cair, bonus +30 menit tersimpan, dan progress mingguan dicatat.'
+        ? (getDailyActivityNote().status === 'Hari Libur' || getDailyActivityNote().status === 'Libur Sekolah'
+          ? '🏖️ Latihan opsional selesai. Tidak ada hadiah buka kunci hari ini.'
+          : '✅ ' + mapelNama + ' tuntas. Hadiah cair, bonus +30 menit tersimpan, dan progress mingguan dicatat.')
         : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
     };
     window.addEventListener('message', onMessage);
