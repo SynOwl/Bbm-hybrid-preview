@@ -41,9 +41,7 @@ export const HariScreen: React.FC = () => {
       localStorage.setItem(NOTES_KEY, JSON.stringify(all));
       localStorage.setItem(NOTE_KEY, JSON.stringify(next));
     } catch {}
-    if (patch.status !== undefined) {
-      pilihHari(patch.status === 'Libur Sekolah' && next.reason ? 'Libur Sekolah (' + next.reason + ')' : patch.status || 'Belum dipilih');
-    }
+    // Status disimpan langsung; navigasi dilakukan setelah semua catatan hari ini dipilih.
   };
   const openModal = (kind: Exclude<ModalKind, null>) => {
     const current = kind === 'ibadah' ? note.ibadah : kind === 'kegiatan' ? note.kegiatan : note.reason;
@@ -88,7 +86,8 @@ export const HariScreen: React.FC = () => {
           <span style={{fontSize:27}}>📚</span><span><b>Libur Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.status === 'Libur Sekolah' ? (note.reason || 'Dipilih') : 'Izin / diliburkan / sakit'}</small></span>
         </button>
       </div>
-      <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Pilihan langsung tersimpan untuk hari ini. Tidak perlu menekan tombol Simpan.</p>
+      <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Pilihan langsung tersimpan untuk hari ini. Pilih Ibadah/Kegiatan bila perlu, lalu lanjut.</p>
+      {note.status && <button type="button" onClick={() => pilihHari(note.status === 'Libur Sekolah' && note.reason ? 'Libur Sekolah (' + note.reason + ')' : note.status)} style={{width:'100%',marginTop:12,padding:'15px 18px',border:0,borderRadius:14,background:'linear-gradient(120deg,#6559d7,#9275ed)',color:'#fff',fontWeight:900,fontSize:16,cursor:'pointer',boxShadow:'0 5px 16px rgba(40,30,120,.22)'}}>Lanjut ke halaman utama ➜</button>}
       {modal && <div role="dialog" aria-modal="true" aria-label={modalTitle} style={{position:'fixed',inset:0,zIndex:15000,background:'rgba(6,11,30,.78)',display:'flex',alignItems:'center',justifyContent:'center',padding:18}}>
         <div style={{width:'100%',maxWidth:370,background:'#fff',color:'#26314b',borderRadius:20,padding:20,boxShadow:'0 16px 45px rgba(0,0,0,.3)'}}>
           <h2 style={{margin:'0 0 14px',fontSize:19}}>{modalTitle}</h2>
