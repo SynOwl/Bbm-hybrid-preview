@@ -108,7 +108,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         // Bank B. Indonesia hanya boleh dihitung dari event bbm-result setelah 100% tuntas.
-        if (/^(?:bindo|bing|ppkn|potek)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
+        if (/^(?:bindo|bing|ppkn|potek|ipas|literasi|pabd|mtk|pjok|sbdp)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) return;
         if (!sesi?.sesi_id || !sesi?.mapel) {
           showToast('⚠️ ID sesi tidak ditemukan. Laporan WhatsApp tetap bisa dikirim.');
           return;
@@ -193,8 +193,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const subject = String(data.mapel || '').toLowerCase();
       if (!allowed.includes(subject)) return;
       const mapelNama = WEEKLY_MAPELS[subject];
-      const idPattern = new RegExp('^' + subject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\\\d{8}-\\\\d{4}$');
-      const countPattern = new RegExp('^' + subject + '-n(\\\\d+)-');
+      const idPattern = new RegExp('^' + subject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
+      const countPattern = new RegExp('^' + subject + '-n(\\d+)-');
 
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
