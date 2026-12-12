@@ -346,7 +346,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (!dailyLedger || dailyLedger.date !== dailyKey) dailyLedger = { date: dailyKey, total: 0, sessions: [] };
         dailyLedger.sessions = Array.isArray(dailyLedger.sessions) ? dailyLedger.sessions : [];
         const priorAward = dailyLedger.sessions.find((item: any) => item?.mapid === data.mapid);
-        const requestedReward = count * 6;
+        // Ibadah Gereja memberi jatah hadiah Mode 2 hingga batas harian 7 jam.
+        // Nilai ini tetap masuk ledger hadiah harian, bukan mengubah aturan Mode 1.
+        const isWorshipDay = dayNote?.status === 'Ibadah Gereja' && Boolean(dayNote?.ibadah);
+        const requestedReward = isWorshipDay ? DAILY_REWARD_LIMIT : count * 6;
         const dailyUsedBefore = Math.max(0, Number(dailyLedger.total) || 0);
         const rewardMinutes = isHoliday ? 0 : priorAward
           ? Math.max(0, Number(priorAward.reward) || 0)
