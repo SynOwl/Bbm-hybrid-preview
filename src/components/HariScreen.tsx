@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 type Note = { date: string; status: string; reason?: string; ibadah?: string; ibadahTime?: string; kegiatan?: string; updatedAt?: string };
-type MenuType = 'Libur Sekolah' | 'Kegiatan Gereja' | null;
+type MenuType = 'Libur Sekolah' | 'Kegiatan Gereja' | 'Ibadah Gereja' | null;
 const NOTE_KEY = 'bbm_daily_activity_note_v1';
 const NOTES_KEY = 'bbm_daily_activity_notes_v1';
 const LIBUR_OPTIONS = ['Sakit', 'Izin', 'Sekolah diliburkan', 'Keperluan keluarga', 'Lainnya'];
 const KEGIATAN_OPTIONS = ['Latihan', 'Latihan musik', 'Latihan paduan suara', 'Persiapan acara', 'Pelayanan', 'Rapat', 'Lainnya'];
+const IBADAH_OPTIONS = ['Sekolah Minggu', 'Ibadah Umum', 'Ibadah Raya', 'Persekutuan Doa', 'Kebaktian Khusus', 'Lainnya'];
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const isWeekday = () => { const day = new Date().getDay(); return day >= 1 && day <= 5; };
 const readToday = (): Note => {
@@ -26,6 +27,7 @@ export const HariScreen: React.FC = () => {
   const [openMenu, setOpenMenu] = useState<MenuType>(null);
   const [selectedReason, setSelectedReason] = useState('');
   const [selectedActivity, setSelectedActivity] = useState('');
+  const [selectedWorship, setSelectedWorship] = useState('');
   const [manualText, setManualText] = useState('');
   const todayFormatted = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   const weekday = isWeekday();
@@ -55,6 +57,7 @@ export const HariScreen: React.FC = () => {
     setManualText('');
     if (menu === 'Libur Sekolah') setSelectedReason(note.reason || '');
     if (menu === 'Kegiatan Gereja') setSelectedActivity(note.kegiatan || '');
+    if (menu === 'Ibadah Gereja') setSelectedWorship(note.ibadah || '');
   };
   const simpanMenu = () => {
     if (openMenu === 'Libur Sekolah') {
@@ -65,8 +68,13 @@ export const HariScreen: React.FC = () => {
     } else if (openMenu === 'Kegiatan Gereja') {
       if (!selectedActivity) return;
       const detail = [selectedActivity, manualText.trim()].filter(Boolean).join(' — ');
-      save({ status: 'Kegiatan Gereja', kegiatan: detail, reason: '' });
+      save({ status: 'Kegiatan Gereja', kegiatan: detail, ibadah: '', reason: '' });
       pilihHari('Kegiatan Gereja — ' + detail);
+    } else if (openMenu === 'Ibadah Gereja') {
+      if (!selectedWorship) return;
+      const detail = [selectedWorship, manualText.trim()].filter(Boolean).join(' — ');
+      save({ status: 'Ibadah Gereja', ibadah: detail, kegiatan: '', reason: '' });
+      pilihHari('Ibadah Gereja — ' + detail);
     }
     setOpenMenu(null);
   };
@@ -96,15 +104,18 @@ export const HariScreen: React.FC = () => {
         <div className="date">{todayFormatted}</div>
       </div>
       <div style={{ display:'grid', gap:11 }}>
-        <button type="button" style={cardStyle(note.status === 'Hari Sekolah')} onClick={() => pilihKartu('Hari Sekolah')}>
-          <span style={{fontSize:27}}>🏫</span><span><b>Hari Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Senin–Jumat</small></span>
-        </button>
+        {weekday && <button type="button" style={cardStyle(note.status === 'Hari Sekolah')} onClick={() => pilihKartu('Hari Sekolah')}>
+          <span style={{fontSize:27}}>🏫</span><span><b>Hari Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Khusus Senin–Jumat</small></span>
+        </button>}
         <button type="button" style={cardStyle(note.status === 'Hari Libur')} onClick={() => pilihKartu('Hari Libur')}>
           <span style={{fontSize:27}}>🎈</span><span><b>Hari Libur</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Tanggal merah / libur</small></span>
         </button>
-        <button type="button" style={cardStyle(note.status === 'Ibadah Gereja')} onClick={() => pilihKartu('Ibadah Gereja')}>
-          <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih untuk masuk</small></span>
-        </button>
+        <div>
+          <button type="button" style={cardStyle(note.status === 'Ibadah Gereja')} onClick={() => bukaMenu('Ibadah Gereja')}>
+            <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Acara ibadah · jatah Mode 2 sampai 7 jam/hari</small></span>
+          </button>
+          {openMenu === 'Ibadah Gereja' && menuPanel('Pilih jenis ibadah:', IBADAH_OPTIONS, selectedWorship, setSelectedWorship)}
+        </div>
         <div>
           <button type="button" style={cardStyle(note.status === 'Kegiatan Gereja')} onClick={() => bukaMenu('Kegiatan Gereja')}>
             <span style={{fontSize:27}}>⛪</span><span><b>Kegiatan Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih jenis kegiatan</small></span>
