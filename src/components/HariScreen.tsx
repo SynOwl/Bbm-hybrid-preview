@@ -42,8 +42,6 @@ export const HariScreen: React.FC = () => {
     pilihHari(status);
   };
   const cardStyle = (active: boolean): React.CSSProperties => ({ width:'100%', display:'flex', alignItems:'center', gap:12, textAlign:'left', padding:'16px 15px', borderRadius:18, border: active ? '2px solid #6559d7' : '1px solid rgba(130,145,180,.35)', background: active ? 'rgba(101,89,215,.15)' : 'rgba(255,255,255,.08)', color:'inherit', fontWeight:850, fontSize:15, cursor:'pointer' });
-  const modalTitle = modal === 'ibadah' ? 'Pilih jenis ibadah' : modal === 'kegiatan' ? 'Pilih kegiatan gereja' : 'Pilih alasan libur sekolah';
-  const manualLabel = modal === 'libur' ? 'Lainnya (ketik alasan)' : 'Lainnya (ketik manual)';
   return (
     <div className="screen">
       <div className="greet">
@@ -69,21 +67,7 @@ export const HariScreen: React.FC = () => {
           <span style={{fontSize:27}}>📚</span><span><b>Libur Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih untuk masuk</small></span>
         </button>
       </div>
-      <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Ibadah dan kegiatan gereja bisa dipilih lebih dulu. Ketuk status hari untuk menyimpan dan masuk ke halaman utama.</p>
-      {modal && <div role="dialog" aria-modal="true" aria-label={modalTitle} style={{position:'fixed',inset:0,zIndex:15000,background:'rgba(6,11,30,.78)',display:'flex',alignItems:'center',justifyContent:'center',padding:18}}>
-        <div style={{width:'100%',maxWidth:370,background:'#fff',color:'#26314b',borderRadius:20,padding:20,boxShadow:'0 16px 45px rgba(0,0,0,.3)'}}>
-          <h2 style={{margin:'0 0 14px',fontSize:19}}>{modalTitle}</h2>
-          <div style={{display:'grid',gap:8}}>
-            {PRESETS[modal].map(value=><button key={value} type="button" aria-pressed={selectedPreset===value} onClick={()=>setSelectedPreset(value)} style={{padding:12,borderRadius:11,border:selectedPreset===value?'2px solid #6559d7':'1px solid #d8deeb',background:selectedPreset===value?'#f0edff':'#f8f9fd',color:'#26314b',fontWeight:800,textAlign:'left'}}>{modal === 'libur' ? ({Sakit:'🤒 Sakit',Izin:'📝 Izin',Diliburkan:'🏖️ Diliburkan (Sekolah libur)'} as Record<string,string>)[value] : value}</button>)}
-          </div>
-          <label style={{display:'block',fontSize:13,fontWeight:800,margin:'14px 0 6px'}}>{manualLabel}</label>
-          <input value={manualValue} onChange={e=>setManualValue(e.target.value)} placeholder={modal === 'libur' ? 'Tulis alasan lainnya…' : 'Tulis pilihan lainnya…'} style={{width:'100%',boxSizing:'border-box',padding:12,border:'1px solid #ccd3e0',borderRadius:11,color:'#26314b',font:'inherit'}} />
-          <div style={{display:'flex',gap:8,marginTop:14}}>
-            <button type="button" onClick={()=>setModal(null)} style={{flex:1,padding:11,border:0,borderRadius:10,background:'#e9edf5',color:'#36415b',fontWeight:800}}>Batal</button>
-            <button type="button" onClick={confirmModal} disabled={!manualValue.trim() && !selectedPreset} style={{flex:1,padding:11,border:0,borderRadius:10,background:'#6559d7',color:'#fff',fontWeight:900,opacity:!manualValue.trim() && !selectedPreset?.length ? .5 : 1}}>OK</button>
-          </div>
-        </div>
-      </div>}
+      <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Ketuk satu kartu untuk langsung masuk ke halaman utama.</p>
     </div>
   );
 };
