@@ -351,7 +351,7 @@ p:[['Listrik','Blender'],['Bensin','Sepeda motor'],['Gas LPG','Kompor gas'],['Ma
 ];
 
 (function(){'use strict';
-var AKEY='bbm_active_potek_v2',SKEY='bbm_store_v3',DUR=120,QMAX=3,POOL=60,MAXN=40,WANUM='6285778843327';
+var AKEY='bbm_active_potek_v2',SKEY='bbm_store_v3',DUR=120,QMAX=999,POOL=60,MAXN=40,WANUM='6285778843327';
 var $=function(x){return document.getElementById(x)},E=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
 var PAL=['#ff8c42','#ffc93c','#3ddc84','#39b5e0','#ff5c8a','#ff9f1c'];
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -446,7 +446,7 @@ $('coin').textContent='💰 '+rw+' mnt';
 $('pick').hidden=LOCKED;
 if(LOCKED){$('locked').hidden=0;$('locked').innerHTML='✅ <b>POTEK · '+CNT+' soal</b> — dari '+E(SRC||'aplikasi')+'. Hadiah '+rw+' menit, pool '+(CNT*2)+' menit.<button class="ub" type="button" id="ub">Ubah jumlah soal</button>';$('ub').onclick=function(){LOCKED=false;SRC='';S.tap();refresh()}}else $('locked').hidden=1;
 $('su0').textContent='Mode 2 · Buka Kunci HP · '+POOL+' soal/tipe · kuota '+qOf(WK,SEL)+'/3';
-var full=qOf(WK,SEL)>=QMAX;
+var full=false; // Kuota resmi dikelola aplikasi BBM.
 $('go').disabled=full;$('go').textContent=full?'🔒 Kuota minggu ini penuh':(LOCKED?'▶️ Mulai '+CNT+' Soal':'▶️ Mulai Kerjakan');
 $('tp').innerHTML=PAIR.map(function(t,ix){return '<div><u>TIPE '+(ix?'B':'A')+'</u><b>'+TN_[t]+'</b><s>'+TD_[t]+' · sisa '+leftOf(t)+'/'+POOL+'</s></div>'}).join('');
 var lastL=null,w=store().weeks[WK];if(w&&w.s.length)for(var z=w.s.length-1;z>=0;z--)if(w.s[z].mapel===SEL){lastL=w.s[z].lulus;break}
@@ -460,7 +460,7 @@ $('tv').onclick=function(){AU();SP(['Halo Grace!','Ayo berkarya. Tekan mulai unt
 addEventListener('message',function(ev){var d=ev.data;if(!d||typeof d!=='object')return;
 var mm=String(d.mapel||d.subject||'').toLowerCase();if(mm&&!/potek|prakarya|teknologi/.test(mm))return;
 var nn=snap(d.n||d.soal);if(!nn)return;CNT=nn;SRC='aplikasi';LOCKED=true;refresh();
-if((d.type==='bbm-config'||d.type==='bbm-start-request')&&!on&&!fin&&qOf(WK,SEL)<QMAX)go()});
+if((d.type==='bbm-config'||d.type==='bbm-start-request')&&!on&&!fin)go()});
 function emit(p){try{if(parent&&parent!==window)parent.postMessage(p,'*')}catch(e){}}
 function build(){var c=comp(CNT);PAIR=pairOf();
 Q=take(PAIR[0],c[0]).concat(take(PAIR[1],c[1]));
@@ -469,7 +469,7 @@ MAPID='potek-n'+N+'-m2-'+stamp();TGL=tglW();LOG=[];
 var o=store();o.last={m:SEL,n:CNT};put(o);
 i=0;ps=1;scr='q';qu=[];rep=0;tb=0;th=0;ft=0;lg=new Array(N).fill(null);q=null;on=1;fin=0;pau=0;pa=0;t0=Date.now();dl=t0+DUR*N*1e3;
 $('tk').innerHTML=new Array(N+1).join('<i></i>');$('ok').textContent='✅ 0/'+N}
-function go(){if(on||fin)return;if(qOf(WK,SEL)>=QMAX)return;AU();build();if(!N)return;show('s2');rq();gT();save();emit({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2})}
+function go(){if(on||fin)return;AU();build();if(!N)return;show('s2');rq();gT();save();emit({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2})}
 function cur(){return ps===1?(i<N?i:-1):(qu.length?qu[0]:-1)}
 function eL(k){return lg[k]||(lg[k]={a:'Belum dijawab',w:0,h:0,b:0,t:0,ok:0,rp:0,t2:0})}
 function save(){if(!CS||!on||fin)return;sv(AKEY,{v:2,sel:SEL,mapid:MAPID,tgl:TGL,wk:WK,pair:PAIR,Q:Q,N:N,SN:SN,CO:CO,TOT:TOT,i:i,ps:ps,scr:scr,qu:qu,rep:rep,lg:lg,tb:tb,th:th,ft:ft,on:on,log:LOG,a:Math.max(0,(pau?p0:Date.now())-t0-pa),dx:dl-t0-pa,q:q?{w:q.w,h:q.h,wr:q.wr,g:q.g,d:q.d,bk:q.bk,an:q.an,bin:q.bin,pk:q.pk,lb:q.lb,cats:q.cats,k:q.k,el:q.el!=null?q.el:(q.d?0:Date.now()-q.t)}:null})}
@@ -663,7 +663,7 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)pause
 var sv0=CS?ld(AKEY,null):null;
 if(sv0&&sv0.v===2&&sv0.sel===SEL&&sv0.on&&Array.isArray(sv0.Q)&&sv0.Q.length){SV=sv0;CNT=sv0.N;LOCKED=true;SRC='sesi tersimpan';refresh();
 $('rct').textContent='Sesi '+sv0.N+' soal berhenti di '+(sv0.ps===2||sv0.scr==='r'?('perbaikan, sisa '+((sv0.qu||[]).length)):('soal '+((sv0.i||0)+1)+'/'+sv0.N))+'. ID '+sv0.mapid;$('rc').hidden=0;show('s0')}
-else{var f=disc();if(f){CNT=f.n;SRC=f.sure?'pilihan aplikasi':'jumlah terakhir Grace';LOCKED=true;refresh();if(f.sure&&qOf(WK,SEL)<QMAX)go();else show('s0')}else{refresh();show('s0')}}
+else{var f=disc();if(f){CNT=f.n;SRC=f.sure?'pilihan aplikasi':'jumlah terakhir Grace';LOCKED=true;refresh();if(f.sure)go();else show('s0')}else{refresh();show('s0')}}
 emit({type:'bbm-ready',mapel:SEL,n:CNT});
 })();
 </script></body></html>
