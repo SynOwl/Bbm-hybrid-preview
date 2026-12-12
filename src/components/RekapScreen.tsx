@@ -358,6 +358,21 @@ export const RekapScreen: React.FC = () => {
             <button type="button" onClick={ambilBonusDenganPerintah} style={{ border: 0, borderRadius: 10, padding: '0 14px', background: '#2fd08a', color: '#07351f', fontWeight: 900 }}>Ambil</button>
           </div>
           {claimMessage && <div style={{ marginTop: 7, fontSize: 12 }}>{claimMessage}</div>}
+          <div style={{ marginTop: 9, fontSize: 12 }}>
+            Bonus diambil: <b>{Object.values(weeklyProgress.bonusDiambil || {}).reduce((sum: number, value: any) => sum + Number(value || 0), 0)} menit</b>
+            {' · '}Total hadiah + bonus diambil: <b>{Number(weeklyProgress.totalHadiah || 0) + Object.values(weeklyProgress.bonusDiambil || {}).reduce((sum: number, value: any) => sum + Number(value || 0), 0)} menit</b>
+          </div>
+          <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: 'rgba(255,255,255,.08)', fontSize: 12 }}>
+            <b>🌱 Rekomendasi</b>
+            {(() => {
+              const rows = Object.entries(weeklyProgress.mapel || {}).filter(([, value]: any) => Number(value?.sesi || 0) > 0);
+              if (!rows.length) return <div>Mulai dari satu mapel dulu. Semangat belajar!</div>;
+              const lowest = rows.slice().sort((a: any, b: any) => Number(a[1].nilai || 0) - Number(b[1].nilai || 0))[0];
+              const strongest = rows.slice().sort((a: any, b: any) => Number(b[1].nilai || 0) - Number(a[1].nilai || 0))[0];
+              const names: Record<string,string> = { bing:'B. Inggris', bindo:'B. Indonesia', ppkn:'PPKn', pabd:'PABD Kristen', potek:'POTEK', ipas:'IPAS', mtk:'Matematika', literasi:'Pem. Literasi', pjok:'PJOK', sbdp:'SBdP' };
+              return <><div>✓ Pertahankan {names[strongest[0]] || strongest[0]}.</div>{Number(lowest[1].nilai || 0) < 80 && <div>⚠ Latih lagi {names[lowest[0]] || lowest[0]}.</div>}</>;
+            })()}
+          </div>
           <div style={{ marginTop: 10, fontSize: 11, opacity: .75 }}>Bonus yang belum diambil akan hangus saat minggu berganti pada Senin 00.00 WIB.</div>
         </div>
       )}
