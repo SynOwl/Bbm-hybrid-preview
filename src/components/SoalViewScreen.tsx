@@ -6,12 +6,50 @@ interface SoalViewScreenProps {
   htmlContent: string;
 }
 
+
+const WEEKLY_PROGRESS_KEY = 'bbm_weekly_progress_v1';
+const WEEKLY_ARCHIVE_KEY = 'bbm_weekly_archive_v1';
+const WEEKLY_MAPELS: Record<string, string> = {
+  bing: 'B. Inggris', bindo: 'B. Indonesia', ppkn: 'PPKn', pabd: 'PABD Kristen',
+  potek: 'POTEK', ipas: 'IPAS', mtk: 'Matematika', literasi: 'Pem. Literasi',
+  pjok: 'PJOK', sbdp: 'SBdP',
+};
+const getWeekKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+const getWeeklyProgress = () => {
+  const week = getWeekKeyWIB();
+  try {
+    const saved = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    if (saved && saved.week === week) return saved;
+    if (saved && saved.week) {
+      const archive = JSON.parse(localStorage.getItem(WEEKLY_ARCHIVE_KEY) || '[]');
+      const safeArchive = Array.isArray(archive) ? archive.filter((x: any) => x?.week !== saved.week) : [];
+      safeArchive.unshift(saved);
+      localStorage.setItem(WEEKLY_ARCHIVE_KEY, JSON.stringify(safeArchive.slice(0, 4)));
+    }
+  } catch {}
+  const fresh = { week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] };
+  try { localStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(fresh)); } catch {}
+  return fresh;
+};
+const saveWeeklyProgress = (progress: any) => {
+  try { localStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(progress)); } catch {}
+};
+
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
-  const { go, showToast, potongKuota, catatRekap } = useApp();
+  const { go, showToast, potongKuota, catatRekap, addSaving } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
+  const [feedbackResult, setFeedbackResult] = useState<any>(null);
+  const [feedbackRating, setFeedbackRating] = useState<number>(5);
+  const [feedbackMood, setFeedbackMood] = useState<string>('😊');
+  const [feedbackComment, setFeedbackComment] = useState<string>('');
   const waSendingRef = useRef<boolean>(false);
   const waResetTimerRef = useRef<number | null>(null);
 
@@ -147,46 +185,52 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
-    const weekKeyWIB = () => {
-      const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-      const day = (d.getUTCDay() + 6) % 7;
-      d.setUTCDate(d.getUTCDate() - day);
-      return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-    };
+    const allowed = Object.keys(WEEKLY_MAPELS);
     const onMessage = (event: MessageEvent) => {
       if (event.source !== iframe.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
       const subject = String(data.mapel || '').toLowerCase();
-      if (!['bindo', 'bing', 'ppkn', 'potek'].includes(subject)) return;
-      const isBing = subject === 'bing';
-      const isPpkn = subject === 'ppkn';
-      const isPotek = subject === 'potek';
-      const mapelNama = isBing ? 'B. Inggris' : isPpkn ? 'PPKn' : isPotek ? 'POTEK' : 'B. Indonesia';
-      const idPattern = isBing
-        ? /^bing-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
-        : isPpkn ? /^ppkn-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
-        : isPotek ? /^potek-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/
-        : /^bindo-n(5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/;
-      const countPattern = isBing ? /^bing-n(\d+)-/ : isPpkn ? /^ppkn-n(\d+)-/ : isPotek ? /^potek-n(\d+)-/ : /^bindo-n(\d+)-/;
+      if (!allowed.includes(subject)) return;
+      const mapelNama = WEEKLY_MAPELS[subject];
+      const idPattern = new RegExp('^' + subject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\\\d{8}-\\\\d{4}$');
+      const countPattern = new RegExp('^' + subject + '-n(\\\\d+)-');
+
+      if (data.type === 'bbm-ready') {
+        const readyCount = Number(data.n);
+        if (![5, 10, 15, 20, 25, 30, 35, 40].includes(readyCount)) return;
+        iframe.contentWindow?.postMessage({
+          type: 'bbm-config', mapel: subject, n: readyCount, mode: 2
+        }, '*');
+        return;
+      }
+
       if (data.type === 'bbm-start') {
         if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
+        const weekly = getWeeklyProgress();
+        const weeklySubject = weekly.mapel?.[subject];
+        if (Number(weeklySubject?.sesi || 0) >= 3) {
+          showToast('⛔ Kuota minggu ini untuk ' + mapelNama + ' sudah mencapai 3 sesi.');
+          return;
+        }
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-        const pendingPrefix = isBing ? 'bing-pending-' : isPpkn ? 'ppkn-pending-' : isPotek ? 'potek-pending-' : 'bindo-pending-';
-        if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id && !String(active.sesi_id).startsWith(pendingPrefix) && active.sesi_id !== data.mapid) {
+        const pendingPrefix = subject + '-pending-';
+        if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id &&
+          !String(active.sesi_id).startsWith(pendingPrefix) && active.sesi_id !== data.mapid) {
           showToast('⏳ Ada sesi lain yang belum selesai. Sesi baru tidak menggantikannya.');
           return;
         }
         localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-          sesi_id: data.mapid, mapel: mapelNama, jumlah_soal: count,
-          status: 'BERJALAN', mode: 2, dibuat_pada: new Date().toISOString()
+          sesi_id: data.mapid, mapel: mapelNama, mapel_kode: subject,
+          jumlah_soal: count, status: 'BERJALAN', mode: 2,
+          dibuat_pada: new Date().toISOString()
         }));
         return;
       }
+
       if (data.type !== 'bbm-result') return;
-      // Ambil tautan WA dari bank dan sediakan tombol cadangan di luar iframe.
       window.setTimeout(() => {
         try {
           const link = iframe.contentDocument?.querySelector('#wa') as HTMLAnchorElement | null;
@@ -195,17 +239,58 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       }, 0);
       if (!idPattern.test(String(data.mapid || '')) || data.mode !== 2) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
-      if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== weekKeyWIB()) return;
+      if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+
       const completedAt = new Date().toISOString();
-      const counted = potongKuota(mapelNama, data.mapid);
-      if (counted) catatRekap({
-        id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
-        skor: Number(data.nilai) || 0, waktu: completedAt,
-        menit: Math.round((Number(data.waktuDetik) || 0) / 60)
-      });
-      const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt, konfirmasi_via: 'BBM_RESULT', hasil: data };
+      const counted = potongKuota(mapelNama, data.mapid, true);
+      if (counted) {
+        const rewardMinutes = Math.max(0, Number(data.hadiah) || 0);
+        if (rewardMinutes) addSaving(rewardMinutes);
+        catatRekap({
+          id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
+          skor: Number(data.nilai) || 0, waktu: completedAt,
+          menit: Math.round((Number(data.waktuDetik) || 0) / 60)
+        });
+
+        const weekly = getWeeklyProgress();
+        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+        const firstSession = Number(previous.sesi || 0) === 0;
+        weekly.mapel[subject] = {
+          ...previous,
+          sesi: Number(previous.sesi || 0) + 1,
+          kuota: 3,
+          lulus: Boolean(data.lulus),
+          lastPair: Array.isArray(data.nextPair) ? data.nextPair : (previous.lastPair || []),
+          nilai: Number(data.nilai) || 0,
+          bintang: Number(data.bintang) || 0,
+          hint: Number(data.hint) || 0,
+          mapid: data.mapid,
+          tanggal: data.tanggal || completedAt
+        };
+        weekly.bonus = weekly.bonus || {};
+        if (firstSession && rewardMinutes >= 0) weekly.bonus[subject] = Number(weekly.bonus[subject] || 0) + 30;
+        weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
+        weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
+        weekly.results.push({
+          mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+          bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
+          hadiah: rewardMinutes, waktuDetik: Number(data.waktuDetik) || 0,
+          lulus: Boolean(data.lulus), nextPair: Array.isArray(data.nextPair) ? data.nextPair : [],
+          tanggal: data.tanggal || completedAt
+        });
+        saveWeeklyProgress(weekly);
+        setFeedbackRating(5);
+        setFeedbackMood('😊');
+        setFeedbackComment('');
+        setFeedbackResult({ mapel: subject, mapelNama, mapid: data.mapid });
+      }
+
+      const confirmed = {
+        ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
+        konfirmasi_via: 'BBM_RESULT', hasil: data
+      };
       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
       try {
         const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
@@ -213,12 +298,33 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       } catch {}
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
-      showToast(counted ? '✅ ' + mapelNama + ' tuntas 100%. Kuota dan rekap tercatat satu kali. Silakan kirim laporan ke Mami dari halaman hasil.' : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang. Silakan kirim laporan ke Mami dari halaman hasil.');
-      // Tetap di halaman hasil agar tombol Kirim WA bisa ditekan. Jangan paksa kembali ke upload.
+      showToast(counted
+        ? '✅ ' + mapelNama + ' tuntas. Hadiah cair, bonus +30 menit tersimpan, dan progress mingguan dicatat.'
+        : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [htmlContent, potongKuota, catatRekap, showToast, go]);
+  }, [htmlContent, potongKuota, catatRekap, addSaving, showToast]);
+
+  const simpanFeedbackMingguan = () => {
+    if (!feedbackResult) return;
+    const weekly = getWeeklyProgress();
+    const item = {
+      mapel: feedbackResult.mapel, mapid: feedbackResult.mapid,
+      rating: feedbackRating, mood: feedbackMood,
+      komen: feedbackComment.trim(), waktu: new Date().toISOString()
+    };
+    weekly.feedback = Array.isArray(weekly.feedback) ? weekly.feedback.filter((x: any) => x.mapid !== item.mapid) : [];
+    weekly.feedback.push(item);
+    if (weekly.mapel?.[item.mapel]) {
+      weekly.mapel[item.mapel].rating = item.rating;
+      weekly.mapel[item.mapel].mood = item.mood;
+      weekly.mapel[item.mapel].komen = item.komen;
+    }
+    saveWeeklyProgress(weekly);
+    setFeedbackResult(null);
+    showToast('💙 Feedback Grace tersimpan di Rapor Minggu Ini.');
+  };
 
   const toggleFullscreen = () => {
     suaraKlik();
@@ -267,6 +373,26 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-forms"
         style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
       />
+      {feedbackResult && (
+        <div role="dialog" aria-modal="true" aria-label="Feedback belajar" style={{ position: 'fixed', inset: 0, zIndex: 30000, background: 'rgba(6,11,30,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+          <div style={{ width: '100%', maxWidth: 420, maxHeight: '90vh', overflowY: 'auto', background: '#fff', color: '#24304d', borderRadius: 22, padding: 22, boxShadow: '0 18px 50px rgba(0,0,0,.3)' }}>
+            <div style={{ textAlign: 'center', fontSize: 34 }}>💬</div>
+            <h2 style={{ textAlign: 'center', margin: '6px 0 4px' }}>Bagaimana latihan {feedbackResult.mapelNama}?</h2>
+            <p style={{ textAlign: 'center', fontSize: 13, opacity: .7, marginTop: 0 }}>Feedback ini masuk ke Rapor Minggu Ini.</p>
+            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>Rating</div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
+              {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setFeedbackRating(n)} aria-label={n + ' bintang'} style={{ border: 0, background: 'transparent', fontSize: 30, color: n <= feedbackRating ? '#f4b400' : '#cbd0da', cursor: 'pointer' }}>★</button>)}
+            </div>
+            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>Mood Grace</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              {['😊','😐','😤','🤔'].map((m) => <button key={m} type="button" onClick={() => setFeedbackMood(m)} style={{ flex: 1, padding: 10, borderRadius: 12, border: feedbackMood === m ? '2px solid #6559d7' : '1px solid #ddd', background: feedbackMood === m ? '#f0edff' : '#fff', fontSize: 25 }}>{m}</button>)}
+            </div>
+            <label style={{ display: 'block', fontWeight: 800, margin: '16px 0 6px' }}>Komentar (opsional)</label>
+            <textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} rows={3} maxLength={500} placeholder="Apa yang Grace suka atau bagian yang terasa sulit?" style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d8dce7', borderRadius: 12, padding: 12, font: 'inherit', resize: 'vertical' }} />
+            <button type="button" onClick={simpanFeedbackMingguan} style={{ width: '100%', marginTop: 14, border: 0, borderRadius: 14, padding: 14, background: 'linear-gradient(120deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15 }}>Simpan Feedback 💙</button>
+          </div>
+        </div>
+      )}
       {resultWaUrl && (
         <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
           if (!beginWaSending()) event.preventDefault();
