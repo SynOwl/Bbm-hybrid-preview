@@ -323,7 +323,21 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     }
     saveWeeklyProgress(weekly);
     setFeedbackResult(null);
-    showToast('💙 Feedback Grace tersimpan di Rapor Minggu Ini.');
+    const order = ['bing','bindo','ppkn','pabd','potek','ipas','mtk','literasi','pjok','sbdp'];
+    const nextSubject = order.find((key) => !Number(weekly.mapel?.[key]?.sesi || 0));
+    showToast(nextSubject
+      ? '💙 Feedback tersimpan. Mapel berikutnya: ' + WEEKLY_MAPELS[nextSubject] + '.'
+      : '🏆 Feedback tersimpan. Selesai hari ini! Semua 10 mapel sudah tercatat.');
+  };
+
+  const sendBankConfig = () => {
+    try {
+      const frame = iframeRef.current?.contentWindow as any;
+      const subject = String(frame?.SEL || '').toLowerCase();
+      const count = Number(frame?.CNT || 0);
+      if (!WEEKLY_MAPELS[subject] || ![5, 10, 15, 20, 25, 30, 35, 40].includes(count)) return;
+      frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode: 2 }, '*');
+    } catch {}
   };
 
   const toggleFullscreen = () => {
@@ -371,6 +385,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         srcDoc={htmlContent}
         className="soal-frame"
         sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-forms"
+        onLoad={sendBankConfig}
         style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
       />
       {feedbackResult && (
