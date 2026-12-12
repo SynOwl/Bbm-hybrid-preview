@@ -79,7 +79,7 @@ export interface AppContextType {
   cekBadge: (id: string) => void;
   kuotaSekarang: Record<string, number>;
   riwayatMapelMingguIni: Record<string, number>;
-  potongKuota: (namaMapel: string, sesiId?: string) => boolean;
+  potongKuota: (namaMapel: string, sesiId?: string, bonusMingguan?: boolean) => boolean;
   tutupMinggu: () => void;
   mapelMingguGratis: string;
   currentTema: string;
@@ -893,7 +893,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     spawnConfettiCSS('badge');
   };
 
-  const potongKuota = (namaMapel: string, sesiId?: string): boolean => {
+  const potongKuota = (namaMapel: string, sesiId?: string, bonusMingguan = false): boolean => {
     if (!namaMapel) return false;
     // ID sesi membuat pencatatan kuota idempoten: satu sesi hanya dihitung sekali.
     if (sesiId) {
@@ -908,7 +908,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     riwayat[namaMapel] = pakai;
     setRiwayatMapelMingguIni(riwayat);
     try { localStorage.setItem('riwayatMapelMingguIni', JSON.stringify(riwayat)); } catch {}
-    if (pakai === 1 && !isHariMinggu()) {
+    // Bank soal terintegrasi menyimpan bonus tertunda di progress mingguan.
+    // Pemanggil dengan bonusMingguan=true menghindari pencairan otomatis lama.
+    if (pakai === 1 && !isHariMinggu() && !bonusMingguan) {
       addSaving(30);
       showToast('🎉 Bonus +30 menit karena mapel pertama minggu ini!');
     }
