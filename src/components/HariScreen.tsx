@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 type Note = { date: string; status: string; reason?: string; ibadah?: string; ibadahTime?: string; kegiatan?: string; updatedAt?: string };
-type ModalKind = 'ibadah' | 'kegiatan' | 'libur' | null;
 const NOTE_KEY = 'bbm_daily_activity_note_v1';
 const NOTES_KEY = 'bbm_daily_activity_notes_v1';
 const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
@@ -17,18 +16,9 @@ const readToday = (): Note => {
   return { date: todayKey(), status: '', ibadah: '', ibadahTime: '', kegiatan: '', reason: '' };
 };
 
-const PRESETS: Record<Exclude<ModalKind, null>, string[]> = {
-  ibadah: ['Sekolah Minggu', 'Kebaktian', 'Persekutuan Doa'],
-  kegiatan: ['Paduan suara', 'Sekolah Minggu guru', 'Youth group'],
-  libur: ['Sakit', 'Izin', 'Diliburkan'],
-};
-
 export const HariScreen: React.FC = () => {
   const { pilihHari } = useApp();
   const [note, setNote] = useState<Note>(readToday);
-  const [modal, setModal] = useState<ModalKind>(null);
-  const [selectedPreset, setSelectedPreset] = useState('');
-  const [manualValue, setManualValue] = useState('');
   const todayFormatted = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
   useEffect(() => { setNote(readToday()); }, []);
@@ -42,29 +32,14 @@ export const HariScreen: React.FC = () => {
       localStorage.setItem(NOTE_KEY, JSON.stringify(next));
     } catch {}
   };
-  const pilihStatus = (status: 'Hari Sekolah' | 'Hari Libur') => {
-    save({ status, reason: '' });
+  const pilihKartu = (status: string) => {
+    const patch: Partial<Note> = { status, reason: '' };
+    if (status === 'Ibadah Gereja') patch.ibadah = 'Ibadah Gereja';
+    if (status === 'Kegiatan Gereja') patch.kegiatan = 'Kegiatan Gereja';
+    if (status !== 'Ibadah Gereja') patch.ibadah = '';
+    if (status !== 'Kegiatan Gereja') patch.kegiatan = '';
+    save(patch);
     pilihHari(status);
-  };
-  const openModal = (kind: Exclude<ModalKind, null>) => {
-    const current = kind === 'ibadah' ? note.ibadah : kind === 'kegiatan' ? note.kegiatan : note.reason;
-    setSelectedPreset(PRESETS[kind].includes(current || '') ? (current || '') : '');
-    setManualValue(current && !PRESETS[kind].includes(current) ? current : '');
-    setModal(kind);
-  };
-  const confirmModal = () => {
-    if (!modal) return;
-    const value = manualValue.trim() || selectedPreset;
-    if (!value) return;
-    if (modal === 'ibadah') save({ ibadah: value, ibadahTime: '' });
-    else if (modal === 'kegiatan') save({ kegiatan: value });
-    else {
-      save({ status: 'Libur Sekolah', reason: value });
-      setModal(null);
-      pilihHari('Libur Sekolah (' + value + ')');
-      return;
-    }
-    setModal(null);
   };
   const cardStyle = (active: boolean): React.CSSProperties => ({ width:'100%', display:'flex', alignItems:'center', gap:12, textAlign:'left', padding:'16px 15px', borderRadius:18, border: active ? '2px solid #6559d7' : '1px solid rgba(130,145,180,.35)', background: active ? 'rgba(101,89,215,.15)' : 'rgba(255,255,255,.08)', color:'inherit', fontWeight:850, fontSize:15, cursor:'pointer' });
   const modalTitle = modal === 'ibadah' ? 'Pilih jenis ibadah' : modal === 'kegiatan' ? 'Pilih kegiatan gereja' : 'Pilih alasan libur sekolah';
@@ -78,20 +53,20 @@ export const HariScreen: React.FC = () => {
         <div className="date">{todayFormatted}</div>
       </div>
       <div style={{ display:'grid', gap:11 }}>
-        <button type="button" style={cardStyle(note.status === 'Hari Sekolah')} onClick={() => pilihStatus('Hari Sekolah')}>
+        <button type="button" style={cardStyle(note.status === 'Hari Sekolah')} onClick={() => pilihKartu('Hari Sekolah')}>
           <span style={{fontSize:27}}>🏫</span><span><b>Hari Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Senin–Jumat</small></span>
         </button>
-        <button type="button" style={cardStyle(note.status === 'Hari Libur')} onClick={() => pilihStatus('Hari Libur')}>
+        <button type="button" style={cardStyle(note.status === 'Hari Libur')} onClick={() => pilihKartu('Hari Libur')}>
           <span style={{fontSize:27}}>🎈</span><span><b>Hari Libur</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Tanggal merah / libur</small></span>
         </button>
-        <button type="button" style={cardStyle(Boolean(note.ibadah))} onClick={() => openModal('ibadah')}>
-          <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.ibadah || 'Ketuk untuk memilih'}</small></span>
+        <button type="button" style={cardStyle(note.status === 'Ibadah Gereja')} onClick={() => pilihKartu('Ibadah Gereja')}>
+          <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih untuk masuk</small></span>
         </button>
-        <button type="button" style={cardStyle(Boolean(note.kegiatan))} onClick={() => openModal('kegiatan')}>
-          <span style={{fontSize:27}}>⛪</span><span><b>Kegiatan Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.kegiatan || 'Ketuk untuk memilih'}</small></span>
+        <button type="button" style={cardStyle(note.status === 'Kegiatan Gereja')} onClick={() => pilihKartu('Kegiatan Gereja')}>
+          <span style={{fontSize:27}}>⛪</span><span><b>Kegiatan Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih untuk masuk</small></span>
         </button>
-        <button type="button" style={cardStyle(note.status === 'Libur Sekolah')} onClick={() => openModal('libur')}>
-          <span style={{fontSize:27}}>📚</span><span><b>Libur Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.status === 'Libur Sekolah' ? (note.reason || 'Dipilih') : 'Izin / diliburkan / sakit'}</small></span>
+        <button type="button" style={cardStyle(note.status === 'Libur Sekolah')} onClick={() => pilihKartu('Libur Sekolah')}>
+          <span style={{fontSize:27}}>📚</span><span><b>Libur Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih untuk masuk</small></span>
         </button>
       </div>
       <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Ibadah dan kegiatan gereja bisa dipilih lebih dulu. Ketuk status hari untuk menyimpan dan masuk ke halaman utama.</p>
