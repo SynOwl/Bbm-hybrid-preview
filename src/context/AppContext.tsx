@@ -820,6 +820,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem('selectedDay', h);
       localStorage.setItem('selectedDate', today);
     } catch {}
+    catatRekap({
+      id: `harian_${today}`,
+      jenis: 'Harian',
+      nama: h,
+      waktu: new Date().toISOString(),
+    });
     go('s-dash');
     showToast(`📅 ${h}`);
   };
@@ -1136,7 +1142,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       waktu: item.waktu || new Date().toISOString(),
       synced: false,
     };
-    const nextList = [...rekapList, itemWithTime];
+    const existingIndex = rekapList.findIndex((x) => x.id === uniqueId);
+    const nextList = existingIndex >= 0
+      ? rekapList.map((x) => x.id === uniqueId ? itemWithTime : x)
+      : [...rekapList, itemWithTime];
     setRekapList(nextList);
     try {
       localStorage.setItem('bbm_rekap_mingguan_v2', JSON.stringify(nextList));
