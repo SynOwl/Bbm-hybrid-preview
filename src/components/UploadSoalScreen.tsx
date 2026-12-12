@@ -49,19 +49,28 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     const potekBank = html.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(html);
     const ipasBank = html.includes('bbm_active_ipas_v1') && /\bSEL\s*=\s*['"]ipas['"]/i.test(html);
     const literasiBank = html.includes('bbm_active_literasi_v2') && /\bSEL\s*=\s*['"]literasi['"]/i.test(html);
+    const mtkBank = /\bSEL\s*=\s*['"]mtk['"]/i.test(html) && html.includes('bbm-ready') && html.includes('bbm-result');
+    const pjokBank = /\bSEL\s*=\s*['"]pjok['"]/i.test(html) && html.includes('bbm-ready') && html.includes('bbm-result');
+    const sbdpBank = /\bSEL\s*=\s*['"]sbdp['"]/i.test(html) && html.includes('bbm-ready') && html.includes('bbm-result');
     let bindoN = 0;
     let bingN = 0;
     let ppknN = 0;
     let potekN = 0;
     let ipasN = 0;
     let literasiN = 0;
+    let mtkN = 0;
+    let pjokN = 0;
+    let sbdpN = 0;
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null'); bindoN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_bing_selection_v1') || 'null'); bingN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_ppkn_selection_v1') || 'null'); ppknN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_potek_selection_v1') || 'null'); potekN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_ipas_selection_v1') || 'null'); ipasN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_literasi_selection_v1') || 'null'); literasiN = Number(cfg?.n || 0); } catch {}
-    const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : ipasBank ? 'IPAS' : literasiBank ? 'Pem. Literasi' : (deteksiMapelDariHTML(html) || currentMapel);
+    try { const cfg = JSON.parse(localStorage.getItem('bbm_mtk_selection_v1') || 'null'); mtkN = Number(cfg?.n || 0); } catch {}
+    try { const cfg = JSON.parse(localStorage.getItem('bbm_pjok_selection_v1') || 'null'); pjokN = Number(cfg?.n || 0); } catch {}
+    try { const cfg = JSON.parse(localStorage.getItem('bbm_sbdp_selection_v1') || 'null'); sbdpN = Number(cfg?.n || 0); } catch {}
+    const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : ipasBank ? 'IPAS' : literasiBank ? 'Pem. Literasi' : mtkBank ? 'Matematika' : pjokBank ? 'PJOK' : sbdpBank ? 'SBdP' : (deteksiMapelDariHTML(html) || currentMapel);
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
@@ -74,6 +83,9 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
       : bingBank ? 'bing-pending-' + Date.now()
       : ppknBank ? 'ppkn-pending-' + Date.now()
       : potekBank ? 'potek-pending-' + Date.now()
+      : mtkBank ? 'mtk-pending-' + Date.now()
+      : pjokBank ? 'pjok-pending-' + Date.now()
+      : sbdpBank ? 'sbdp-pending-' + Date.now()
       : (dynamicMapId && countMatch ? dynamicMapId[1] + '-n' + Number(countMatch[1]) + '-' + dateKey : mapIdMatch?.[1]?.trim() || '');
     if (!sesiId) { showToast('⚠️ HTML belum memiliki MAPID/ID sesi resmi.'); return; }
     if (bindoBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(bindoN)) { showToast('⚠️ Pilihan jumlah soal B. Indonesia tidak valid. Pilih ulang jumlah 5–40.'); return; }
@@ -82,8 +94,11 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     if (potekBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(potekN)) { showToast('⚠️ Pilihan jumlah soal POTEK tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (ipasBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(ipasN)) { showToast('⚠️ Pilihan jumlah soal IPAS tidak valid. Pilih ulang jumlah 5–40.'); return; }
     if (literasiBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(literasiN)) { showToast('⚠️ Pilihan jumlah soal Pem. Literasi tidak valid. Pilih ulang jumlah 5–40.'); return; }
+    if (mtkBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(mtkN)) { showToast('⚠️ Pilihan jumlah soal Matematika tidak valid.'); return; }
+    if (pjokBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(pjokN)) { showToast('⚠️ Pilihan jumlah soal PJOK tidak valid.'); return; }
+    if (sbdpBank && ![5, 10, 15, 20, 25, 30, 35, 40].includes(sbdpN)) { showToast('⚠️ Pilihan jumlah soal SBdP tidak valid.'); return; }
     if (!mapelPakai) { showToast('⚠️ Mata pelajaran sesi tidak terdeteksi.'); return; }
-    if (!bindoBank && !bingBank && !ppknBank && !potekBank && !ipasBank && !literasiBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
+    if (!bindoBank && !bingBank && !ppknBank && !potekBank && !ipasBank && !literasiBank && !mtkBank && !pjokBank && !sbdpBank && countMatch && currentJumlah > 0 && Number(countMatch[1]) !== currentJumlah) {
       showToast('⚠️ Jumlah soal pada bank tidak cocok dengan pilihan Grace.'); return;
     }
 
@@ -114,7 +129,9 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     }
 
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : ipasBank ? ipasN : literasiBank ? literasiN : (currentJumlah || 0),
+      sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : ipasBank ? ipasN : literasiBank ? literasiN : mtkBank ? mtkN : pjokBank ? pjokN : sbdpBank ? sbdpN : (currentJumlah || 0),
+      mapel_kode: bindoBank ? 'bindo' : bingBank ? 'bing' : ppknBank ? 'ppkn' : potekBank ? 'potek' : ipasBank ? 'ipas' : literasiBank ? 'literasi' : mtkBank ? 'mtk' : pjokBank ? 'pjok' : sbdpBank ? 'sbdp' : undefined,
+      mode: 2,
       status: 'BERJALAN', dibuat_pada: new Date().toISOString()
     }));
     localStorage.removeItem('bbm_session_ready_confirmation_v1');
