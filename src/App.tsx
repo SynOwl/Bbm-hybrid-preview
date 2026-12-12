@@ -46,6 +46,7 @@ import { getUpdateNotices, clearUpdateNotices } from './utils/updateNotices';
 import { MonthlyReportReminder } from './components/MonthlyReportReminder';
 import { WeeklyReportAuto } from './components/WeeklyReportAuto';
 import { MonthlyFeedback } from './components/MonthlyFeedback';
+import { DailyStudyReminder } from './components/DailyStudyReminder';
 
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
@@ -220,6 +221,7 @@ export const App: React.FC = () => {
       <MonthlyReportReminder screen={screen} showToast={showToast} />
       <WeeklyReportAuto screen={screen} />
       <MonthlyFeedback screen={screen} />
+      <DailyStudyReminder screen={screen} />
       <SessionConfirmationOverlay screen={screen} potongKuota={potongKuota} catatRekap={catatRekap} showToast={showToast} />
     </div>
   );
