@@ -48,6 +48,15 @@ const ot8Photos = sortPhotoEntries(import.meta.glob<string>('../../assets/h2h/ot
   import: 'default',
 }));
 
+// Video khusus Carmen ditampilkan di detail profil Carmen.
+const carmenVideos = Object.entries(import.meta.glob<string>('../../assets/h2h/carmen/*.{mp4,webm,mov,m4v}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}))
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, src]) => src);
+
 // Banner OT8: pilih sekali dari maksimal 5 foto terbaru dan simpan agar stabil.
 const getStableRandomOT8Banner = (photos: string[]): string => {
   const storageKey = 'bbm_h2h_auto_group_banner_v1';
@@ -450,6 +459,26 @@ export const MemberScreen: React.FC = () => {
                             onClick={() => openLightbox(photo)}
                             onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                             style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: '9px', cursor: 'zoom-in', border: '1px solid rgba(255,255,255,.35)' }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {m.id === 'carmen' && carmenVideos.length > 0 && (
+                    <div style={{ marginTop: '10px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '7px' }}>
+                        🎬 Video Carmen ({carmenVideos.length})
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px' }}>
+                        {carmenVideos.map((video) => (
+                          <video
+                            key={video}
+                            src={video}
+                            controls
+                            playsInline
+                            preload="metadata"
+                            style={{ width: '100%', maxHeight: '320px', borderRadius: '10px', background: '#000' }}
                           />
                         ))}
                       </div>
