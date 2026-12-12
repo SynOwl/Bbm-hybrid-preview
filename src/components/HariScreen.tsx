@@ -41,7 +41,10 @@ export const HariScreen: React.FC = () => {
       localStorage.setItem(NOTES_KEY, JSON.stringify(all));
       localStorage.setItem(NOTE_KEY, JSON.stringify(next));
     } catch {}
-    // Status disimpan langsung; navigasi dilakukan setelah semua catatan hari ini dipilih.
+  };
+  const pilihStatus = (status: 'Hari Sekolah' | 'Hari Libur') => {
+    save({ status, reason: '' });
+    pilihHari(status);
   };
   const openModal = (kind: Exclude<ModalKind, null>) => {
     const current = kind === 'ibadah' ? note.ibadah : kind === 'kegiatan' ? note.kegiatan : note.reason;
@@ -55,7 +58,12 @@ export const HariScreen: React.FC = () => {
     if (!value) return;
     if (modal === 'ibadah') save({ ibadah: value, ibadahTime: '' });
     else if (modal === 'kegiatan') save({ kegiatan: value });
-    else save({ status: 'Libur Sekolah', reason: value });
+    else {
+      save({ status: 'Libur Sekolah', reason: value });
+      setModal(null);
+      pilihHari('Libur Sekolah (' + value + ')');
+      return;
+    }
     setModal(null);
   };
   const cardStyle = (active: boolean): React.CSSProperties => ({ width:'100%', display:'flex', alignItems:'center', gap:12, textAlign:'left', padding:'16px 15px', borderRadius:18, border: active ? '2px solid #6559d7' : '1px solid rgba(130,145,180,.35)', background: active ? 'rgba(101,89,215,.15)' : 'rgba(255,255,255,.08)', color:'inherit', fontWeight:850, fontSize:15, cursor:'pointer' });
@@ -70,10 +78,10 @@ export const HariScreen: React.FC = () => {
         <div className="date">{todayFormatted}</div>
       </div>
       <div style={{ display:'grid', gap:11 }}>
-        <button type="button" style={cardStyle(note.status === 'Hari Sekolah')} onClick={() => save({ status:'Hari Sekolah', reason:'' })}>
+        <button type="button" style={cardStyle(note.status === 'Hari Sekolah')} onClick={() => pilihStatus('Hari Sekolah')}>
           <span style={{fontSize:27}}>🏫</span><span><b>Hari Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Senin–Jumat</small></span>
         </button>
-        <button type="button" style={cardStyle(note.status === 'Hari Libur')} onClick={() => save({ status:'Hari Libur', reason:'' })}>
+        <button type="button" style={cardStyle(note.status === 'Hari Libur')} onClick={() => pilihStatus('Hari Libur')}>
           <span style={{fontSize:27}}>🎈</span><span><b>Hari Libur</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Tanggal merah / libur</small></span>
         </button>
         <button type="button" style={cardStyle(Boolean(note.ibadah))} onClick={() => openModal('ibadah')}>
@@ -86,8 +94,7 @@ export const HariScreen: React.FC = () => {
           <span style={{fontSize:27}}>📚</span><span><b>Libur Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.status === 'Libur Sekolah' ? (note.reason || 'Dipilih') : 'Izin / diliburkan / sakit'}</small></span>
         </button>
       </div>
-      <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Pilihan langsung tersimpan untuk hari ini. Pilih Ibadah/Kegiatan bila perlu, lalu lanjut.</p>
-      {note.status && <button type="button" onClick={() => pilihHari(note.status === 'Libur Sekolah' && note.reason ? 'Libur Sekolah (' + note.reason + ')' : note.status)} style={{width:'100%',marginTop:12,padding:'15px 18px',border:0,borderRadius:14,background:'linear-gradient(120deg,#6559d7,#9275ed)',color:'#fff',fontWeight:900,fontSize:16,cursor:'pointer',boxShadow:'0 5px 16px rgba(40,30,120,.22)'}}>Lanjut ke halaman utama ➜</button>}
+      <p style={{fontSize:12,opacity:.65,textAlign:'center',marginTop:14}}>Ibadah dan kegiatan gereja bisa dipilih lebih dulu. Ketuk status hari untuk menyimpan dan masuk ke halaman utama.</p>
       {modal && <div role="dialog" aria-modal="true" aria-label={modalTitle} style={{position:'fixed',inset:0,zIndex:15000,background:'rgba(6,11,30,.78)',display:'flex',alignItems:'center',justifyContent:'center',padding:18}}>
         <div style={{width:'100%',maxWidth:370,background:'#fff',color:'#26314b',borderRadius:20,padding:20,boxShadow:'0 16px 45px rgba(0,0,0,.3)'}}>
           <h2 style={{margin:'0 0 14px',fontSize:19}}>{modalTitle}</h2>
