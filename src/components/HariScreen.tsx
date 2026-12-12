@@ -14,14 +14,21 @@ const readToday = (): Note => {
     const legacy = JSON.parse(localStorage.getItem(NOTE_KEY) || 'null');
     if (legacy?.date === date) return legacy;
   } catch {}
-  return { date: todayKey(), status: '', ibadah: '', ibadahTime: '', kegiatan: '' };
+  return { date: todayKey(), status: '', ibadah: '', ibadahTime: '', kegiatan: '', reason: '' };
 };
+
+const PRESETS: Record<Exclude<ModalKind, null>, string[]> = {
+  ibadah: ['Sekolah Minggu', 'Kebaktian', 'Persekutuan Doa'],
+  kegiatan: ['Paduan suara', 'Sekolah Minggu guru', 'Youth group'],
+  libur: ['Sakit', 'Izin', 'Diliburkan'],
+};
+
 export const HariScreen: React.FC = () => {
   const { pilihHari } = useApp();
   const [note, setNote] = useState<Note>(readToday);
   const [modal, setModal] = useState<ModalKind>(null);
-  const [pickedIbadah, setPickedIbadah] = useState('');
-  const [pickedTime, setPickedTime] = useState('');
+  const [selectedPreset, setSelectedPreset] = useState('');
+  const [manualValue, setManualValue] = useState('');
   const todayFormatted = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 
   useEffect(() => { setNote(readToday()); }, []);
@@ -34,14 +41,28 @@ export const HariScreen: React.FC = () => {
       localStorage.setItem(NOTES_KEY, JSON.stringify(all));
       localStorage.setItem(NOTE_KEY, JSON.stringify(next));
     } catch {}
-    if (patch.status !== undefined) pilihHari(patch.status === 'Libur Sekolah' && next.reason ? 'Libur Sekolah (' + next.reason + ')' : patch.status || 'Belum dipilih');
+    if (patch.status !== undefined) {
+      pilihHari(patch.status === 'Libur Sekolah' && next.reason ? 'Libur Sekolah (' + next.reason + ')' : patch.status || 'Belum dipilih');
+    }
   };
-  const openIbadah = () => { setPickedIbadah(note.ibadah || ''); setPickedTime(note.ibadahTime || ''); setModal('ibadah'); };
-  const chooseIbadah = (value: string) => { save({ ibadah: value, ibadahTime: pickedTime }); setModal(null); };
-  const times = ['08.00-09.30','09.00-10.30','10.00-11.30','16.00-17.30'];
+  const openModal = (kind: Exclude<ModalKind, null>) => {
+    const current = kind === 'ibadah' ? note.ibadah : kind === 'kegiatan' ? note.kegiatan : note.reason;
+    setSelectedPreset(PRESETS[kind].includes(current || '') ? (current || '') : '');
+    setManualValue(current && !PRESETS[kind].includes(current) ? current : '');
+    setModal(kind);
+  };
+  const confirmModal = () => {
+    if (!modal) return;
+    const value = manualValue.trim() || selectedPreset;
+    if (!value) return;
+    if (modal === 'ibadah') save({ ibadah: value, ibadahTime: '' });
+    else if (modal === 'kegiatan') save({ kegiatan: value });
+    else save({ status: 'Libur Sekolah', reason: value });
+    setModal(null);
+  };
   const cardStyle = (active: boolean): React.CSSProperties => ({ width:'100%', display:'flex', alignItems:'center', gap:12, textAlign:'left', padding:'16px 15px', borderRadius:18, border: active ? '2px solid #6559d7' : '1px solid rgba(130,145,180,.35)', background: active ? 'rgba(101,89,215,.15)' : 'rgba(255,255,255,.08)', color:'inherit', fontWeight:850, fontSize:15, cursor:'pointer' });
   const modalTitle = modal === 'ibadah' ? 'Pilih jenis ibadah' : modal === 'kegiatan' ? 'Pilih kegiatan gereja' : 'Pilih alasan libur sekolah';
-  const options = modal === 'ibadah' ? ['Sekolah Minggu','Kebaktian','Persekutuan Doa'] : modal === 'kegiatan' ? ['Paduan suara','Sekolah Minggu guru','Youth group'] : ['Izin','Diliburkan','Sakit'];
+  const manualLabel = modal === 'libur' ? 'Lainnya (ketik alasan)' : 'Lainnya (ketik manual)';
   return (
     <div className="screen">
       <div className="greet">
@@ -57,13 +78,13 @@ export const HariScreen: React.FC = () => {
         <button type="button" style={cardStyle(note.status === 'Hari Libur')} onClick={() => save({ status:'Hari Libur', reason:'' })}>
           <span style={{fontSize:27}}>🎈</span><span><b>Hari Libur</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Tanggal merah / libur</small></span>
         </button>
-        <button type="button" style={cardStyle(Boolean(note.ibadah))} onClick={openIbadah}>
-          <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.ibadah ? note.ibadah + (note.ibadahTime ? ' ('+note.ibadahTime+')' : '') : 'Ketuk untuk memilih'}</small></span>
+        <button type="button" style={cardStyle(Boolean(note.ibadah))} onClick={() => openModal('ibadah')}>
+          <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.ibadah || 'Ketuk untuk memilih'}</small></span>
         </button>
-        <button type="button" style={cardStyle(Boolean(note.kegiatan))} onClick={() => setModal('kegiatan')}>
+        <button type="button" style={cardStyle(Boolean(note.kegiatan))} onClick={() => openModal('kegiatan')}>
           <span style={{fontSize:27}}>⛪</span><span><b>Kegiatan Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.kegiatan || 'Ketuk untuk memilih'}</small></span>
         </button>
-        <button type="button" style={cardStyle(note.status === 'Libur Sekolah')} onClick={() => setModal('libur')}>
+        <button type="button" style={cardStyle(note.status === 'Libur Sekolah')} onClick={() => openModal('libur')}>
           <span style={{fontSize:27}}>📚</span><span><b>Libur Sekolah</b><small style={{display:'block',opacity:.7,fontWeight:500}}>{note.status === 'Libur Sekolah' ? (note.reason || 'Dipilih') : 'Izin / diliburkan / sakit'}</small></span>
         </button>
       </div>
@@ -71,19 +92,15 @@ export const HariScreen: React.FC = () => {
       {modal && <div role="dialog" aria-modal="true" aria-label={modalTitle} style={{position:'fixed',inset:0,zIndex:15000,background:'rgba(6,11,30,.78)',display:'flex',alignItems:'center',justifyContent:'center',padding:18}}>
         <div style={{width:'100%',maxWidth:370,background:'#fff',color:'#26314b',borderRadius:20,padding:20,boxShadow:'0 16px 45px rgba(0,0,0,.3)'}}>
           <h2 style={{margin:'0 0 14px',fontSize:19}}>{modalTitle}</h2>
-          {modal === 'ibadah' && <div style={{marginBottom:12}}>
-            <div style={{fontSize:12,fontWeight:800,marginBottom:7}}>Jam (opsional)</div>
-            <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>{times.map(t=><button key={t} type="button" onClick={()=>setPickedTime(t)} style={{padding:'7px 9px',borderRadius:9,border:pickedTime===t?'2px solid #6559d7':'1px solid #ccd2df',background:pickedTime===t?'#f0edff':'white',color:'#26314b'}}>{t}</button>)}</div>
-            <button type="button" onClick={()=>setPickedTime('')} style={{marginTop:7,border:0,background:'transparent',color:'#59647d'}}>Tanpa jam</button>
-          </div>}
           <div style={{display:'grid',gap:8}}>
-            {options.map(value=><button key={value} type="button" onClick={()=>{
-              if(modal==='ibadah') chooseIbadah(value);
-              else if(modal==='kegiatan'){save({kegiatan:value});setModal(null);}
-              else {save({status:'Libur Sekolah',reason:value});setModal(null);}
-            }} style={{padding:12,borderRadius:11,border:'1px solid #d8deeb',background:'#f8f9fd',color:'#26314b',fontWeight:800,textAlign:'left'}}>{value}</button>)}
+            {PRESETS[modal].map(value=><button key={value} type="button" aria-pressed={selectedPreset===value} onClick={()=>setSelectedPreset(value)} style={{padding:12,borderRadius:11,border:selectedPreset===value?'2px solid #6559d7':'1px solid #d8deeb',background:selectedPreset===value?'#f0edff':'#f8f9fd',color:'#26314b',fontWeight:800,textAlign:'left'}}>{modal === 'libur' ? ({Sakit:'🤒 Sakit',Izin:'📝 Izin',Diliburkan:'🏖️ Diliburkan (Sekolah libur)'} as Record<string,string>)[value] : value}</button>)}
           </div>
-          <button type="button" onClick={()=>setModal(null)} style={{width:'100%',marginTop:12,padding:10,border:0,borderRadius:10,background:'#e9edf5',color:'#36415b',fontWeight:800}}>Tutup</button>
+          <label style={{display:'block',fontSize:13,fontWeight:800,margin:'14px 0 6px'}}>{manualLabel}</label>
+          <input value={manualValue} onChange={e=>setManualValue(e.target.value)} placeholder={modal === 'libur' ? 'Tulis alasan lainnya…' : 'Tulis pilihan lainnya…'} style={{width:'100%',boxSizing:'border-box',padding:12,border:'1px solid #ccd3e0',borderRadius:11,color:'#26314b',font:'inherit'}} />
+          <div style={{display:'flex',gap:8,marginTop:14}}>
+            <button type="button" onClick={()=>setModal(null)} style={{flex:1,padding:11,border:0,borderRadius:10,background:'#e9edf5',color:'#36415b',fontWeight:800}}>Batal</button>
+            <button type="button" onClick={confirmModal} disabled={!manualValue.trim() && !selectedPreset} style={{flex:1,padding:11,border:0,borderRadius:10,background:'#6559d7',color:'#fff',fontWeight:900,opacity:!manualValue.trim() && !selectedPreset?.length ? .5 : 1}}>OK</button>
+          </div>
         </div>
       </div>}
     </div>
