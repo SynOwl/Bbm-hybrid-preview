@@ -18,6 +18,7 @@ export const RekapScreen: React.FC = () => {
     pullFromSheets,
     testSheetsConn,
     updateSheetsConfig,
+    addSaving,
   } = useApp();
 
   const [showConfigModal, setShowConfigModal] = useState<boolean>(false);
@@ -32,6 +33,58 @@ export const RekapScreen: React.FC = () => {
     testTabMissing?: boolean;
   } | null>(null);
   const [isSyncingAction, setIsSyncingAction] = useState<boolean>(false);
+  const [weeklyProgress, setWeeklyProgress] = useState<any>(null);
+  const [claimCommand, setClaimCommand] = useState<string>('');
+  const [claimMessage, setClaimMessage] = useState<string>('');
+
+  useEffect(() => {
+    const weekDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const day = (weekDate.getUTCDay() + 6) % 7;
+    weekDate.setUTCDate(weekDate.getUTCDate() - day);
+    const week = weekDate.getUTCFullYear() + '-' + String(weekDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekDate.getUTCDate()).padStart(2, '0');
+    try {
+      let saved = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+      if (!saved || saved.week !== week) {
+        if (saved?.week) {
+          const archive = JSON.parse(localStorage.getItem('bbm_weekly_archive_v1') || '[]');
+          const safeArchive = Array.isArray(archive) ? archive.filter((x: any) => x?.week !== saved.week) : [];
+          safeArchive.unshift(saved);
+          localStorage.setItem('bbm_weekly_archive_v1', JSON.stringify(safeArchive.slice(0, 4)));
+        }
+        saved = { week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] };
+        localStorage.setItem('bbm_weekly_progress_v1', JSON.stringify(saved));
+      }
+      setWeeklyProgress(saved);
+    } catch {
+      setWeeklyProgress({ week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] });
+    }
+  }, []);
+
+  const ambilBonusDenganPerintah = () => {
+    const match = claimCommand.trim().match(/^AMBIL\\s+(\\d+)$/i);
+    if (!match || !weeklyProgress) {
+      setClaimMessage('Format perintah: AMBIL 1');
+      return;
+    }
+    const subjects = Object.keys(weeklyProgress.bonus || {}).filter((key) => Number(weeklyProgress.bonus[key] || 0) > 0);
+    const index = Number(match[1]) - 1;
+    const subject = subjects[index];
+    if (!subject) {
+      setClaimMessage('Nomor bonus tidak tersedia atau bonus sudah diambil.');
+      return;
+    }
+    const minutes = Number(weeklyProgress.bonus[subject] || 0);
+    const next = {
+      ...weeklyProgress,
+      bonus: { ...weeklyProgress.bonus, [subject]: 0 },
+      bonusDiambil: { ...(weeklyProgress.bonusDiambil || {}), [subject]: minutes },
+    };
+    localStorage.setItem('bbm_weekly_progress_v1', JSON.stringify(next));
+    setWeeklyProgress(next);
+    addSaving(minutes);
+    setClaimMessage('Bonus ' + minutes + ' menit untuk ' + subject + ' berhasil dimasukkan ke tabungan waktu.');
+    setClaimCommand('');
+  };
 
   useEffect(() => {
     const cfg = getSheetsConfig();
@@ -274,6 +327,40 @@ export const RekapScreen: React.FC = () => {
           </>
         )}
       </div>
+
+      {weeklyProgress && (
+        <div style={{ background: 'linear-gradient(145deg, rgba(30,48,92,.96), rgba(47,38,91,.96))', border: '1px solid rgba(255,255,255,.16)', borderRadius: 18, padding: 16, marginBottom: 16, color: '#fff' }}>
+          <div style={{ fontSize: 17, fontWeight: 900 }}>📊 Rapor Mini Minggu Ini</div>
+          <div style={{ fontSize: 12, opacity: .8, marginTop: 3 }}>Minggu mulai {weeklyProgress.week} · tersimpan di perangkat ini</div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', margin: '12px 0' }}>
+            <div><b>{Object.values(weeklyProgress.mapel || {}).filter((x: any) => Number(x?.sesi || 0) > 0).length}/10</b><div style={{ fontSize: 11, opacity: .8 }}>Mapel selesai</div></div>
+            <div><b>{(() => { const values = Object.values(weeklyProgress.mapel || {}).filter((x: any) => Number(x?.bintang || 0) > 0).map((x: any) => Number(x.bintang)); return values.length ? (values.reduce((a: number,b: number)=>a+b,0)/values.length).toFixed(1) : '—'; })()}/5</b><div style={{ fontSize: 11, opacity: .8 }}>Rata-rata bintang</div></div>
+            <div><b>{Number(weeklyProgress.totalHadiah || 0)} menit</b><div style={{ fontSize: 11, opacity: .8 }}>Hadiah cair</div></div>
+          </div>
+          <div style={{ display: 'grid', gap: 7 }}>
+            {Object.entries(weeklyProgress.mapel || {}).filter(([, value]: any) => Number(value?.sesi || 0) > 0).map(([key, value]: any) => (
+              <div key={key} style={{ background: 'rgba(255,255,255,.09)', borderRadius: 11, padding: '9px 11px', fontSize: 12 }}>
+                <b>{key === 'bing' ? 'B. Inggris' : key === 'bindo' ? 'B. Indonesia' : key === 'ppkn' ? 'PPKn' : key === 'pabd' ? 'PABD Kristen' : key === 'potek' ? 'POTEK' : key === 'ipas' ? 'IPAS' : key === 'mtk' ? 'Matematika' : key === 'literasi' ? 'Pem. Literasi' : key === 'pjok' ? 'PJOK' : 'SBdP'}</b>
+                <span> · {'⭐'.repeat(Math.max(0, Math.min(5, Number(value.bintang || 0))))}{'☆'.repeat(Math.max(0, 5 - Math.min(5, Number(value.bintang || 0))))} · {Number(value.nilai || 0)}% {value.mood || ''}</span>
+                {value.komen && <div style={{ opacity: .85, marginTop: 3 }}>“{value.komen}”</div>}
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 12, fontSize: 13, fontWeight: 800 }}>🎁 Bonus tersisa</div>
+          {(() => {
+            const items = Object.entries(weeklyProgress.bonus || {}).filter(([, value]) => Number(value || 0) > 0);
+            return items.length ? items.map(([key, value], index) => (
+              <div key={key} style={{ fontSize: 12, marginTop: 5 }}>{index + 1}. {key.toUpperCase()} · {Number(value)} menit · perintah <b>AMBIL {index + 1}</b></div>
+            )) : <div style={{ fontSize: 12, opacity: .8 }}>Tidak ada bonus tersimpan.</div>;
+          })()}
+          <div style={{ display: 'flex', gap: 7, marginTop: 10 }}>
+            <input value={claimCommand} onChange={(e) => setClaimCommand(e.target.value)} placeholder="Ketik AMBIL 1" style={{ minWidth: 0, flex: 1, borderRadius: 10, border: '1px solid rgba(255,255,255,.3)', padding: 10, fontSize: 13 }} />
+            <button type="button" onClick={ambilBonusDenganPerintah} style={{ border: 0, borderRadius: 10, padding: '0 14px', background: '#2fd08a', color: '#07351f', fontWeight: 900 }}>Ambil</button>
+          </div>
+          {claimMessage && <div style={{ marginTop: 7, fontSize: 12 }}>{claimMessage}</div>}
+          <div style={{ marginTop: 10, fontSize: 11, opacity: .75 }}>Bonus yang belum diambil akan hangus saat minggu berganti pada Senin 00.00 WIB.</div>
+        </div>
+      )}
 
       <div style={{ marginBottom: '14px' }}>
         {mingguIni.length === 0 ? (
