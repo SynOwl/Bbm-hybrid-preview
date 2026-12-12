@@ -74,6 +74,20 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     try { const cfg = JSON.parse(localStorage.getItem('bbm_pjok_selection_v1') || 'null'); pjokN = Number(cfg?.n || 0); } catch {}
     try { const cfg = JSON.parse(localStorage.getItem('bbm_sbdp_selection_v1') || 'null'); sbdpN = Number(cfg?.n || 0); } catch {}
     const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : ipasBank ? 'IPAS' : literasiBank ? 'Pem. Literasi' : pabdBank ? 'PABD Kristen' : mtkBank ? 'Matematika' : pjokBank ? 'PJOK' : sbdpBank ? 'SBdP' : (deteksiMapelDariHTML(html) || currentMapel);
+    const mapelKode = bindoBank ? 'bindo' : bingBank ? 'bing' : ppknBank ? 'ppkn' : potekBank ? 'potek' : ipasBank ? 'ipas' : literasiBank ? 'literasi' : pabdBank ? 'pabd' : mtkBank ? 'mtk' : pjokBank ? 'pjok' : sbdpBank ? 'sbdp' : '';
+    if (mapelKode) {
+      const weekDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      const weekDay = (weekDate.getUTCDay() + 6) % 7;
+      weekDate.setUTCDate(weekDate.getUTCDate() - weekDay);
+      const weekKey = weekDate.getUTCFullYear() + '-' + String(weekDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekDate.getUTCDate()).padStart(2, '0');
+      try {
+        const weekly = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+        if (weekly?.week === weekKey && Number(weekly.mapel?.[mapelKode]?.sesi || 0) >= 3) {
+          showToast('⛔ Kuota minggu ini untuk ' + mapelPakai + ' sudah mencapai 3 sesi.');
+          return;
+        }
+      } catch {}
+    }
     const dynamicMapId = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"](pabdk|pkn)-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
     const mapIdMatch = html.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
       || html.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i);
