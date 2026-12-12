@@ -61,7 +61,7 @@ export const RekapScreen: React.FC = () => {
   }, []);
 
   const ambilBonusDenganPerintah = () => {
-    const match = claimCommand.trim().match(/^AMBIL\\s+(\\d+)$/i);
+    const match = claimCommand.trim().match(/^AMBIL\s+(\d+)$/i);
     if (!match || !weeklyProgress) {
       setClaimMessage('Format perintah: AMBIL 1');
       return;
