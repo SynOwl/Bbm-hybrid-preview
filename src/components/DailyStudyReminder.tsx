@@ -9,7 +9,7 @@ export const DailyStudyReminder:React.FC<{screen:string}> = ({screen})=>{
    const now=new Date();const key=dayKey();
    if(now.getHours()<18||localStorage.getItem('bbm_study_done_'+key)||localStorage.getItem('bbm_study_reminder_seen_'+key))return;
    let note:any=null;try{note=JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1')||'null');}catch{}
-   if(note?.date===key&&(note.status==='Hari Libur'||note.status==='Libur Sekolah'))return;
+   if(note?.date!==key||note.status!=='Hari Sekolah')return;
    const remain=Math.max(0,21-now.getHours()- (now.getMinutes()>0?1:0));
    const mins=now.getMinutes()>0?60-now.getMinutes():0;
    const remainingText=mins?remain+' jam '+mins+' menit':remain+' jam';
