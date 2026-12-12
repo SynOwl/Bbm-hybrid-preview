@@ -103,7 +103,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '',
     '--- LOG JAWABAN (LATIHAN OPSIONAL) ---',
     detail
-  ].join('\\n') : [
+  ].join('\n') : [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
     'Mapel: ' + mapelNama,
     'Tanggal: ' + (data.tanggal || formatTodayWIB()),
@@ -124,7 +124,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '',
     '--- LOG JAWABAN ---',
     detail
-  ].join('\\n');
+  ].join('\n');
   return 'https://wa.me/6285778843327?text=' + encodeURIComponent(message);
 };
 
