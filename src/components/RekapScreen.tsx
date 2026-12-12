@@ -365,10 +365,10 @@ export const RekapScreen: React.FC = () => {
           <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: 'rgba(255,255,255,.08)', fontSize: 12 }}>
             <b>🌱 Rekomendasi</b>
             {(() => {
-              const rows = Object.entries(weeklyProgress.mapel || {}).filter(([, value]: any) => Number(value?.sesi || 0) > 0);
+              const rows = (Object.entries(weeklyProgress.mapel || {}) as Array<[string, any]>).filter(([, value]) => Number(value?.sesi || 0) > 0);
               if (!rows.length) return <div>Mulai dari satu mapel dulu. Semangat belajar!</div>;
-              const lowest = rows.slice().sort((a: any, b: any) => Number(a[1].nilai || 0) - Number(b[1].nilai || 0))[0];
-              const strongest = rows.slice().sort((a: any, b: any) => Number(b[1].nilai || 0) - Number(a[1].nilai || 0))[0];
+              const lowest = rows.slice().sort((a, b) => Number(a[1].nilai || 0) - Number(b[1].nilai || 0))[0] as [string, any];
+              const strongest = rows.slice().sort((a, b) => Number(b[1].nilai || 0) - Number(a[1].nilai || 0))[0] as [string, any];
               const names: Record<string,string> = { bing:'B. Inggris', bindo:'B. Indonesia', ppkn:'PPKn', pabd:'PABD Kristen', potek:'POTEK', ipas:'IPAS', mtk:'Matematika', literasi:'Pem. Literasi', pjok:'PJOK', sbdp:'SBdP' };
               return <><div>✓ Pertahankan {names[strongest[0]] || strongest[0]}.</div>{Number(lowest[1].nilai || 0) < 80 && <div>⚠ Latih lagi {names[lowest[0]] || lowest[0]}.</div>}</>;
             })()}
