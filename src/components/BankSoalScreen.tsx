@@ -23,6 +23,9 @@ function getBankPath(mapel: string, jumlah: number): string | null {
   if ((nama === 'potek' || nama.includes('prakarya') || nama.includes('teknologi')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) {
     return 'bank-soal-potek-kelas4.html';
   }
+  if (nama === 'matematika' || nama === 'mtk') return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-mtk-kelas4.html' : null;
+  if (nama === 'pjok' || nama.includes('pendidikan jasmani')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-pjok-kelas4.html' : null;
+  if (nama === 'sbdp' || nama.includes('seni budaya') || nama.includes('prakarya seni')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-sbdp-kelas4.html' : null;
   return null;
 }
 
@@ -55,6 +58,9 @@ export const BankSoalScreen: React.FC = () => {
         const potekBank = path === 'bank-soal-potek-kelas4.html' && content.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(content);
         const ipasBank = path === 'bank-soal-ipas-kelas4.html' && content.includes('bbm_active_ipas_v1') && /\bSEL\s*=\s*['"]ipas['"]/i.test(content);
         const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.includes('bbm_active_literasi_v2') && /\bSEL\s*=\s*['"]literasi['"]/i.test(content);
+        const mtkBank = path === 'bank-soal-mtk-kelas4.html' && /\bSEL\s*=\s*['"]mtk['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
+        const pjokBank = path === 'bank-soal-pjok-kelas4.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
+        const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
         if (pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bingBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
@@ -62,6 +68,7 @@ export const BankSoalScreen: React.FC = () => {
           : potekBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : ipasBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : literasiBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : mtkBank || pjokBank || sbdpBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) {
           throw new Error('MAPID/jumlah tidak cocok');
         }
@@ -92,6 +99,9 @@ export const BankSoalScreen: React.FC = () => {
       if (/bbm_active_potek_v2/.test(html)) localStorage.setItem('bbm_potek_selection_v1', JSON.stringify({ mapel: 'potek', n: currentJumlah }));
       if (/bbm_active_ipas_v1/.test(html)) localStorage.setItem('bbm_ipas_selection_v1', JSON.stringify({ mapel: 'ipas', n: currentJumlah }));
       if (/bbm_active_literasi_v2/.test(html)) localStorage.setItem('bbm_literasi_selection_v1', JSON.stringify({ mapel: 'literasi', n: currentJumlah }));
+      if (/\bSEL\s*=\s*['"]mtk['"]/i.test(html)) localStorage.setItem('bbm_mtk_selection_v1', JSON.stringify({ mapel: 'mtk', n: currentJumlah }));
+      if (/\bSEL\s*=\s*['"]pjok['"]/i.test(html)) localStorage.setItem('bbm_pjok_selection_v1', JSON.stringify({ mapel: 'pjok', n: currentJumlah }));
+      if (/\bSEL\s*=\s*['"]sbdp['"]/i.test(html)) localStorage.setItem('bbm_sbdp_selection_v1', JSON.stringify({ mapel: 'sbdp', n: currentJumlah }));
       localStorage.setItem('bbm_pending_github_html_v1', html);
     } catch { showToast('⚠️ Penyimpanan perangkat tidak cukup.'); return; }
     go('s-upload');
