@@ -44,6 +44,8 @@ import { useApp as useAppContext } from './context/AppContext';
 import { EVENTS } from './data/constants';
 import { getUpdateNotices, clearUpdateNotices } from './utils/updateNotices';
 import { MonthlyReportReminder } from './components/MonthlyReportReminder';
+import { WeeklyReportAuto } from './components/WeeklyReportAuto';
+import { MonthlyFeedback } from './components/MonthlyFeedback';
 
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
@@ -216,6 +218,8 @@ export const App: React.FC = () => {
       <Toast />
       <UpdateNoticeModal />
       <MonthlyReportReminder screen={screen} showToast={showToast} />
+      <WeeklyReportAuto screen={screen} />
+      <MonthlyFeedback screen={screen} />
       <SessionConfirmationOverlay screen={screen} potongKuota={potongKuota} catatRekap={catatRekap} showToast={showToast} />
     </div>
   );
