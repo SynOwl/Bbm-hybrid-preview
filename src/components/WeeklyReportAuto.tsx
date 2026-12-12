@@ -13,7 +13,7 @@ const report=(p:any)=>{
  const feedback=Array.isArray(p?.feedback)?p.feedback:[];
  const recommendations=entries.filter(([,v]:any)=>Number(v?.nilai||0)<70||Number(v?.rating||v?.bintang||0)<=2).map(([k]:any)=>names[k]||k);
  const lines=['📊 RAPOR MINGGUAN GRACE','📅 Minggu mulai: '+(p?.week||weekKey()),'📚 Total mapel selesai: '+entries.length+'/10','⭐ Rata-rata bintang: '+avg+'/5','','DETAIL PER MAPEL:',
- ...Object.keys(names).map(k=>{const v=p?.mapel?.[k];return '• '+names[k]+': '+(v?'⭐'.repeat(Math.max(0,Math.min(5,Number(v.rating||v.bintang||0))))+' · Nilai '+Number(v.nilai||0)+'% · Mood '+(v.mood||'Belum diisi')+' · '+Number(v.sesi||0)+' sesi':'Belum ada sesi';}),
+ ...Object.keys(names).map(k=>{const v=p?.mapel?.[k];return '• '+names[k]+': '+(v?'⭐'.repeat(Math.max(0,Math.min(5,Number(v.rating||v.bintang||0))))+' · Nilai '+Number(v.nilai||0)+'% · Mood '+(v.mood||'Belum diisi')+' · '+Number(v.sesi||0)+' sesi':'Belum ada sesi');}),
  '','💬 FEEDBACK GRACE:',...(feedback.length?feedback.map((x:any)=>'• '+(names[x.mapel]||x.mapel)+': '+(x.mood||'-')+' · '+Number(x.rating||0)+'/5 · '+(x.komen||'Tanpa komentar')):['Belum ada feedback']),
  '','💰 Total hadiah cair minggu ini: '+Number(p?.totalHadiah||0)+' menit',
  '🎁 BONUS TERSISA:',...(bonus.length?bonus.map(([k,v])=>'• '+(names[k]||k)+': '+Number(v)+' menit (belum diambil)'):['Tidak ada bonus tersisa']),
