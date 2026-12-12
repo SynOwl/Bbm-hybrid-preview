@@ -53,7 +53,6 @@ export const RekapScreen: React.FC = () => {
   let totalSoal = 0;
   let totalBonus = 0;
   let totalBelajar = 0;
-  let totalHarian = 0;
   const nilaiList: number[] = [];
 
   mingguIni.forEach((x) => {
@@ -66,7 +65,6 @@ export const RekapScreen: React.FC = () => {
       totalSoal += x.jumlahSoal || 0;
       if (typeof x.skor === 'number') nilaiList.push(x.skor);
     }
-    if (x.jenis === 'Harian') totalHarian++;
   });
 
   const rata = nilaiList.length
@@ -89,7 +87,6 @@ export const RekapScreen: React.FC = () => {
           pesan += ` | ${x.jumlahSoal || 0} soal`;
           if (typeof x.skor === 'number') pesan += ` | skor ${x.skor}`;
         }
-        if (x.jenis === 'Harian') pesan += ' | tercatat';
         pesan += '\n';
       });
 
@@ -269,8 +266,7 @@ export const RekapScreen: React.FC = () => {
       <div className="info">
         <b>Minggu ini</b>: {mingguIni.length} aktivitas<br />
         🎮 Bonus: {totalBonus} kali • ⏱️ {totalMenit} menit<br />
-        📚 Belajar: {totalBelajar} sesi • 🔢 {totalSoal} soal<br />
-        🗓️ Aktivitas harian: {totalHarian} catatan
+        📚 Belajar: {totalBelajar} sesi • 🔢 {totalSoal} soal
         {rata !== null && (
           <>
             <br />
@@ -304,7 +300,7 @@ export const RekapScreen: React.FC = () => {
               else if (item.jenis === 'Belajar') {
                 detail = `📚 ${item.jumlahSoal || 0} soal`;
                 if (typeof item.skor === 'number') detail += ` • Skor ${item.skor}`;
-              } else if (item.jenis === 'Harian') detail = '🗓️ Aktivitas harian';
+              }
 
               return (
                 <div

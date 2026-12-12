@@ -103,7 +103,7 @@ export interface BadgeItem {
 
 export interface RekapItem {
   id?: string;
-  jenis: 'Belajar' | 'Bonus' | 'Harian';
+  jenis: 'Belajar' | 'Bonus';
   mapel?: string;
   nama?: string;
   jumlahSoal?: number;

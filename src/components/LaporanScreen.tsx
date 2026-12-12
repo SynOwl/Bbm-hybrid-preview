@@ -4,7 +4,7 @@ import { suaraKlik } from '../utils/audio';
 import { bukaWA } from '../utils/whatsapp';
 
 export const LaporanScreen: React.FC = () => {
-  const { go, currentJumlah, cekBadge, catatRekap, showToast } = useApp();
+  const { go, currentJumlah, cekBadge, catatRekap, rekapList, showToast } = useApp();
   const [jenis, setJenis] = useState<'belajar' | 'bonus' | 'harian'>('belajar');
   const [mapel, setMapel] = useState<string>('');
   const [skor, setSkor] = useState<string>('');
@@ -12,6 +12,17 @@ export const LaporanScreen: React.FC = () => {
   const [namaGame, setNamaGame] = useState<string>('');
   const [menitBonus, setMenitBonus] = useState<string>('');
   const [aktivitasHarian, setAktivitasHarian] = useState<string>('Gereja');
+
+  const simpanAktivitasHarianJikaBelumAda = () => {
+    const today = new Date().toLocaleDateString('en-CA');
+    const sudahAda = rekapList.some((item) =>
+      item.jenis === 'Harian' &&
+      item.nama === aktivitasHarian &&
+      item.waktu &&
+      new Date(item.waktu).toLocaleDateString('en-CA') === today
+    );
+    if (!sudahAda) catatRekap({ jenis: 'Harian', nama: aktivitasHarian });
+  };
 
   const handleKirimWA = () => {
     suaraKlik();
@@ -37,6 +48,7 @@ export const LaporanScreen: React.FC = () => {
       pesan += `⏱️ Bonus: ${menitBonus} menit\n`;
     } else {
       pesan += `🗓️ Aktivitas harian: ${aktivitasHarian}\n`;
+      simpanAktivitasHarianJikaBelumAda();
     }
 
     bukaWA(pesan, showToast);
@@ -68,10 +80,7 @@ export const LaporanScreen: React.FC = () => {
         menit: m,
       });
     } else {
-      catatRekap({
-        jenis: 'Harian',
-        nama: aktivitasHarian,
-      });
+      simpanAktivitasHarianJikaBelumAda();
     }
     showToast('💾 Disimpan ke Rekap Mingguan!');
   };
@@ -86,7 +95,7 @@ export const LaporanScreen: React.FC = () => {
       <select
         className="gm-input"
         value={jenis}
-        onChange={(e) => setJenis(e.target.value as 'belajar' | 'bonus')}
+        onChange={(e) => setJenis(e.target.value as 'belajar' | 'bonus' | 'harian')}
         style={{ color: '#4A148C', borderColor: '#F8BBD0' }}
       >
         <option value="belajar">📚 Laporan Belajar</option>
