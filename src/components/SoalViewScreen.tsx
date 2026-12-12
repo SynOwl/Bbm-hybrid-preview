@@ -237,11 +237,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           if (link?.href) setResultWaUrl(link.href);
         } catch {}
       }, 0);
-      if (!idPattern.test(String(data.mapid || '')) || data.mode !== 2) return;
+      if (!idPattern.test(String(data.mapid || ''))) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
       if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-      if (!active || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (!active || active.mode !== 2 || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
 
       const completedAt = new Date().toISOString();
       const counted = potongKuota(mapelNama, data.mapid, true);
