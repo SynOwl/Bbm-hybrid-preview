@@ -707,8 +707,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 </div>
                 {miniReportProgress.weeklyFeedback && <div style={{ background: '#f0edff', borderRadius: 12, padding: 12, margin: '12px 0' }}>
                   <div style={{ fontWeight: 900, marginBottom: 8 }}>💬 Feedback pengalaman minggu ini</div>
-                  <div>Rating keseluruhan: {'⭐'.repeat(Math.max(0, Math.min(5, Number(miniReportProgress.weeklyFeedback.rating || 0)))} · {miniReportProgress.weeklyFeedback.mood || '—'}</div>
-                  <div>Tampilan & kenyamanan: {'⭐'.repeat(Math.max(0, Math.min(5, Number(miniReportProgress.weeklyFeedback.comfortRating || 0)))} · {miniReportProgress.weeklyFeedback.comfortMood || '—'}</div>
+                  <div>Rating keseluruhan: {Number(miniReportProgress.weeklyFeedback.rating || 0)}/5 · {miniReportProgress.weeklyFeedback.mood || '—'}</div>
+                  <div>Tampilan & kenyamanan: {Number(miniReportProgress.weeklyFeedback.comfortRating || 0)}/5 ⭐ · {miniReportProgress.weeklyFeedback.comfortMood || '—'}</div>
                   <div>Mapel favorit: {WEEKLY_MAPELS[miniReportProgress.weeklyFeedback.favoriteSubject] || miniReportProgress.weeklyFeedback.favoriteSubject || '—'}</div>
                   <div>Bagian paling sulit: {miniReportProgress.weeklyFeedback.difficultPart || '—'}</div>
                   <div>Komentar: {miniReportProgress.weeklyFeedback.comment || '—'}</div>
