@@ -725,33 +725,62 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
               const report = generateWeeklyReport(miniReportProgress);
               const entries = report.entries;
               const average = report.averageStars ? report.averageStars.toFixed(1) : '—';
-              const bonusLeft = Object.values(miniReportProgress.bonusMapel || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
               const paid = report.totalHadiah;
+              const hours = Math.floor(paid / 60), minutes = paid % 60;
+              const studyMinutes = Math.round(report.totalStudySeconds / 60);
+              const studyHours = Math.floor(studyMinutes / 60), studyRemainder = studyMinutes % 60;
+              const feedback = miniReportProgress.weeklyFeedback;
+              const feedbackText = feedback?.difficultPart || 'Belum diisi';
               return <>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, margin: '14px 0' }}>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{entries.length}/10</b><div style={{ fontSize: 11 }}>Mapel selesai</div></div>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{average}/5</b><div style={{ fontSize: 11 }}>Rata-rata bintang</div></div>
-                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 18 }}>{Math.floor(paid / 60)} jam ({paid} menit)</b><div style={{ fontSize: 11 }}>Total hadiah cair</div></div>
-                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{bonusLeft} menit</b><div style={{ fontSize: 11 }}>Sisa bonus</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 18 }}>{studyHours} jam {studyRemainder} menit</b><div style={{ fontSize: 11 }}>Total waktu belajar</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 18 }}>{hours} jam {minutes} menit</b><div style={{ fontSize: 11 }}>Total hadiah cair</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11, gridColumn: '1 / -1' }}><b style={{ fontSize: 18 }}>{report.bonusLeft} menit</b><div style={{ fontSize: 11 }}>Bonus tersisa · hangus Senin 00.00 WIB</div></div>
                 </div>
-                {miniReportProgress.weeklyFeedback && <div style={{ background: '#f0edff', borderRadius: 12, padding: 12, margin: '12px 0' }}>
-                  <div style={{ fontWeight: 900, marginBottom: 8 }}>💬 Feedback pengalaman minggu ini</div>
-                  <div>Rating keseluruhan: {Number(miniReportProgress.weeklyFeedback.rating || 0)}/5 · {miniReportProgress.weeklyFeedback.mood || '—'}</div>
-                  <div>Tampilan & kenyamanan: {Number(miniReportProgress.weeklyFeedback.comfortRating || 0)}/5 ⭐ · {miniReportProgress.weeklyFeedback.comfortMood || '—'}</div>
-                  <div>Mapel favorit: {WEEKLY_MAPELS[miniReportProgress.weeklyFeedback.favoriteSubject] || miniReportProgress.weeklyFeedback.favoriteSubject || '—'}</div>
-                  <div>Bagian paling sulit: {miniReportProgress.weeklyFeedback.difficultPart || '—'}</div>
-                  <div>Komentar: {miniReportProgress.weeklyFeedback.comment || '—'}</div>
-                </div>}
-                <div style={{ fontWeight: 900, margin: '12px 0 8px' }}>📈 Progres semua mapel</div>
-                <div style={{ display: 'grid', gap: 7 }}>
-                  {entries.length ? entries.map((entry: any) => {
-                    const rating = Math.max(0, Math.min(5, Math.round(entry.averageStars)));
-                    return <div key={entry.key} style={{ background: '#f5f6fa', borderRadius: 10, padding: '9px 11px', fontSize: 12 }}>
-                      <b>{entry.name}</b> · {'⭐'.repeat(rating)}{'☆'.repeat(5 - rating)} · {entry.sessions} sesi · Mood {entry.mood || '—'}
-                    </div>;
-                  }) : <div style={{ fontSize: 12, opacity: .7 }}>Belum ada mapel yang tercatat.</div>}
-                </div>
-              </>;
+                <details open style={{ background: '#f5f6fa', borderRadius: 12, padding: 12, margin: '12px 0' }}>
+                  <summary style={{ fontWeight: 900, cursor: 'pointer' }}>📈 Detail lengkap per mapel ({entries.length})</summary>
+                  <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                    {entries.length ? entries.map((entry: any) => {
+                      const rating = Math.max(0, Math.min(5, Math.round(entry.averageStars)));
+                      return <div key={entry.key} style={{ background: '#fff', border: '1px solid #e5e9f2', borderRadius: 10, padding: 11, fontSize: 12 }}>
+                        <b style={{ fontSize: 14 }}>{entry.name}</b>
+                        {entry.needsPractice && <div style={{ color: '#b45309', fontWeight: 900, marginTop: 4 }}>⚠ Perlu latihan lagi</div>}
+                        <div>Nilai rata-rata: <b>{entry.averageScore.toFixed(1)}%</b></div>
+                        <div>Jumlah sesi: <b>{entry.sessions}</b> · Rata-rata bintang: <b>{entry.averageStars.toFixed(1)}/5</b> {'⭐'.repeat(rating)}</div>
+                        <div>Petunjuk terpakai: <b>{entry.hints}</b> · Ronde perbaikan: <b>{entry.repairs}</b></div>
+                        <div>Jawaban salah (percobaan pertama, jika log tersedia): <b>{entry.wrong}</b></div>
+                        <div>Mood terakhir: <b>{entry.mood || 'Belum ada feedback sesi'}</b></div>
+                      </div>;
+                    }) : <div style={{ fontSize: 12 }}>Belum ada sesi belajar minggu ini.</div>}
+                  </div>
+                </details>
+                <details open style={{ background: '#fff7ed', borderRadius: 12, padding: 12, margin: '12px 0' }}>
+                  <summary style={{ fontWeight: 900, cursor: 'pointer' }}>⚠️ Kekurangan & perlu latihan</summary>
+                  {report.needsPractice.length ? report.needsPractice.map((entry: any) => <div key={entry.key} style={{ marginTop: 7, fontSize: 12 }}><b>{entry.name}</b> — nilai {entry.averageScore.toFixed(1)}%, bintang {entry.averageStars.toFixed(1)}/5, petunjuk {entry.hints}, salah {entry.wrong}. <b>Perlu latihan lagi.</b></div>) : <div style={{ fontSize: 12, marginTop: 7 }}>Belum ada tanda kesulitan yang menonjol dari data minggu ini.</div>}
+                  <div style={{ borderTop: '1px solid #f1d5bd', marginTop: 10, paddingTop: 9, fontSize: 12 }}><b>Bagian paling sulit menurut feedback:</b> {feedbackText}</div>
+                </details>
+                <details style={{ background: '#f0fdf4', borderRadius: 12, padding: 12, margin: '12px 0' }}>
+                  <summary style={{ fontWeight: 900, cursor: 'pointer' }}>🌟 Rekomendasi minggu depan</summary>
+                  <div style={{ marginTop: 8, fontSize: 12 }}><b>Ulangi / latih lagi:</b> {report.needsPractice.length ? report.needsPractice.map(x => x.name).join(', ') : 'Tidak ada rekomendasi khusus dari ambang nilai saat ini.'}</div>
+                  <div style={{ marginTop: 6, fontSize: 12 }}><b>Pertahankan:</b> {report.maintain.length ? report.maintain.map(x => x.name).join(', ') : 'Terus tingkatkan mapel yang belum mencapai nilai 80% dan 4 bintang.'}</div>
+                </details>
+                <details style={{ background: '#f5f6fa', borderRadius: 12, padding: 12, margin: '12px 0' }}>
+                  <summary style={{ fontWeight: 900, cursor: 'pointer' }}>📚 Mapel belum dikerjakan ({report.unfinished.length})</summary>
+                  <div style={{ fontSize: 12, marginTop: 8 }}>{report.unfinished.length ? report.unfinished.map(x => x.name).join(' · ') : 'Semua 10 mapel sudah memiliki sesi minggu ini.'}</div>
+                </details>
+                <details open style={{ background: '#f0edff', borderRadius: 12, padding: 12, margin: '12px 0' }}>
+                  <summary style={{ fontWeight: 900, cursor: 'pointer' }}>💬 Feedback pengalaman minggu ini</summary>
+                  {feedback ? <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.7 }}>
+                    <div>Rating keseluruhan: <b>{Number(feedback.rating || 0)}/5</b></div>
+                    <div>Mood: <b>{feedback.mood || '—'}</b></div>
+                    <div>Tampilan & kenyamanan app: <b>{Number(feedback.comfortRating || 0)}/5 · {feedback.comfortMood || '—'}</b></div>
+                    <div>Mapel favorit: <b>{WEEKLY_MAPELS[feedback.favoriteSubject] || feedback.favoriteSubject || '—'}</b></div>
+                    <div>Bagian paling sulit: <b>{feedbackText}</b></div>
+                    <div>Komentar: <b>{feedback.comment || 'Tidak ada komentar'}</b></div>
+                  </div> : <div style={{ fontSize: 12, marginTop: 8 }}>Feedback mingguan belum diisi.</div>}
+                </details>
             })()}
             <a href={resultWaUrl || ('https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('📘 LAPORAN SESI TERAKHIR GRACE\nFeedback minggu ini sudah disimpan.', miniReportProgress)))} target="_blank" rel="noopener noreferrer" onClick={(event) => {
               if (!beginWaSending()) {
