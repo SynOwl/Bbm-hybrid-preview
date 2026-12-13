@@ -499,10 +499,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // tabunganGame hanya saldo waktu dari GAME dan reset harian pukul 00.00 WIB.
       const gameDate = localStorage.getItem('tabunganGameDate') || '';
       if (gameDate !== todayWIB) {
-        setSaving(0);
-        localStorage.setItem('tabunganGame', '0');
+        // Migrasi saldo lama hanya jika tanggal rewards lama masih sama dengan hari WIB ini.
+        const legacyIsToday = !gameDate && (localStorage.getItem('rewardsDate') || '') === todayWIB;
+        const legacyValue = legacyIsToday ? (parseInt(localStorage.getItem('tabunganWaktu') || '0', 10) || 0) : 0;
+        const safeGame = Math.min(MAX_SAVING, Math.max(0, legacyValue));
+        setSaving(safeGame);
+        localStorage.setItem('tabunganGame', String(safeGame));
         localStorage.setItem('tabunganGameDate', todayWIB);
-        localStorage.setItem('tabunganWaktu', '0');
+        localStorage.setItem('tabunganWaktu', String(safeGame));
       } else {
         const savedGame = localStorage.getItem('tabunganGame');
         const sav = parseInt(savedGame !== null ? savedGame : (localStorage.getItem('tabunganWaktu') || '0'), 10) || 0;
