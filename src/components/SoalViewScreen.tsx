@@ -517,7 +517,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
           bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
           hadiah: rewardMinutes, waktuDetik: Number(data.waktuDetik) || 0,
-          hint: Number(data.hint) || 0,
           log: Array.isArray(data.log) ? data.log : [],
           rondePerbaikan: Number(data.rondePerbaikan ?? data.totalRondePerbaikan ?? data.perbaikan) || (Array.isArray(data.log) ? data.log.filter((item: any) => Number(item?.round || 1) > 1).length : 0),
           lulus: Boolean(data.lulus), nextPair: Array.isArray(data.nextPair) ? data.nextPair : [],
