@@ -793,6 +793,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                     <div>Komentar: <b>{feedback.comment || 'Tidak ada komentar'}</b></div>
                   </div> : <div style={{ fontSize: 12, marginTop: 8 }}>Feedback mingguan belum diisi.</div>}
                 </details>
+              </>;
             })()}
             <a href={resultWaUrl || ('https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('📘 LAPORAN SESI TERAKHIR GRACE\nFeedback minggu ini sudah disimpan.', miniReportProgress)))} target="_blank" rel="noopener noreferrer" onClick={(event) => {
               if (!beginWaSending()) {
