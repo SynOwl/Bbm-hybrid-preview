@@ -21,15 +21,21 @@ const getWeekKeyWIB = () => {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 const getWeeklyProgressStorageKey = (week = getWeekKeyWIB()) => 'progress-minggu-' + week;
+const normalizeWeeklyProgress = (progress: any) => {
+  if (!progress || typeof progress !== 'object') return progress;
+  const { bonus, ...rest } = progress;
+  return { ...rest, bonusMapel: progress.bonusMapel || bonus || {} };
+};
 const readWeeklyProgressFromStorage = () => {
   const week = getWeekKeyWIB();
   try {
     const keyed = JSON.parse(localStorage.getItem(getWeeklyProgressStorageKey(week)) || 'null');
-    if (keyed && keyed.week === week) return keyed;
+    if (keyed && keyed.week === week) return normalizeWeeklyProgress(keyed);
     const legacy = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
     if (legacy && legacy.week === week) {
-      localStorage.setItem(getWeeklyProgressStorageKey(week), JSON.stringify(legacy));
-      return legacy;
+      const normalized = normalizeWeeklyProgress(legacy);
+      localStorage.setItem(getWeeklyProgressStorageKey(week), JSON.stringify(normalized));
+      return normalized;
     }
   } catch {}
   return null;
@@ -47,14 +53,15 @@ const getWeeklyProgress = () => {
       localStorage.setItem(WEEKLY_ARCHIVE_KEY, JSON.stringify(safeArchive.slice(0, 4)));
     }
   } catch {}
-  const fresh = { week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] };
+  const fresh = { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
   saveWeeklyProgress(fresh);
   return fresh;
 };
 const saveWeeklyProgress = (progress: any) => {
   try {
     const week = progress?.week || getWeekKeyWIB();
-    const serialized = JSON.stringify({ ...progress, week });
+    const normalized = normalizeWeeklyProgress(progress);
+    const serialized = JSON.stringify({ ...normalized, week });
     localStorage.setItem(getWeeklyProgressStorageKey(week), serialized);
     localStorage.setItem(WEEKLY_PROGRESS_KEY, serialized);
   } catch {}
@@ -78,7 +85,9 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
     const rows = byMapel[key];
     const stars = rows.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
     const average = stars.length ? stars.reduce((a: number, b: number) => a + b, 0) / stars.length : 0;
-    return { key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageStars: average };
+    const feedbackRows = Array.isArray(progress?.feedback) ? progress.feedback.filter((item: any) => item?.mapel === key) : [];
+    const latestFeedback = feedbackRows.sort((a: any, b: any) => String(b?.waktu || '').localeCompare(String(a?.waktu || '')))[0];
+    return { key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageStars: average, mood: latestFeedback?.mood || mapelData[key]?.mood || '' };
   });
   const allSessionStars = sessions.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
   const fallbackStars = allSessionStars.length ? allSessionStars : entries.flatMap(entry =>
@@ -103,7 +112,8 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
     '📊 REKAP MINGGUAN SEMENTARA',
     '• Mapel selesai: ' + report.entries.length + '/10',
     '• Rata-rata Bintang: ' + (report.entries.length && report.averageStars ? report.averageStars.toFixed(1) : '0.0'),
-    '• Total Hadiah: ' + (report.totalHadiah / 60).toFixed(1).replace('.', ',') + ' Jam',
+    '• Total Hadiah: ' + formatMinutesForWhatsApp(report.totalHadiah),
+    '• Bonus mapel tersisa: ' + Object.values(report.progress?.bonusMapel || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0) + ' menit',
     '',
     'Detail:',
     ...(report.entries.length ? report.entries.map((entry: any, index: number) =>
@@ -437,7 +447,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         }
         const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
-        if (rewardMinutes) addSaving(rewardMinutes);
+        // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
         catatRekap({
           id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
           skor: Number(data.nilai) || 0, waktu: completedAt,
@@ -459,8 +469,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           mapid: data.mapid,
           tanggal: data.tanggal || completedAt
         };
-        weekly.bonus = weekly.bonus || {};
-        if (firstSession && !isHoliday) weekly.bonus[subject] = Number(weekly.bonus[subject] || 0) + 30;
+        weekly.bonusMapel = weekly.bonusMapel || {};
+        if (firstSession && !isHoliday) weekly.bonusMapel[subject] = Number(weekly.bonusMapel[subject] || 0) + 30;
         weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
         weekly.results.push({
@@ -531,7 +541,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       ));
       setPendingWhatsAppReport(null);
     }
-    setMiniReportProgress(readWeeklyProgressFromStorage() || weekly);
+    const savedProgress = readWeeklyProgressFromStorage() || weekly;
+    setMiniReportProgress(savedProgress);
     const order = ['bing','bindo','ppkn','pabd','potek','ipas','mtk','literasi','pjok','sbdp'];
     const nextSubject = order.find((key) => !Number(weekly.mapel?.[key]?.sesi || 0));
     showToast(nextSubject
@@ -627,7 +638,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
               const report = generateWeeklyReport(miniReportProgress);
               const entries = report.entries;
               const average = report.averageStars ? report.averageStars.toFixed(1) : '—';
-              const bonusLeft = Object.values(miniReportProgress.bonus || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
+              const bonusLeft = Object.values(miniReportProgress.bonusMapel || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
               const paid = report.totalHadiah;
               return <>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, margin: '14px 0' }}>
@@ -641,7 +652,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                   {entries.length ? entries.map((entry: any) => {
                     const rating = Math.max(0, Math.min(5, Math.round(entry.averageStars)));
                     return <div key={entry.key} style={{ background: '#f5f6fa', borderRadius: 10, padding: '9px 11px', fontSize: 12 }}>
-                      <b>{entry.name}</b> · {'⭐'.repeat(rating)}{'☆'.repeat(5 - rating)} · {entry.sessions} sesi
+                      <b>{entry.name}</b> · {'⭐'.repeat(rating)}{'☆'.repeat(5 - rating)} · {entry.sessions} sesi · Mood {entry.mood || '—'}
                     </div>;
                   }) : <div style={{ fontSize: 12, opacity: .7 }}>Belum ada mapel yang tercatat.</div>}
                 </div>
@@ -650,7 +661,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             {resultWaUrl && <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
               if (!beginWaSending()) event.preventDefault();
             }} style={{ display: 'block', marginTop: 16, padding: 13, borderRadius: 12, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900 }}>📤 Kirim Laporan Mingguan ke WhatsApp Mami</a>}
-            <button type="button" onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: '#3157b7', color: '#fff', fontWeight: 900 }}>Tutup &amp; Kembali ke Beranda</button>
+            <button type="button" onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: '#3157b7', color: '#fff', fontWeight: 900 }}>Kembali ke Beranda</button>
           </div>
         </div>
       )}
