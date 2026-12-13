@@ -130,29 +130,42 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
 };
 const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgressFromStorage()) => {
   const report = generateWeeklyReport(progress);
+  const feedback = progress?.weeklyFeedback;
+  const totalMinutes = Math.round(report.totalStudySeconds / 60);
+  const timeLabel = (value: number) => Math.floor(value / 60) + ' jam ' + (value % 60) + ' menit';
   const recap = [
     '',
     '---',
-    '📊 REKAP MINGGUAN SEMENTARA',
+    '📊 RAPOR MINI MINGGUAN GRACE',
+    '• Minggu mulai: ' + report.week,
     '• Mapel selesai: ' + report.entries.length + '/10',
-    '• Rata-rata Bintang: ' + (report.entries.length && report.averageStars ? report.averageStars.toFixed(1) : '0.0'),
-    '• Total Hadiah: ' + formatMinutesForWhatsApp(report.totalHadiah),
-    '• Bonus mapel tersisa: ' + Object.values(report.progress?.bonusMapel || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0) + ' menit',
-    ...(report.progress?.weeklyFeedback ? [
+    '• Mapel belum dikerjakan: ' + (report.unfinished.map((x: any) => x.name).join(', ') || 'Tidak ada'),
+    '• Rata-rata bintang: ' + report.averageStars.toFixed(1) + '/5',
+    '• Rata-rata nilai seluruh sesi: ' + report.averageScore.toFixed(1) + '%',
+    '• Total waktu belajar: ' + timeLabel(totalMinutes),
+    '• Total hadiah cair: ' + formatMinutesForWhatsApp(report.totalHadiah),
+    '• Bonus tersisa: ' + report.bonusLeft + ' menit (hangus Senin 00.00 WIB)',
+    '',
+    '📚 DETAIL PER MAPEL',
+    ...(report.entries.length ? report.entries.map((entry: any) =>
+      '• ' + entry.name + ': nilai ' + entry.averageScore.toFixed(1) + '%, ' + entry.sessions + ' sesi, ' +
+      entry.averageStars.toFixed(1) + '/5 bintang, petunjuk ' + entry.hints + ', ronde perbaikan ' + entry.repairs +
+      ', salah ' + entry.wrong + ', mood terakhir ' + (entry.mood || '—') +
+      (entry.needsPractice ? ' ⚠ PERLU LATIHAN LAGI' : '')
+    ) : ['Belum ada sesi tercatat.']),
+    '',
+    '⚠️ PERLU LATIHAN: ' + (report.needsPractice.map((x: any) => x.name).join(', ') || 'Tidak ada tanda kesulitan menonjol'),
+    '🌟 PERTAHANKAN: ' + (report.maintain.map((x: any) => x.name).join(', ') || 'Terus tingkatkan mapel yang lain'),
+    ...(feedback ? [
       '',
       '💬 FEEDBACK PENGALAMAN MINGGU INI',
-      '• Rating keseluruhan: ' + Number(report.progress.weeklyFeedback.rating || 0) + '/5',
-      '• Mood: ' + (report.progress.weeklyFeedback.mood || '-'),
-      '• Tampilan & kenyamanan app: ' + Number(report.progress.weeklyFeedback.comfortRating || 0) + '/5 ' + (report.progress.weeklyFeedback.comfortMood || ''),
-      '• Mapel favorit: ' + (WEEKLY_MAPELS[report.progress.weeklyFeedback.favoriteSubject] || report.progress.weeklyFeedback.favoriteSubject || '-'),
-      '• Bagian paling sulit: ' + (report.progress.weeklyFeedback.difficultPart || '-'),
-      '• Komentar: ' + (report.progress.weeklyFeedback.comment || 'Tidak ada komentar')
-    ] : []),
-    '',
-    'Detail:',
-    ...(report.entries.length ? report.entries.map((entry: any, index: number) =>
-      (index + 1) + '. ' + entry.name + ' - ' + (entry.averageStars ? '⭐'.repeat(Math.max(1, Math.min(5, Math.round(entry.averageStars)))) : '☆☆☆☆☆')
-    ) : ['Belum ada mapel yang tercatat.']),
+      '• Rating keseluruhan: ' + Number(feedback.rating || 0) + '/5',
+      '• Mood: ' + (feedback.mood || '—'),
+      '• Tampilan & kenyamanan app: ' + Number(feedback.comfortRating || 0) + '/5 ' + (feedback.comfortMood || ''),
+      '• Mapel favorit: ' + (WEEKLY_MAPELS[feedback.favoriteSubject] || feedback.favoriteSubject || '—'),
+      '• Bagian paling sulit: ' + (feedback.difficultPart || '—'),
+      '• Komentar: ' + (feedback.comment || 'Tidak ada komentar')
+    ] : ['','💬 Feedback pengalaman minggu ini belum diisi.']),
     '---'
   ].join('\n');
   return baseMessage + recap;
