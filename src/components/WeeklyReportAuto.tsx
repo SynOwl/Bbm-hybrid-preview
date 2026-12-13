@@ -1,21 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
 const KEY='bbm_weekly_progress_v1';
+const getWeeklyKey=()=> 'progress-minggu-'+weekKey();
 const SENT='bbm_weekly_report_sent_v1';
 const names:Record<string,string>={bing:'B. Inggris',bindo:'B. Indonesia',ppkn:'PPKn',pabd:'PABD Kristen',potek:'POTEK',ipas:'IPAS',mtk:'Matematika',literasi:'Pem. Literasi',pjok:'PJOK',sbdp:'SBdP'};
 const weekKey=()=>{const d=new Date(Date.now()+7*3600000);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
-const getProgress=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');return x?.week===weekKey()?x:null;}catch{return null;}};
+const getProgress=()=>{try{const wk=weekKey();const x=JSON.parse(localStorage.getItem(getWeeklyKey())||'null')||JSON.parse(localStorage.getItem(KEY)||'null');if(x?.week!==wk)return null;return {...x,bonusMapel:x.bonusMapel||x.bonus||{}};}catch{return null;}};
 const report=(p:any)=>{
  const entries=Object.entries(p?.mapel||{}).filter(([,v]:any)=>Number(v?.sesi||0)>0);
  const stars=entries.map(([,v]:any)=>Number(v?.rating||v?.bintang||0)).filter((n:number)=>n>0);
  const avg=stars.length?(stars.reduce((a:number,b:number)=>a+b,0)/stars.length).toFixed(1):'Belum ada rating';
- const bonus=Object.entries(p?.bonus||{}).filter(([,v])=>Number(v||0)>0);
+ const bonus=Object.entries(p?.bonusMapel||{}).filter(([,v])=>Number(v||0)>0);
  const feedback=Array.isArray(p?.feedback)?p.feedback:[];
  const recommendations=entries.filter(([,v]:any)=>Number(v?.nilai||0)<70||Number(v?.rating||v?.bintang||0)<=2).map(([k]:any)=>names[k]||k);
  const lines=['📊 RAPOR MINGGUAN GRACE','📅 Minggu mulai: '+(p?.week||weekKey()),'📚 Total mapel selesai: '+entries.length+'/10','⭐ Rata-rata bintang: '+avg+'/5','','DETAIL PER MAPEL:',
  ...Object.keys(names).map(k=>{const v=p?.mapel?.[k];return '• '+names[k]+': '+(v?'⭐'.repeat(Math.max(0,Math.min(5,Number(v.rating||v.bintang||0))))+' · Nilai '+Number(v.nilai||0)+'% · Mood '+(v.mood||'Belum diisi')+' · '+Number(v.sesi||0)+' sesi':'Belum ada sesi');}),
  '','💬 FEEDBACK GRACE:',...(feedback.length?feedback.map((x:any)=>'• '+(names[x.mapel]||x.mapel)+': '+(x.mood||'-')+' · '+Number(x.rating||0)+'/5 · '+(x.komen||'Tanpa komentar')):['Belum ada feedback']),
- '','💰 Total hadiah cair minggu ini: '+Number(p?.totalHadiah||0)+' menit',
+ '','💰 Total hadiah cair minggu ini: '+Math.floor(Number(p?.totalHadiah||0)/60)+' jam'+(Number(p?.totalHadiah||0)%60?' '+(Number(p?.totalHadiah||0)%60)+' menit':'')+' ('+Number(p?.totalHadiah||0)+' menit)',
+ '• Bonus mapel tersisa: '+bonus.reduce((sum,[,v])=>sum+Math.max(0,Number(v)||0),0)+' menit',
  '🎁 BONUS TERSISA:',...(bonus.length?bonus.map(([k,v])=>'• '+(names[k]||k)+': '+Number(v)+' menit (belum diambil)'):['Tidak ada bonus tersisa']),
  bonus.length?'⚠️ Bonus yang belum diambil dapat hangus saat periode minggu berakhir.':'',
  '','🧭 REKOMENDASI:',
