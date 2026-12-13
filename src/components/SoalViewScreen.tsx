@@ -585,7 +585,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, margin: '14px 0' }}>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{entries.length}/10</b><div style={{ fontSize: 11 }}>Mapel selesai</div></div>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{average}/5</b><div style={{ fontSize: 11 }}>Rata-rata bintang</div></div>
-                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{paid} menit</b><div style={{ fontSize: 11 }}>Total hadiah cair</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 18 }}>{Math.floor(paid / 60)} jam ({paid} menit)</b><div style={{ fontSize: 11 }}>Total hadiah cair</div></div>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{bonusLeft} menit</b><div style={{ fontSize: 11 }}>Sisa bonus</div></div>
                 </div>
                 <div style={{ fontWeight: 900, margin: '12px 0 8px' }}>📈 Progres semua mapel</div>
@@ -619,7 +619,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       )}
       {isSendingWa && (
         <div role="status" aria-live="polite" style={{
-          position: 'fixed', inset: 0, zIndex: 20000,
+          position: 'fixed', inset: 0, zIndex: 32000,
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           padding: '28px', background: 'rgba(6, 11, 30, 0.97)', color: '#FFFFFF',
           textAlign: 'center',
