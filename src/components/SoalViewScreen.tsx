@@ -67,40 +67,64 @@ const saveWeeklyProgress = (progress: any) => {
   } catch {}
 };
 const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
-  const mapelData = progress?.mapel && typeof progress.mapel === 'object' ? progress.mapel : {};
   const sessions = Array.isArray(progress?.results) ? progress.results : [];
   const byMapel: Record<string, any[]> = {};
   sessions.forEach((session: any) => {
     const key = String(session?.mapel || '');
-    if (!key) return;
+    if (!key || !WEEKLY_MAPELS[key]) return;
     if (!byMapel[key]) byMapel[key] = [];
     byMapel[key].push(session);
   });
-  Object.entries(mapelData).forEach(([key, value]: [string, any]) => {
-    if (!byMapel[key]?.length && Number(value?.sesi || 0) > 0) {
-      byMapel[key] = [{ bintang: Number(value?.bintang || 0), nilai: Number(value?.nilai || 0), mapel: key }];
-    }
-  });
+  const feedbackRows = Array.isArray(progress?.feedback) ? progress.feedback : [];
   const entries = Object.keys(WEEKLY_MAPELS).filter(key => byMapel[key]?.length).map(key => {
     const rows = byMapel[key];
-    const stars = rows.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
-    const average = stars.length ? stars.reduce((a: number, b: number) => a + b, 0) / stars.length : 0;
-    const feedbackRows = Array.isArray(progress?.feedback) ? progress.feedback.filter((item: any) => item?.mapel === key) : [];
-    const latestFeedback = feedbackRows.sort((a: any, b: any) => String(b?.waktu || '').localeCompare(String(a?.waktu || '')))[0];
-    return { key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageStars: average, mood: latestFeedback?.mood || mapelData[key]?.mood || '' };
+    const values = rows.map((row: any) => Number(row?.nilai)).filter((n: number) => Number.isFinite(n));
+    const stars = rows.map((row: any) => Number(row?.bintang ?? row?.rating)).filter((n: number) => Number.isFinite(n) && n > 0);
+    const averageScore = values.length ? values.reduce((a: number, b: number) => a + b, 0) / values.length : 0;
+    const averageStars = stars.length ? stars.reduce((a: number, b: number) => a + b, 0) / stars.length : 0;
+    const hints = rows.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.hint ?? row?.petunjuk ?? 0) || 0), 0);
+    const repairs = rows.reduce((sum: number, row: any) => {
+      const logs = Array.isArray(row?.log) ? row.log : [];
+      const fromLog = logs.filter((item: any) => Number(item?.round || 1) > 1).length;
+      return sum + Math.max(0, Number(row?.rondePerbaikan ?? row?.totalRondePerbaikan ?? row?.perbaikan ?? fromLog) || 0);
+    }, 0);
+    const wrong = rows.reduce((sum: number, row: any) => {
+      const logs = Array.isArray(row?.log) ? row.log : [];
+      if (!logs.length) return sum;
+      const first = new Map<number, any>();
+      logs.forEach((item: any, index: number) => {
+        const no = Number(item?.no || index + 1);
+        if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
+      });
+      return sum + [...first.values()].filter((item: any) => Number(item?.ok) !== 1).length;
+    }, 0);
+    const moods = feedbackRows.filter((item: any) => item?.mapel === key)
+      .sort((a: any, b: any) => String(b?.waktu || '').localeCompare(String(a?.waktu || '')));
+    const lastMood = moods[0]?.mood || '';
+    const needsPractice = (stars.length > 0 && averageStars <= 2.5) ||
+      (values.length > 0 && averageScore < 60) ||
+      hints >= Math.max(3, rows.length * 3) || wrong >= 3;
+    return {
+      key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageScore, averageStars,
+      hints, repairs, wrong, mood: lastMood, studySeconds: rows.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.waktuDetik || 0)), 0),
+      rewardMinutes: rows.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.hadiah || 0)), 0),
+      needsPractice
+    };
   });
-  const allSessionStars = sessions.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
-  const fallbackStars = allSessionStars.length ? allSessionStars : entries.flatMap(entry =>
-    byMapel[entry.key].map((row: any) => Number(row?.bintang ?? row?.rating ?? 0))
-  ).filter((n: number) => n > 0);
-  const averageStars = fallbackStars.length
-    ? fallbackStars.reduce((a: number, b: number) => a + b, 0) / fallbackStars.length
-    : 0;
+  const allStars = sessions.map((row: any) => Number(row?.bintang ?? row?.rating)).filter((n: number) => Number.isFinite(n) && n > 0);
+  const averageStars = allStars.length ? allStars.reduce((a: number, b: number) => a + b, 0) / allStars.length : 0;
+  const allScores = sessions.map((row: any) => Number(row?.nilai)).filter((n: number) => Number.isFinite(n));
+  const averageScore = allScores.length ? allScores.reduce((a: number, b: number) => a + b, 0) / allScores.length : 0;
+  const bonusLeft = Object.values(progress?.bonusMapel || progress?.bonus || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
+  const totalStudySeconds = sessions.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.waktuDetik || 0)), 0);
+  const totalHadiah = sessions.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.hadiah || 0)), 0);
+  const unfinished = Object.keys(WEEKLY_MAPELS).filter(key => !byMapel[key]?.length).map(key => ({ key, name: WEEKLY_MAPELS[key] }));
   return {
-    week: progress?.week || getWeekKeyWIB(),
-    entries,
-    averageStars,
-    totalHadiah: Math.max(0, Number(progress?.totalHadiah || 0)),
+    week: progress?.week || getWeekKeyWIB(), entries, averageStars, averageScore,
+    totalHadiah: totalHadiah || Math.max(0, Number(progress?.totalHadiah || 0)),
+    totalStudySeconds, bonusLeft, unfinished,
+    needsPractice: entries.filter(entry => entry.needsPractice),
+    maintain: entries.filter(entry => !entry.needsPractice && entry.averageScore >= 80 && entry.averageStars >= 4),
     progress
   };
 };
@@ -493,6 +517,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
           bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
           hadiah: rewardMinutes, waktuDetik: Number(data.waktuDetik) || 0,
+          hint: Number(data.hint) || 0,
+          log: Array.isArray(data.log) ? data.log : [],
+          rondePerbaikan: Number(data.rondePerbaikan ?? data.totalRondePerbaikan ?? data.perbaikan) || (Array.isArray(data.log) ? data.log.filter((item: any) => Number(item?.round || 1) > 1).length : 0),
           lulus: Boolean(data.lulus), nextPair: Array.isArray(data.nextPair) ? data.nextPair : [],
           tanggal: data.tanggal || completedAt
         });
