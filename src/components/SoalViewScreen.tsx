@@ -517,6 +517,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         }
         const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
+        const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
+        try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
         catatRekap({
           id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
@@ -618,25 +620,29 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     saveWeeklyProgress(weekly);
     setFeedbackResult(null);
     let waUrl = '';
-    if (pendingWhatsAppReport) {
+    let savedSessionReport: any = null;
+    try {
+      savedSessionReport = JSON.parse(localStorage.getItem('last-session-result') || 'null');
+    } catch {}
+    const sessionReport = savedSessionReport || pendingWhatsAppReport;
+    if (sessionReport?.data) {
       waUrl = buildWeeklyWhatsAppUrl(
-        pendingWhatsAppReport.data,
-        pendingWhatsAppReport.mapelNama,
-        pendingWhatsAppReport.count,
-        pendingWhatsAppReport.rewardMinutes,
-        pendingWhatsAppReport.dailyRemaining,
-        pendingWhatsAppReport.dayNote,
-        pendingWhatsAppReport.isHoliday,
+        sessionReport.data,
+        sessionReport.mapelNama,
+        sessionReport.count,
+        sessionReport.rewardMinutes,
+        sessionReport.dailyRemaining,
+        sessionReport.dayNote,
+        sessionReport.isHoliday,
         weekly
       );
       setPendingWhatsAppReport(null);
     } else {
-      const fallbackMessage = generateWhatsAppMessage(
-        '📘 LAPORAN SESI TERAKHIR GRACE\nMapel: ' + feedbackResult.mapelNama + '\nFeedback sesi sudah disimpan.',
-        weekly
-      );
+      // Tanpa payload sesi, tetap kirim rekap mingguan dan feedback yang baru disimpan.
+      const fallbackMessage = generateWhatsAppMessage('', weekly);
       waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(fallbackMessage);
     }
+    try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
     setResultWaUrl(waUrl);
     const savedProgress = readWeeklyProgressFromStorage() || weekly;
     setMiniReportProgress(savedProgress);
@@ -812,14 +818,18 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 </details>
               </>;
             })()}
-            <a href={resultWaUrl || '#'} target="_blank" rel="noopener noreferrer" onClick={(event) => {
-              if (!resultWaUrl || !beginWaSending()) {
-                event.preventDefault();
-                if (!resultWaUrl) showToast('⚠️ Laporan sesi belum siap. Selesaikan feedback dari hasil sesi terlebih dahulu.');
-                return;
+            <a href="#" target="_blank" rel="noopener noreferrer" onClick={(event) => {
+              event.preventDefault();
+              if (!beginWaSending()) return;
+              let savedUrl = '';
+              try { savedUrl = localStorage.getItem('last-session-wa-url') || ''; } catch {}
+              if (!savedUrl) {
+                const latestProgress = readWeeklyProgressFromStorage() || miniReportProgress;
+                savedUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('', latestProgress));
               }
               setHasOpenedWhatsApp(true);
-            }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16, opacity: resultWaUrl ? 1 : .55 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
+              window.open(savedUrl, '_blank', 'noopener,noreferrer');
+            }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
             <button type="button" disabled={!hasOpenedWhatsApp} onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: hasOpenedWhatsApp ? '#3157b7' : '#9aa6bf', color: '#fff', fontWeight: 900, opacity: hasOpenedWhatsApp ? 1 : .65, cursor: hasOpenedWhatsApp ? 'pointer' : 'not-allowed' }}>Kembali ke Beranda</button>
           </div>
         </div>
