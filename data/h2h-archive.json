@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-11T20:25:32Z",
+  "updatedAt": "2026-12-13T02:17:33Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,42 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "gze0psDlOmM",
+      "title": "RUDE 못 해요🥺#Hearts2Hearts #H2H #RUDE! #TWICE #NAYEON @TWICE @IM_NAYEON_0922",
+      "title_id": "RUDE 못 해요🥺#Hearts2Hearts #H2H #RUDE! #TWICE #NAYEON @TWICE @IM_NAYEON_0922",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-12T13:00:28Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=gze0psDlOmM",
+      "thumbnail": "https://img.youtube.com/vi/gze0psDlOmM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "CREd3bvNmrg",
+      "title": "ぎゅーしよう🤍 #Hearts2Hearts #하츠투하츠 #H2H #TWICE #SANA @TWICE",
+      "title_id": "ぎゅーしよう🤍 #Hearts2Hearts #하츠투하츠 #H2H #TWICE #SANA @TWICE",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-12T12:30:36Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=CREd3bvNmrg",
+      "thumbnail": "https://img.youtube.com/vi/CREd3bvNmrg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "jicIU4IKlUc",
+      "title": "this lineup #Hearts2Hearts #하츠투하츠 #H2H #2026뮤직뱅크글로벌페스티벌 #MUSICBANK_GLOBALFESTIVAL",
+      "title_id": "this lineup #Hearts2Hearts #하츠투하츠 #H2H #2026뮤직뱅크글로벌페스티벌 #MUSICBANK_GLOBALFESTIVAL",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-12T12:03:57Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=jicIU4IKlUc",
+      "thumbnail": "https://img.youtube.com/vi/jicIU4IKlUc/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "eNX_B-FJ3wI",
       "title": "우린 무슨 사이다? 사랑하는 사이다 (´∀｀*)ゞ | Hearts2Hearts 하츠투하츠 칠성사이다 RICH AD BH2ND",
@@ -4921,6 +4957,42 @@
     }
   ],
   "shorts": [
+    {
+      "id": "gze0psDlOmM",
+      "title": "RUDE 못 해요🥺#Hearts2Hearts #H2H #RUDE! #TWICE #NAYEON @TWICE @IM_NAYEON_0922",
+      "title_id": "RUDE 못 해요🥺#Hearts2Hearts #H2H #RUDE! #TWICE #NAYEON @TWICE @IM_NAYEON_0922",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-12T13:00:28Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=gze0psDlOmM",
+      "thumbnail": "https://img.youtube.com/vi/gze0psDlOmM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "CREd3bvNmrg",
+      "title": "ぎゅーしよう🤍 #Hearts2Hearts #하츠투하츠 #H2H #TWICE #SANA @TWICE",
+      "title_id": "ぎゅーしよう🤍 #Hearts2Hearts #하츠투하츠 #H2H #TWICE #SANA @TWICE",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-12T12:30:36Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=CREd3bvNmrg",
+      "thumbnail": "https://img.youtube.com/vi/CREd3bvNmrg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "jicIU4IKlUc",
+      "title": "this lineup #Hearts2Hearts #하츠투하츠 #H2H #2026뮤직뱅크글로벌페스티벌 #MUSICBANK_GLOBALFESTIVAL",
+      "title_id": "this lineup #Hearts2Hearts #하츠투하츠 #H2H #2026뮤직뱅크글로벌페스티벌 #MUSICBANK_GLOBALFESTIVAL",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-12T12:03:57Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=jicIU4IKlUc",
+      "thumbnail": "https://img.youtube.com/vi/jicIU4IKlUc/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "BtvgjCGeC1g",
       "title": "love me? #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
