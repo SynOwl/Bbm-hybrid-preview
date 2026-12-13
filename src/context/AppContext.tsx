@@ -12,7 +12,6 @@ import {
   getLocalDate,
   getTanggalSenin,
   getTanggalMingguTerakhir,
-  isHariMinggu,
   simpanFotoMemberDB,
   ambilFotoMemberDB,
   hapusFotoMemberDB,
@@ -149,6 +148,12 @@ export interface AppContextType {
 
 const getTodayKeyWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+const getWeekKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 
@@ -946,11 +951,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     riwayat[namaMapel] = pakai;
     setRiwayatMapelMingguIni(riwayat);
     try { localStorage.setItem('riwayatMapelMingguIni', JSON.stringify(riwayat)); } catch {}
-    // Bank soal terintegrasi menyimpan bonus tertunda di progress mingguan.
-    // Pemanggil dengan bonusMingguan=true menghindari pencairan otomatis lama.
-    if (pakai === 1 && !isHariMinggu() && !bonusMingguan) {
-      addSaving(30);
-      showToast('🎉 Bonus +30 menit karena mapel pertama minggu ini!');
+    // Bonus mapel disimpan terpisah dari tabunganGame dan hanya mengikuti kunci minggu Senin 00.00 WIB.
+    // Bank soal terintegrasi (bonusMingguan=true) mencatat bonusnya sendiri agar tidak terhitung dua kali.
+    if (pakai === 1 && !bonusMingguan) {
+      const namesToKeys: Record<string, string> = {
+        'B. Inggris': 'bing', 'B. Indonesia': 'bindo', 'PPKn': 'ppkn',
+        'PABD Kristen': 'pabd', 'POTEK': 'potek', 'IPAS': 'ipas',
+        'Matematika': 'mtk', 'Pem. Literasi': 'literasi', 'PJOK': 'pjok', 'SBdP': 'sbdp'
+      };
+      const bonusKey = namesToKeys[namaMapel] || namaMapel.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const week = getWeekKeyWIB();
+      try {
+        const keyed = JSON.parse(localStorage.getItem('progress-minggu-' + week) || 'null');
+        const legacy = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+        const progress = keyed?.week === week ? keyed : legacy?.week === week ? legacy : {
+          week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: []
+        };
+        const bonusMapel = progress.bonusMapel || progress.bonus || {};
+        const next = { ...progress, bonusMapel: { ...bonusMapel, [bonusKey]: Number(bonusMapel[bonusKey] || 0) + 30 } };
+        delete (next as any).bonus;
+        const serialized = JSON.stringify(next);
+        localStorage.setItem('progress-minggu-' + week, serialized);
+        localStorage.setItem('bbm_weekly_progress_v1', serialized);
+      } catch {}
+      showToast('🎉 Bonus mapel +30 menit tersimpan untuk minggu ini!');
     }
     return true;
   };
