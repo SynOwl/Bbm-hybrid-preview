@@ -218,7 +218,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
 };
 
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
-  const { go, showToast, potongKuota, catatRekap, addSaving } = useApp();
+  const { go, showToast, potongKuota, catatRekap } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
@@ -509,7 +509,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [htmlContent, potongKuota, catatRekap, addSaving, showToast]);
+  }, [htmlContent, potongKuota, catatRekap, showToast]);
 
   const simpanFeedbackMingguan = () => {
     if (!feedbackResult) return;
