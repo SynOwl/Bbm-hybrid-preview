@@ -147,6 +147,11 @@ export interface AppContextType {
   refreshCatalog: (manual?: boolean) => Promise<{ status: 'updated' | 'unchanged' | 'failed'; message: string; source?: string }>;
 }
 
+const getTodayKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+
 const AppContext = createContext<AppContextType | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -477,21 +482,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (savedGrup) setFotoGrupState(savedGrup);
 
       const today = getLocalDate();
+      const todayWIB = getTodayKeyWIB();
       const rDate = localStorage.getItem('rewardsDate') || '';
       const sDay = localStorage.getItem('selectedDay') || '';
       const sDate = localStorage.getItem('selectedDate') || '';
 
       if (rDate !== today) {
-        setSaving(0);
         setTodayRewards({});
-        localStorage.setItem('tabunganWaktu', '0');
         localStorage.setItem('todayRewards', '{}');
         localStorage.setItem('rewardsDate', today);
       } else {
-        const sav = parseInt(localStorage.getItem('tabunganWaktu') || '0', 10);
-        setSaving(sav);
         const tr = JSON.parse(localStorage.getItem('todayRewards') || '{}');
         setTodayRewards(tr);
+      }
+
+      // tabunganGame hanya saldo waktu dari GAME dan reset harian pukul 00.00 WIB.
+      const gameDate = localStorage.getItem('tabunganGameDate') || '';
+      if (gameDate !== todayWIB) {
+        setSaving(0);
+        localStorage.setItem('tabunganGame', '0');
+        localStorage.setItem('tabunganGameDate', todayWIB);
+        localStorage.setItem('tabunganWaktu', '0');
+      } else {
+        const savedGame = localStorage.getItem('tabunganGame');
+        const sav = parseInt(savedGame !== null ? savedGame : (localStorage.getItem('tabunganWaktu') || '0'), 10) || 0;
+        const safeGame = Math.min(MAX_SAVING, Math.max(0, sav));
+        setSaving(safeGame);
+        localStorage.setItem('tabunganGame', String(safeGame));
       }
 
       const xp = parseInt(localStorage.getItem('userXP') || '0', 10);
@@ -680,13 +697,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const checkCalendarState = () => {
       try {
         const today = getLocalDate();
+        const todayWIB = getTodayKeyWIB();
         const rewardDate = localStorage.getItem('rewardsDate') || '';
         if (rewardDate !== today) {
-          localStorage.setItem('tabunganWaktu', '0');
           localStorage.setItem('todayRewards', '{}');
           localStorage.setItem('rewardsDate', today);
-          setSaving(0);
           setTodayRewards({});
+        }
+
+        // Reset saldo GAME secara independen; bonusMapel tidak disentuh di sini.
+        const gameDate = localStorage.getItem('tabunganGameDate') || '';
+        if (gameDate !== todayWIB) {
+          localStorage.setItem('tabunganGame', '0');
+          localStorage.setItem('tabunganGameDate', todayWIB);
+          localStorage.setItem('tabunganWaktu', '0');
+          setSaving(0);
         }
 
         const lastOpen = localStorage.getItem('lastOpenDate') || '';
@@ -848,7 +873,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const nextVal = Math.min(MAX_SAVING, saving + m);
     setSaving(nextVal);
     try {
-      localStorage.setItem('tabunganWaktu', String(nextVal));
+      const todayWIB = getTodayKeyWIB();
+      localStorage.setItem('tabunganGame', String(nextVal));
+      localStorage.setItem('tabunganGameDate', todayWIB);
+      localStorage.setItem('tabunganWaktu', String(nextVal)); // kompatibilitas versi lama; tetap saldo GAME.
       localStorage.setItem('bbm_grace_status_updated_at', new Date().toISOString());
     } catch {}
     addXP(m);
