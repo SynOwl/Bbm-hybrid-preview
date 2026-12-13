@@ -233,6 +233,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
+  const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
   const [feedbackResult, setFeedbackResult] = useState<any>(null);
   const [pendingWhatsAppReport, setPendingWhatsAppReport] = useState<any>(null);
   const [miniReportProgress, setMiniReportProgress] = useState<any>(null);
@@ -499,6 +500,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setPendingWhatsAppReport({ data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday });
         setResultWaUrl('');
         setMiniReportProgress(null);
+        setHasOpenedWhatsApp(false);
         setFeedbackRating(5);
         setFeedbackMood('😊');
         setFeedbackComfortRating(5);
@@ -726,8 +728,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             })()}
             <a href={resultWaUrl || ('https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('📘 LAPORAN SESI TERAKHIR GRACE\nFeedback minggu ini sudah disimpan.', miniReportProgress)))} target="_blank" rel="noopener noreferrer" onClick={(event) => {
               if (!beginWaSending()) event.preventDefault();
-            }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
-            <button type="button" onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: '#3157b7', color: '#fff', fontWeight: 900 }}>Kembali ke Beranda</button>
+            }} onClick={() => setHasOpenedWhatsApp(true)} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
+            <button type="button" disabled={!hasOpenedWhatsApp} onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: hasOpenedWhatsApp ? '#3157b7' : '#9aa6bf', color: '#fff', fontWeight: 900, opacity: hasOpenedWhatsApp ? 1 : .65, cursor: hasOpenedWhatsApp ? 'pointer' : 'not-allowed' }}>Kembali ke Beranda</button>
           </div>
         </div>
       )}
