@@ -67,7 +67,7 @@ const getDailyActivityNote = () => {
   } catch {}
   return { date: today, status: '', reason: '', ibadah: '', ibadahTime: '', kegiatan: '' };
 };
-const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number, dayNote: any, isHoliday: boolean) => {
+const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number, dayNote: any, isHoliday: boolean, weeklyProgress: any) => {
   const logs = Array.isArray(data.log) ? data.log : [];
   const firstAttempts = new Map<number, any>();
   logs.forEach((entry: any) => {
@@ -129,7 +129,34 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '--- LOG JAWABAN ---',
     detail
   ].join('\n');
-  return 'https://wa.me/6285778843327?text=' + encodeURIComponent(message);
+  const weeklyEntries = Object.entries(weeklyProgress?.mapel || {})
+    .filter(([, value]: any) => Number(value?.sesi || 0) > 0)
+    .sort(([a]: any, [b]: any) => Object.keys(WEEKLY_MAPELS).indexOf(a) - Object.keys(WEEKLY_MAPELS).indexOf(b));
+  const weeklyRatings = weeklyEntries.map(([, value]: any) => Number(value?.rating || value?.bintang || 0)).filter((n: number) => n > 0);
+  const averageStars = weeklyRatings.length
+    ? (weeklyRatings.reduce((sum: number, n: number) => sum + n, 0) / weeklyRatings.length).toFixed(1)
+    : '0.0';
+  const totalBonusLeft = Object.values(weeklyProgress?.bonus || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
+  const totalPaid = Math.max(0, Number(weeklyProgress?.totalHadiah || 0));
+  const weeklyRecap = [
+    '',
+    '=================================',
+    '📊 REKAP MINGGUAN SEMENTARA',
+    '=================================',
+    '• Mapel selesai: ' + weeklyEntries.length + '/10',
+    '• Rata-rata bintang: ' + averageStars + '/5',
+    '• Total hadiah cair: ' + Math.floor(totalPaid / 60) + ' jam (' + totalPaid + ' menit)',
+    '• Sisa bonus: ' + totalBonusLeft + ' menit',
+    '',
+    '📈 DETAIL:',
+    ...(weeklyEntries.length ? weeklyEntries.map(([key, value]: any, index: number) => {
+      const rating = Math.max(0, Math.min(5, Math.round(Number(value?.rating || value?.bintang || 0))));
+      return (index + 1) + '. ' + (WEEKLY_MAPELS[key] || key) + ' ' + '⭐'.repeat(rating) + '☆'.repeat(5 - rating);
+    }) : ['Belum ada mapel yang selesai.']),
+    '================================='
+  ];
+  const fullMessage = message + '\n' + weeklyRecap.join('\n');
+  return 'https://wa.me/6285778843327?text=' + encodeURIComponent(fullMessage);
 };
 
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
@@ -139,6 +166,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [feedbackResult, setFeedbackResult] = useState<any>(null);
+  const [pendingWhatsAppReport, setPendingWhatsAppReport] = useState<any>(null);
+  const [miniReportProgress, setMiniReportProgress] = useState<any>(null);
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackMood, setFeedbackMood] = useState<string>('😊');
   const [feedbackComment, setFeedbackComment] = useState<string>('');
@@ -361,7 +390,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         if (rewardMinutes) addSaving(rewardMinutes);
-        setResultWaUrl(buildWeeklyWhatsAppUrl(data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday));
         catatRekap({
           id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
           skor: Number(data.nilai) || 0, waktu: completedAt,
@@ -395,6 +423,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           tanggal: data.tanggal || completedAt
         });
         saveWeeklyProgress(weekly);
+        setPendingWhatsAppReport({ data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday });
+        setResultWaUrl('');
+        setMiniReportProgress(null);
         setFeedbackRating(5);
         setFeedbackMood('😊');
         setFeedbackComment('');
@@ -439,6 +470,20 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     }
     saveWeeklyProgress(weekly);
     setFeedbackResult(null);
+    if (pendingWhatsAppReport) {
+      setResultWaUrl(buildWeeklyWhatsAppUrl(
+        pendingWhatsAppReport.data,
+        pendingWhatsAppReport.mapelNama,
+        pendingWhatsAppReport.count,
+        pendingWhatsAppReport.rewardMinutes,
+        pendingWhatsAppReport.dailyRemaining,
+        pendingWhatsAppReport.dayNote,
+        pendingWhatsAppReport.isHoliday,
+        weekly
+      ));
+      setPendingWhatsAppReport(null);
+    }
+    setMiniReportProgress(weekly);
     const order = ['bing','bindo','ppkn','pabd','potek','ipas','mtk','literasi','pjok','sbdp'];
     const nextSubject = order.find((key) => !Number(weekly.mapel?.[key]?.sesi || 0));
     showToast(nextSubject
@@ -524,7 +569,44 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           </div>
         </div>
       )}
-      {resultWaUrl && (
+      {miniReportProgress && (
+        <div role="dialog" aria-modal="true" aria-label="Rapor Mini Mingguan" style={{ position: 'fixed', inset: 0, zIndex: 31000, background: 'rgba(6,11,30,.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div style={{ width: '100%', maxWidth: 460, maxHeight: '90vh', overflowY: 'auto', background: '#fff', color: '#26314b', borderRadius: 22, padding: 20, boxShadow: '0 18px 50px rgba(0,0,0,.35)' }}>
+            <div style={{ textAlign: 'center', fontSize: 34 }}>📊</div>
+            <h2 style={{ textAlign: 'center', margin: '4px 0 6px' }}>Rapor Mini Mingguan</h2>
+            <p style={{ textAlign: 'center', fontSize: 12, opacity: .7, marginTop: 0 }}>Minggu mulai {miniReportProgress.week} · progres tersimpan di perangkat ini</p>
+            {(() => {
+              const entries = Object.entries(miniReportProgress.mapel || {}).filter(([, value]: any) => Number(value?.sesi || 0) > 0);
+              const ratings = entries.map(([, value]: any) => Number(value?.rating || value?.bintang || 0)).filter((n: number) => n > 0);
+              const average = ratings.length ? (ratings.reduce((a: number, b: number) => a + b, 0) / ratings.length).toFixed(1) : '—';
+              const bonusLeft = Object.values(miniReportProgress.bonus || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
+              const paid = Math.max(0, Number(miniReportProgress.totalHadiah || 0));
+              return <>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, margin: '14px 0' }}>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{entries.length}/10</b><div style={{ fontSize: 11 }}>Mapel selesai</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{average}/5</b><div style={{ fontSize: 11 }}>Rata-rata bintang</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{paid} menit</b><div style={{ fontSize: 11 }}>Total hadiah cair</div></div>
+                  <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{bonusLeft} menit</b><div style={{ fontSize: 11 }}>Sisa bonus</div></div>
+                </div>
+                <div style={{ fontWeight: 900, margin: '12px 0 8px' }}>📈 Progres semua mapel</div>
+                <div style={{ display: 'grid', gap: 7 }}>
+                  {entries.length ? entries.map(([key, value]: any) => {
+                    const rating = Math.max(0, Math.min(5, Math.round(Number(value?.rating || value?.bintang || 0))));
+                    return <div key={key} style={{ background: '#f5f6fa', borderRadius: 10, padding: '9px 11px', fontSize: 12 }}>
+                      <b>{WEEKLY_MAPELS[key] || key}</b> · {'⭐'.repeat(rating)}{'☆'.repeat(5 - rating)} · {Number(value?.nilai || 0)}%
+                    </div>;
+                  }) : <div style={{ fontSize: 12, opacity: .7 }}>Belum ada mapel yang tercatat.</div>}
+                </div>
+              </>;
+            })()}
+            {resultWaUrl && <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
+              if (!beginWaSending()) event.preventDefault();
+            }} style={{ display: 'block', marginTop: 16, padding: 13, borderRadius: 12, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900 }}>📤 Kirim Laporan Mingguan ke WhatsApp Mami</a>}
+            <button type="button" onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: '#3157b7', color: '#fff', fontWeight: 900 }}>Tutup &amp; Kembali ke Beranda</button>
+          </div>
+        </div>
+      )}
+      {resultWaUrl && !miniReportProgress && (
         <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
           if (!beginWaSending()) event.preventDefault();
         }} style={{
