@@ -20,24 +20,293 @@ const getWeekKeyWIB = () => {
   d.setUTCDate(d.getUTCDate() - day);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
-const getWeeklyProgress = () => {
+const getWeeklyProgressStorageKey = (week = getWeekKeyWIB()) => 'progress-minggu-' + week;
+const readWeeklyProgressFromStorage = () => {
   const week = getWeekKeyWIB();
   try {
-    const saved = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
-    if (saved && saved.week === week) return saved;
-    if (saved && saved.week) {
+    const keyed = JSON.parse(localStorage.getItem(getWeeklyProgressStorageKey(week)) || 'null');
+    if (keyed && keyed.week === week) return keyed;
+    const legacy = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    if (legacy && legacy.week === week) {
+      // Migrasi satu kali dari key lama ke key mingguan eksplisit.
+      localStorage.setItem(getWeeklyProgressStorageKey(week), JSON.stringify(legacy));
+      return legacy;
+    }
+  } catch {}
+  return null;
+};
+const getWeeklyProgress = () => {
+  const week = getWeekKeyWIB();
+  const saved = readWeeklyProgressFromStorage();
+  if (saved) return saved;
+  try {
+    const legacy = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    if (legacy?.week) {
       const archive = JSON.parse(localStorage.getItem(WEEKLY_ARCHIVE_KEY) || '[]');
-      const safeArchive = Array.isArray(archive) ? archive.filter((x: any) => x?.week !== saved.week) : [];
-      safeArchive.unshift(saved);
+      const safeArchive = Array.isArray(archive) ? archive.filter((x: any) => x?.week !== legacy.week) : [];
+      safeArchive.unshift(legacy);
       localStorage.setItem(WEEKLY_ARCHIVE_KEY, JSON.stringify(safeArchive.slice(0, 4)));
     }
   } catch {}
   const fresh = { week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] };
-  try { localStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(fresh)); } catch {}
+  saveWeeklyProgress(fresh);
   return fresh;
 };
 const saveWeeklyProgress = (progress: any) => {
-  try { localStorage.setItem(WEEKLY_PROGRESS_KEY, JSON.stringify(progress)); } catch {}
+  try {
+    const week = progress?.week || getWeekKeyWIB();
+    const serialized = JSON.stringify({ ...progress, week });
+    localStorage.setItem(getWeeklyProgressStorageKey(week), serialized);
+    localStorage.setItem(WEEKLY_PROGRESS_KEY, serialized); // tetap sinkron untuk layar/fitur lama
+  } catch {}
+};
+const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
+  const mapelData = progress?.mapel && typeof progress.mapel === 'object' ? progress.mapel : {};
+  const sessions = Array.isArray(progress?.results) ? progress.results : [];
+  const byMapel: Record<string, any[]> = {};
+  sessions.forEach((session: any) => {
+    const key = String(session?.mapel || '');
+    if (!key) return;
+    if (!byMapel[key]) byMapel[key] = [];
+    byMapel[key].push(session);
+  });
+  // Fallback untuk data lama yang belum memiliki array results.
+  Object.entries(mapelData).forEach(([key, value]: [string, any]) => {
+    if (!byMapel[key]?.length && Number(value?.sesi || 0) > 0) {
+      byMapel[key] = [{ bintang: Number(value?.bintang || 0), nilai: Number(value?.nilai || 0), mapel: key }];
+    }
+  });
+  const entries = Object.keys(WEEKLY_MAPELS).filter(key => byMapel[key]?.length).map(key => {
+    const rows = byMapel[key];
+    const stars = rows.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
+    const average = stars.length ? stars.reduce((a: number, b: number) => a + b, 0) / stars.length : 0;
+    return { key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageStars: average, starsCount: stars.length };
+  });
+  const allSessionStars = sessions.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
+  const fallbackStars = allSessionStars.length ? allSessionStars : entries.flatMap(entry => byMapel[entry.key].map((row: any) => Number(row?.bintang ?? row?.rating ?? 0))).filter((n: number) => n > 0);
+  const averageStars = fallbackStars.length
+    ? fallbackStars.reduce((a: number, b: number) => a + b, 0) / fallbackStars.length
+    : 0;
+  const totalHadiah = Math.max(0, Number(progress?.totalHadiah || 0));
+  return { week: progress?.week || getWeekKeyWIB(), entries, averageStars, totalHadiah, progress };
+};
+const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgressFromStorage()) => {
+  const report = generateWeeklyReport(progress);
+  const recap = [
+    '',
+    '---',
+    '📊 REKAP MINGGUAN SEMENTARA',
+    '• Mapel selesai: ' + report.entries.length + '/10',
+    '• Rata-rata Bintang: ' + (report.entries.length && report.averageStars ? report.averageStars.toFixed(1) : '0.0'),
+    '• Total Hadiah: ' + (report.totalHadiah / 60).toFixed(1).replace('.', ',') + ' Jam',
+    '',
+    'Detail:',
+    ...(report.entries.length ? report.entries.map((entry, index) =>
+      (index + 1) + '. ' + entry.name + ' - ' + (entry.averageStars ? '⭐'.repeat(Math.max(1, Math.min(5, Math.round(entry.averageStars)))) : '☆☆☆☆☆')
+    ) : ['Belum ada mapel yang tercatat.']),
+    '---'
+  ].join('\\n');
+  return baseMessage + recap;
+};
+
+const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
+const DAILY_REWARD_LIMIT = 420;
+const getTodayKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
+  timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+});
+const formatMinutesForWhatsApp = (value: number) => {
+  const total = Math.max(0, Math.round(Number(value) || 0));
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  const readable = hours ? (hours + ' jam' + (minutes ? ' ' + minutes + ' menit' : '')) : (minutes + ' menit');
+  return readable + ' (' + total + ' menit)';
+};
+const getDailyActivityNote = () => {
+  const d = new Date();
+  const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  try {
+    const all = JSON.parse(localStorage.getItem('bbm_daily_activity_notes_v1') || '{}');
+    if (all && all[today]) return all[today];
+    const saved = JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1') || 'null');
+    if (saved && saved.date === today) return saved;
+  } catch {}
+  return { date: today, status: '', reason: '', ibadah: '', ibadahTime: '', kegiatan: '' };
+};
+const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number, dayNote: any, isHoliday: boolean, weeklyProgress: any) => {
+  const logs = Array.isArray(data.log) ? data.log : [];
+  const firstAttempts = new Map<number, any>();
+  logs.forEach((entry: any) => {
+    const no = Number(entry?.no);
+    if (!Number.isFinite(no) || no < 1) return;
+    if (!firstAttempts.has(no) || Number(entry?.round || 1) < Number(firstAttempts.get(no)?.round || 1)) firstAttempts.set(no, entry);
+  });
+  const correct = [...firstAttempts.values()].filter((entry: any) => Number(entry?.ok) === 1).length;
+  const score = Number(data.nilai);
+  const percent = Number.isFinite(score) ? score : Math.round((correct / Math.max(1, count)) * 100);
+  const starCount = Math.max(0, Math.min(5, Math.round(Number(data.bintang) || 0)));
+  const stars = starCount ? '⭐'.repeat(starCount) : '☆';
+  const minutes = Math.max(0, Math.round((Number(data.waktuDetik) || 0) / 60));
+  const detail = logs.length ? logs.map((entry: any, index: number) => [
+    (Number(entry?.no) || index + 1) + '. ' + String(entry?.topik || entry?.q || 'Soal').slice(0, 180),
+    '   Jawaban: ' + String(entry?.jawab ?? '-').slice(0, 180),
+    '   Kunci: ' + String(entry?.kunci ?? '-').slice(0, 180),
+    '   ' + (Number(entry?.ok) === 1 ? '✅ Benar' : '❌ Belum tepat')
+  ].join('\n')).join('\n') : 'Log jawaban tidak tersedia.';
+  const activityLines = [
+    '📅 CATATAN HARI INI:',
+    '• Status: ' + (dayNote?.status || '-'),
+    ...(dayNote?.status === 'Libur Sekolah' ? ['• Alasan: ' + (dayNote?.reason || '-')] : []),
+    '• Ibadah: ' + (dayNote?.ibadah || '-'),
+    '• Kegiatan: ' + (dayNote?.kegiatan || '-'),
+  ];
+  const message = isHoliday ? [
+    '🏖️ HARI LIBUR - TIDAK ADA LATIHAN WAJIB',
+    '🏖️ Catatan: Hari ini libur, tidak ada target latihan wajib.',
+    'Grace istirahat hari ini. Tidak ada hadiah buka kunci yang perlu di-add.',
+    '',
+    ...activityLines,
+    '',
+    'Mapel: ' + mapelNama,
+    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
+    'Latihan opsional selesai. Tidak ada hadiah buka kunci.',
+    '',
+    '--- LOG JAWABAN (LATIHAN OPSIONAL) ---',
+    detail
+  ].join('\n') : [
+    '🎉 LAPORAN BELAJAR GRACE 🎉',
+    'Mapel: ' + mapelNama,
+    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
+    '',
+    ...activityLines,
+    '',
+    '📊 NILAI:',
+    '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
+    '• Bintang: ' + stars,
+    '• Waktu: ' + formatMinutesForWhatsApp(minutes),
+    '',
+    '💰 HADIAH BUKA KUNCI:',
+    '• Perolehan: ' + formatMinutesForWhatsApp(rewardMinutes),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemaining),
+    '',
+    '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(rewardMinutes) + ' YA MI.',
+    '(Laporan detail terlampir di bawah)',
+    '',
+    '--- LOG JAWABAN ---',
+    detail
+  ].join('\n');
+  const fullMessage = generateWhatsAppMessage(message, weeklyProgress);
+  return 'https://wa.me/6285778843327?text=' + encodeURIComponent(fullMessage);../context/AppContext';
+import { suaraKlik } from '../utils/audio';
+
+interface SoalViewScreenProps {
+  htmlContent: string;
+}
+
+
+const WEEKLY_PROGRESS_KEY = 'bbm_weekly_progress_v1';
+const WEEKLY_ARCHIVE_KEY = 'bbm_weekly_archive_v1';
+const WEEKLY_MAPELS: Record<string, string> = {
+  bing: 'B. Inggris', bindo: 'B. Indonesia', ppkn: 'PPKn', pabd: 'PABD Kristen',
+  potek: 'POTEK', ipas: 'IPAS', mtk: 'Matematika', literasi: 'Pem. Literasi',
+  pjok: 'PJOK', sbdp: 'SBdP',
+};
+const getWeekKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day);
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+const getWeeklyProgressStorageKey = (week = getWeekKeyWIB()) => 'progress-minggu-' + week;
+const readWeeklyProgressFromStorage = () => {
+  const week = getWeekKeyWIB();
+  try {
+    const keyed = JSON.parse(localStorage.getItem(getWeeklyProgressStorageKey(week)) || 'null');
+    if (keyed && keyed.week === week) return keyed;
+    const legacy = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    if (legacy && legacy.week === week) {
+      // Migrasi satu kali dari key lama ke key mingguan eksplisit.
+      localStorage.setItem(getWeeklyProgressStorageKey(week), JSON.stringify(legacy));
+      return legacy;
+    }
+  } catch {}
+  return null;
+};
+const getWeeklyProgress = () => {
+  const week = getWeekKeyWIB();
+  const saved = readWeeklyProgressFromStorage();
+  if (saved) return saved;
+  try {
+    const legacy = JSON.parse(localStorage.getItem(WEEKLY_PROGRESS_KEY) || 'null');
+    if (legacy?.week) {
+      const archive = JSON.parse(localStorage.getItem(WEEKLY_ARCHIVE_KEY) || '[]');
+      const safeArchive = Array.isArray(archive) ? archive.filter((x: any) => x?.week !== legacy.week) : [];
+      safeArchive.unshift(legacy);
+      localStorage.setItem(WEEKLY_ARCHIVE_KEY, JSON.stringify(safeArchive.slice(0, 4)));
+    }
+  } catch {}
+  const fresh = { week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] };
+  saveWeeklyProgress(fresh);
+  return fresh;
+};
+const saveWeeklyProgress = (progress: any) => {
+  try {
+    const week = progress?.week || getWeekKeyWIB();
+    const serialized = JSON.stringify({ ...progress, week });
+    localStorage.setItem(getWeeklyProgressStorageKey(week), serialized);
+    localStorage.setItem(WEEKLY_PROGRESS_KEY, serialized); // tetap sinkron untuk layar/fitur lama
+  } catch {}
+};
+const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
+  const mapelData = progress?.mapel && typeof progress.mapel === 'object' ? progress.mapel : {};
+  const sessions = Array.isArray(progress?.results) ? progress.results : [];
+  const byMapel: Record<string, any[]> = {};
+  sessions.forEach((session: any) => {
+    const key = String(session?.mapel || '');
+    if (!key) return;
+    if (!byMapel[key]) byMapel[key] = [];
+    byMapel[key].push(session);
+  });
+  // Fallback untuk data lama yang belum memiliki array results.
+  Object.entries(mapelData).forEach(([key, value]: [string, any]) => {
+    if (!byMapel[key]?.length && Number(value?.sesi || 0) > 0) {
+      byMapel[key] = [{ bintang: Number(value?.bintang || 0), nilai: Number(value?.nilai || 0), mapel: key }];
+    }
+  });
+  const entries = Object.keys(WEEKLY_MAPELS).filter(key => byMapel[key]?.length).map(key => {
+    const rows = byMapel[key];
+    const stars = rows.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
+    const average = stars.length ? stars.reduce((a: number, b: number) => a + b, 0) / stars.length : 0;
+    return { key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageStars: average, starsCount: stars.length };
+  });
+  const allSessionStars = sessions.map((row: any) => Number(row?.bintang ?? row?.rating ?? 0)).filter((n: number) => n > 0);
+  const fallbackStars = allSessionStars.length ? allSessionStars : entries.flatMap(entry => byMapel[entry.key].map((row: any) => Number(row?.bintang ?? row?.rating ?? 0))).filter((n: number) => n > 0);
+  const averageStars = fallbackStars.length
+    ? fallbackStars.reduce((a: number, b: number) => a + b, 0) / fallbackStars.length
+    : 0;
+  const totalHadiah = Math.max(0, Number(progress?.totalHadiah || 0));
+  return { week: progress?.week || getWeekKeyWIB(), entries, averageStars, totalHadiah, progress };
+};
+const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgressFromStorage()) => {
+  const report = generateWeeklyReport(progress);
+  const recap = [
+    '',
+    '---',
+    '📊 REKAP MINGGUAN SEMENTARA',
+    '• Mapel selesai: ' + report.entries.length + '/10',
+    '• Rata-rata Bintang: ' + (report.entries.length && report.averageStars ? report.averageStars.toFixed(1) : '0.0'),
+    '• Total Hadiah: ' + (report.totalHadiah / 60).toFixed(1).replace('.', ',') + ' Jam',
+    '',
+    'Detail:',
+    ...(report.entries.length ? report.entries.map((entry, index) =>
+      (index + 1) + '. ' + entry.name + ' - ' + (entry.averageStars ? '⭐'.repeat(Math.max(1, Math.min(5, Math.round(entry.averageStars)))) : '☆☆☆☆☆')
+    ) : ['Belum ada mapel yang tercatat.']),
+    '---'
+  ].join('\\n');
+  return baseMessage + recap;
 };
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
@@ -483,7 +752,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       ));
       setPendingWhatsAppReport(null);
     }
-    setMiniReportProgress(weekly);
+    setMiniReportProgress(readWeeklyProgressFromStorage() || weekly);
     const order = ['bing','bindo','ppkn','pabd','potek','ipas','mtk','literasi','pjok','sbdp'];
     const nextSubject = order.find((key) => !Number(weekly.mapel?.[key]?.sesi || 0));
     showToast(nextSubject
@@ -576,11 +845,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             <h2 style={{ textAlign: 'center', margin: '4px 0 6px' }}>Rapor Mini Mingguan</h2>
             <p style={{ textAlign: 'center', fontSize: 12, opacity: .7, marginTop: 0 }}>Minggu mulai {miniReportProgress.week} · progres tersimpan di perangkat ini</p>
             {(() => {
-              const entries = Object.entries(miniReportProgress.mapel || {}).filter(([, value]: any) => Number(value?.sesi || 0) > 0);
-              const ratings = entries.map(([, value]: any) => Number(value?.rating || value?.bintang || 0)).filter((n: number) => n > 0);
-              const average = ratings.length ? (ratings.reduce((a: number, b: number) => a + b, 0) / ratings.length).toFixed(1) : '—';
+              const report = generateWeeklyReport(miniReportProgress);
+              const entries = report.entries;
+              const average = report.averageStars ? report.averageStars.toFixed(1) : '—';
               const bonusLeft = Object.values(miniReportProgress.bonus || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0);
-              const paid = Math.max(0, Number(miniReportProgress.totalHadiah || 0));
+              const paid = report.totalHadiah;
               return <>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, margin: '14px 0' }}>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{entries.length}/10</b><div style={{ fontSize: 11 }}>Mapel selesai</div></div>
@@ -590,10 +859,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 </div>
                 <div style={{ fontWeight: 900, margin: '12px 0 8px' }}>📈 Progres semua mapel</div>
                 <div style={{ display: 'grid', gap: 7 }}>
-                  {entries.length ? entries.map(([key, value]: any) => {
-                    const rating = Math.max(0, Math.min(5, Math.round(Number(value?.rating || value?.bintang || 0))));
-                    return <div key={key} style={{ background: '#f5f6fa', borderRadius: 10, padding: '9px 11px', fontSize: 12 }}>
-                      <b>{WEEKLY_MAPELS[key] || key}</b> · {'⭐'.repeat(rating)}{'☆'.repeat(5 - rating)} · {Number(value?.nilai || 0)}%
+                  {entries.length ? entries.map((entry: any) => {
+                    const rating = Math.max(0, Math.min(5, Math.round(entry.averageStars)));
+                    return <div key={entry.key} style={{ background: '#f5f6fa', borderRadius: 10, padding: '9px 11px', fontSize: 12 }}>
+                      <b>{entry.name}</b> · {'⭐'.repeat(rating)}{'☆'.repeat(5 - rating)} · {entry.sessions} sesi
                     </div>;
                   }) : <div style={{ fontSize: 12, opacity: .7 }}>Belum ada mapel yang tercatat.</div>}
                 </div>
