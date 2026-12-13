@@ -114,6 +114,16 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
     '• Rata-rata Bintang: ' + (report.entries.length && report.averageStars ? report.averageStars.toFixed(1) : '0.0'),
     '• Total Hadiah: ' + formatMinutesForWhatsApp(report.totalHadiah),
     '• Bonus mapel tersisa: ' + Object.values(report.progress?.bonusMapel || {}).reduce((sum: number, value: any) => sum + Math.max(0, Number(value) || 0), 0) + ' menit',
+    ...(report.progress?.weeklyFeedback ? [
+      '',
+      '💬 FEEDBACK PENGALAMAN MINGGU INI',
+      '• Rating keseluruhan: ' + Number(report.progress.weeklyFeedback.rating || 0) + '/5',
+      '• Mood: ' + (report.progress.weeklyFeedback.mood || '-'),
+      '• Tampilan & kenyamanan app: ' + Number(report.progress.weeklyFeedback.comfortRating || 0) + '/5 ' + (report.progress.weeklyFeedback.comfortMood || ''),
+      '• Mapel favorit: ' + (WEEKLY_MAPELS[report.progress.weeklyFeedback.favoriteSubject] || report.progress.weeklyFeedback.favoriteSubject || '-'),
+      '• Bagian paling sulit: ' + (report.progress.weeklyFeedback.difficultPart || '-'),
+      '• Komentar: ' + (report.progress.weeklyFeedback.comment || 'Tidak ada komentar')
+    ] : []),
     '',
     'Detail:',
     ...(report.entries.length ? report.entries.map((entry: any, index: number) =>
@@ -228,6 +238,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const [miniReportProgress, setMiniReportProgress] = useState<any>(null);
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackMood, setFeedbackMood] = useState<string>('😊');
+  const [feedbackComfortRating, setFeedbackComfortRating] = useState<number>(5);
+  const [feedbackComfortMood, setFeedbackComfortMood] = useState<string>('😊');
+  const [feedbackFavoriteSubject, setFeedbackFavoriteSubject] = useState<string>('');
+  const [feedbackDifficultSubject, setFeedbackDifficultSubject] = useState<string>('');
+  const [feedbackDifficultCustom, setFeedbackDifficultCustom] = useState<string>('');
   const [feedbackComment, setFeedbackComment] = useState<string>('');
   const waSendingRef = useRef<boolean>(false);
   const waResetTimerRef = useRef<number | null>(null);
@@ -486,6 +501,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setMiniReportProgress(null);
         setFeedbackRating(5);
         setFeedbackMood('😊');
+        setFeedbackComfortRating(5);
+        setFeedbackComfortMood('😊');
+        setFeedbackFavoriteSubject(subject);
+        setFeedbackDifficultSubject('');
+        setFeedbackDifficultCustom('');
         setFeedbackComment('');
         setFeedbackResult({ mapel: subject, mapelNama, mapid: data.mapid });
       }
@@ -521,6 +541,17 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     };
     weekly.feedback = Array.isArray(weekly.feedback) ? weekly.feedback.filter((x: any) => x.mapid !== item.mapid) : [];
     weekly.feedback.push(item);
+    const difficultPart = feedbackDifficultCustom.trim() || feedbackDifficultSubject;
+    weekly.weeklyFeedback = {
+      rating: feedbackRating,
+      mood: feedbackMood,
+      comfortRating: feedbackComfortRating,
+      comfortMood: feedbackComfortMood,
+      favoriteSubject: feedbackFavoriteSubject,
+      difficultPart,
+      comment: feedbackComment.trim(),
+      waktu: new Date().toISOString()
+    };
     if (weekly.mapel?.[item.mapel]) {
       weekly.mapel[item.mapel].rating = item.rating;
       weekly.mapel[item.mapel].mood = item.mood;
@@ -528,8 +559,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     }
     saveWeeklyProgress(weekly);
     setFeedbackResult(null);
+    let waUrl = '';
     if (pendingWhatsAppReport) {
-      setResultWaUrl(buildWeeklyWhatsAppUrl(
+      waUrl = buildWeeklyWhatsAppUrl(
         pendingWhatsAppReport.data,
         pendingWhatsAppReport.mapelNama,
         pendingWhatsAppReport.count,
@@ -538,9 +570,16 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         pendingWhatsAppReport.dayNote,
         pendingWhatsAppReport.isHoliday,
         weekly
-      ));
+      );
       setPendingWhatsAppReport(null);
+    } else {
+      const fallbackMessage = generateWhatsAppMessage(
+        '📘 LAPORAN SESI TERAKHIR GRACE\nMapel: ' + feedbackResult.mapelNama + '\nFeedback sesi sudah disimpan.',
+        weekly
+      );
+      waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(fallbackMessage);
     }
+    setResultWaUrl(waUrl);
     const savedProgress = readWeeklyProgressFromStorage() || weekly;
     setMiniReportProgress(savedProgress);
     const order = ['bing','bindo','ppkn','pabd','potek','ipas','mtk','literasi','pjok','sbdp'];
@@ -612,18 +651,37 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         <div role="dialog" aria-modal="true" aria-label="Feedback belajar" style={{ position: 'fixed', inset: 0, zIndex: 30000, background: 'rgba(6,11,30,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
           <div style={{ width: '100%', maxWidth: 420, maxHeight: '90vh', overflowY: 'auto', background: '#fff', color: '#24304d', borderRadius: 22, padding: 22, boxShadow: '0 18px 50px rgba(0,0,0,.3)' }}>
             <div style={{ textAlign: 'center', fontSize: 34 }}>💬</div>
-            <h2 style={{ textAlign: 'center', margin: '6px 0 4px' }}>Bagaimana latihan {feedbackResult.mapelNama}?</h2>
-            <p style={{ textAlign: 'center', fontSize: 13, opacity: .7, marginTop: 0 }}>Feedback ini masuk ke Rapor Minggu Ini.</p>
-            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>Rating</div>
+            <h2 style={{ textAlign: 'center', margin: '6px 0 4px' }}>Bagaimana pengalaman Grace minggu ini?</h2>
+            <p style={{ textAlign: 'center', fontSize: 13, opacity: .7, marginTop: 0 }}>Nilai keseluruhan aplikasi dan semua mapel yang Grace kerjakan, bukan hanya latihan terakhir.</p>
+            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>a. Rating keseluruhan minggu ini</div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
               {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setFeedbackRating(n)} aria-label={n + ' bintang'} style={{ border: 0, background: 'transparent', fontSize: 30, color: n <= feedbackRating ? '#f4b400' : '#cbd0da', cursor: 'pointer' }}>★</button>)}
             </div>
-            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>Mood Grace</div>
+            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>b. Mood Grace minggu ini</div>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
               {['😊','😐','😤','🤔'].map((m) => <button key={m} type="button" onClick={() => setFeedbackMood(m)} style={{ flex: 1, padding: 10, borderRadius: 12, border: feedbackMood === m ? '2px solid #6559d7' : '1px solid #ddd', background: feedbackMood === m ? '#f0edff' : '#fff', fontSize: 25 }}>{m}</button>)}
             </div>
-            <label style={{ display: 'block', fontWeight: 800, margin: '16px 0 6px' }}>Komentar (opsional)</label>
-            <textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} rows={3} maxLength={500} placeholder="Apa yang Grace suka atau bagian yang terasa sulit?" style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d8dce7', borderRadius: 12, padding: 12, font: 'inherit', resize: 'vertical' }} />
+            <div style={{ fontWeight: 800, margin: '18px 0 8px' }}>c. Bagaimana tampilan & kenyamanan app?</div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
+              {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setFeedbackComfortRating(n)} aria-label={'Kenyamanan ' + n + ' bintang'} style={{ border: 0, background: 'transparent', fontSize: 28, color: n <= feedbackComfortRating ? '#f4b400' : '#cbd0da', cursor: 'pointer' }}>★</button>)}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 6 }}>
+              {['😍','😊','😐','😕'].map((m) => <button key={m} type="button" onClick={() => setFeedbackComfortMood(m)} style={{ flex: 1, padding: 8, borderRadius: 12, border: feedbackComfortMood === m ? '2px solid #6559d7' : '1px solid #ddd', background: feedbackComfortMood === m ? '#f0edff' : '#fff', fontSize: 23 }}>{m}</button>)}
+            </div>
+            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>d. Mapel favorit minggu ini?</label>
+            <select value={feedbackFavoriteSubject} onChange={(e) => setFeedbackFavoriteSubject(e.target.value)} style={{ width: '100%', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit', background: '#fff' }}>
+              <option value="">Pilih mapel yang sudah dikerjakan</option>
+              {Object.keys(WEEKLY_MAPELS).filter((key) => Number(readWeeklyProgressFromStorage()?.mapel?.[key]?.sesi || 0) > 0).map((key) => <option key={key} value={key}>{WEEKLY_MAPELS[key]}</option>)}
+            </select>
+            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>e. Bagian paling sulit? (pilih mapel atau ketik)</label>
+            <select value={feedbackDifficultSubject} onChange={(e) => setFeedbackDifficultSubject(e.target.value)} style={{ width: '100%', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit', background: '#fff', marginBottom: 8 }}>
+              <option value="">Pilih bagian / mapel</option>
+              {Object.keys(WEEKLY_MAPELS).filter((key) => Number(readWeeklyProgressFromStorage()?.mapel?.[key]?.sesi || 0) > 0).map((key) => <option key={key} value={WEEKLY_MAPELS[key]}>{WEEKLY_MAPELS[key]}</option>)}
+              <option value="Lainnya">Lainnya</option>
+            </select>
+            <input value={feedbackDifficultCustom} onChange={(e) => setFeedbackDifficultCustom(e.target.value)} maxLength={160} placeholder="Atau ketik bagian yang terasa sulit..." style={{ width: '100%', boxSizing: 'border-box', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit' }} />
+            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>f. Komentar bebas (opsional)</label>
+            <textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} rows={3} maxLength={500} placeholder="Ceritakan pengalaman Grace memakai app dan belajar semua mapel minggu ini..." style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d8dce7', borderRadius: 12, padding: 12, font: 'inherit', resize: 'vertical' }} />
             <button type="button" onClick={simpanFeedbackMingguan} style={{ width: '100%', marginTop: 14, border: 0, borderRadius: 14, padding: 14, background: 'linear-gradient(120deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15 }}>Simpan Feedback 💙</button>
           </div>
         </div>
@@ -647,6 +705,14 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 18 }}>{Math.floor(paid / 60)} jam ({paid} menit)</b><div style={{ fontSize: 11 }}>Total hadiah cair</div></div>
                   <div style={{ background: '#f0f3fb', borderRadius: 12, padding: 11 }}><b style={{ fontSize: 20 }}>{bonusLeft} menit</b><div style={{ fontSize: 11 }}>Sisa bonus</div></div>
                 </div>
+                {miniReportProgress.weeklyFeedback && <div style={{ background: '#f0edff', borderRadius: 12, padding: 12, margin: '12px 0' }}>
+                  <div style={{ fontWeight: 900, marginBottom: 8 }}>💬 Feedback pengalaman minggu ini</div>
+                  <div>Rating keseluruhan: {'⭐'.repeat(Math.max(0, Math.min(5, Number(miniReportProgress.weeklyFeedback.rating || 0)))} · {miniReportProgress.weeklyFeedback.mood || '—'}</div>
+                  <div>Tampilan & kenyamanan: {'⭐'.repeat(Math.max(0, Math.min(5, Number(miniReportProgress.weeklyFeedback.comfortRating || 0)))} · {miniReportProgress.weeklyFeedback.comfortMood || '—'}</div>
+                  <div>Mapel favorit: {WEEKLY_MAPELS[miniReportProgress.weeklyFeedback.favoriteSubject] || miniReportProgress.weeklyFeedback.favoriteSubject || '—'}</div>
+                  <div>Bagian paling sulit: {miniReportProgress.weeklyFeedback.difficultPart || '—'}</div>
+                  <div>Komentar: {miniReportProgress.weeklyFeedback.comment || '—'}</div>
+                </div>}
                 <div style={{ fontWeight: 900, margin: '12px 0 8px' }}>📈 Progres semua mapel</div>
                 <div style={{ display: 'grid', gap: 7 }}>
                   {entries.length ? entries.map((entry: any) => {
@@ -658,9 +724,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 </div>
               </>;
             })()}
-            {resultWaUrl && <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
+            <a href={resultWaUrl || ('https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('📘 LAPORAN SESI TERAKHIR GRACE\nFeedback minggu ini sudah disimpan.', miniReportProgress)))} target="_blank" rel="noopener noreferrer" onClick={(event) => {
               if (!beginWaSending()) event.preventDefault();
-            }} style={{ display: 'block', marginTop: 16, padding: 13, borderRadius: 12, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900 }}>📤 Kirim Laporan Mingguan ke WhatsApp Mami</a>}
+            }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
             <button type="button" onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: '#3157b7', color: '#fff', fontWeight: 900 }}>Kembali ke Beranda</button>
           </div>
         </div>
