@@ -105,7 +105,7 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
       (index + 1) + '. ' + entry.name + ' - ' + (entry.averageStars ? '⭐'.repeat(Math.max(1, Math.min(5, Math.round(entry.averageStars)))) : '☆☆☆☆☆')
     ) : ['Belum ada mapel yang tercatat.']),
     '---'
-  ].join('\\n');
+  ].join('\n');
   return baseMessage + recap;
 };
 
