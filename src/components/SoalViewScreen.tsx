@@ -504,27 +504,39 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const counted = potongKuota(mapelNama, data.mapid, true);
       if (counted) {
         const dayNote = getDailyActivityNote();
-        const isHoliday = dayNote.status === 'Hari Libur' || dayNote.status === 'Libur Sekolah';
+        const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
+        const dateParts = noteDate.split('-').map(Number);
+        const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite) &&
+          new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() === 0;
+        // Status yang dipilih Grace menjadi sumber utama; Minggu juga otomatis mendapat jatah ibadah penuh.
+        const isWorshipDay = dayNote?.status === 'Ibadah Gereja' || isSunday;
+        const isHoliday = !isWorshipDay &&
+          (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
         const dailyKey = getTodayKeyWIB();
         let dailyLedger: any = null;
         try { dailyLedger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
         if (!dailyLedger || dailyLedger.date !== dailyKey) dailyLedger = { date: dailyKey, total: 0, sessions: [] };
         dailyLedger.sessions = Array.isArray(dailyLedger.sessions) ? dailyLedger.sessions : [];
-        const priorAward = dailyLedger.sessions.find((item: any) => item?.mapid === data.mapid);
-        // Ibadah Gereja memberi jatah hadiah Mode 2 hingga batas harian 7 jam.
-        // Nilai ini tetap masuk ledger hadiah harian, bukan mengubah aturan Mode 1.
-        const isWorshipDay = dayNote?.status === 'Ibadah Gereja' && Boolean(dayNote?.ibadah);
-        const requestedReward = isWorshipDay ? DAILY_REWARD_LIMIT : count * 6;
+        const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
+        const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
         const dailyUsedBefore = Math.max(0, Number(dailyLedger.total) || 0);
-        const rewardMinutes = isHoliday ? 0 : priorAward
+        // Ibadah Gereja/Minggu selalu menetapkan kuota harian tepat 420 menit,
+        // tidak dipengaruhi jumlah soal, pemakaian sebelumnya, atau hadiah sesi lama.
+        const rewardMinutes = isWorshipDay ? DAILY_REWARD_LIMIT : isHoliday ? 0 : priorAward
           ? Math.max(0, Number(priorAward.reward) || 0)
-          : Math.min(requestedReward, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
-        if (!isHoliday && !priorAward) {
+          : Math.min(count * 6, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
+        if (isWorshipDay) {
+          if (priorAwardIndex >= 0) dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: DAILY_REWARD_LIMIT };
+          else dailyLedger.sessions.push({ mapid: data.mapid, reward: DAILY_REWARD_LIMIT });
+          dailyLedger.total = DAILY_REWARD_LIMIT;
+          try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
+        } else if (!isHoliday && !priorAward) {
           dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
           dailyLedger.total = dailyUsedBefore + rewardMinutes;
           try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         }
-        const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
+        const dailyRemaining = isWorshipDay ? 0 :
+          Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
