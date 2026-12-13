@@ -198,7 +198,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '--- LOG JAWABAN ---',
     detail
   ].join('\n');
-  const fullMessage = generateWhatsAppMessage(message, weeklyProgress);
+  const fullMessage = generateWhatsAppMessage(message, readWeeklyProgressFromStorage() || weeklyProgress);
   return 'https://wa.me/6285778843327?text=' + encodeURIComponent(fullMessage);../context/AppContext';
 import { suaraKlik } from '../utils/audio';
 
