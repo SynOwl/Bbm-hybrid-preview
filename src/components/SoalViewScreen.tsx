@@ -201,9 +201,8 @@ const getDailyActivityNote = () => {
 const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rewardMinutes: number, dailyRemaining: number, dayNote: any, isHoliday: boolean, weeklyProgress: any) => {
   const logs = Array.isArray(data.log) ? data.log : [];
   const firstAttempts = new Map<number, any>();
-  logs.forEach((entry: any) => {
-    const no = Number(entry?.no);
-    if (!Number.isFinite(no) || no < 1) return;
+  logs.forEach((entry: any, index: number) => {
+    const no = Number(entry?.no || index + 1);
     if (!firstAttempts.has(no) || Number(entry?.round || 1) < Number(firstAttempts.get(no)?.round || 1)) firstAttempts.set(no, entry);
   });
   const correct = [...firstAttempts.values()].filter((entry: any) => Number(entry?.ok) === 1).length;
@@ -211,32 +210,48 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const percent = Number.isFinite(score) ? score : Math.round((correct / Math.max(1, count)) * 100);
   const starCount = Math.max(0, Math.min(5, Math.round(Number(data.bintang) || 0)));
   const stars = starCount ? '⭐'.repeat(starCount) : '☆';
-  const minutes = Math.max(0, Math.round((Number(data.waktuDetik) || 0) / 60));
+  const hintCount = Math.max(0, Number(data.hint ?? data.petunjuk) || 0);
+  const repairRounds = Math.max(0, Number(data.rondePerbaikan ?? data.totalRondePerbaikan ?? data.perbaikan ?? data.ronde) ||
+    logs.filter((entry: any) => Number(entry?.round || 1) > 1).length);
+  const seconds = Math.max(0, Math.floor(Number(data.waktuDetik) || 0));
+  const duration = seconds >= 3600
+    ? Math.floor(seconds / 3600) + ' jam ' + Math.floor((seconds % 3600) / 60) + ' menit ' + (seconds % 60) + ' detik'
+    : seconds >= 60 ? Math.floor(seconds / 60) + ' menit ' + (seconds % 60) + ' detik' : seconds + ' detik';
   const detail = logs.length ? logs.map((entry: any, index: number) => [
     (Number(entry?.no) || index + 1) + '. ' + String(entry?.topik || entry?.q || 'Soal').slice(0, 180),
+    '   Ronde: ' + (Number(entry?.round) || 1),
     '   Jawaban: ' + String(entry?.jawab ?? '-').slice(0, 180),
     '   Kunci: ' + String(entry?.kunci ?? '-').slice(0, 180),
     '   ' + (Number(entry?.ok) === 1 ? '✅ Benar' : '❌ Belum tepat')
-  ].join('\n')).join('\n') : 'Log jawaban tidak tersedia.';
+  ].join('\n')).join('\n') : 'Log jawaban tidak tersedia dari data sesi ini.';
   const activityLines = [
     '📅 CATATAN HARI INI:',
     '• Status: ' + (dayNote?.status || '-'),
-    ...(dayNote?.status === 'Libur Sekolah' ? ['• Alasan: ' + (dayNote?.reason || '-')] : []),
     '• Ibadah: ' + (dayNote?.ibadah || '-'),
     '• Kegiatan: ' + (dayNote?.kegiatan || '-'),
   ];
   const message = isHoliday ? [
-    '🏖️ HARI LIBUR - TIDAK ADA LATIHAN WAJIB',
-    '🏖️ Catatan: Hari ini libur, tidak ada target latihan wajib.',
-    'Grace istirahat hari ini. Tidak ada hadiah buka kunci yang perlu di-add.',
+    '🎉 LAPORAN BELAJAR GRACE 🎉',
+    'Mapel: ' + mapelNama,
+    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
     '',
     ...activityLines,
     '',
-    'Mapel: ' + mapelNama,
-    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
-    'Latihan opsional selesai. Tidak ada hadiah buka kunci.',
+    '📊 NILAI:',
+    '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
+    '• Nilai belajar: ' + percent + '%',
+    '• Bintang: ' + stars + ' (' + starCount + '/5)',
+    '• Petunjuk: ' + hintCount,
+    '• Ronde perbaikan: ' + repairRounds,
+    '• Waktu: ' + duration,
     '',
-    '--- LOG JAWABAN (LATIHAN OPSIONAL) ---',
+    '💰 HADIAH BUKA KUNCI:',
+    '• Perolehan: 0 menit (hari libur, tidak ada hadiah)',
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemaining),
+    '',
+    'Hari ini libur, tidak ada hadiah buka kunci yang perlu ditambahkan.',
+    '',
+    '--- LOG JAWABAN ---',
     detail
   ].join('\n') : [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
@@ -247,21 +262,23 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '',
     '📊 NILAI:',
     '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
-    '• Bintang: ' + stars,
-    '• Waktu: ' + formatMinutesForWhatsApp(minutes),
+    '• Nilai belajar: ' + percent + '%',
+    '• Bintang: ' + stars + ' (' + starCount + '/5)',
+    '• Petunjuk: ' + hintCount,
+    '• Ronde perbaikan: ' + repairRounds,
+    '• Waktu: ' + duration,
     '',
     '💰 HADIAH BUKA KUNCI:',
     '• Perolehan: ' + formatMinutesForWhatsApp(rewardMinutes),
     '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemaining),
     '',
     '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(rewardMinutes) + ' YA MI.',
-    '(Laporan detail terlampir di bawah)',
     '',
     '--- LOG JAWABAN ---',
     detail
   ].join('\n');
-  const fullMessage = generateWhatsAppMessage(message, readWeeklyProgressFromStorage() || weeklyProgress);
-  return 'https://wa.me/6285778843327?text=' + encodeURIComponent(fullMessage);
+  // Base report from the current bbm-result is always first; weekly recap is appended only afterwards.
+  return 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage(message, weeklyProgress));
 };
 
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
@@ -795,13 +812,14 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 </details>
               </>;
             })()}
-            <a href={resultWaUrl || ('https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('📘 LAPORAN SESI TERAKHIR GRACE\nFeedback minggu ini sudah disimpan.', miniReportProgress)))} target="_blank" rel="noopener noreferrer" onClick={(event) => {
-              if (!beginWaSending()) {
+            <a href={resultWaUrl || '#'} target="_blank" rel="noopener noreferrer" onClick={(event) => {
+              if (!resultWaUrl || !beginWaSending()) {
                 event.preventDefault();
+                if (!resultWaUrl) showToast('⚠️ Laporan sesi belum siap. Selesaikan feedback dari hasil sesi terlebih dahulu.');
                 return;
               }
               setHasOpenedWhatsApp(true);
-            }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
+            }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16, opacity: resultWaUrl ? 1 : .55 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
             <button type="button" disabled={!hasOpenedWhatsApp} onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: hasOpenedWhatsApp ? '#3157b7' : '#9aa6bf', color: '#fff', fontWeight: 900, opacity: hasOpenedWhatsApp ? 1 : .65, cursor: hasOpenedWhatsApp ? 'pointer' : 'not-allowed' }}>Kembali ke Beranda</button>
           </div>
         </div>
