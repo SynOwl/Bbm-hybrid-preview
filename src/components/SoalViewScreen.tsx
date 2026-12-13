@@ -488,6 +488,14 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.mode !== 2 || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      // Simpan payload mentah segera saat bbm-result diterima; metadata hadiah dilengkapi di bawah.
+      try {
+        localStorage.setItem('last-session-result', JSON.stringify({
+          data, mapelNama, count, rewardMinutes: 0, dailyRemaining: 0,
+          dayNote: getDailyActivityNote(), isHoliday: false
+        }));
+        localStorage.removeItem('last-session-wa-url');
+      } catch {}
 
       const completedAt = new Date().toISOString();
       const todayLocal = new Date();
