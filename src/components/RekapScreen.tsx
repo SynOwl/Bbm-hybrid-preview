@@ -54,11 +54,17 @@ export const RekapScreen: React.FC = () => {
           localStorage.setItem('bbm_weekly_archive_v1', JSON.stringify(safeArchive.slice(0, 4)));
         }
         saved = { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
-        localStorage.setItem('bbm_weekly_progress_v1', JSON.stringify(saved));
+        const freshSerialized = JSON.stringify(saved);
+        localStorage.setItem('progress-minggu-' + week, freshSerialized);
+        localStorage.setItem('bbm_weekly_progress_v1', freshSerialized);
+      } else {
+        const migratedSerialized = JSON.stringify(saved);
+        localStorage.setItem('progress-minggu-' + week, migratedSerialized);
+        localStorage.setItem('bbm_weekly_progress_v1', migratedSerialized);
       }
       setWeeklyProgress(saved);
     } catch {
-      setWeeklyProgress({ week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] });
+      setWeeklyProgress({ week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] });
     }
   }, []);
 
