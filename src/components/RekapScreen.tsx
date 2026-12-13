@@ -18,7 +18,6 @@ export const RekapScreen: React.FC = () => {
     pullFromSheets,
     testSheetsConn,
     updateSheetsConfig,
-    addSaving,
   } = useApp();
 
   const [showConfigModal, setShowConfigModal] = useState<boolean>(false);
@@ -43,7 +42,10 @@ export const RekapScreen: React.FC = () => {
     weekDate.setUTCDate(weekDate.getUTCDate() - day);
     const week = weekDate.getUTCFullYear() + '-' + String(weekDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekDate.getUTCDate()).padStart(2, '0');
     try {
-      let saved = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+      const keyed = JSON.parse(localStorage.getItem('progress-minggu-' + week) || 'null');
+      let saved = keyed?.week === week ? keyed : JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+      if (saved && !saved.bonusMapel) saved.bonusMapel = saved.bonus || {};
+      if (saved) delete saved.bonus;
       if (!saved || saved.week !== week) {
         if (saved?.week) {
           const archive = JSON.parse(localStorage.getItem('bbm_weekly_archive_v1') || '[]');
@@ -51,7 +53,7 @@ export const RekapScreen: React.FC = () => {
           safeArchive.unshift(saved);
           localStorage.setItem('bbm_weekly_archive_v1', JSON.stringify(safeArchive.slice(0, 4)));
         }
-        saved = { week, mapel: {}, bonus: {}, totalHadiah: 0, feedback: [], results: [] };
+        saved = { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
         localStorage.setItem('bbm_weekly_progress_v1', JSON.stringify(saved));
       }
       setWeeklyProgress(saved);
@@ -66,23 +68,24 @@ export const RekapScreen: React.FC = () => {
       setClaimMessage('Format perintah: AMBIL 1');
       return;
     }
-    const subjects = Object.keys(weeklyProgress.bonus || {}).filter((key) => Number(weeklyProgress.bonus[key] || 0) > 0);
+    const subjects = Object.keys(weeklyProgress.bonusMapel || {}).filter((key) => Number(weeklyProgress.bonusMapel[key] || 0) > 0);
     const index = Number(match[1]) - 1;
     const subject = subjects[index];
     if (!subject) {
       setClaimMessage('Nomor bonus tidak tersedia atau bonus sudah diambil.');
       return;
     }
-    const minutes = Number(weeklyProgress.bonus[subject] || 0);
+    const minutes = Number(weeklyProgress.bonusMapel[subject] || 0);
     const next = {
       ...weeklyProgress,
-      bonus: { ...weeklyProgress.bonus, [subject]: 0 },
+      bonusMapel: { ...weeklyProgress.bonusMapel, [subject]: 0 },
       bonusDiambil: { ...(weeklyProgress.bonusDiambil || {}), [subject]: minutes },
     };
-    localStorage.setItem('bbm_weekly_progress_v1', JSON.stringify(next));
+    const serialized = JSON.stringify(next);
+    localStorage.setItem('progress-minggu-' + weeklyProgress.week, serialized);
+    localStorage.setItem('bbm_weekly_progress_v1', serialized);
     setWeeklyProgress(next);
-    addSaving(minutes);
-    setClaimMessage('Bonus ' + minutes + ' menit untuk ' + subject + ' berhasil dimasukkan ke tabungan waktu.');
+    setClaimMessage('Bonus mapel ' + minutes + ' menit untuk ' + subject + ' ditandai diambil. Saldo ini tetap terpisah dari tabunganGame.');
     setClaimCommand('');
   };
 
@@ -348,7 +351,7 @@ export const RekapScreen: React.FC = () => {
           </div>
           <div style={{ marginTop: 12, fontSize: 13, fontWeight: 800 }}>🎁 Bonus tersisa</div>
           {(() => {
-            const items = Object.entries(weeklyProgress.bonus || {}).filter(([, value]) => Number(value || 0) > 0);
+            const items = Object.entries(weeklyProgress.bonusMapel || {}).filter(([, value]) => Number(value || 0) > 0);
             return items.length ? items.map(([key, value], index) => (
               <div key={key} style={{ fontSize: 12, marginTop: 5 }}>{index + 1}. {key.toUpperCase()} · {Number(value)} menit · perintah <b>AMBIL {index + 1}</b></div>
             )) : <div style={{ fontSize: 12, opacity: .8 }}>Tidak ada bonus tersimpan.</div>;
