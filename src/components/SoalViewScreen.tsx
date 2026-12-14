@@ -460,11 +460,13 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const readyCount = Number(data.n);
         if (![5, 10, 15, 20, 25, 30, 35, 40].includes(readyCount)) return;
         let configuredCount = readyCount;
-        if (subject === 'pjok') {
+        const selectionKey = subject === 'pjok' ? 'bbm_pjok_selection_v1'
+          : subject === 'bing' ? 'bbm_bing_selection_v1' : '';
+        if (selectionKey) {
           try {
-            const savedSelection = JSON.parse(localStorage.getItem('bbm_pjok_selection_v1') || 'null');
+            const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
             const selectedCount = Number(savedSelection?.n);
-            if (savedSelection?.mapel === 'pjok' && [5, 10, 15, 20, 25, 30, 35, 40].includes(selectedCount)) {
+            if (savedSelection?.mapel === subject && [5, 10, 15, 20, 25, 30, 35, 40].includes(selectedCount)) {
               configuredCount = selectedCount;
             }
           } catch {}
