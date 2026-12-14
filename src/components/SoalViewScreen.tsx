@@ -475,15 +475,16 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           ? Math.max(0, Number(dailyLedgerAtStart.total) || 0) : 0;
         const dailyRemainingAtStart = Math.max(0, DAILY_REWARD_LIMIT - dailyUsedAtStart);
         const maxQuestionsAtStart = Math.floor(dailyRemainingAtStart / 6);
-        if (dailyRemainingAtStart < 6 || count > maxQuestionsAtStart) {
-          showToast(dailyRemainingAtStart < 6
-            ? '🔒 Kuota harian Mode Buka Kunci sudah habis. Besok bisa main lagi.'
-            : '⛔ Kuota hari ini tidak cukup untuk ' + count + ' soal. Maksimal ' + maxQuestionsAtStart + ' soal.');
+        if (dailyRemainingAtStart < 6) {
+          showToast('🔒 Kuota harian Mode Buka Kunci sudah habis. Besok bisa main lagi.');
           iframe.contentWindow?.postMessage({
             type: 'bbm-quota-denied', mapel: subject,
             remaining: dailyRemainingAtStart, maxQuestions: maxQuestionsAtStart
           }, '*');
           return;
+        }
+        if (count > maxQuestionsAtStart) {
+          showToast('🎁 Hadiah sesi ini akan dibatasi sesuai sisa kuota ' + dailyRemainingAtStart + ' menit.');
         }
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
