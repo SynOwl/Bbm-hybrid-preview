@@ -335,7 +335,7 @@ $('cpb').onclick=function(){try{navigator.clipboard.writeText(decodeURIComponent
 Array.prototype.forEach.call($('cnt').children,function(b){b.onclick=function(){N=Math.max(5,Math.min(40,parseInt(b.getAttribute('data-n'),10)));upd()}});
 function upd(){Array.prototype.forEach.call($('cnt').children,function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-n'),10)===N)})}
 var __bbmUpdBase=upd;upd=function(){__bbmUpdBase();updateDailyQuotaUI()};
-window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-config'&&d.mapel===SEL){if(d.n)N=Math.max(5,Math.min(40,d.n));upd();}});
+window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-config'&&d.mapel===SEL){if(d.n)N=Math.max(5,Math.min(40,d.n));$('cnt').style.display='none';if($('cnt').previousElementSibling)$('cnt').previousElementSibling.style.display='none';upd();}});
 try{parent.postMessage({type:'bbm-ready',mapel:SEL,n:N},'*')}catch(e){}
 upd();
 </script></body></html>
