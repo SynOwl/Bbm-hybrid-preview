@@ -236,7 +236,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const reportIsHoliday = !isWorshipDay && (
     reportDayNote?.status === 'Hari Libur' ||
     reportDayNote?.status === 'Libur Sekolah' ||
-    isHoliday
+    (!reportDayNote?.status && isHoliday)
   );
   let ledger: any = null;
   try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
