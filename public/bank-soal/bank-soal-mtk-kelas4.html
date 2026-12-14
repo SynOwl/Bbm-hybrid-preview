@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d47a1"><title>Bank Soal Matematika · Kelas 4 · Grace</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:#0d47a1;color:#e3f2fd;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 50% at 10% 0%,#ffd60030,transparent 60%),radial-gradient(60% 40% at 90% 5%,#29b6f626,transparent 60%)}
+.w{max-width:700px;margin:0 auto;padding:14px 12px 44px}
+.r{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;padding:10px 12px;margin:-14px -12px 16px;background:#1565c0;border-bottom:3px solid #ffd600}
+.mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(140deg,#ffd600,#f9a825);color:#0d47a1;font:900 15px/1 'Trebuchet MS',sans-serif}
+.r b{flex:1;font:900 12px/1.2 'Trebuchet MS',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff}.r b i{font-style:normal;color:#ffd600}
+.coin{background:linear-gradient(140deg,#ffd600,#f9a825);color:#0d47a1;font:900 10px/1 system-ui;padding:7px 9px;border-radius:99px}
+h1{font:900 clamp(22px,6.3vw,32px)/1.05 'Trebuchet MS',sans-serif;text-align:center;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #0d47a1}h1 span{display:block;color:#ffd600}
+.su{text-align:center;color:#ffd600;font:800 12.5px/1.4 system-ui;margin-bottom:6px}
+.ident{text-align:center;color:#90caf9;font:700 10.5px/1.5 monospace;margin-bottom:14px}
+.em{display:flex;justify-content:center;gap:11px;font-size:24px;margin:6px 0}
+.c{background:#e3f2fd;color:#0d47a1;border:3px solid #1565c0;border-radius:20px;padding:15px;margin-bottom:13px;box-shadow:0 8px 0 #0d47a166}
+.t{font:900 14px/1.2 'Trebuchet MS',sans-serif;text-transform:uppercase;margin-bottom:8px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.chips button{border:3px solid #1976d2;background:#fff;color:#0d47a1;border-radius:13px;padding:12px 4px;font:900 16px/1 'Trebuchet MS',sans-serif;cursor:pointer}
+.chips button.on{background:linear-gradient(150deg,#ffd600,#f9a825);color:#0d47a1;border-color:#fff}
+.btn{display:block;width:100%;border:0;border-radius:16px;font:900 16px/1 system-ui;cursor:pointer;padding:15px;margin-bottom:9px}.btn:disabled{filter:grayscale(.6) opacity(.6);cursor:not-allowed}
+.by{background:linear-gradient(140deg,#fff59d,#ffd600 46%,#f9a825);color:#0d47a1;font-size:21px;padding:18px;border:3px solid #fff;border-bottom-width:7px}
+.bm{background:linear-gradient(140deg,#8ff0bb,#2ecc71);color:#04241a;border-bottom:6px solid #1e9e57}
+.bl{background:linear-gradient(140deg,#90caf9,#1976d2);color:#fff;border-bottom:6px solid #0d47a1}
+.bt{background:#fff;color:#0d47a1;border:3px solid #1976d2;font-size:13px;padding:11px 6px;margin:0}.bt.y{color:#f9a825;border-color:#f9a825}
+.fx{display:flex;gap:8px;margin-top:11px}.fx .btn{flex:1}
+.pz{background:#fff;color:#1565c0;border:3px solid #1565c0;font:900 11px/1 system-ui;padding:7px 9px;border-radius:11px;cursor:pointer}
+.hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px;font:900 11px/1.3 monospace;color:#ffd600}
+.hd b{font:900 13.5px/1.3 system-ui;color:#fff}.hd s{margin-left:auto;text-decoration:none;background:#ffd600;color:#0d47a1;padding:4px 9px;border-radius:99px;font:900 10.5px/1.4 system-ui}
+.tk{display:flex;gap:1px;margin-bottom:8px}.tk i{flex:1;height:9px;border-radius:99px;background:#e3f2fd2b}.tk i.now{background:#fff;transform:scaleY(1.7)}.tk i.ok{background:#2ecc71}.tk i.no{background:#e74c3c}
+.sb{display:flex;gap:8px;align-items:center;margin-bottom:10px;font:800 11px/1 system-ui}.sb u{flex:1;height:8px;border-radius:99px;background:#e3f2fd2b;overflow:hidden;text-decoration:none}.sb u i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#ffd600,#1976d2)}
+.qlab{display:block;font:800 10.5px/1.4 system-ui;text-transform:uppercase;color:#1976d2;margin-bottom:6px}
+.qt{display:block;font:900 16px/1.5 'Comic Sans MS','Trebuchet MS',sans-serif;margin-bottom:9px}
+.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid #1976d2;border-radius:13px;padding:11px;font:800 14px/1.4 'Comic Sans MS','Trebuchet MS',sans-serif;cursor:pointer}
+.opts u{flex:none;width:28px;height:28px;border-radius:8px;background:#1976d2;color:#fff;display:grid;place-items:center;font:900 13px/1 'Trebuchet MS',sans-serif;text-decoration:none}
+.opts button.sel{border-color:#ffd600;background:#fff9c4}.opts button.sel u{background:#ffd600;color:#0d47a1}
+.opts button.ok{border-color:#2ecc71;background:#e8fbe9}.opts button.ok u{background:#2ecc71}
+.opts button.no{border-color:#e74c3c;background:#ffe9e4}.opts button.no u{background:#e74c3c}
+.bs{display:grid;gap:9px}.bs button{border:3px solid #1976d2;background:#fff;border-radius:14px;padding:15px;font:900 17px/1 'Trebuchet MS',sans-serif;cursor:pointer}
+.bs button.sel{border-color:#ffd600;background:#fff9c4}.bs button.ok{border-color:#2ecc71;background:#e8fbe9}.bs button.no{border-color:#e74c3c;background:#ffe9e4}
+.ec{font:800 12px/1.45 system-ui;color:#1976d2;margin-top:7px}.ec b{color:#0d47a1}
+.fb,.hb,.rv{margin-top:10px;border-radius:14px;padding:11px;font:600 13px/1.55 system-ui}
+.fb{font:900 17px/1.3 'Comic Sans MS',sans-serif;text-align:center}.fb.ok{background:#e8fbe9;color:#0b5d35;border:3px solid #2ecc71}.fb.no{background:#e3f2fd;border:3px solid #1976d2}
+.sg{margin-top:6px;text-align:center;font:900 12.5px/1 system-ui;color:#0d47a1}
+.hb{background:#fff9c4;border:3px solid #f9a825;color:#0d47a1}.hb h4{font:900 12px/1.3 system-ui;margin-bottom:5px}.hb ol{margin:0 0 0 18px}.hb li{margin-bottom:4px}
+.rv{background:#ffe9e4;border:3px solid #e74c3c;color:#8a2f2f}.rv h4{font:900 14px/1.35 'Trebuchet MS',sans-serif;margin-bottom:5px}
+.cert{background:linear-gradient(150deg,#ffd600,#1976d2);border:4px solid #fff;border-radius:18px;padding:15px;text-align:center;margin-bottom:12px;color:#fff}.cert b{display:block;font:900 clamp(26px,8.4vw,38px)/1 'Trebuchet MS',sans-serif}.cert span{display:block;font:900 12px/1.4 system-ui;text-transform:uppercase;margin-top:5px}
+.sc{font:900 clamp(50px,15vw,66px)/1 'Trebuchet MS',sans-serif;color:#0d47a1;text-align:center}.sc em{font:400 16px/1 system-ui;font-style:normal;color:#1976d2}
+.sr{text-align:center;min-height:46px;font-size:35px}.sr .on{animation:st .6s both}.sr .off{color:#90caf9}
+@keyframes st{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.msg{font:900 15px/1.3 'Comic Sans MS',sans-serif;color:#0d47a1;text-align:center;margin-bottom:9px}
+.stt{border-top:2px dashed #90caf9;padding-top:9px;font:800 13px/1.75 system-ui}
+.lst{max-height:300px;overflow:auto;margin-top:7px}
+.vc{background:#fff;border:2px solid #1976d2;border-radius:12px;padding:9px;margin-bottom:6px;font:800 12px/1.45 system-ui}
+.vc.miss{background:#ffe9e4;border-color:#e74c3c}.vc b{display:block;font:900 12.5px/1.3 'Trebuchet MS',sans-serif}.vc span{display:block;font:700 11px/1.45 system-ui;color:#1976d2;margin-top:3px}
+.idbox{background:#fff9c4;border:2px dashed #f9a825;border-radius:12px;padding:9px;font:800 11px/1.5 monospace;color:#0d47a1;word-break:break-all;margin-top:9px}
+.wa{display:block;background:linear-gradient(140deg,#3ee89a,#12b070);color:#fff;font:900 19px/1.2 system-ui;padding:18px;text-align:center;text-decoration:none;border-radius:17px;border-bottom:7px solid #066b42;margin-bottom:9px}
+.ft{text-align:center;color:#90caf9;font:700 10.5px/1.55 monospace;margin-top:11px}
+details{margin-bottom:12px}summary.plain{cursor:pointer;list-style:none;font:900 12.5px/1.3 system-ui;color:#ffd600;padding:11px;border:2px dashed #ffd60080;border-radius:13px}
+summary.plain::-webkit-details-marker{display:none}
+@media(max-width:430px){.qt{font-size:15px}}
+</style></head><body><div class="w">
+<header class="r"><div class="mk">🔢</div><b>Bank Soal <i>· Matematika</i></b><span class="coin">💰 6 mnt/soal</span></header>
+<section id="s0">
+<div class="em"><span>🔢</span><span>🐰</span><span>🐢</span><span>🐼</span><span>⭐</span></div>
+<h1>Matematika<span>Mengurutkan Bilangan</span></h1>
+<p class="su">Mode 2 · Buka Kunci HP · 60 soal/tipe · 5–40 kelipatan 5</p>
+<p class="ident">SD Negeri Gelamjaya II · Kelas 4 SD · Kurikulum Merdeka<br>TP 2026/2027 · Semester Gasal</p>
+<div class="c"><div class="t">🎯 Jumlah soal</div>
+<div class="chips" id="cnt"><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button><button type="button" data-n="25">25</button><button type="button" data-n="30" class="on">30</button><button type="button" data-n="35">35</button><button type="button" data-n="40">40</button></div>
+<div class="bar">🔓 Semua benar <b>100%</b>; yang belum masuk <b>Ronde Perbaikan</b>. Hadiah = soal × 6 menit.<br>💡 Petunjuk <b>bertahap 1/4 → 4/4</b>; jawaban+penjelasan <b>hanya jika 4/4 masih salah</b>. Gatau = petunjuk, hanya di awal.<br>📚 Tipe A dulu lalu Tipe B. <b>PG:</b> salah → petunjuk + coba lagi. <b>Benar/Salah:</b> satu kali jawab; salah → petunjuk + Ronde Perbaikan. BENAR atas, SALAH bawah.</div>
+<div class="tp" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px"><div style="background:#e3f2fd;border:2px solid #1976d2;border-radius:13px;padding:10px"><u style="display:inline-block;text-decoration:none;background:#1976d2;color:#fff;font:900 9px/1 monospace;padding:4px 7px;border-radius:99px">TIPE A</u><b style="display:block;font:900 13px/1.25 'Trebuchet MS',sans-serif;margin:7px 0 3px">Pilihan Ganda</b><s style="display:block;text-decoration:none;font:700 10.5px/1.4 system-ui;color:#1976d2">60 soal</s></div><div style="background:#e3f2fd;border:2px solid #1976d2;border-radius:13px;padding:10px"><u style="display:inline-block;text-decoration:none;background:#1976d2;color:#fff;font:900 9px/1 monospace;padding:4px 7px;border-radius:99px">TIPE B</u><b style="display:block;font:900 13px/1.25 'Trebuchet MS',sans-serif;margin:7px 0 3px">Benar / Salah</b><s style="display:block;text-decoration:none;font:700 10.5px/1.4 system-ui;color:#1976d2">60 soal</s></div></div></div>
+<button type="button" id="go" class="btn by">▶️ Mulai Kerjakan</button>
+<p class="ft" id="info">—</p>
+</section>
+<section id="s2" hidden>
+<div class="hd"><u id="stg">TAHAP 1</u><b id="qn">Soal 1/30</b><s id="qt">Tipe</s><button type="button" id="pz" class="pz">⏸ Jeda</button></div>
+<div class="tk" id="tk"></div>
+<div class="sb"><span id="ok">✅ 0/30</span><u><i id="pf"></i></u><span id="st">⭐ 0</span><span id="hi">💡 0</span></div>
+<div class="c"><div id="tx"></div>
+<div id="opts" class="opts" hidden></div>
+<div id="bs" class="bs" hidden><button type="button" data-v="B">✅ BENAR</button><button type="button" data-v="S">❌ SALAH</button></div>
+<button type="button" id="sd" class="btn bm" style="margin-top:11px">✅ Kirim Jawaban</button>
+<div class="ec" id="ec"></div><div id="fb" class="fb" hidden></div><div id="sg" class="sg" hidden></div><div id="hb" class="hb" hidden></div><div id="rv" class="rv" hidden></div>
+<div class="fx"><button type="button" id="ls" class="btn bt">🔊 Dengar Soal</button><button type="button" id="gt" class="btn bt y">🤔 Gatau</button></div>
+<button type="button" id="nx" class="btn bl" hidden>➡️ Lanjut</button></div></section>
+<section id="s3" hidden><div class="c"><div style="text-align:center;font-size:40px">🔁</div><div class="t" style="text-align:center">Ronde Perbaikan</div><p class="n" id="rpt" style="text-align:center"></p><div class="lst" id="rpl"></div><button type="button" id="rg" class="btn by" style="margin-top:11px">🔁 Mulai Perbaikan</button></div></section>
+<section id="s4" hidden><div class="c" style="text-align:center"><div style="font-size:42px">⏸️</div><div class="t">Sesi dijeda</div><button type="button" id="rz" class="btn by" style="margin-top:11px">▶️ Lanjutkan</button></div></section>
+<section id="s6" hidden><h1 style="font-size:22px">🎉 Selesai, Grace!</h1>
+<div class="cert"><b>🔓 100% BENAR</b><span>Syarat Buka Kunci Terpenuhi · LULUS</span></div>
+<div class="c"><div class="sc"><span id="sc2">0</span><em>/100</em></div><div class="sr" id="sr"></div><div class="msg" id="ch"></div><div class="stt" id="stt"></div><div class="idbox" id="idbox"></div></div>
+<div class="c"><div class="t">🔎 Rincian</div><div class="lst" id="det"></div></div>
+<details><summary class="plain">🔐 Kunci &amp; pembahasan (Mami)</summary><div id="kb" style="margin-top:9px"></div></details>
+<a id="wa" class="wa" target="_blank" rel="noopener">📨 Kirim Hasil + Log ke Mami</a>
+<div class="fx"><button type="button" id="cpb" class="btn bm">📋 Salin laporan</button></div>
+<button type="button" id="nw" class="btn bl">🎯 Sesi baru</button><p class="ft" id="ftx2"></p></section>
+</div>
+<script>
+var SEL='mtk',NAME='Matematika',WANUM='6285778843327';
+var TN_={p:'Pilihan Ganda',b:'Benar/Salah'};
+var A=[
+{t:'Angka 5 pada bilangan 3.572 menempati nilai tempat…',o:['ratusan','ribuan','puluhan','satuan'],k:'ratusan',e:'5 di 3.572 = ratusan'},
+{t:'Angka 8 pada bilangan 4.816 menempati nilai tempat…',o:['ratusan','ribuan','puluhan','satuan'],k:'ratusan',e:'8 di 4.816 = ratusan'},
+{t:'Angka 2 pada bilangan 7.249 menempati nilai tempat…',o:['ratusan','ribuan','puluhan','satuan'],k:'ratusan',e:'2 di 7.249 = ratusan'},
+{t:'Nilai angka 6 pada 6.123 adalah…',o:['6.000','600','60','6'],k:'6.000',e:'6 di ribuan = 6.000'},
+{t:'Nilai angka 4 pada 2.457 adalah…',o:['4.000','400','40','4'],k:'400',e:'4 di ratusan = 400'},
+{t:'Nilai angka 7 pada 1.738 adalah…',o:['7.000','700','70','7'],k:'700',e:'7 di ratusan = 700'},
+{t:'Bentuk panjang 3.456 adalah…',o:['3.000+400+50+6','300+40+5+6','3.000+40+50+6','3.000+400+5+6'],k:'3.000+400+50+6',e:'3.000+400+50+6'},
+{t:'Bentuk panjang 7.208 adalah…',o:['7.000+200+8','7.000+200+80','7.000+20+8','700+20+8'],k:'7.000+200+8',e:'7.000+200+0+8'},
+{t:'Bilangan 5.000+300+20+4 ditulis…',o:['5.324','5.342','5.234','5.423'],k:'5.324',e:'5.324'},
+{t:'Bilangan 2.000+600+50+1 ditulis…',o:['2.651','2.615','2.561','2.156'],k:'2.651',e:'2.651'},
+{t:'Simbol yang tepat untuk 345 … 354 adalah…',o:['<','>','=','≥'],k:'<',e:'345 < 354'},
+{t:'Simbol yang tepat untuk 728 … 728 adalah…',o:['=','<','>','≤'],k:'=',e:'728 = 728'},
+{t:'Simbol yang tepat untuk 1.230 … 1.203 adalah…',o:['>','<','=','≥'],k:'>',e:'1.230 > 1.203'},
+{t:'Bilangan terkecil dari 456, 465, 546, 564 adalah…',o:['456','465','546','564'],k:'456',e:'456 paling kecil'},
+{t:'Bilangan terbesar dari 789, 798, 879, 897 adalah…',o:['897','879','798','789'],k:'897',e:'897 paling besar'},
+{t:'Urutan dari terkecil: 321, 312, 231, 213 adalah…',o:['213, 231, 312, 321','231, 213, 312, 321','213, 231, 321, 312','321, 312, 231, 213'],k:'213, 231, 312, 321',e:'213→231→312→321'},
+{t:'Urutan dari terbesar: 567, 576, 657, 675 adalah…',o:['675, 657, 576, 567','675, 576, 657, 567','657, 675, 576, 567','567, 576, 657, 675'],k:'675, 657, 576, 567',e:'675→657→576→567'},
+{t:'Bilangan antara 450 dan 470 adalah…',o:['460','440','480','430'],k:'460',e:'460 di antara 450-470'},
+{t:'Pola bilangan 2, 4, 6, 8, … bilangan selanjutnya…',o:['10','9','11','12'],k:'10',e:'loncat 2'},
+{t:'Pola bilangan 5, 10, 15, 20, … bilangan selanjutnya…',o:['25','22','30','35'],k:'25',e:'loncat 5'},
+{t:'Pola bilangan 10, 20, 30, 40, … bilangan selanjutnya…',o:['50','45','60','55'],k:'50',e:'loncat 10'},
+{t:'Pola bilangan 100, 200, 300, 400, … selanjutnya…',o:['500','450','600','410'],k:'500',e:'loncat 100'},
+{t:'Pola bilangan 1.000, 2.000, 3.000, … selanjutnya…',o:['4.000','3.500','5.000','3.100'],k:'4.000',e:'loncat 1.000'},
+{t:'Bilangan genap di bawah ini adalah…',o:['246','135','357','489'],k:'246',e:'246 habis dibagi 2'},
+{t:'Bilangan ganjil di bawah ini adalah…',o:['135','246','468','802'],k:'135',e:'135 tidak habis dibagi 2'},
+{t:'Bilangan 1.234 dibaca…',o:['seribu dua ratus tiga puluh empat','seribu dua tiga empat','seratus dua puluh tiga empat','dua ribu tiga ratus empat'],k:'seribu dua ratus tiga puluh empat',e:'1.234 = seribu dua ratus tiga puluh empat'},
+{t:'Bilangan 5.607 dibaca…',o:['lima ribu enam ratus tujuh','lima enam nol tujuh','lima ribu enam puluh tujuh','lima ratus enam puluh tujuh'],k:'lima ribu enam ratus tujuh',e:'5.607 = lima ribu enam ratus tujuh'},
+{t:'"Tiga ribu empat ratus lima puluh dua" ditulis…',o:['3.452','3.425','3.542','3.245'],k:'3.452',e:'3.452'},
+{t:'"Tujuh ribu delapan ratus sembilan" ditulis…',o:['7.809','7.890','7.089','7.908'],k:'7.809',e:'7.809'},
+{t:'Bilangan setelah 2.999 adalah…',o:['3.000','2.998','3.001','2.900'],k:'3.000',e:'2.999+1=3.000'},
+{t:'Bilangan sebelum 5.000 adalah…',o:['4.999','5.001','4.998','5.010'],k:'4.999',e:'5.000-1=4.999'},
+{t:'Bilangan 4.567 lebih besar dari…',o:['4.560','4.570','4.600','4.700'],k:'4.560',e:'4.567>4.560'},
+{t:'Bilangan 2.345 lebih kecil dari…',o:['2.350','2.340','2.300','2.245'],k:'2.350',e:'2.345<2.350'},
+{t:'Bilangan cacah terbesar dari 4 angka berbeda adalah…',o:['9.876','9.999','8.765','1.234'],k:'9.876',e:'9.876 (4 angka berbeda terbesar)'},
+{t:'Bilangan cacah terkecil dari 4 angka berbeda adalah…',o:['1.023','1.234','1.000','1.111'],k:'1.023',e:'1.023 (4 angka berbeda terkecil)'},
+{t:'Grace punya 1.245 kelereng, Carmen punya 1.254. Siapa lebih banyak?',o:['Carmen','Grace','Sama banyak','Tidak tahu'],k:'Carmen',e:'1.254>1.245'},
+{t:'Kura-kura berjalan 325 langkah, Panda 352 langkah. Siapa lebih jauh?',o:['Panda','Kura-kura','Sama','Tidak tahu'],k:'Panda',e:'352>325'},
+{t:'Bilangan 6.789 jika dibulatkan ke ratusan terdekat jadi…',o:['6.800','6.700','6.900','7.000'],k:'6.800',e:'6.789≈6.800'},
+{t:'Bilangan 4.321 jika dibulatkan ke ribuan terdekat jadi…',o:['4.000','5.000','4.300','4.500'],k:'4.000',e:'4.321≈4.000'},
+{t:'Hasil 2.345 + 1.234 adalah…',o:['3.579','3.589','3.479','3.679'],k:'3.579',e:'2.345+1.234=3.579'},
+{t:'Hasil 5.678 − 2.345 adalah…',o:['3.333','3.433','3.233','3.343'],k:'3.333',e:'5.678-2.345=3.333'},
+{t:'Bilangan 8.000 terdiri dari…',o:['8 ribuan','8 ratusan','8 puluhan','8 satuan'],k:'8 ribuan',e:'8.000 = 8 ribuan'},
+{t:'Bilangan 4.500 terdiri dari…',o:['4 ribuan 5 ratusan','4 ribuan 5 puluhan','4 ratusan 5 puluhan','45 ribuan'],k:'4 ribuan 5 ratusan',e:'4.500 = 4 ribuan + 5 ratusan'},
+{t:'Bilangan yang nilainya sama dengan 3.000+200+5 adalah…',o:['3.205','3.250','3.025','3.520'],k:'3.205',e:'3.205'},
+{t:'Bilangan yang nilainya sama dengan 6.000+40+3 adalah…',o:['6.043','6.430','6.403','6.340'],k:'6.043',e:'6.043'},
+{t:'Pola bilangan 3, 6, 9, 12, … selanjutnya…',o:['15','14','13','16'],k:'15',e:'loncat 3'},
+{t:'Pola bilangan 4, 8, 12, 16, … selanjutnya…',o:['20','18','22','24'],k:'20',e:'loncat 4'},
+{t:'Bilangan 2.468 jika diurutkan naik dari digitnya menjadi…',o:['2.468','2.486','2.648','2.684'],k:'2.468',e:'2<4<6<8 sudah naik'},
+{t:'Bilangan genap selalu habis dibagi…',o:['2','3','4','5'],k:'2',e:'genap = habis dibagi 2'},
+{t:'Bilangan ganjil selalu bersisa … jika dibagi 2',o:['1','0','2','3'],k:'1',e:'ganjil = sisa 1'},
+{t:'Bilangan 1.000 lebih besar dari…',o:['999','1.001','1.100','2.000'],k:'999',e:'1.000>999'},
+{t:'Bilangan 999 lebih kecil dari…',o:['1.000','998','900','899'],k:'1.000',e:'999<1.000'},
+{t:'Bilangan 3.333 jika dibulatkan ke ratusan terdekat…',o:['3.300','3.400','3.000','3.330'],k:'3.300',e:'3.333≈3.300'},
+{t:'Bilangan 7.850 jika dibulatkan ke ribuan terdekat…',o:['8.000','7.000','7.900','7.800'],k:'8.000',e:'7.850≈8.000'},
+{t:'Bilangan 4.125 terletak antara…',o:['4.100 dan 4.200','4.000 dan 4.100','4.200 dan 4.300','4.100 dan 4.150'],k:'4.100 dan 4.200',e:'4.125 di antara 4.100-4.200'},
+{t:'Bilangan 6.789 terletak antara…',o:['6.700 dan 6.800','6.800 dan 6.900','6.000 dan 7.000','6.780 dan 6.790'],k:'6.700 dan 6.800',e:'6.789 di antara 6.700-6.800'},
+{t:'Bilangan 1.111 dibaca…',o:['seribu seratus sebelas','seribu seratus satu','seribu sebelas','seratus sebelas'],k:'seribu seratus sebelas',e:'1.111 = seribu seratus sebelas'},
+{t:'Bilangan 2.020 dibaca…',o:['dua ribu dua puluh','dua ribu dua ratus','dua ratus dua puluh','dua ribu dua'],k:'dua ribu dua puluh',e:'2.020 = dua ribu dua puluh'},
+{t:'Bilangan 9.999 adalah bilangan … dari 4 angka',o:['terbesar','terkecil','tengah','genap saja'],k:'terbesar',e:'9.999 = 4 angka terbesar'},
+{t:'Bilangan 1.000 adalah bilangan … dari 4 angka',o:['terkecil','terbesar','tengah','ganjil'],k:'terkecil',e:'1.000 = 4 angka terkecil'}
+];
+var B=[
+{t:'Angka 5 pada 3.572 menempati nilai tempat ratusan.',k:true,e:'5 di 3.572 = ratusan'},
+{t:'Angka 8 pada 4.816 menempati nilai tempat puluhan.',k:false,e:'8 di 4.816 = ratusan'},
+{t:'Nilai angka 6 pada 6.123 adalah 6.000.',k:true,e:'6 di ribuan = 6.000'},
+{t:'Nilai angka 4 pada 2.457 adalah 40.',k:false,e:'4 di ratusan = 400'},
+{t:'Bentuk panjang 3.456 adalah 3.000+400+50+6.',k:true,e:'3.000+400+50+6'},
+{t:'Bentuk panjang 7.208 adalah 7.000+200+80.',k:false,e:'7.000+200+0+8'},
+{t:'345 lebih kecil dari 354.',k:true,e:'345<354'},
+{t:'728 lebih besar dari 728.',k:false,e:'728=728'},
+{t:'1.230 lebih besar dari 1.203.',k:true,e:'1.230>1.203'},
+{t:'Bilangan terkecil dari 456, 465, 546, 564 adalah 564.',k:false,e:'456 paling kecil'},
+{t:'Bilangan terbesar dari 789, 798, 879, 897 adalah 897.',k:true,e:'897 paling besar'},
+{t:'Urutan dari terkecil: 321, 312, 231, 213 → 213, 231, 312, 321.',k:true,e:'213→231→312→321'},
+{t:'Pola bilangan 2, 4, 6, 8 selanjutnya 10.',k:true,e:'loncat 2'},
+{t:'Pola bilangan 5, 10, 15, 20 selanjutnya 30.',k:false,e:'loncat 5 → 25'},
+{t:'Pola bilangan 100, 200, 300 selanjutnya 500.',k:false,e:'loncat 100 → 400'},
+{t:'246 adalah bilangan genap.',k:true,e:'246 habis dibagi 2'},
+{t:'135 adalah bilangan genap.',k:false,e:'135 = ganjil'},
+{t:'1.234 dibaca seribu dua ratus tiga puluh empat.',k:true,e:'1.234 = seribu dua ratus tiga puluh empat'},
+{t:'5.607 dibaca lima ribu enam puluh tujuh.',k:false,e:'5.607 = lima ribu enam ratus tujuh'},
+{t:'Tiga ribu empat ratus lima puluh dua ditulis 3.452.',k:true,e:'3.452'},
+{t:'Tujuh ribu delapan ratus sembilan ditulis 7.890.',k:false,e:'7.809'},
+{t:'Bilangan setelah 2.999 adalah 3.000.',k:true,e:'2.999+1=3.000'},
+{t:'Bilangan sebelum 5.000 adalah 5.001.',k:false,e:'5.000-1=4.999'},
+{t:'4.567 lebih besar dari 4.560.',k:true,e:'4.567>4.560'},
+{t:'2.345 lebih kecil dari 2.350.',k:true,e:'2.345<2.350'},
+{t:'Grace 1.245 kelereng, Carmen 1.254 → Carmen lebih banyak.',k:true,e:'1.254>1.245'},
+{t:'Kura-kura 325 langkah, Panda 352 → Kura-kura lebih jauh.',k:false,e:'352>325 → Panda lebih jauh'},
+{t:'6.789 dibulatkan ke ratusan = 6.800.',k:true,e:'6.789≈6.800'},
+{t:'4.321 dibulatkan ke ribuan = 5.000.',k:false,e:'4.321≈4.000'},
+{t:'2.345 + 1.234 = 3.579.',k:true,e:'2.345+1.234=3.579'},
+{t:'5.678 − 2.345 = 3.333.',k:true,e:'5.678-2.345=3.333'},
+{t:'8.000 terdiri dari 8 ratusan.',k:false,e:'8.000 = 8 ribuan'},
+{t:'4.500 terdiri dari 4 ribuan 5 ratusan.',k:true,e:'4.500 = 4 ribuan + 5 ratusan'},
+{t:'3.000+200+5 = 3.205.',k:true,e:'3.205'},
+{t:'6.000+40+3 = 6.430.',k:false,e:'6.043'},
+{t:'Pola 3, 6, 9, 12 selanjutnya 15.',k:true,e:'loncat 3'},
+{t:'Pola 4, 8, 12, 16 selanjutnya 18.',k:false,e:'loncat 4 → 20'},
+{t:'Bilangan genap selalu habis dibagi 2.',k:true,e:'genap = ÷2'},
+{t:'Bilangan ganjil jika dibagi 2 sisanya 0.',k:false,e:'ganjil = sisa 1'},
+{t:'1.000 lebih besar dari 999.',k:true,e:'1.000>999'},
+{t:'999 lebih besar dari 1.000.',k:false,e:'999<1.000'},
+{t:'3.333 dibulatkan ke ratusan = 3.300.',k:true,e:'3.333≈3.300'},
+{t:'7.850 dibulatkan ke ribuan = 7.000.',k:false,e:'7.850≈8.000'},
+{t:'4.125 terletak antara 4.100 dan 4.200.',k:true,e:'4.125 di 4.100-4.200'},
+{t:'6.789 terletak antara 6.800 dan 6.900.',k:false,e:'6.789 di 6.700-6.800'},
+{t:'1.111 dibaca seribu seratus sebelas.',k:true,e:'1.111 = seribu seratus sebelas'},
+{t:'2.020 dibaca dua ribu dua ratus.',k:false,e:'2.020 = dua ribu dua puluh'},
+{t:'9.999 adalah bilangan 4 angka terbesar.',k:true,e:'9.999 = 4 angka terbesar'},
+{t:'1.000 adalah bilangan 4 angka terbesar.',k:false,e:'1.000 = 4 angka terkecil'},
+{t:'Bilangan 5.432 jika diurutkan naik digitnya: 2.345.',k:true,e:'2<3<4<5'},
+{t:'Bilangan cacah selalu dimulai dari 0.',k:true,e:'cacah = 0,1,2,...'},
+{t:'Bilangan asli dimulai dari 0.',k:false,e:'asli = 1,2,3,...'},
+{t:'0 adalah bilangan cacah.',k:true,e:'0 ∈ cacah'},
+{t:'0 adalah bilangan asli.',k:false,e:'0 ∉ asli'},
+{t:'Bilangan 10.000 memiliki 5 digit.',k:true,e:'10.000 = 5 digit'},
+{t:'Bilangan 999 memiliki 4 digit.',k:false,e:'999 = 3 digit'},
+{t:'Bilangan 2.468 terdiri dari angka genap semua.',k:true,e:'2,4,6,8 = genap semua'},
+{t:'Bilangan 1.357 terdiri dari angka ganjil semua.',k:true,e:'1,3,5,7 = ganjil semua'},
+{t:'Bilangan 1.234 lebih besar dari 1.243.',k:false,e:'1.234<1.243'},
+{t:'Bilangan 5.678 lebih kecil dari 5.687.',k:true,e:'5.678<5.687'}
+];
+var HINTS={p:['Baca soal pelan-pelan, ingat materi bilangan cacah.','Perhatikan nilai tempat: satuan, puluhan, ratusan, ribuan.','Eliminasi jawaban yang jelas salah.','Periksa kembali sebelum kirim.'],b:['Baca pernyataan, tentukan fakta matematika.','Ingat aturan nilai tempat dan membandingkan bilangan.','Bandingkan dengan contoh yang kamu tahu benar.','Putuskan BENAR atau SALAH dengan yakin.']};
+var $=function(i){return document.getElementById(i)};
+var N=30,QS=[],ORDER=[],idx=0,rep=0,th=0,ds=0,sel=null,locked=false,MAPID='',TGL='',t0=0;
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(m){var h=Math.floor(m/60),r=m%60;if(h&&r)return h+' jam '+r+' menit';if(h)return h+' jam';return r+' menit'}
+function syncTh(){th=QS.reduce(function(acc,q){return acc+(q.rt?q.rt.hints:0)},0);$('hi').textContent='💡 '+th;}
+function build(){var na=Math.min(Math.ceil(N/2),A.length),nb=Math.min(N-na,B.length);
+QS=shuffle(A).slice(0,na).map(function(x){return Object.assign({ty:'p'},x)}).concat(shuffle(B).slice(0,nb).map(function(x){return Object.assign({ty:'b'},x)}));
+QS.forEach(function(q){q.rt={attempts:0,hints:0,hintUsed:false,solved:false,firstOk:null,hist:[]};q._opts=(q.ty==='p')?shuffle(q.o):null});
+ORDER=QS.map(function(_,i){return i});idx=0;rep=0;th=0;ds=0;t0=Date.now();
+MAPID='mtk-n'+N+'-m2-'+Date.now();TGL=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});}
+function show(id){['s0','s2','s3','s4','s6'].forEach(function(s){$(s).hidden=(s!==id)})}
+function sc(){return QS.filter(function(q){return q.rt.solved}).length}
+function cur(){return QS[ORDER[idx]]}
+function showHints(q){if(q.rt.hints<1){$('hb').hidden=true;return}$('hb').innerHTML='<h4>💡 Petunjuk '+q.rt.hints+'/4</h4><ol>'+HINTS[q.ty].slice(0,q.rt.hints).map(function(h){return '<li>'+h+'</li>'}).join('')+'</ol>';$('hb').hidden=false;}
+function addHint(q){if(q.rt.hints<4){q.rt.hints++;syncTh();if(q.rt.firstOk===null)q.rt.firstOk=false;showHints(q);}}
+function reveal(q){$('rv').innerHTML='<h4>Jawaban benar: '+(q.ty==='p'?q.k:(q.k?'BENAR':'SALAH'))+'</h4>'+q.e;$('rv').hidden=false;}
+function render(){var q=cur();locked=false;sel=null;
+$('stg').textContent=rep?'PERBAIKAN':'TAHAP 1';$('qn').textContent='Soal '+(idx+1)+'/'+ORDER.length;$('qt').textContent=TN_[q.ty];
+var s=sc();$('ok').textContent='✅ '+s+'/'+QS.length;$('st').textContent='⭐ '+ds;syncTh();$('pf').style.width=Math.round(s/QS.length*100)+'%';
+var tk='';for(var i=0;i<QS.length;i++){tk+='<i class="'+(i===ORDER[idx]?'now':(QS[i].rt.solved?'ok':(QS[i].rt.attempts>0?'no':'')))+'"></i>'}$('tk').innerHTML=tk;
+$('tx').innerHTML='<span class="qlab">'+(q.ty==='p'?'Pilih jawaban':'BENAR atau SALAH? (satu kali jawab)')+'</span><span class="qt">'+q.t+'</span>';
+$('fb').hidden=true;$('sg').hidden=true;$('hb').hidden=true;$('rv').hidden=true;$('nx').hidden=true;$('sd').disabled=false;$('ec').innerHTML='';
+if(q.rt.hints>0)showHints(q);
+$('gt').disabled=!(q.rt.attempts===0&&!q.rt.hintUsed&&q.rt.hints<4);
+$('opts').hidden=(q.ty!=='p');$('bs').hidden=(q.ty!=='b');
+if(q.ty==='p'){if(!q._opts)q._opts=shuffle(q.o);$('opts').innerHTML='';q._opts.forEach(function(o,i){var btn=document.createElement('button');btn.type='button';var badge=document.createElement('u');badge.textContent=String.fromCharCode(65+i);var span=document.createElement('span');span.textContent=o;btn.appendChild(badge);btn.appendChild(span);btn.onclick=function(){if(locked)return;sel=o;Array.prototype.forEach.call($('opts').children,function(x){x.classList.remove('sel')});btn.classList.add('sel')};$('opts').appendChild(btn)});}
+else{Array.prototype.forEach.call($('bs').children,function(b){b.classList.remove('sel','ok','no');b.onclick=function(){if(locked)return;sel=b.getAttribute('data-v');Array.prototype.forEach.call($('bs').children,function(x){x.classList.remove('sel')});b.classList.add('sel')}});}}
+function markOpts(q,wrong){if(q.ty==='p'){Array.prototype.forEach.call($('opts').children,function(b){var v=b.querySelector('span').textContent;b.classList.remove('sel');if(v===q.k&&q.rt.solved)b.classList.add('ok');else if(v===wrong)b.classList.add('no')});}}
+function check(){var q=cur();if(!sel){$('ec').innerHTML='<b>Pilih jawaban dulu ya.</b>';return}
+var benar=(q.ty==='p')?(sel===q.k):((sel==='B')===q.k);
+q.rt.attempts++;q.rt.hist.push({jaw:sel,ok:benar});
+if(benar){locked=true;$('sd').disabled=true;$('gt').disabled=true;q.rt.solved=true;
+if(q.rt.attempts===1&&q.rt.hints===0)q.rt.firstOk=true;else if(q.rt.firstOk===null)q.rt.firstOk=false;
+ds+=(q.rt.firstOk?5:3);
+$('fb').className='fb ok';$('fb').textContent='Benar! Hebat Grace 💙';$('fb').hidden=false;
+$('sg').textContent='Bintang soal ini: '+(q.rt.firstOk?5:3)+'/5';$('sg').hidden=false;
+markOpts(q,null);$('nx').hidden=false;}
+else{q.rt.firstOk=false;
+if(q.ty==='p'){
+ if(q.rt.hints<4){addHint(q);locked=false;$('sd').disabled=false;$('gt').disabled=true;$('nx').hidden=true;
+ $('fb').className='fb no';$('fb').textContent='Belum tepat, coba lagi ya 💙';$('fb').hidden=false;$('sg').hidden=true;
+ markOpts(q,sel);sel=null;}
+ else{locked=true;$('sd').disabled=true;$('gt').disabled=true;
+ $('fb').className='fb no';$('fb').textContent='Belum tepat. Ini jawabannya ya 💙';$('fb').hidden=false;
+ $('sg').textContent='Bintang soal ini: 0/5';$('sg').hidden=false;reveal(q);markOpts(q,sel);$('nx').hidden=false;}}
+else{addHint(q);locked=true;$('sd').disabled=true;$('gt').disabled=true;
+ if(q.rt.hints>=4){$('fb').className='fb no';$('fb').textContent='Belum tepat. Ini jawabannya ya 💙';$('fb').hidden=false;$('sg').textContent='Bintang soal ini: 0/5';$('sg').hidden=false;reveal(q);}
+ else{$('fb').className='fb no';$('fb').textContent='Belum tepat, nanti diulang di Ronde Perbaikan ya 💙';$('fb').hidden=false;$('sg').hidden=true;}
+ $('nx').hidden=false;}}
+var s=sc();$('ok').textContent='✅ '+s+'/'+QS.length;$('st').textContent='⭐ '+ds;syncTh();$('pf').style.width=Math.round(s/QS.length*100)+'%';}
+function next(){if(idx<ORDER.length-1){idx++;render();return}
+var miss=[];QS.forEach(function(q,i){if(!q.rt.solved)miss.push(i)});
+if(miss.length){
+ rep++;
+ QS.forEach(function(q){
+  if(!q.rt.solved){
+   q.rt.hints=0;
+   q.rt.hintUsed=false;
+   q.rt.attempts=0;
+   q.rt.hist=[];
+  }
+ });
+ syncTh();
+ ORDER=miss;idx=0;$('rpt').textContent=miss.length+' soal diulang sampai benar.';$('rpl').innerHTML=miss.map(function(i){return '<div class="vc miss"><b>'+TN_[QS[i].ty]+'</b><span>'+QS[i].t+'</span></div>'}).join('');show('s3');return}
+finish();}
+function finish(){syncTh();var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
+var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,hadiah=Nt*6,tot=Math.round((Date.now()-t0)/1000);
+$('sc2').textContent=first;var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';$('sr').innerHTML=sr;
+$('ch').textContent=bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
+$('stt').innerHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
+$('idbox').textContent='ID Sesi: '+MAPID;
+$('det').innerHTML=QS.map(function(q,i){return '<div class="vc'+(q.rt.firstOk?'':' miss')+'"><b>'+(i+1)+'. '+TN_[q.ty]+'</b><span>'+q.t+'</span><span>'+(q.rt.firstOk?'✅ pertama':(q.rt.solved?'❌→✅':'❌ 4/4'))+' · petunjuk '+q.rt.hints+'/4</span></div>'}).join('');
+$('kb').innerHTML=QS.map(function(q,i){return '<div class="vc"><b>'+(i+1)+'. Kunci: '+(q.ty==='p'?q.k:(q.k?'BENAR':'SALAH'))+'</b><span>'+q.e+'</span></div>'}).join('');
+var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.hist.map(function(h){return (h.ok?'✅':'❌')+'"'+h.jaw+'"'}).join(' → ')+' · petunjuk '+q.rt.hints+'/4'}).join('\n');
+var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
+$('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
+$('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';show('s6');
+try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:QS.map(function(q){return {ty:q.ty,ok:q.rt.solved,first:q.rt.firstOk,h:q.rt.hints}})},'*')}catch(e){}}
+$('go').onclick=function(){build();show('s2');render();try{parent.postMessage({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2},'*')}catch(e){}};
+$('sd').onclick=check;$('nx').onclick=next;
+$('rg').onclick=function(){show('s2');render()};$('rz').onclick=function(){show('s2')};$('pz').onclick=function(){show('s4')};$('nw').onclick=function(){show('s0')};
+$('gt').onclick=function(){var q=cur();if(locked||q.rt.attempts>0||q.rt.hintUsed||q.rt.hints>=4)return;q.rt.hintUsed=true;addHint(q);$('gt').disabled=true;};
+$('ls').onclick=function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(cur().t);u.lang='id-ID';speechSynthesis.speak(u)}catch(e){}};
+$('cpb').onclick=function(){try{navigator.clipboard.writeText(decodeURIComponent($('wa').href.split('text=')[1]));var asli=$('cpb').textContent;$('cpb').textContent='✅ Tersalin!';setTimeout(function(){$('cpb').textContent=asli},1500)}catch(e){}};
+Array.prototype.forEach.call($('cnt').children,function(b){b.onclick=function(){N=Math.max(5,Math.min(40,parseInt(b.getAttribute('data-n'),10)));upd()}});
+function upd(){Array.prototype.forEach.call($('cnt').children,function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-n'),10)===N)})}
+window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-config'&&d.mapel===SEL){if(d.n)N=Math.max(5,Math.min(40,d.n));upd();}});
+try{parent.postMessage({type:'bbm-ready',mapel:SEL,n:N},'*')}catch(e){}
+upd();$('info').textContent='Bank: '+A.length+' PG + '+B.length+' Benar/Salah.';
+</script></body></html>
