@@ -289,6 +289,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
   const [feedbackResult, setFeedbackResult] = useState<any>(null);
+  const [showWeeklyFeedback, setShowWeeklyFeedback] = useState<boolean>(false);
   const [pendingWhatsAppReport, setPendingWhatsAppReport] = useState<any>(null);
   const [miniReportProgress, setMiniReportProgress] = useState<any>(null);
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
@@ -611,68 +612,49 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     return () => window.removeEventListener('message', onMessage);
   }, [htmlContent, potongKuota, catatRekap, showToast]);
 
-  const simpanFeedbackMingguan = () => {
-    if (!feedbackResult) return;
-    const weekly = getWeeklyProgress();
-    const item = {
-      mapel: feedbackResult.mapel, mapid: feedbackResult.mapid,
-      rating: feedbackRating, mood: feedbackMood,
-      komen: feedbackComment.trim(), waktu: new Date().toISOString()
-    };
-    weekly.feedback = Array.isArray(weekly.feedback) ? weekly.feedback.filter((x: any) => x.mapid !== item.mapid) : [];
-    weekly.feedback.push(item);
-    const difficultPart = feedbackDifficultCustom.trim() || feedbackDifficultSubject;
-    weekly.weeklyFeedback = {
-      rating: feedbackRating,
-      mood: feedbackMood,
-      comfortRating: feedbackComfortRating,
-      comfortMood: feedbackComfortMood,
-      favoriteSubject: feedbackFavoriteSubject,
-      difficultPart,
-      comment: feedbackComment.trim(),
-      waktu: new Date().toISOString()
-    };
-    if (weekly.mapel?.[item.mapel]) {
-      weekly.mapel[item.mapel].rating = item.rating;
-      weekly.mapel[item.mapel].mood = item.mood;
-      weekly.mapel[item.mapel].komen = item.komen;
-    }
-    saveWeeklyProgress(weekly);
-    setFeedbackResult(null);
-    let waUrl = '';
+  const siapkanWhatsAppSesi = (weekly: any) => {
     let savedSessionReport: any = null;
-    try {
-      savedSessionReport = JSON.parse(localStorage.getItem('last-session-result') || 'null');
-    } catch {}
+    try { savedSessionReport = JSON.parse(localStorage.getItem('last-session-result') || 'null'); } catch {}
     const sessionReport = savedSessionReport || pendingWhatsAppReport;
-    if (sessionReport?.data) {
-      waUrl = buildWeeklyWhatsAppUrl(
-        sessionReport.data,
-        sessionReport.mapelNama,
-        sessionReport.count,
-        sessionReport.rewardMinutes,
-        sessionReport.dailyRemaining,
-        sessionReport.dayNote,
-        sessionReport.isHoliday,
-        weekly
-      );
-      setPendingWhatsAppReport(null);
-    } else {
-      // Tanpa payload sesi, tetap kirim rekap mingguan dan feedback yang baru disimpan.
-      const fallbackMessage = generateWhatsAppMessage('', weekly);
-      waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(fallbackMessage);
-    }
+    const waUrl = sessionReport?.data
+      ? buildWeeklyWhatsAppUrl(sessionReport.data, sessionReport.mapelNama, sessionReport.count, sessionReport.rewardMinutes, sessionReport.dailyRemaining, sessionReport.dayNote, sessionReport.isHoliday, weekly)
+      : 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('', weekly));
     try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
+    setPendingWhatsAppReport(null);
     setResultWaUrl(waUrl);
-    const savedProgress = readWeeklyProgressFromStorage() || weekly;
-    setMiniReportProgress(savedProgress);
-    const order = ['bing','bindo','ppkn','pabd','potek','ipas','mtk','literasi','pjok','sbdp'];
-    const nextSubject = order.find((key) => !Number(weekly.mapel?.[key]?.sesi || 0));
-    showToast(nextSubject
-      ? '💙 Feedback tersimpan. Mapel berikutnya: ' + WEEKLY_MAPELS[nextSubject] + '.'
-      : '🏆 Feedback tersimpan. Selesai hari ini! Semua 10 mapel sudah tercatat.');
+    setMiniReportProgress(null);
+    setHasOpenedWhatsApp(false);
   };
 
+  const simpanFeedbackMapel = () => {
+    if (!feedbackResult) return;
+    const weekly = getWeeklyProgress();
+    const item = { mapel: feedbackResult.mapel, mapid: feedbackResult.mapid, rating: feedbackRating, mood: feedbackMood, komen: feedbackComment.trim(), waktu: new Date().toISOString() };
+    weekly.feedback = Array.isArray(weekly.feedback) ? weekly.feedback.filter((x: any) => x.mapid !== item.mapid) : [];
+    weekly.feedback.push(item);
+    if (weekly.mapel?.[item.mapel]) { weekly.mapel[item.mapel].rating = item.rating; weekly.mapel[item.mapel].mood = item.mood; weekly.mapel[item.mapel].komen = item.komen; }
+    saveWeeklyProgress(weekly);
+    setFeedbackResult(null);
+    const parts = getTodayKeyWIB().split('-').map(Number);
+    const isSunday = parts.length === 3 && new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay() === 0;
+    const completedSubjects = new Set((Array.isArray(weekly.results) ? weekly.results : []).map((row: any) => String(row?.mapel || '')).filter((key: string) => Boolean(WEEKLY_MAPELS[key]))).size;
+    if (isSunday || completedSubjects >= 10) {
+      setFeedbackRating(5); setFeedbackMood('😊'); setFeedbackComfortRating(5); setFeedbackComfortMood('😊');
+      setFeedbackFavoriteSubject(item.mapel); setFeedbackDifficultSubject(''); setFeedbackDifficultCustom(''); setFeedbackComment('');
+      setShowWeeklyFeedback(true);
+    } else {
+      siapkanWhatsAppSesi(weekly);
+      showToast('Feedback mapel tersimpan. Laporan sesi dan rekap mingguan siap dikirim ke WA Mami.');
+    }
+  };
+
+  const simpanFeedbackMingguan = () => {
+    const weekly = getWeeklyProgress();
+    weekly.weeklyFeedback = { rating: feedbackRating, mood: feedbackMood, comfortRating: feedbackComfortRating, comfortMood: feedbackComfortMood, favoriteSubject: feedbackFavoriteSubject, difficultPart: feedbackDifficultCustom.trim() || feedbackDifficultSubject, comment: feedbackComment.trim(), waktu: new Date().toISOString() };
+    saveWeeklyProgress(weekly);
+    setShowWeeklyFeedback(false);
+    setMiniReportProgress(readWeeklyProgressFromStorage() || weekly);
+  };
   const sendBankConfig = () => {
     try {
       const frame = iframeRef.current?.contentWindow as any;
