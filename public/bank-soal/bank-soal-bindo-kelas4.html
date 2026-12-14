@@ -457,6 +457,7 @@ function updateDailyQuotaUI(){
   var info=document.getElementById('info');if(info)info.innerHTML=info.innerHTML.split('<br><b>KUOTA HARIAN</b>')[0]+'<br><b>KUOTA HARIAN</b>: '+q.remaining+' menit tersisa · maksimal '+q.max+' soal'+(n>q.max?' · pilihan saat ini melebihi kuota':'');
 }
 function dailyCanStart(){var q=dailyQuotaState(),n=dailySelectedCount();if(q.remaining<6||q.max<5||n>q.max){updateDailyQuotaUI();return false}return true}
+window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-quota-denied'&&(!d.mapel||d.mapel===SEL)){try{show('s0')}catch(x){}updateDailyQuotaUI()}});
 function refresh(){PAIR=pairOf();
 $('nv').textContent=CNT+' soal';var c=comp(CNT),rw=CNT*6;
 $('pv1').textContent=c[0]+' + '+c[1];$('pv2').textContent=(CNT*2)+' mnt';$('pv3').textContent=rw+' mnt';$('pv4').textContent=qOf(WK,SEL)+'/3';
