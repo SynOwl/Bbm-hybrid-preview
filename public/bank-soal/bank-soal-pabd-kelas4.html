@@ -390,6 +390,58 @@ if(v&&typeof v==='object'){var mm=String(v.mapel||v.subject||'').toLowerCase();i
 var nn=snap(v.n||v.soal||v.jumlah||v.jumlahSoal);if(nn){c={n:nn,sure:/pabd|kristen|agama/.test(mm)};break}}}}}
 if(!c){var o=store();if(o.last&&o.last.m===SEL&&snap(o.last.n))c={n:snap(o.last.n),sure:false}}
 return c}
+var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420;
+function dailyQuotaState(){
+  var d=new Date(Date.now()+7*60*60*1000);
+  var key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
+  var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
+  var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
+  return {remaining:remaining,max:Math.floor(remaining/6)};
+}
+function dailySelectedCount(){return typeof CNT!=='undefined'?Number(CNT||0):(typeof N!=='undefined'?Number(N||0):0)}
+function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
+function updateDailyQuotaUI(){
+  var q=dailyQuotaState(),n=dailySelectedCount(),locked=q.remaining<6,noValid=q.max<5,card=document.getElementById('bbmDailyQuota');
+  if(!card){
+    card=document.createElement('div');card.id='bbmDailyQuota';
+    card.style.cssText='margin:12px 0;padding:13px 14px;border-radius:14px;border:1px solid #b8ddf4;background:#eef8ff;color:#303957;font:700 14px/1.5 system-ui';
+    var anchor=document.querySelector('#s0 .ident');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);
+    else document.getElementById('s0').insertBefore(card,document.getElementById('s0').firstChild);
+  }
+  var msg=locked
+    ? '<b>🔒 Mode Buka Kunci terkunci hari ini.</b><br>Kuota harian 7 jam sudah terpakai semua. Besok bisa main lagi ya Grace! 🐰'
+    : '<b>Sisa kuota hari ini: '+dailyFmt(q.remaining)+' ('+q.remaining+' menit) · Max '+q.max+' soal</b>';
+  if(!locked&&noValid)msg+='<div style="margin-top:5px;color:#9a4b35">Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>';
+  if(!locked&&n>q.max)msg+='<div style="margin-top:5px;color:#b45309">Kuota hari ini tidak cukup untuk '+n+' soal. Pilih maksimal '+q.max+' soal.</div>';
+  if(!locked&&n*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+dailyFmt(q.remaining)+' sesuai sisa kuota.</div>';
+  if(locked||noValid)msg+='<button type="button" id="bbmDailyHome" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#514fc2;color:white;font-weight:900">🏠 Kembali ke Beranda</button>';
+  card.style.background=locked?'#fff0f0':'#eef8ff';card.style.borderColor=locked?'#f3b6b6':'#b8ddf4';card.innerHTML=msg;
+  var home=document.getElementById('bbmDailyHome');if(home)home.onclick=function(){try{parent.postMessage({type:'bbm-exit',mapel:typeof SEL!=='undefined'?SEL:''},'*')}catch(e){}};
+  Array.prototype.forEach.call(document.querySelectorAll('#cnt [data-n]'),function(b){
+    var disabled=locked||noValid||Number(b.getAttribute('data-n'))>q.max;
+    b.disabled=disabled;b.setAttribute('aria-disabled',disabled?'true':'false');
+    b.classList.toggle('disabled',disabled);b.style.opacity=disabled?'.38':'';b.style.cursor=disabled?'not-allowed':'';
+  });
+  var mn=document.getElementById('mn'),pl=document.getElementById('pl');
+  if(mn)mn.disabled=locked||noValid||n<=5;
+  if(pl)pl.disabled=locked||noValid||n+5>q.max;
+  var goButton=document.getElementById('go');
+  if(goButton){
+    var weeklyFull=/kuota minggu ini penuh/i.test(goButton.textContent);
+    var invalid=locked||noValid||n>q.max;
+    goButton.disabled=weeklyFull||invalid;
+    if(invalid&&!weeklyFull)goButton.textContent=locked?'🔒 Mode Buka Kunci terkunci hari ini':'⛔ Kuota tidak cukup untuk '+n+' soal';
+    else if(!weeklyFull)goButton.textContent=typeof LOCKED!=='undefined'&&LOCKED?'▶️ Mulai '+n+' Soal':'▶️ Mulai Kerjakan';
+  }
+  var reward=document.getElementById('pv3');if(reward)reward.textContent=Math.min(n*6,q.remaining)+' mnt';
+  var coin=document.getElementById('coin');if(coin)coin.textContent='💰 '+Math.min(n*6,q.remaining)+' mnt';
+  var resume=document.getElementById('rs');if(resume){var resumeN=typeof SV!=='undefined'&&SV?Number(SV.N||0):n;resume.disabled=locked||noValid||resumeN>q.max;}
+  var info=document.getElementById('info');if(info)info.innerHTML=info.innerHTML.split('<br><b>KUOTA HARIAN</b>')[0]+'<br><b>KUOTA HARIAN</b>: '+q.remaining+' menit tersisa · maksimal '+q.max+' soal'+(n>q.max?' · pilihan saat ini melebihi kuota':'');
+}
+function dailyCanStart(){var q=dailyQuotaState(),n=dailySelectedCount();if(q.remaining<6||q.max<5||n>q.max){updateDailyQuotaUI();return false}return true}
+window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-quota-denied'&&(!d.mapel||d.mapel===SEL)){try{show('s0')}catch(x){}updateDailyQuotaUI()}});
 function refresh(){PAIR=pairOf();
 $('nv').textContent=CNT+' soal';var c=comp(CNT),rw=CNT*6;
 $('pv1').textContent=c[0]+' + '+c[1];$('pv2').textContent=(CNT*2)+' mnt';$('pv3').textContent=rw+' mnt';$('pv4').textContent=qOf(WK,SEL)+'/3';
@@ -404,6 +456,7 @@ $('tp').innerHTML=PAIR.map(function(t,ix){return '<div><u>TIPE '+(ix?'B':'A')+'<
 var lastL=null,w=store().weeks[WK];if(w&&w.s.length)for(var z=w.s.length-1;z>=0;z--)if(w.s[z].mapel===SEL){lastL=w.s[z].lulus;break}
 $('rotnote').innerHTML=lastL===null?'ℹ️ Sesi pertama minggu ini memakai pasangan tipe awal.':(lastL?'🌱 Sesi lalu <b>lulus</b> (petunjuk minimal) → soal baru, tipe tetap.':'💪 Sesi lalu banyak petunjuk → tipe <b>diulang</b> dengan soal baru.');
 $('info').innerHTML='Bank '+POOL+' soal/tipe · kuota semua mapel minggu ini '+quota(WK)+'/30<br>Minggu '+WK+' · jam tidur 21.00 🐢💙'}
+var __bbmRefreshBase=refresh;refresh=function(){__bbmRefreshBase();updateDailyQuotaUI()};
 [].forEach.call($('cnt').children,function(b){b.onclick=function(){CNT=+b.dataset.n;S.pick();refresh()}});
 $('mn').onclick=function(){CNT=Math.max(5,CNT-5);S.tap();refresh()};
 $('pl').onclick=function(){CNT=Math.min(MAXN,CNT+5);S.tap();refresh()};
@@ -421,7 +474,7 @@ MAPID='pabd-n'+N+'-m2-'+stamp();TGL=tglW();LOG=[];
 var o=store();o.last={m:SEL,n:CNT};put(o);
 i=0;ps=1;scr='q';qu=[];rep=0;tb=0;th=0;ft=0;lg=new Array(N).fill(null);q=null;on=1;fin=0;pau=0;pa=0;t0=Date.now();dl=t0+DUR*N*1e3;
 $('tk').innerHTML=new Array(N+1).join('<i></i>');$('ok').textContent='✅ 0/'+N}
-function go(){AU();build();show('s2');rq();gT();save();emit({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2})}
+function go(){if(!dailyCanStart())return;AU();build();show('s2');rq();gT();save();emit({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2})}
 function cur(){return ps===1?(i<N?i:-1):(qu.length?qu[0]:-1)}
 function eL(k){return lg[k]||(lg[k]={a:'Belum dijawab',w:0,h:0,b:0,t:0,ok:0,rp:0,t2:0})}
 function save(){if(!CS||!on||fin)return;sv(AKEY,{v:2,sel:SEL,mapid:MAPID,tgl:TGL,wk:WK,pair:PAIR,Q:Q,N:N,SN:SN,CO:CO,TOT:TOT,i:i,ps:ps,scr:scr,qu:qu,rep:rep,lg:lg,tb:tb,th:th,ft:ft,on:on,log:LOG,a:Math.max(0,(pau?p0:Date.now())-t0-pa),dx:dl-t0-pa,q:q?{w:q.w,h:q.h,wr:q.wr,g:q.g,d:q.d,bk:q.bk,an:q.an,lb:q.lb,k:q.k,el:q.el!=null?q.el:(q.d?0:Date.now()-q.t)}:null})}
