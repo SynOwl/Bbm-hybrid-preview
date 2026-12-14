@@ -580,7 +580,7 @@ function vc(k,t2,miss,em){return '<div class="vc'+(miss?' miss':'')+'"><b>'+(k+1
 function push(){var o=store(),w=o.weeks[WK]||(o.weeks[WK]={s:[],q:{}});
 if(w.s.some(function(s){return s.mapid===MAPID}))return;
 var tot=0;for(var k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
-LULUS=th<=Math.ceil(N*0.1);
+LULUS=true;
 w.s.push({mapid:MAPID,mapel:SEL,name:NAME,tgl:TGL,ts:Date.now(),n:N,ft:ft,tb:tb,max:MAX,th:th,rep:rep,tot:tot,reward:CO,pair:PAIR.slice(),lulus:LULUS});
 w.q[SEL]=(w.q[SEL]||0)+1;o.rot[SEL]=LULUS?rotOf()+1:rotOf();put(o)}
 function logLine(k){var g=lg[k],o=Q[k],tries=LOG.filter(function(l){return l.no===k+1});
@@ -596,10 +596,10 @@ for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
 var q1=Math.round(a/M1*100),q2=M2?Math.round(b/M2*100):0,wk=[];for(k=0;k<N;k++)if(lg[k].rp)wk.push(k);
 var L=['LAPORAN BELAJAR GRACE','Mapel: '+NAME+' · Kelas 4 SD · Kurikulum Merdeka','SD Negeri Gelamjaya II · TP 2026/2027 Gasal','ID Sesi: '+MAPID,'Tanggal: '+TGL,'Mode: 2 · Buka Kunci HP','Tipe aktif: '+TN_[PAIR[0]]+' + '+TN_[PAIR[1]],'Jumlah soal: '+N+' ('+SN+'+'+(N-SN)+')',
 'KETUNTASAN: 100% ('+N+'/'+N+') ✅ SYARAT BUKA KUNCI TERPENUHI','Nilai belajar (percobaan pertama): '+Math.round(ft/N*100)+'% ('+ft+'/'+N+')','Bintang: '+ds+'/5 · total '+tb+'/'+MAX,'Petunjuk: '+th+' kali','Ronde perbaikan: '+rep+' ulang',
-'STATUS: '+(LULUS?'LULUS → soal baru sesi depan':'PERLU ULANG → tipe sama sesi depan'),'Kuota '+NAME+': '+qOf(WK,SEL)+'/3','Tipe A '+TN_[PAIR[0]]+': '+a+'/'+M1+' ('+q1+'%)','Tipe B '+TN_[PAIR[1]]+': '+b+'/'+M2+' ('+q2+'%)','',
+'STATUS: '+('LULUS ✅ → sesi depan rotasi tipe'),'Kuota '+NAME+': '+qOf(WK,SEL)+'/3','Tipe A '+TN_[PAIR[0]]+': '+a+'/'+M1+' ('+q1+'%)','Tipe B '+TN_[PAIR[1]]+': '+b+'/'+M2+' ('+q2+'%)','',
 'LOG JAWABAN (urutan percobaan tiap soal):'];
 for(k=0;k<N;k++)L.push(logLine(k));
-if(wk.length)L.push('','PERLU DIULANG (nomor): '+wk.map(function(k){return k+1}).join(', '));
+if(wk.length)L.push('','SARAN LATIHAN RINGAN (nomor yang bisa diperkuat): '+wk.map(function(k){return k+1}).join(', '));
 L.push('','TOTAL WAKTU: '+fmt(tot)+' (pool '+TOT+' menit)','Rata-rata: '+av+' detik/soal','Hadiah: '+CO+' menit ('+N+' × 6 menit, tanpa dipotong)','','Kunci & pembahasan lengkap: tombol Unduh laporan (.txt).');
 msg=L.join('\n');
 txt=msg+'\n\n=== LOG LENGKAP PER PERCOBAAN ('+LOG.length+' percobaan) ===\n'+LOG.map(function(l){
