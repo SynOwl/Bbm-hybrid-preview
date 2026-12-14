@@ -90,7 +90,7 @@ export const BankSoalScreen: React.FC = () => {
         const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.includes('bbm_active_literasi_v2') && /\bSEL\s*=\s*['"]literasi['"]/i.test(content);
         const mtkBank = path === 'bank-soal-mtk-kelas4.html' && /\bSEL\s*=\s*['"]mtk['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
         const pjokBank = path === 'pjok_14_20des.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY');
-        const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
+        const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm_active_sbdp_20261214') && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         if (pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : (bingBank || bingWeekBank || bingFinalBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
