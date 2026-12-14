@@ -15,7 +15,7 @@ function getBankPath(mapel: string, jumlah: number): string | null {
     return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;
   }
   if (nama === 'b inggris' || nama === 'bahasa inggris' || nama.includes('bahasa inggris')) {
-    return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bing-kelas4.html' : null;
+    return null; // Bank Bing hanya memakai file periode yang dipilih di bawah.
   }
   if ((nama === 'pkn' || nama === 'ppkn' || nama.includes('kewarganegaraan')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) {
     return 'bank-soal-ppkn-kelas4.html';
