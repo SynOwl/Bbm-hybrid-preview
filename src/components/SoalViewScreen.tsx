@@ -224,18 +224,53 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '   Kunci: ' + String(entry?.kunci ?? '-').slice(0, 180),
     '   ' + (Number(entry?.ok) === 1 ? '✅ Benar' : '❌ Belum tepat')
   ].join('\n')).join('\n') : 'Log jawaban tidak tersedia dari data sesi ini.';
+  const currentDayNote = getDailyActivityNote();
+  const reportDayNote = currentDayNote?.date === dayNote?.date
+    ? { ...(dayNote || {}), ...(currentDayNote || {}) }
+    : (dayNote || currentDayNote || {});
+  const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
+  const dateParts = noteDate.split('-').map(Number);
+  const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite)
+    && new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])).getUTCDay() === 0;
+  const isWorshipDay = reportDayNote?.status === 'Ibadah Gereja' || isSunday;
+  const reportIsHoliday = !isWorshipDay && (
+    reportDayNote?.status === 'Hari Libur' ||
+    reportDayNote?.status === 'Libur Sekolah' ||
+    isHoliday
+  );
+  let ledger: any = null;
+  try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
+  const ledgerRemaining = ledger?.date === noteDate
+    ? Math.max(0, DAILY_REWARD_LIMIT - Math.max(0, Number(ledger.total) || 0))
+    : Math.max(0, Number(dailyRemaining) || 0);
+  const awardedMinutes = isWorshipDay ? DAILY_REWARD_LIMIT
+    : reportIsHoliday ? 0 : Math.max(0, Number(rewardMinutes) || 0);
+  const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
   const activityLines = [
     '📅 CATATAN HARI INI:',
-    '• Status: ' + (dayNote?.status || '-'),
-    '• Ibadah: ' + (dayNote?.ibadah || '-'),
-    '• Kegiatan: ' + (dayNote?.kegiatan || '-'),
+    '• Status: ' + (reportDayNote?.status || '-'),
+    '• Ibadah: ' + (reportDayNote?.ibadah || '-'),
+    '• Kegiatan: ' + (reportDayNote?.kegiatan || '-'),
   ];
-  const message = isHoliday ? [
+  const rewardLines = [
+    '',
+    '💰 HADIAH BUKA KUNCI:',
+    isWorshipDay
+      ? '• Perolehan: Ibadah Gereja/Minggu = ' + formatMinutesForWhatsApp(awardedMinutes)
+      : '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
+    '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes) +
+      (reportIsHoliday ? ' (hari libur, tidak cair)' : formulaMinutes > awardedMinutes ? ' (dibatasi sisa kuota harian)' : ''),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(isWorshipDay ? 0 : ledgerRemaining),
+    '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(awardedMinutes) + ' YA MI.',
+    ...(reportIsHoliday ? ['Hari ini libur, hadiah buka kunci tidak dicairkan.'] : []),
+  ];
+  const message = [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
     'Mapel: ' + mapelNama,
     'Tanggal: ' + (data.tanggal || formatTodayWIB()),
     '',
     ...activityLines,
+    ...rewardLines,
     '',
     '📊 NILAI:',
     '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
@@ -245,38 +280,9 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '• Ronde perbaikan: ' + repairRounds,
     '• Waktu: ' + duration,
     '',
-    '💰 HADIAH BUKA KUNCI:',
-    '• Perolehan: 0 menit (hari libur, tidak ada hadiah)',
-    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemaining),
-    '',
-    'Hari ini libur, tidak ada hadiah buka kunci yang perlu ditambahkan.',
-    '',
     '--- LOG JAWABAN ---',
     detail
-  ].join('\n') : [
-    '🎉 LAPORAN BELAJAR GRACE 🎉',
-    'Mapel: ' + mapelNama,
-    'Tanggal: ' + (data.tanggal || formatTodayWIB()),
-    '',
-    ...activityLines,
-    '',
-    '📊 NILAI:',
-    '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
-    '• Nilai belajar: ' + percent + '%',
-    '• Bintang: ' + stars + ' (' + starCount + '/5)',
-    '• Petunjuk: ' + hintCount,
-    '• Ronde perbaikan: ' + repairRounds,
-    '• Waktu: ' + duration,
-    '',
-    '💰 HADIAH BUKA KUNCI:',
-    '• Perolehan: ' + formatMinutesForWhatsApp(rewardMinutes),
-    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemaining),
-    '',
-    '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(rewardMinutes) + ' YA MI.',
-    '',
-    '--- LOG JAWABAN ---',
-    detail
-  ].join('\n');
+  ].join('\\n');
   // Base report from the current bbm-result is always first; weekly recap is appended only afterwards.
   return 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage(message, weeklyProgress));
 };
