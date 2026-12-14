@@ -459,8 +459,18 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
         if (![5, 10, 15, 20, 25, 30, 35, 40].includes(readyCount)) return;
+        let configuredCount = readyCount;
+        if (subject === 'pjok') {
+          try {
+            const savedSelection = JSON.parse(localStorage.getItem('bbm_pjok_selection_v1') || 'null');
+            const selectedCount = Number(savedSelection?.n);
+            if (savedSelection?.mapel === 'pjok' && [5, 10, 15, 20, 25, 30, 35, 40].includes(selectedCount)) {
+              configuredCount = selectedCount;
+            }
+          } catch {}
+        }
         iframe.contentWindow?.postMessage({
-          type: 'bbm-config', mapel: subject, n: readyCount, mode: 2
+          type: 'bbm-config', mapel: subject, n: configuredCount, mode: 2
         }, '*');
         return;
       }
