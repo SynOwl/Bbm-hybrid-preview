@@ -62,16 +62,19 @@ export const BankSoalScreen: React.FC = () => {
     const mapelNormalized = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const isBingMapel = mapelNormalized === 'b inggris' || mapelNormalized === 'bahasa inggris' || mapelNormalized.includes('bahasa inggris');
     const isMtkMapel = mapelNormalized === 'matematika' || mapelNormalized === 'mtk';
+    const isWeekBankMapel = ['b indonesia', 'bahasa indonesia', 'ipas', 'ppkn', 'pkn', 'pem literasi', 'literasi'].includes(mapelNormalized) || mapelNormalized.startsWith('pabd');
     const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const todayWIBKey = nowWIB.getUTCFullYear() + '-' + String(nowWIB.getUTCMonth() + 1).padStart(2, '0') + '-' + String(nowWIB.getUTCDate()).padStart(2, '0');
     const path = currentMode === 2
-      ? (isMtkMapel
-        ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? 'bank-soal-mtk-kelas4.html' : null)
-        : (isBingMapel && todayWIBKey >= '2026-12-21'
-        ? 'bank-soal-bing-kelas4-21_27des.html'
-        : isBingMapel && todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20'
-          ? 'bank-soal-bing-kelas4-14_20des.html'
-          : getBankPath(mapel, currentJumlah)))
+      ? (isWeekBankMapel
+        ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
+        : isMtkMapel
+          ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? 'bank-soal-mtk-kelas4.html' : null)
+          : (isBingMapel && todayWIBKey >= '2026-12-21'
+            ? 'bank-soal-bing-kelas4-21_27des.html'
+            : isBingMapel && todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20'
+              ? 'bank-soal-bing-kelas4-14_20des.html'
+              : getBankPath(mapel, currentJumlah)))
       : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
@@ -82,15 +85,15 @@ export const BankSoalScreen: React.FC = () => {
           || content.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i)
           || content.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
         const countMatch = content.match(/\bvar\s+NN\s*=\s*(\d+)/i);
-        const pabdBank = path === 'bank-soal-pabd-kelas4.html' && content.includes('bbm_active_pabd_v2') && /\bSEL\s*=\s*['"]pabd['"]/i.test(content);
-        const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_v3');
+const pabdBank = path === 'bank-soal-pabd-kelas4.html' && content.includes('bbm_active_pabd_20261214') && /\bSEL\s*=\s*['"]pabd['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
+const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_20261214') && /\bSEL\s*=\s*['"]bindo['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
         const bingWeekBank = path === 'bank-soal-bing-kelas4-14_20des.html' && content.includes('bbm_active_bing_20261214') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_LIMIT=420');
         const bingFinalBank = path === 'bank-soal-bing-kelas4-21_27des.html' && content.includes('bbm_active_bing_final_20261221') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
-        const ppknBank = path === 'bank-soal-ppkn-kelas4.html' && content.includes('bbm_active_ppkn_v3') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(content);
+const ppknBank = path === 'bank-soal-ppkn-kelas4.html' && content.includes('bbm_active_ppkn_20261214') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const potekBank = path === 'bank-soal-potek-kelas4.html' && content.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(content);
-        const ipasBank = path === 'bank-soal-ipas-kelas4.html' && content.includes('bbm_active_ipas_v1') && /\bSEL\s*=\s*['"]ipas['"]/i.test(content);
-        const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.includes('bbm_active_literasi_v2') && /\bSEL\s*=\s*['"]literasi['"]/i.test(content);
+const ipasBank = path === 'bank-soal-ipas-kelas4.html' && content.includes('bbm_active_ipas_20261214') && /\bSEL\s*=\s*['"]ipas['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
+const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.includes('bbm_active_literasi_20261214') && /\bSEL\s*=\s*['"]literasi['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const mtkBank = path === 'bank-soal-mtk-kelas4.html' && content.includes('bbm_active_mtk_20261214') && /\bSEL\s*=\s*['"]mtk['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const pjokBank = path === 'pjok_14_20des.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY');
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm_active_sbdp_20261214') && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
