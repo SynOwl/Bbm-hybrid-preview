@@ -653,7 +653,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     weekly.weeklyFeedback = { rating: feedbackRating, mood: feedbackMood, comfortRating: feedbackComfortRating, comfortMood: feedbackComfortMood, favoriteSubject: feedbackFavoriteSubject, difficultPart: feedbackDifficultCustom.trim() || feedbackDifficultSubject, comment: feedbackComment.trim(), waktu: new Date().toISOString() };
     saveWeeklyProgress(weekly);
     setShowWeeklyFeedback(false);
-    setMiniReportProgress(readWeeklyProgressFromStorage() || weekly);
+    const savedProgress = readWeeklyProgressFromStorage() || weekly;
+    siapkanWhatsAppSesi(savedProgress);
+    setMiniReportProgress(savedProgress);
   };
   const sendBankConfig = () => {
     try {
