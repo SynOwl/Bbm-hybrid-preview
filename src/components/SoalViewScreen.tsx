@@ -259,7 +259,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
       ? '• Perolehan: Ibadah Gereja/Minggu = ' + formatMinutesForWhatsApp(awardedMinutes)
       : '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
     '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes) +
-      (reportIsHoliday ? ' (hari libur, tidak cair)' : (!isWorshipDay && formulaMinutes > awardedMinutes) ? ' (dibatasi sisa kuota harian)' : ''),
+      (reportIsHoliday ? ' (hari libur, tidak cair)' : (!isWorshipDay && formulaMinutes > awardedMinutes) ? ' (Hadiah dibatasi sesuai sisa kuota harian)' : ''),
     '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(isWorshipDay ? 0 : ledgerRemaining),
     '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(awardedMinutes) + ' YA MI.',
     ...(reportIsHoliday ? ['Hari ini libur, hadiah buka kunci tidak dicairkan.'] : []),
@@ -449,6 +449,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (event.source !== iframe.contentWindow) return;
       const data = event.data;
       if (!data || typeof data !== 'object') return;
+      if (data.type === 'bbm-exit') { go('s-dash'); return; }
       const subject = String(data.mapel || '').toLowerCase();
       if (!allowed.includes(subject)) return;
       const mapelNama = WEEKLY_MAPELS[subject];
@@ -468,6 +469,22 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
+        let dailyLedgerAtStart: any = null;
+        try { dailyLedgerAtStart = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
+        const dailyUsedAtStart = dailyLedgerAtStart?.date === getTodayKeyWIB()
+          ? Math.max(0, Number(dailyLedgerAtStart.total) || 0) : 0;
+        const dailyRemainingAtStart = Math.max(0, DAILY_REWARD_LIMIT - dailyUsedAtStart);
+        const maxQuestionsAtStart = Math.floor(dailyRemainingAtStart / 6);
+        if (dailyRemainingAtStart < 6 || count > maxQuestionsAtStart) {
+          showToast(dailyRemainingAtStart < 6
+            ? '🔒 Kuota harian Mode Buka Kunci sudah habis. Besok bisa main lagi.'
+            : '⛔ Kuota hari ini tidak cukup untuk ' + count + ' soal. Maksimal ' + maxQuestionsAtStart + ' soal.');
+          iframe.contentWindow?.postMessage({
+            type: 'bbm-quota-denied', mapel: subject,
+            remaining: dailyRemainingAtStart, maxQuestions: maxQuestionsAtStart
+          }, '*');
+          return;
+        }
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
         if (Number(weeklySubject?.sesi || 0) >= 3) {
@@ -509,6 +526,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const todayStudyKey = todayLocal.getFullYear() + '-' + String(todayLocal.getMonth() + 1).padStart(2, '0') + '-' + String(todayLocal.getDate()).padStart(2, '0');
       try { localStorage.setItem('bbm_study_done_' + todayStudyKey, '1'); } catch {}
       const counted = potongKuota(mapelNama, data.mapid, true);
+      let rewardWasCapped = false;
       if (counted) {
         const dayNote = getDailyActivityNote();
         const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
@@ -532,6 +550,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const rewardMinutes = isWorshipDay ? DAILY_REWARD_LIMIT : isHoliday ? 0 : priorAward
           ? Math.max(0, Number(priorAward.reward) || 0)
           : Math.min(count * 6, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
+        rewardWasCapped = !isWorshipDay && !isHoliday && count * 6 > rewardMinutes;
         if (isWorshipDay) {
           if (priorAwardIndex >= 0) dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: DAILY_REWARD_LIMIT };
           else dailyLedger.sessions.push({ mapid: data.mapid, reward: DAILY_REWARD_LIMIT });
@@ -609,9 +628,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_session_ready_confirmation_v1');
       showToast(counted
-        ? (getDailyActivityNote().status === 'Hari Libur' || getDailyActivityNote().status === 'Libur Sekolah'
-          ? '🏖️ Latihan opsional selesai. Tidak ada hadiah buka kunci hari ini.'
-          : '✅ ' + mapelNama + ' tuntas. Hadiah cair, bonus +30 menit tersimpan, dan progress mingguan dicatat.')
+        ? (rewardWasCapped
+          ? '🎁 Hadiah dibatasi sesuai sisa kuota harian. ' + mapelNama + ' tetap tercatat selesai.'
+          : (getDailyActivityNote().status === 'Hari Libur' || getDailyActivityNote().status === 'Libur Sekolah'
+            ? '🏖️ Latihan opsional selesai. Tidak ada hadiah buka kunci hari ini.'
+            : '✅ ' + mapelNama + ' tuntas. Hadiah cair, bonus +30 menit tersimpan, dan progress mingguan dicatat.'))
         : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
     };
     window.addEventListener('message', onMessage);
