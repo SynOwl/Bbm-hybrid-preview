@@ -66,7 +66,9 @@ export const BankSoalScreen: React.FC = () => {
     const path = currentMode === 2
       ? (isBingMapel && todayWIBKey >= '2026-12-21'
         ? 'bank-soal-bing-kelas4-21_27des.html'
-        : getBankPath(mapel, currentJumlah))
+        : isBingMapel && todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20'
+          ? 'bank-soal-bing-kelas4-14_20des.html'
+          : getBankPath(mapel, currentJumlah))
       : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
@@ -80,6 +82,7 @@ export const BankSoalScreen: React.FC = () => {
         const pabdBank = path === 'bank-soal-pabd-kelas4.html' && content.includes('bbm_active_pabd_v2') && /\bSEL\s*=\s*['"]pabd['"]/i.test(content);
         const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_v3');
         const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
+        const bingWeekBank = path === 'bank-soal-bing-kelas4-14_20des.html' && content.includes('bbm_active_bing_20261214') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_LIMIT=420');
         const bingFinalBank = path === 'bank-soal-bing-kelas4-21_27des.html' && content.includes('bbm_active_bing_final_20261221') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
         const ppknBank = path === 'bank-soal-ppkn-kelas4.html' && content.includes('bbm_active_ppkn_v3') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(content);
         const potekBank = path === 'bank-soal-potek-kelas4.html' && content.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(content);
@@ -90,7 +93,7 @@ export const BankSoalScreen: React.FC = () => {
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
         if (pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
-          : (bingBank || bingFinalBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : (bingBank || bingWeekBank || bingFinalBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : ppknBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : potekBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : ipasBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
@@ -125,6 +128,7 @@ export const BankSoalScreen: React.FC = () => {
       if (/bbm_active_pabd_v2/.test(html)) localStorage.setItem('bbm_pabd_selection_v1', JSON.stringify({ mapel: 'pabd', n: currentJumlah }));
       if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah }));
       if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
+      if (/bbm_active_bing_20261214/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_bing_final_20261221/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_ppkn_v3/.test(html)) localStorage.setItem('bbm_ppkn_selection_v1', JSON.stringify({ mapel: 'ppkn', n: currentJumlah }));
       if (/bbm_active_potek_v2/.test(html)) localStorage.setItem('bbm_potek_selection_v1', JSON.stringify({ mapel: 'potek', n: currentJumlah }));
