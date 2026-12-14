@@ -165,7 +165,7 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
       '• Mapel favorit: ' + (WEEKLY_MAPELS[feedback.favoriteSubject] || feedback.favoriteSubject || '—'),
       '• Bagian paling sulit: ' + (feedback.difficultPart || '—'),
       '• Komentar: ' + (feedback.comment || 'Tidak ada komentar')
-    ] : ['','💬 Feedback pengalaman minggu ini belum diisi.']),
+    ] : ['', '💬 FEEDBACK PENGALAMAN MINGGU INI: belum diisi (muncul hari Minggu)']),
     '---'
   ].join('\n');
   return baseMessage + recap;
@@ -714,7 +714,27 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         style={{ flex: 1, width: '100%', height: '100%', border: 'none' }}
       />
       {feedbackResult && (
-        <div role="dialog" aria-modal="true" aria-label="Feedback belajar" style={{ position: 'fixed', inset: 0, zIndex: 30000, background: 'rgba(6,11,30,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+        <div role="dialog" aria-modal="true" aria-label="Feedback per mapel" style={{ position: 'fixed', inset: 0, zIndex: 30000, background: 'rgba(6,11,30,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+          <div style={{ width: '100%', maxWidth: 420, background: '#fff', color: '#24304d', borderRadius: 22, padding: 22, boxShadow: '0 18px 50px rgba(0,0,0,.3)' }}>
+            <div style={{ textAlign: 'center', fontSize: 34 }}>💬</div>
+            <h2 style={{ textAlign: 'center', margin: '6px 0 4px' }}>Bagaimana sesi {feedbackResult.mapelNama} tadi?</h2>
+            <p style={{ textAlign: 'center', fontSize: 13, opacity: .7, marginTop: 0 }}>Feedback ini khusus untuk soal pada sesi yang baru selesai.</p>
+            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>Beri bintang untuk sesi ini</div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
+              {[1,2,3,4,5].map((n) => <button key={n} type="button" onClick={() => setFeedbackRating(n)} aria-label={n + ' bintang'} style={{ border: 0, background: 'transparent', fontSize: 30, color: n <= feedbackRating ? '#f4b400' : '#cbd0da', cursor: 'pointer' }}>★</button>)}
+            </div>
+            <div style={{ fontWeight: 800, margin: '16px 0 8px' }}>Mood setelah mengerjakan soal</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              {['😊','😐','😤','🤔'].map((m) => <button key={m} type="button" onClick={() => setFeedbackMood(m)} style={{ flex: 1, padding: 10, borderRadius: 12, border: feedbackMood === m ? '2px solid #6559d7' : '1px solid #ddd', background: feedbackMood === m ? '#f0edff' : '#fff', fontSize: 25 }}>{m}</button>)}
+            </div>
+            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>Komentar tentang soal (opsional)</label>
+            <textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} rows={3} maxLength={500} placeholder="Apa yang Grace rasakan tentang soal sesi ini?" style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d8dce7', borderRadius: 12, padding: 12, font: 'inherit', resize: 'vertical' }} />
+            <button type="button" onClick={simpanFeedbackMapel} style={{ width: '100%', marginTop: 14, border: 0, borderRadius: 14, padding: 14, background: 'linear-gradient(120deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15 }}>Simpan Feedback Sesi 💙</button>
+          </div>
+        </div>
+      )}
+      {showWeeklyFeedback && (
+        <div role="dialog" aria-modal="true" aria-label="Feedback pengalaman mingguan" style={{ position: 'fixed', inset: 0, zIndex: 30000, background: 'rgba(6,11,30,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
           <div style={{ width: '100%', maxWidth: 420, maxHeight: '90vh', overflowY: 'auto', background: '#fff', color: '#24304d', borderRadius: 22, padding: 22, boxShadow: '0 18px 50px rgba(0,0,0,.3)' }}>
             <div style={{ textAlign: 'center', fontSize: 34 }}>💬</div>
             <h2 style={{ textAlign: 'center', margin: '6px 0 4px' }}>Bagaimana pengalaman Grace minggu ini?</h2>
@@ -839,6 +859,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       {resultWaUrl && !miniReportProgress && (
         <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
           if (!beginWaSending()) event.preventDefault();
+          else setHasOpenedWhatsApp(true);
         }} style={{
           position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10000,
           display: 'block', padding: '15px 18px', borderRadius: '14px',
@@ -846,6 +867,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           fontWeight: 800, fontSize: '16px', textDecoration: 'none',
           boxShadow: '0 4px 18px rgba(0,0,0,.28)',
         }}>📤 Kirim Laporan &amp; Minta Buka Kunci ke WA Mami</a>
+      )}
+      {resultWaUrl && !miniReportProgress && hasOpenedWhatsApp && (
+        <button type="button" onClick={() => go('s-dash')} style={{ position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10001, padding: '15px 18px', border: 0, borderRadius: 14, background: '#3157b7', color: '#fff', fontWeight: 900, fontSize: 16 }}>Kembali ke Beranda</button>
       )}
       {isSendingWa && (
         <div role="status" aria-live="polite" style={{
