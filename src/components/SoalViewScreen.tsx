@@ -638,7 +638,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [htmlContent, potongKuota, catatRekap, showToast]);
+  }, [htmlContent, potongKuota, catatRekap, showToast, go]);
 
   const siapkanWhatsAppSesi = (weekly: any) => {
     let savedSessionReport: any = null;
