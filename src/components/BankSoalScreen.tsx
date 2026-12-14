@@ -24,7 +24,7 @@ function getBankPath(mapel: string, jumlah: number): string | null {
     return 'bank-soal-potek-kelas4.html';
   }
   if (nama === 'matematika' || nama === 'mtk') return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-mtk-kelas4.html' : null;
-  if (nama === 'pjok' || nama.includes('pendidikan jasmani')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-pjok-kelas4.html' : null;
+  if (nama === 'pjok' || nama.includes('pendidikan jasmani')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'pjok_14_20des.html' : null;
   if (nama === 'sbdp' || nama.includes('seni budaya') || nama.includes('prakarya seni')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-sbdp-kelas4.html' : null;
   return null;
 }
@@ -86,7 +86,7 @@ export const BankSoalScreen: React.FC = () => {
         const ipasBank = path === 'bank-soal-ipas-kelas4.html' && content.includes('bbm_active_ipas_v1') && /\bSEL\s*=\s*['"]ipas['"]/i.test(content);
         const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.includes('bbm_active_literasi_v2') && /\bSEL\s*=\s*['"]literasi['"]/i.test(content);
         const mtkBank = path === 'bank-soal-mtk-kelas4.html' && /\bSEL\s*=\s*['"]mtk['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
-        const pjokBank = path === 'bank-soal-pjok-kelas4.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
+        const pjokBank = path === 'pjok_14_20des.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY');
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
         if (pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
