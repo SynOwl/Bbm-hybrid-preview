@@ -116,8 +116,9 @@ export const BankSoalScreen: React.FC = () => {
   }, [mapel, currentJumlah, currentMode]);
 
   const bukaBankTersedia = () => {
-    if (currentMode === 2 && dailyQuota.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
-    if (currentMode === 2 && exceedsDailyQuota) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + dailyQuota.maxQuestions + ' soal.'); return; }
+    const quotaNow = getDailyQuota();
+    if (currentMode === 2 && quotaNow.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
+    if (currentMode === 2 && currentJumlah > quotaNow.maxQuestions) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + quotaNow.maxQuestions + ' soal.'); return; }
     suaraKlik();
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
     try {
@@ -138,8 +139,9 @@ export const BankSoalScreen: React.FC = () => {
   };
 
   const mintaBankSoal = () => {
-    if (currentMode === 2 && dailyQuota.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
-    if (currentMode === 2 && exceedsDailyQuota) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + dailyQuota.maxQuestions + ' soal.'); return; }
+    const quotaNow = getDailyQuota();
+    if (currentMode === 2 && quotaNow.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
+    if (currentMode === 2 && currentJumlah > quotaNow.maxQuestions) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + quotaNow.maxQuestions + ' soal.'); return; }
     suaraKlik();
     const now = new Date();
     const hari = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
