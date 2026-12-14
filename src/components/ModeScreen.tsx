@@ -19,7 +19,7 @@ export const ModeScreen: React.FC = () => {
   const mode2Locked = dailyQuota.maxQuestions < 5;
 
   const handleSelect = (mode: number) => {
-    if (mode === 2 && mode2Locked) return;
+    if (mode === 2 && getDailyQuota().maxQuestions < 5) return;
     suaraKlik();
     setCurrentMode(mode);
     go('s-mapel');
