@@ -259,7 +259,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
       ? '• Perolehan: Ibadah Gereja/Minggu = ' + formatMinutesForWhatsApp(awardedMinutes)
       : '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
     '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes) +
-      (reportIsHoliday ? ' (hari libur, tidak cair)' : formulaMinutes > awardedMinutes ? ' (dibatasi sisa kuota harian)' : ''),
+      (reportIsHoliday ? ' (hari libur, tidak cair)' : (!isWorshipDay && formulaMinutes > awardedMinutes) ? ' (dibatasi sisa kuota harian)' : ''),
     '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(isWorshipDay ? 0 : ledgerRemaining),
     '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(awardedMinutes) + ' YA MI.',
     ...(reportIsHoliday ? ['Hari ini libur, hadiah buka kunci tidak dicairkan.'] : []),
@@ -282,7 +282,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '',
     '--- LOG JAWABAN ---',
     detail
-  ].join('\\n');
+  ].join('\n');
   // Base report from the current bbm-result is always first; weekly recap is appended only afterwards.
   return 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage(message, weeklyProgress));
 };
