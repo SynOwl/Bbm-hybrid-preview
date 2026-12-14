@@ -243,11 +243,62 @@ var N=30,QS=[],ORDER=[],idx=0,rep=0,th=0,ds=0,sel=null,locked=false,MAPID='',TGL
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function fmt(m){var h=Math.floor(m/60),r=m%60;if(h&&r)return h+' jam '+r+' menit';if(h)return h+' jam';return r+' menit'}
 function syncTh(){th=QS.reduce(function(acc,q){return acc+(q.rt?q.rt.hints:0)},0);$('hi').textContent='💡 '+th;}
+var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420;
+function dailyQuotaState(){
+  var d=new Date(Date.now()+7*60*60*1000);
+  var key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
+  var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
+  var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
+  return {remaining:remaining,max:Math.floor(remaining/6)};
+}
+function dailySelectedCount(){return Number(N||0)}
+function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
+function updateDailyQuotaUI(){
+  var q=dailyQuotaState(),n=dailySelectedCount(),locked=q.remaining<6,noValid=q.max<5,card=$('bbmDailyQuota');
+  if(!card){
+    card=document.createElement('div');card.id='bbmDailyQuota';
+    card.style.cssText='margin:12px 0;padding:13px 14px;border-radius:14px;border:1px solid #b8ddf4;background:#eef8ff;color:#303957;font:700 14px/1.5 system-ui';
+    var anchor=document.querySelector('#s0 .ident');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);
+    else $('s0').insertBefore(card,$('s0').firstChild);
+  }
+  var msg=locked
+    ? '<b>🔒 Mode Buka Kunci terkunci hari ini.</b><br>Kuota harian 7 jam sudah terpakai semua. Besok bisa main lagi ya Grace! 🐰'
+    : '<b>Sisa kuota hari ini: '+dailyFmt(q.remaining)+' ('+q.remaining+' menit) · Max '+q.max+' soal</b>';
+  if(!locked&&noValid)msg+='<div style="margin-top:5px;color:#9a4b35">Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>';
+  if(!locked&&n>q.max)msg+='<div style="margin-top:5px;color:#b45309">Kuota hari ini tidak cukup untuk '+n+' soal. Pilih maksimal '+q.max+' soal.</div>';
+  if(!locked&&n*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+dailyFmt(q.remaining)+' sesuai sisa kuota.</div>';
+  if(locked||noValid)msg+='<button type="button" id="bbmDailyHome" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#514fc2;color:white;font-weight:900">🏠 Kembali ke Beranda</button>';
+  card.style.background=locked?'#fff0f0':'#eef8ff';card.style.borderColor=locked?'#f3b6b6':'#b8ddf4';card.innerHTML=msg;
+  var home=$('bbmDailyHome');if(home)home.onclick=function(){try{parent.postMessage({type:'bbm-exit',mapel:SEL},'*')}catch(e){}};
+  Array.prototype.forEach.call(document.querySelectorAll('#cnt [data-n]'),function(b){
+    var disabled=locked||noValid||Number(b.getAttribute('data-n'))>q.max;
+    b.disabled=disabled;b.setAttribute('aria-disabled',disabled?'true':'false');
+    b.classList.toggle('disabled',disabled);b.style.opacity=disabled?'.38':'';b.style.cursor=disabled?'not-allowed':'';
+  });
+  var mn=$('mn'),pl=$('pl');if(mn)mn.disabled=locked||noValid||n<=5;if(pl)pl.disabled=locked||noValid||n+5>q.max;
+  var goButton=$('go');if(goButton){var invalid=locked||noValid||n>q.max;goButton.disabled=invalid;if(invalid)goButton.textContent=locked?'🔒 Mode Buka Kunci terkunci hari ini':'⛔ Kuota tidak cukup untuk '+n+' soal';else goButton.textContent='▶️ Mulai Kerjakan';}
+  var reward=$('pv3');if(reward)reward.textContent=Math.min(n*6,q.remaining)+' mnt';
+  var info=$('info');if(info)info.innerHTML=info.innerHTML.split('<br><b>KUOTA HARIAN</b>')[0]+'<br><b>KUOTA HARIAN</b>: '+q.remaining+' menit tersisa · maksimal '+q.max+' soal'+(n>q.max?' · pilihan saat ini melebihi kuota':'');
+}
+function dailyCanStart(){var q=dailyQuotaState(),n=dailySelectedCount();if(q.remaining<6||q.max<5||n>q.max){updateDailyQuotaUI();return false}return true}
+function makeWIBSessionStamp(){
+  var d=new Date(Date.now()+7*60*60*1000);
+  var y=String(d.getUTCFullYear()),m=String(d.getUTCMonth()+1).padStart(2,'0'),day=String(d.getUTCDate()).padStart(2,'0');
+  var hh=String(d.getUTCHours()).padStart(2,'0'),mm=String(d.getUTCMinutes()).padStart(2,'0');
+  return y+m+day+'-'+hh+mm;
+}
+function getWeekKeyWIB(){
+  var d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);
+  return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+}
+window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-quota-denied'&&(!d.mapel||d.mapel===SEL)){show('s0');updateDailyQuotaUI()}});
 function build(){var na=Math.min(Math.ceil(N/2),A.length),nb=Math.min(N-na,B.length);
 QS=shuffle(A).slice(0,na).map(function(x){return Object.assign({ty:'p'},x)}).concat(shuffle(B).slice(0,nb).map(function(x){return Object.assign({ty:'b'},x)}));
 QS.forEach(function(q){q.rt={attempts:0,hints:0,hintUsed:false,solved:false,firstOk:null,hist:[]};q._opts=(q.ty==='p')?shuffle(q.o):null});
 ORDER=QS.map(function(_,i){return i});idx=0;rep=0;th=0;ds=0;t0=Date.now();
-MAPID='bing-n'+N+'-m2-'+Date.now();TGL=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});}
+MAPID='bing-n'+N+'-m2-'+makeWIBSessionStamp();TGL=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'});}
 function show(id){['s0','s2','s3','s4','s6'].forEach(function(s){$(s).hidden=(s!==id)})}
 function sc(){return QS.filter(function(q){return q.rt.solved}).length}
 function cur(){return QS[ORDER[idx]]}
@@ -316,8 +367,8 @@ var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.his
 var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
 $('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
 $('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';show('s6');
-try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:QS.map(function(q){return {ty:q.ty,ok:q.rt.solved,first:q.rt.firstOk,h:q.rt.hints}})},'*')}catch(e){}}
-$('go').onclick=function(){build();show('s2');render();try{parent.postMessage({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2},'*')}catch(e){}};
+try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,ketuntasan:100,week:getWeekKeyWIB(),nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:[].concat.apply([],QS.map(function(q,i){var key=q.ty==='p'?q.k:(q.k?'BENAR':'SALAH');return q.rt.hist.map(function(h,j){return {no:i+1,topik:q.t,q:q.t,jawab:h.jaw,kunci:key,ok:h.ok?1:0,round:j+1}})}))},'*')}catch(e){}}
+$('go').onclick=function(){if(!dailyCanStart())return;build();show('s2');render();try{parent.postMessage({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2},'*')}catch(e){}};
 $('sd').onclick=check;$('nx').onclick=next;
 $('rg').onclick=function(){show('s2');render()};$('rz').onclick=function(){show('s2')};$('pz').onclick=function(){show('s4')};$('nw').onclick=function(){show('s0')};
 $('gt').onclick=function(){var q=cur();if(locked||q.rt.attempts>0||q.rt.hintUsed||q.rt.hints>=4)return;q.rt.hintUsed=true;addHint(q);$('gt').disabled=true;};
@@ -326,7 +377,8 @@ $('cpb').onclick=function(){var btn=$('cpb'),original=btn.textContent;try{naviga
 Array.prototype.forEach.call($('cnt').children,function(b){b.onclick=function(){N=Math.max(5,Math.min(40,parseInt(b.getAttribute('data-n'),10)));upd()}});
 $('mn').onclick=function(){N=Math.max(5,N-5);upd()};$('pl').onclick=function(){N=Math.min(40,N+5);upd()};
 function upd(){$('nv').textContent=N+' soal';var na=Math.min(Math.ceil(N/2),A.length),nb=Math.min(N-na,B.length);$('pv1').textContent=na+' + '+nb;$('pv2').textContent=((na+nb)*2)+' mnt';$('pv3').textContent=((na+nb)*6)+' mnt';Array.prototype.forEach.call($('cnt').children,function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-n'),10)===N)})}
+var __bbmUpdBase=upd;upd=function(){__bbmUpdBase();updateDailyQuotaUI()};
 window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-config'&&d.mapel===SEL){if(d.n)N=Math.max(5,Math.min(40,d.n));upd();}});
 try{parent.postMessage({type:'bbm-ready',mapel:SEL,n:N},'*')}catch(e){}
-upd();$('info').textContent='Bank: '+A.length+' PG + '+B.length+' Benar/Salah.';
+upd();$('info').textContent='Bank: '+A.length+' PG + '+B.length+' Benar/Salah.';updateDailyQuotaUI();
 </script></body></html>
