@@ -529,7 +529,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const dailyUsedBefore = Math.max(0, Number(dailyLedger.total) || 0);
         // Ibadah Gereja/Minggu selalu menetapkan kuota harian tepat 420 menit,
         // tidak dipengaruhi jumlah soal, pemakaian sebelumnya, atau hadiah sesi lama.
-        const rewardMinutes = isWorshipDay ? DAILY_REWARD_LIMIT : isHoliday ? 0 : subject === 'bing' ? count * 6 : priorAward
+        const rewardMinutes = isWorshipDay ? DAILY_REWARD_LIMIT : isHoliday ? 0 : priorAward
           ? Math.max(0, Number(priorAward.reward) || 0)
           : Math.min(count * 6, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
         if (isWorshipDay) {
@@ -539,7 +539,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         } else if (!isHoliday && !priorAward) {
           dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
-          dailyLedger.total = Math.min(DAILY_REWARD_LIMIT, dailyUsedBefore + rewardMinutes);
+          dailyLedger.total = dailyUsedBefore + rewardMinutes;
           try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         }
         const dailyRemaining = isWorshipDay ? 0 :
