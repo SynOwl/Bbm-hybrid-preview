@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10143a"><title>Bank Soal B. Inggris · Kelas 4 · Grace</title>
+<!DOCTYPE html>
+<!-- bbm_active_bing_final_20261221 --><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10143a"><title>Bank Soal B. Inggris · Kelas 4 · Grace</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
 body{background:#10143a;color:#dde4ff;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
@@ -320,8 +321,8 @@ $('go').onclick=function(){build();show('s2');render();try{parent.postMessage({t
 $('sd').onclick=check;$('nx').onclick=next;
 $('rg').onclick=function(){show('s2');render()};$('rz').onclick=function(){show('s2')};$('pz').onclick=function(){show('s4')};$('nw').onclick=function(){show('s0')};
 $('gt').onclick=function(){var q=cur();if(locked||q.rt.attempts>0||q.rt.hintUsed||q.rt.hints>=4)return;q.rt.hintUsed=true;addHint(q);$('gt').disabled=true;};
-$('ls').onclick=function(){try{speechSynthesis.speak(new SpeechSynthesisUtterance(cur().t))}catch(e){}};
-$('cpb').onclick=function(){try{navigator.clipboard.writeText(decodeURIComponent($('wa').href.split('text=')[1]))}catch(e){}};
+$('ls').onclick=function(){try{var utterance=new SpeechSynthesisUtterance(cur().t);utterance.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(utterance)}catch(e){}};
+$('cpb').onclick=function(){var btn=$('cpb'),original=btn.textContent;try{navigator.clipboard.writeText(decodeURIComponent($('wa').href.split('text=')[1])).then(function(){btn.textContent='✅ Tersalin!';setTimeout(function(){btn.textContent=original},1500)}).catch(function(){})}catch(e){}};
 Array.prototype.forEach.call($('cnt').children,function(b){b.onclick=function(){N=Math.max(5,Math.min(40,parseInt(b.getAttribute('data-n'),10)));upd()}});
 $('mn').onclick=function(){N=Math.max(5,N-5);upd()};$('pl').onclick=function(){N=Math.min(40,N+5);upd()};
 function upd(){$('nv').textContent=N+' soal';var na=Math.min(Math.ceil(N/2),A.length),nb=Math.min(N-na,B.length);$('pv1').textContent=na+' + '+nb;$('pv2').textContent=((na+nb)*2)+' mnt';$('pv3').textContent=((na+nb)*6)+' mnt';Array.prototype.forEach.call($('cnt').children,function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-n'),10)===N)})}
