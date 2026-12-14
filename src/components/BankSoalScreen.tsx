@@ -61,14 +61,17 @@ export const BankSoalScreen: React.FC = () => {
     let aktif = true;
     const mapelNormalized = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const isBingMapel = mapelNormalized === 'b inggris' || mapelNormalized === 'bahasa inggris' || mapelNormalized.includes('bahasa inggris');
+    const isMtkMapel = mapelNormalized === 'matematika' || mapelNormalized === 'mtk';
     const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const todayWIBKey = nowWIB.getUTCFullYear() + '-' + String(nowWIB.getUTCMonth() + 1).padStart(2, '0') + '-' + String(nowWIB.getUTCDate()).padStart(2, '0');
     const path = currentMode === 2
-      ? (isBingMapel && todayWIBKey >= '2026-12-21'
+      ? (isMtkMapel
+        ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? 'bank-soal-mtk-kelas4.html' : null)
+        : (isBingMapel && todayWIBKey >= '2026-12-21'
         ? 'bank-soal-bing-kelas4-21_27des.html'
         : isBingMapel && todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20'
           ? 'bank-soal-bing-kelas4-14_20des.html'
-          : getBankPath(mapel, currentJumlah))
+          : getBankPath(mapel, currentJumlah)))
       : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
