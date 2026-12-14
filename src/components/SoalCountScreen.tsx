@@ -71,6 +71,7 @@ export const SoalCountScreen: React.FC = () => {
           <h3 id="konfirmasi-jumlah-title" style={{ textAlign: 'center', margin: '8px 0' }}>Yakin pilih {pilihan.soal} soal?</h3>
           <p style={{ textAlign: 'center', lineHeight: 1.5, fontSize: 14 }}>Kamu akan mengerjakan <b>{pilihan.soal} soal</b>. Periksa dulu, ya!</p>
           <p style={{ textAlign: 'center', lineHeight: 1.5, fontSize: 13, color: '#9a4b35' }}>Kalau sudah tekan “Ya, mulai”, jumlah soal tidak bisa diganti saat sesi berjalan. Kalau mau ganti, tekan “Pilih lagi”.</p>
+          {currentMode === 2 && pilihan.soal > getDailyQuota().maxQuestions && <p style={{ textAlign: 'center', lineHeight: 1.5, fontSize: 13, color: '#b42318', fontWeight: 800 }}>Kuota hari ini tidak cukup untuk {pilihan.soal} soal. Maksimal {getDailyQuota().maxQuestions} soal.</p>}
           <button type="button" className="btn-s" onClick={konfirmasiPilihan} disabled={currentMode === 2 && pilihan.soal > getDailyQuota().maxQuestions} style={{ width: '100%', marginTop: 8, opacity: currentMode === 2 && pilihan.soal > getDailyQuota().maxQuestions ? 0.45 : 1 }}>✅ Ya, mulai belajar</button>
           <button type="button" className="btn-s" onClick={() => { suaraKlik(); setPilihan(null); }} style={{ width: '100%', marginTop: 8, background: '#f1f1f7', color: '#4b4b65' }}>↩ Pilih lagi</button>
         </div>
