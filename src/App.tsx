@@ -146,6 +146,7 @@ const UpdateNoticeModal: React.FC = () => {
 
 const runOneTimeRecoverySeed = () => {
   try {
+    localStorage.removeItem('bbm_daily_bonus_credit_v1');
     if (localStorage.getItem('bbm_seed_done_v1') === '1') return;
     const seedRows = [
       { mapel: 'B. Inggris', date: '2026-12-14', menit: 180, first: true },
