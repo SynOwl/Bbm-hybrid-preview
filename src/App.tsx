@@ -24,6 +24,7 @@ import { TemaScreen } from './components/TemaScreen';
 import { GrupScreen } from './components/GrupScreen';
 import { MemberScreen } from './components/MemberScreen';
 import { VideoScreen } from './components/VideoScreen';
+import { BonusScreen } from './components/BonusScreen';
 
 import { MancingGame } from './components/Games/MancingGame';
 import { SasaranGame } from './components/Games/SasaranGame';
@@ -207,6 +208,7 @@ export const App: React.FC = () => {
       {screen === 's-grup' && <GrupScreen />}
       {screen === 's-member' && <MemberScreen />}
       {screen === 's-video' && <VideoScreen />}
+      {screen === 's-bonus' && <BonusScreen />}
 
       {/* Global Modals & Overlays */}
       <QuizGameModal gameType={activeQuiz} onClose={() => setActiveQuiz(null)} />
