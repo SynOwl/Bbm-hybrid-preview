@@ -250,7 +250,7 @@ function dailyQuotaState(){
   var allowance=BBM_DAILY_LIMIT;
   var storedUsed=ledger&&ledger.days&&typeof ledger.days==='object'?ledger.days[key]:(ledger&&ledger.date===key?ledger.total:0);
   var used=Math.min(allowance,Math.max(0,Number(storedUsed)||0)),remaining=Math.max(0,allowance-used);
-  return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used,allowance:allowance,extra:extra};
+  return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used,allowance:allowance};
 }
 function dailySelectedCount(){return Number(N||0)}
 function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
