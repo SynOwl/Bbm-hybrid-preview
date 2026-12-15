@@ -157,6 +157,45 @@ const getWeekKeyWIB = () => {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 
+const getBonusWeekKeyWIB = () => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const weekday = d.getUTCDay();
+  if (weekday === 0) d.setUTCDate(d.getUTCDate() + 1);
+  else d.setUTCDate(d.getUTCDate() - ((weekday + 6) % 7));
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+const isBonusDayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCDay() !== 0;
+const bonusMapelName = (name: string) => {
+  const key = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const names: Record<string, string> = {
+    'bing': 'B. Inggris', 'b inggris': 'B. Inggris', 'bahasa inggris': 'B. Inggris',
+    'bindo': 'B. Indonesia', 'b indonesia': 'B. Indonesia', 'bahasa indonesia': 'B. Indonesia',
+    'ipas': 'IPAS', 'mtk': 'Matematika', 'matematika': 'Matematika',
+    'pabd': 'PABD', 'pabd kristen': 'PABD', 'potek': 'POTEK',
+    'ppkn': 'PPKn', 'pkn': 'PPKn', 'sbdp': 'SBdP', 'pjok': 'PJOK',
+    'literasi': 'Pem. Literasi', 'pem. literasi': 'Pem. Literasi', 'pem literasi': 'Pem. Literasi'
+  };
+  return names[key] || String(name || '').trim();
+};
+const saveFirstMapelBonus = (namaMapel: string) => {
+  if (!isBonusDayWIB()) return false;
+  const week = getBonusWeekKeyWIB();
+  const mapel = bonusMapelName(namaMapel);
+  if (!mapel) return false;
+  try {
+    const saved = JSON.parse(localStorage.getItem('bbm_weekly_bonus_v1') || 'null');
+    const state = saved?.week === week ? saved : { week, bonuses: [], claimed: [] };
+    const bonuses = Array.isArray(state.bonuses) ? state.bonuses : [];
+    const claimed = Array.isArray(state.claimed) ? state.claimed : [];
+    if (claimed.includes(mapel) || bonuses.some((item: any) => item?.mapel === mapel)) return false;
+    if (bonuses.length >= 10 || bonuses.length * 30 >= 300) return false;
+    const id = Math.max(0, ...bonuses.map((item: any) => Number(item?.id) || 0)) + 1;
+    bonuses.push({ id, mapel, menit: 30, diambil: false });
+    localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify({ week, bonuses, claimed }));
+    return true;
+  } catch { return false; }
+};
+
 const AppContext = createContext<AppContextType | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -937,6 +976,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const potongKuota = (namaMapel: string, sesiId?: string, bonusMingguan = false): boolean => {
+    if (saveFirstMapelBonus(namaMapel)) showToast('🎁 Bonus mapel pertama +30 menit tersimpan!');
     if (!namaMapel) return false;
     // ID sesi membuat pencatatan kuota idempoten: satu sesi hanya dihitung sekali.
     if (sesiId) {
