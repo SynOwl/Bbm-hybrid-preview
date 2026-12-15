@@ -144,6 +144,7 @@ const UpdateNoticeModal: React.FC = () => {
   );
 };
 
+// Bersihkan kredit bonus harian lama; bonus mingguan tidak pernah mengubah batas harian 420 menit.
 const runOneTimeRecoverySeed = () => {
   try {
     localStorage.removeItem('bbm_daily_bonus_credit_v1');
