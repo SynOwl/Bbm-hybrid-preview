@@ -990,8 +990,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     riwayat[namaMapel] = pakai;
     setRiwayatMapelMingguIni(riwayat);
     try { localStorage.setItem('riwayatMapelMingguIni', JSON.stringify(riwayat)); } catch {}
-    if (saveFirstMapelBonus(namaMapel)) showToast('🎁 Bonus mapel pertama +30 menit tersimpan!');
-    // Bonus mapel disimpan terpisah dari tabunganGame dan hanya mengikuti kunci minggu Senin 00.00 WIB.
+    if (pakai === 1 && saveFirstMapelBonus(namaMapel)) showToast('🎁 Bonus mapel pertama +30 menit tersimpan!');
+    // Bonus mapel disimpan terpisah dari tabunganGame dan berlaku Senin–Sabtu dan hangus Minggu 00.00 WIB.
     // Bank soal terintegrasi (bonusMingguan=true) mencatat bonusnya sendiri agar tidak terhitung dua kali.
     if (pakai === 1 && !bonusMingguan) {
       const namesToKeys: Record<string, string> = {
