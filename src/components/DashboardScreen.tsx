@@ -36,6 +36,7 @@ export const DashboardScreen: React.FC = () => {
         <div className="grid-item" onClick={()=>handleNav('s-member')}><span className="g-icon">💖</span><div className="g-title">Profil Member</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-grup')}><span className="g-icon">🌟</span><div className="g-title">Tentang H2H</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-rekap')}><span className="g-icon">📊</span><div className="g-title">Rekap Mingguan</div></div>
+        <div className="grid-item" onClick={()=>handleNav('s-bonus')}><span className="g-icon">💰</span><div className="g-title">Bonus</div></div>
         <div className="grid-item" onClick={()=>handleNav('s-badge')}><span className="g-icon">🏆</span><div className="g-title">Piala & Badge</div></div>
       </div>
       <button className="btn-s" onClick={()=>handleNav('s-laporan')}>💬 Laporan Rapi ke Mami</button>
