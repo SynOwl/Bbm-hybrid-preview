@@ -1,74 +1,77 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1a0f05"><title>Bank Soal Pem. Literasi · Kelas 4 · Grace</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#00695c"><title>Bank Soal Pem. Literasi · Kelas 4 · Grace</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
-body{background:#1a0f05;color:#f0e6d8;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 50% at 10% 0%,#ff7e0030,transparent 60%),radial-gradient(60% 40% at 90% 5%,#00b8942e,transparent 60%)}
+body{background:#00695c;color:#e0f2f1;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(70% 50% at 10% 0%,#ffd60030,transparent 60%),radial-gradient(60% 40% at 90% 5%,#4db6ac26,transparent 60%)}
 .w{max-width:700px;margin:0 auto;padding:14px 12px 44px}
-.r{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;padding:10px 12px;margin:-14px -12px 16px;background:#2c1a0b;border-bottom:3px solid #ff7e00}
-.mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(140deg,#ff7e00,#cc6600);color:#fff;font:900 15px/1 'Trebuchet MS',sans-serif}
-.r b{flex:1;font:900 12px/1.2 'Trebuchet MS',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff}.r b i{font-style:normal;color:#ff7e00}
-.coin{background:linear-gradient(140deg,#ffc94d,#d9a000);color:#fff;font:900 10px/1 system-ui;padding:7px 9px;border-radius:99px}
-h1{font:900 clamp(22px,6.3vw,32px)/1.05 'Trebuchet MS',sans-serif;text-align:center;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #cc6600}h1 span{display:block;color:#ff7e00}
-.su{text-align:center;color:#00b894;font:800 12.5px/1.4 system-ui;margin-bottom:6px}
-.ident{text-align:center;color:#b08d67;font:700 10.5px/1.5 monospace;margin-bottom:14px}
+.r{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;padding:10px 12px;margin:-14px -12px 16px;background:#004d40;border-bottom:3px solid #ffd600}
+.mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(140deg,#ffd600,#f9a825);color:#00695c;font:900 15px/1 'Trebuchet MS',sans-serif}
+.r b{flex:1;font:900 12px/1.2 'Trebuchet MS',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff}.r b i{font-style:normal;color:#ffd600}
+.coin{background:linear-gradient(140deg,#ffd600,#f9a825);color:#00695c;font:900 10px/1 system-ui;padding:7px 9px;border-radius:99px}
+h1{font:900 clamp(22px,6.3vw,32px)/1.05 'Trebuchet MS',sans-serif;text-align:center;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #004d40}h1 span{display:block;color:#ffd600}
+.su{text-align:center;color:#ffd600;font:800 12.5px/1.4 system-ui;margin-bottom:6px}
+.ident{text-align:center;color:#80cbc4;font:700 10.5px/1.5 monospace;margin-bottom:14px}
 .em{display:flex;justify-content:center;gap:11px;font-size:24px;margin:6px 0}
-.c{background:#fff5eb;color:#1a0f05;border:3px solid #cc6600;border-radius:20px;padding:15px;margin-bottom:13px;box-shadow:0 8px 0 #1a0f0566}
+.c{background:#e0f2f1;color:#00695c;border:3px solid #004d40;border-radius:20px;padding:15px;margin-bottom:13px;box-shadow:0 8px 0 #00695c66}
 .t{font:900 14px/1.2 'Trebuchet MS',sans-serif;text-transform:uppercase;margin-bottom:8px}
 .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.chips button{border:3px solid #7a4a22;background:#fff;color:#5c3618;border-radius:13px;padding:12px 4px;font:900 16px/1 'Trebuchet MS',sans-serif;cursor:pointer}
-.chips button.on{background:linear-gradient(150deg,#ff7e00,#cc6600);color:#fff;border-color:#fff}
+.chips button{border:3px solid #00796b;background:#fff;color:#00695c;border-radius:13px;padding:12px 4px;font:900 16px/1 'Trebuchet MS',sans-serif;cursor:pointer}
+.chips button.on{background:linear-gradient(150deg,#ffd600,#f9a825);color:#00695c;border-color:#fff}
 .btn{display:block;width:100%;border:0;border-radius:16px;font:900 16px/1 system-ui;cursor:pointer;padding:15px;margin-bottom:9px}.btn:disabled{filter:grayscale(.6) opacity(.6);cursor:not-allowed}
-.by{background:linear-gradient(140deg,#ffe08a,#ff7e00 46%,#cc6600);color:#fff;font-size:21px;padding:18px;border:3px solid #fff;border-bottom-width:7px}
-.bm{background:linear-gradient(140deg,#7ff0bb,#00b894);color:#04241a;border-bottom:6px solid #008f72}
-.bl{background:linear-gradient(140deg,#9ad9f2,#0984e3);color:#04222e;border-bottom:6px solid #0668a0}
-.bt{background:#fff;color:#5c3618;border:3px solid #7a4a22;font-size:13px;padding:11px 6px;margin:0}.bt.y{color:#d9a000;border-color:#d9a000}
+.by{background:linear-gradient(140deg,#fff59d,#ffd600 46%,#f9a825);color:#00695c;font-size:21px;padding:18px;border:3px solid #fff;border-bottom-width:7px}
+.bm{background:linear-gradient(140deg,#8ff0bb,#2ecc71);color:#04241a;border-bottom:6px solid #1e9e57}
+.bl{background:linear-gradient(140deg,#80cbc4,#00796b);color:#fff;border-bottom:6px solid #004d40}
+.bt{background:#fff;color:#00695c;border:3px solid #00796b;font-size:13px;padding:11px 6px;margin:0}.bt.y{color:#f9a825;border-color:#f9a825}
 .fx{display:flex;gap:8px;margin-top:11px}.fx .btn{flex:1}
-.pz{background:#fff;color:#cc6600;border:3px solid #cc6600;font:900 11px/1 system-ui;padding:7px 9px;border-radius:11px;cursor:pointer}
-.hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px;font:900 11px/1.3 monospace;color:#ff7e00}
-.hd b{font:900 13.5px/1.3 system-ui;color:#fff}.hd s{margin-left:auto;text-decoration:none;background:#ff7e00;color:#fff;padding:4px 9px;border-radius:99px;font:900 10.5px/1.4 system-ui}
-.tk{display:flex;gap:1px;margin-bottom:8px}.tk i{flex:1;height:9px;border-radius:99px;background:#f0e6d82b}.tk i.now{background:#fff;transform:scaleY(1.7)}.tk i.ok{background:#00b894}.tk i.no{background:#d63031}
-.sb{display:flex;gap:8px;align-items:center;margin-bottom:10px;font:800 11px/1 system-ui}.sb u{flex:1;height:8px;border-radius:99px;background:#f0e6d82b;overflow:hidden;text-decoration:none}.sb u i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00b894,#ff7e00,#0984e3)}
-.qlab{display:block;font:800 10.5px/1.4 system-ui;text-transform:uppercase;color:#7a5c3a;margin-bottom:6px}
+.pz{background:#fff;color:#004d40;border:3px solid #004d40;font:900 11px/1 system-ui;padding:7px 9px;border-radius:11px;cursor:pointer}
+.hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px;font:900 11px/1.3 monospace;color:#ffd600}
+.hd b{font:900 13.5px/1.3 system-ui;color:#fff}.hd s{margin-left:auto;text-decoration:none;background:#ffd600;color:#00695c;padding:4px 9px;border-radius:99px;font:900 10.5px/1.4 system-ui}
+.tk{display:flex;gap:1px;margin-bottom:8px}.tk i{flex:1;height:9px;border-radius:99px;background:#e0f2f12b}.tk i.now{background:#fff;transform:scaleY(1.7)}.tk i.ok{background:#2ecc71}.tk i.no{background:#e74c3c}
+.sb{display:flex;gap:8px;align-items:center;margin-bottom:10px;font:800 11px/1 system-ui}.sb u{flex:1;height:8px;border-radius:99px;background:#e0f2f12b;overflow:hidden;text-decoration:none}.sb u i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ecc71,#ffd600,#00796b)}
+.qlab{display:block;font:800 10.5px/1.4 system-ui;text-transform:uppercase;color:#00796b;margin-bottom:6px}
 .qt{display:block;font:900 16px/1.5 'Comic Sans MS','Trebuchet MS',sans-serif;margin-bottom:9px}
-.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid #7a4a22;border-radius:13px;padding:11px;font:800 14px/1.4 'Comic Sans MS','Trebuchet MS',sans-serif;cursor:pointer}
-.opts u{flex:none;width:28px;height:28px;border-radius:8px;background:#7a4a22;color:#fff;display:grid;place-items:center;font:900 13px/1 'Trebuchet MS',sans-serif;text-decoration:none}
-.opts button.sel{border-color:#ff7e00;background:#fff3cf}.opts button.sel u{background:#ff7e00}
-.opts button.ok{border-color:#00b894;background:#e4f7ec}.opts button.ok u{background:#00b894}
-.opts button.no{border-color:#d63031;background:#ffe9e4}.opts button.no u{background:#d63031}
-.bs{display:grid;gap:9px}.bs button{border:3px solid #7a4a22;background:#fff;border-radius:14px;padding:15px;font:900 17px/1 'Trebuchet MS',sans-serif;cursor:pointer}
-.bs button.sel{border-color:#ff7e00;background:#fff3cf}.bs button.ok{border-color:#00b894;background:#e4f7ec}.bs button.no{border-color:#d63031;background:#ffe9e4}
-.ec{font:800 12px/1.45 system-ui;color:#4a3b2a;margin-top:7px}.ec b{color:#7a5300}
+.opts{display:grid;gap:8px}.opts button{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid #00796b;border-radius:13px;padding:11px;font:800 14px/1.4 'Comic Sans MS','Trebuchet MS',sans-serif;cursor:pointer;color:#00695c}
+.opts u{flex:none;width:28px;height:28px;border-radius:8px;background:#00796b;color:#fff;display:grid;place-items:center;font:900 13px/1 'Trebuchet MS',sans-serif;text-decoration:none}
+.opts button.sel{border-color:#ffd600;background:#fff9c4}.opts button.sel u{background:#ffd600;color:#00695c}
+.opts button.ok{border-color:#2ecc71;background:#e8fbe9}.opts button.ok u{background:#2ecc71}
+.opts button.no{border-color:#e74c3c;background:#ffe9e4}.opts button.no u{background:#e74c3c}
+.bs{display:grid;gap:9px}.bs button{border:3px solid #00796b;background:#fff;border-radius:14px;padding:15px;font:900 17px/1 'Trebuchet MS',sans-serif;cursor:pointer;color:#00695c}
+.bs button.sel{border-color:#ffd600;background:#fff9c4}.bs button.ok{border-color:#2ecc71;background:#e8fbe9}.bs button.no{border-color:#e74c3c;background:#ffe9e4}
+.ec{font:800 12px/1.45 system-ui;color:#00796b;margin-top:7px}.ec b{color:#00695c}
 .fb,.hb,.rv{margin-top:10px;border-radius:14px;padding:11px;font:600 13px/1.55 system-ui}
-.fb{font:900 17px/1.3 'Comic Sans MS',sans-serif;text-align:center}.fb.ok{background:#e4f7ec;color:#0b5d55;border:3px solid #00b894}.fb.no{background:#fff5eb;border:3px solid #7a4a22}
-.sg{margin-top:6px;text-align:center;font:900 12.5px/1 system-ui;color:#7a5300}
-.hb{background:#fff3cf;border:3px solid #cc6600;color:#6b4a00}.hb h4{font:900 12px/1.3 system-ui;margin-bottom:5px}.hb ol{margin:0 0 0 18px}.hb li{margin-bottom:4px}
-.rv{background:#ffe9e4;border:3px solid #d63031;color:#8a2f2f}.rv h4{font:900 14px/1.35 'Trebuchet MS',sans-serif;margin-bottom:5px}
-.cert{background:linear-gradient(150deg,#ffe08a,#ff7e00);border:4px solid #fff;border-radius:18px;padding:15px;text-align:center;margin-bottom:12px;color:#fff}.cert b{display:block;font:900 clamp(26px,8.4vw,38px)/1 'Trebuchet MS',sans-serif}.cert span{display:block;font:900 12px/1.4 system-ui;text-transform:uppercase;margin-top:5px}
-.sc{font:900 clamp(50px,15vw,66px)/1 'Trebuchet MS',sans-serif;color:#5c3618;text-align:center}.sc em{font:400 16px/1 system-ui;font-style:normal;color:#7a5c3a}
-.sr{text-align:center;min-height:46px;font-size:35px}.sr .on{animation:st .6s both}.sr .off{color:#a99b86}
+.fb{font:900 17px/1.3 'Comic Sans MS',sans-serif;text-align:center}.fb.ok{background:#e8fbe9;color:#0b5d35;border:3px solid #2ecc71}.fb.no{background:#e0f2f1;border:3px solid #00796b}
+.sg{margin-top:6px;text-align:center;font:900 12.5px/1 system-ui;color:#00695c}
+.hb{background:#fff9c4;border:3px solid #f9a825;color:#00695c}.hb h4{font:900 12px/1.3 system-ui;margin-bottom:5px}.hb ol{margin:0 0 0 18px}.hb li{margin-bottom:4px}
+.rv{background:#ffe9e4;border:3px solid #e74c3c;color:#8a2f2f}.rv h4{font:900 14px/1.35 'Trebuchet MS',sans-serif;margin-bottom:5px}
+.cert{background:linear-gradient(150deg,#ffd600,#00796b);border:4px solid #fff;border-radius:18px;padding:15px;text-align:center;margin-bottom:12px;color:#fff}.cert b{display:block;font:900 clamp(26px,8.4vw,38px)/1 'Trebuchet MS',sans-serif}.cert span{display:block;font:900 12px/1.4 system-ui;text-transform:uppercase;margin-top:5px}
+.sc{font:900 clamp(50px,15vw,66px)/1 'Trebuchet MS',sans-serif;color:#00695c;text-align:center}.sc em{font:400 16px/1 system-ui;font-style:normal;color:#00796b}
+.sr{text-align:center;min-height:46px;font-size:35px}.sr .on{animation:st .6s both}.sr .off{color:#80cbc4}
 @keyframes st{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
-.msg{font:900 15px/1.3 'Comic Sans MS',sans-serif;color:#5c3618;text-align:center;margin-bottom:9px}
-.stt{border-top:2px dashed #d9cdb8;padding-top:9px;font:800 13px/1.75 system-ui}
+.msg{font:900 15px/1.3 'Comic Sans MS',sans-serif;color:#00695c;text-align:center;margin-bottom:9px}
+.stt{border-top:2px dashed #80cbc4;padding-top:9px;font:800 13px/1.75 system-ui}
 .lst{max-height:300px;overflow:auto;margin-top:7px}
-.vc{background:#fff;border:2px solid #7a4a22;border-radius:12px;padding:9px;margin-bottom:6px;font:800 12px/1.45 system-ui}
-.vc.miss{background:#ffe9e4;border-color:#d63031}.vc b{display:block;font:900 12.5px/1.3 'Trebuchet MS',sans-serif}.vc span{display:block;font:700 11px/1.45 system-ui;color:#7a5c3a;margin-top:3px}
-.idbox{background:#fff3cf;border:2px dashed #cc6600;border-radius:12px;padding:9px;font:800 11px/1.5 monospace;color:#6b4a00;word-break:break-all;margin-top:9px}
+.vc{background:#fff;border:2px solid #00796b;border-radius:12px;padding:9px;margin-bottom:6px;font:800 12px/1.45 system-ui;color:#00695c}
+.vc.miss{background:#ffe9e4;border-color:#e74c3c}.vc b{display:block;font:900 12.5px/1.3 'Trebuchet MS',sans-serif}.vc span{display:block;font:700 11px/1.45 system-ui;color:#00796b;margin-top:3px}
+.idbox{background:#fff9c4;border:2px dashed #f9a825;border-radius:12px;padding:9px;font:800 11px/1.5 monospace;color:#00695c;word-break:break-all;margin-top:9px}
 .wa{display:block;background:linear-gradient(140deg,#3ee89a,#12b070);color:#fff;font:900 19px/1.2 system-ui;padding:18px;text-align:center;text-decoration:none;border-radius:17px;border-bottom:7px solid #066b42;margin-bottom:9px}
-.ft{text-align:center;color:#8f7356;font:700 10.5px/1.55 monospace;margin-top:11px}
-details{margin-bottom:12px}summary.plain{cursor:pointer;list-style:none;font:900 12.5px/1.3 system-ui;color:#ff7e00;padding:11px;border:2px dashed #ff7e0080;border-radius:13px}
+.ft{text-align:center;color:#80cbc4;font:700 10.5px/1.55 monospace;margin-top:11px}
+details{margin-bottom:12px}summary.plain{cursor:pointer;list-style:none;font:900 12.5px/1.3 system-ui;color:#ffd600;padding:11px;border:2px dashed #ffd60080;border-radius:13px}
 summary.plain::-webkit-details-marker{display:none}
 @media(max-width:430px){.qt{font-size:15px}}
-</style><meta name="bbm-bank-marker" content="bbm_active_literasi_20261214"><meta name="bbm-active-window" content="2026-12-14/2026-12-20"></head><body><div class="w">
-<header class="r"><div class="mk">🏃</div><b>Bank Soal <i>· Pem. Literasi</i></b><span class="coin">💰 6 mnt/soal</span></header>
+</style></head><body><div class="w">
+<header class="r"><div class="mk">📖</div><b>Bank Soal <i>· Literasi</i></b><span class="coin">💰 6 mnt/soal</span></header>
 <section id="s0">
-<div class="em"><span>🏃</span><span>🐰</span><span>🐢</span><span>🐼</span><span>⭐</span></div>
-<h1>Pem. Literasi<span>Gerak &amp; Kesehatan</span></h1>
+<div class="em"><span>📖</span><span>🐰</span><span>🐢</span><span>🐼</span><span>⭐</span></div>
+<h1>Pem. Literasi<span>Membaca &amp; Memahami</span></h1>
 <p class="su">Mode 2 · Buka Kunci HP · 60 soal/tipe · 5–40 kelipatan 5</p>
 <p class="ident">SD Negeri Gelamjaya II · Kelas 4 SD · Kurikulum Merdeka<br>TP 2026/2027 · Semester Gasal</p>
 <div class="c"><div class="t">🎯 Jumlah soal</div>
 <div class="chips" id="cnt"><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button><button type="button" data-n="25">25</button><button type="button" data-n="30" class="on">30</button><button type="button" data-n="35">35</button><button type="button" data-n="40">40</button></div>
-<div class="bar">🔓 Semua benar <b>100%</b>; yang belum masuk <b>Ronde Perbaikan</b>. Hadiah = soal × 6 menit.<br>💡 Petunjuk <b>bertahap 1/4 → 4/4</b>; jawaban+penjelasan <b>hanya jika 4/4 masih salah</b>. Gatau = petunjuk, hanya di awal.<br>📚 Tipe A dulu lalu Tipe B. <b>PG:</b> salah → petunjuk + coba lagi. <b>Benar/Salah:</b> satu kali jawab; salah → petunjuk + Ronde Perbaikan. BENAR atas, SALAH bawah.</div>
-<div class="tp" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px"><div style="background:#fff5eb;border:2px solid #7a4a22;border-radius:13px;padding:10px"><u style="display:inline-block;text-decoration:none;background:#7a4a22;color:#fff;font:900 9px/1 monospace;padding:4px 7px;border-radius:99px">TIPE A</u><b style="display:block;font:900 13px/1.25 'Trebuchet MS',sans-serif;margin:7px 0 3px">Pilihan Ganda</b><s style="display:block;text-decoration:none;font:700 10.5px/1.4 system-ui;color:#7a5c3a">60 soal</s></div><div style="background:#fff5eb;border:2px solid #7a4a22;border-radius:13px;padding:10px"><u style="display:inline-block;text-decoration:none;background:#7a4a22;color:#fff;font:900 9px/1 monospace;padding:4px 7px;border-radius:99px">TIPE B</u><b style="display:block;font:900 13px/1.25 'Trebuchet MS',sans-serif;margin:7px 0 3px">Benar / Salah</b><s style="display:block;text-decoration:none;font:700 10.5px/1.4 system-ui;color:#7a5c3a">60 soal</s></div></div></div>
+<div class="bar" style="font:700 12px/1.55 system-ui;margin-top:10px">
+🔓 Semua benar <b>100%</b>; yang belum masuk <b>Ronde Perbaikan</b>. Hadiah = soal × 6 menit.<br>
+💡 Petunjuk <b>bertahap 1/4 → 4/4</b>; jawaban+penjelasan <b>hanya jika 4/4 masih salah</b>. Gatau = petunjuk, hanya di awal.<br>
+📚 Tipe A dulu lalu Tipe B. <b>PG:</b> salah → petunjuk + coba lagi. <b>Benar/Salah:</b> satu kali jawab; salah → petunjuk + Ronde Perbaikan. BENAR atas, SALAH bawah.</div>
+<div class="tp" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px"><div style="background:#e0f2f1;border:2px solid #00796b;border-radius:13px;padding:10px"><u style="display:inline-block;text-decoration:none;background:#00796b;color:#fff;font:900 9px/1 monospace;padding:4px 7px;border-radius:99px">TIPE A</u><b style="display:block;font:900 13px/1.25 'Trebuchet MS',sans-serif;margin:7px 0 3px">Pilihan Ganda</b><s style="display:block;text-decoration:none;font:700 10.5px/1.4 system-ui;color:#00796b">60 soal</s></div><div style="background:#e0f2f1;border:2px solid #00796b;border-radius:13px;padding:10px"><u style="display:inline-block;text-decoration:none;background:#00796b;color:#fff;font:900 9px/1 monospace;padding:4px 7px;border-radius:99px">TIPE B</u><b style="display:block;font:900 13px/1.25 'Trebuchet MS',sans-serif;margin:7px 0 3px">Benar / Salah</b><s style="display:block;text-decoration:none;font:700 10.5px/1.4 system-ui;color:#00796b">60 soal</s></div></div></div>
 <button type="button" id="go" class="btn by">▶️ Mulai Kerjakan</button>
 <p class="ft" id="info">—</p>
 </section>
@@ -95,135 +98,133 @@ summary.plain::-webkit-details-marker{display:none}
 <button type="button" id="nw" class="btn bl">🎯 Sesi baru</button><p class="ft" id="ftx2"></p></section>
 </div>
 <script>
-/* bbm_active_literasi_v2 | bbm_active_literasi_20261214 */
 var SEL='literasi',NAME='Pem. Literasi',WANUM='6285778843327';
 var TN_={p:'Pilihan Ganda',b:'Benar/Salah'};
 var A=[
-{t:"Dalam materi fabel, Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia. Jawaban yang tepat adalah…",o:["hewan","angka","tidak berkaitan","semua salah"],k:"hewan",e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia Kancil dan buaya merupakan fabel."},
-{t:"Grace sedang belajar tentang fabel. Istilah yang sesuai adalah…",o:["angka","hewan","tidak berkaitan","kebalikan konsep"],k:"hewan",e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia Kancil dan buaya merupakan fabel."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan fabel.",o:["hewan","angka","tidak berkaitan","semua salah"],k:"hewan",e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia Kancil dan buaya merupakan fabel."},
-{t:"Ketika membaca materi fabel, informasi yang benar adalah…",o:["angka","hewan","tidak berkaitan","kebalikan konsep"],k:"hewan",e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia Kancil dan buaya merupakan fabel."},
-{t:"Manakah jawaban yang sesuai dengan konsep fabel?",o:["hewan","angka","tidak berkaitan","semua salah"],k:"hewan",e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia Kancil dan buaya merupakan fabel."},
-{t:"Carmen dan Grace membahas fabel. Jawaban yang tepat adalah…",o:["angka","hewan","tidak berkaitan","kebalikan konsep"],k:"hewan",e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia Kancil dan buaya merupakan fabel."},
-{t:"Dalam materi legenda, Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa. Jawaban yang tepat adalah…",o:["asal-usul","petunjuk penggunaan","tidak berkaitan","semua salah"],k:"asal-usul",e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa Cerita asal-usul danau dapat disebut legenda."},
-{t:"Grace sedang belajar tentang legenda. Istilah yang sesuai adalah…",o:["petunjuk penggunaan","asal-usul","tidak berkaitan","kebalikan konsep"],k:"asal-usul",e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa Cerita asal-usul danau dapat disebut legenda."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan legenda.",o:["asal-usul","petunjuk penggunaan","tidak berkaitan","semua salah"],k:"asal-usul",e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa Cerita asal-usul danau dapat disebut legenda."},
-{t:"Ketika membaca materi legenda, informasi yang benar adalah…",o:["petunjuk penggunaan","asal-usul","tidak berkaitan","kebalikan konsep"],k:"asal-usul",e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa Cerita asal-usul danau dapat disebut legenda."},
-{t:"Manakah jawaban yang sesuai dengan konsep legenda?",o:["asal-usul","petunjuk penggunaan","tidak berkaitan","semua salah"],k:"asal-usul",e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa Cerita asal-usul danau dapat disebut legenda."},
-{t:"Carmen dan Grace membahas legenda. Jawaban yang tepat adalah…",o:["petunjuk penggunaan","asal-usul","tidak berkaitan","kebalikan konsep"],k:"asal-usul",e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa Cerita asal-usul danau dapat disebut legenda."},
-{t:"Dalam materi Malin Kundang, Cerita Malin Kundang mengajarkan agar menghormati orang tua. Jawaban yang tepat adalah…",o:["menghormati orang tua","melupakan keluarga","tidak berkaitan","semua salah"],k:"menghormati orang tua",e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Grace sedang belajar tentang Malin Kundang. Istilah yang sesuai adalah…",o:["melupakan keluarga","menghormati orang tua","tidak berkaitan","kebalikan konsep"],k:"menghormati orang tua",e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan Malin Kundang.",o:["menghormati orang tua","melupakan keluarga","tidak berkaitan","semua salah"],k:"menghormati orang tua",e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Ketika membaca materi Malin Kundang, informasi yang benar adalah…",o:["melupakan keluarga","menghormati orang tua","tidak berkaitan","kebalikan konsep"],k:"menghormati orang tua",e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Manakah jawaban yang sesuai dengan konsep Malin Kundang?",o:["menghormati orang tua","melupakan keluarga","tidak berkaitan","semua salah"],k:"menghormati orang tua",e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Carmen dan Grace membahas Malin Kundang. Jawaban yang tepat adalah…",o:["melupakan keluarga","menghormati orang tua","tidak berkaitan","kebalikan konsep"],k:"menghormati orang tua",e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Dalam materi Timun Mas, Cerita Timun Mas mengajarkan keberanian dan kecerdikan. Jawaban yang tepat adalah…",o:["berani dan cerdik","malas dan ceroboh","tidak berkaitan","semua salah"],k:"berani dan cerdik",e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan Timun Mas berusaha menyelamatkan diri."},
-{t:"Grace sedang belajar tentang Timun Mas. Istilah yang sesuai adalah…",o:["malas dan ceroboh","berani dan cerdik","tidak berkaitan","kebalikan konsep"],k:"berani dan cerdik",e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan Timun Mas berusaha menyelamatkan diri."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan Timun Mas.",o:["berani dan cerdik","malas dan ceroboh","tidak berkaitan","semua salah"],k:"berani dan cerdik",e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan Timun Mas berusaha menyelamatkan diri."},
-{t:"Ketika membaca materi Timun Mas, informasi yang benar adalah…",o:["malas dan ceroboh","berani dan cerdik","tidak berkaitan","kebalikan konsep"],k:"berani dan cerdik",e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan Timun Mas berusaha menyelamatkan diri."},
-{t:"Manakah jawaban yang sesuai dengan konsep Timun Mas?",o:["berani dan cerdik","malas dan ceroboh","tidak berkaitan","semua salah"],k:"berani dan cerdik",e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan Timun Mas berusaha menyelamatkan diri."},
-{t:"Carmen dan Grace membahas Timun Mas. Jawaban yang tepat adalah…",o:["malas dan ceroboh","berani dan cerdik","tidak berkaitan","kebalikan konsep"],k:"berani dan cerdik",e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan Timun Mas berusaha menyelamatkan diri."},
-{t:"Dalam materi ide pokok, Ide pokok merupakan gagasan utama dalam paragraf. Jawaban yang tepat adalah…",o:["gagasan utama","hiasan cerita","tidak berkaitan","semua salah"],k:"gagasan utama",e:"Ide pokok merupakan gagasan utama dalam paragraf Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Grace sedang belajar tentang ide pokok. Istilah yang sesuai adalah…",o:["hiasan cerita","gagasan utama","tidak berkaitan","kebalikan konsep"],k:"gagasan utama",e:"Ide pokok merupakan gagasan utama dalam paragraf Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan ide pokok.",o:["gagasan utama","hiasan cerita","tidak berkaitan","semua salah"],k:"gagasan utama",e:"Ide pokok merupakan gagasan utama dalam paragraf Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Ketika membaca materi ide pokok, informasi yang benar adalah…",o:["hiasan cerita","gagasan utama","tidak berkaitan","kebalikan konsep"],k:"gagasan utama",e:"Ide pokok merupakan gagasan utama dalam paragraf Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Manakah jawaban yang sesuai dengan konsep ide pokok?",o:["gagasan utama","hiasan cerita","tidak berkaitan","semua salah"],k:"gagasan utama",e:"Ide pokok merupakan gagasan utama dalam paragraf Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Carmen dan Grace membahas ide pokok. Jawaban yang tepat adalah…",o:["hiasan cerita","gagasan utama","tidak berkaitan","kebalikan konsep"],k:"gagasan utama",e:"Ide pokok merupakan gagasan utama dalam paragraf Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Dalam materi tokoh, Tokoh adalah pelaku dalam cerita. Jawaban yang tepat adalah…",o:["pelaku cerita","tempat kejadian","tidak berkaitan","semua salah"],k:"pelaku cerita",e:"Tokoh adalah pelaku dalam cerita Kancil merupakan tokoh dalam fabel."},
-{t:"Grace sedang belajar tentang tokoh. Istilah yang sesuai adalah…",o:["tempat kejadian","pelaku cerita","tidak berkaitan","kebalikan konsep"],k:"pelaku cerita",e:"Tokoh adalah pelaku dalam cerita Kancil merupakan tokoh dalam fabel."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan tokoh.",o:["pelaku cerita","tempat kejadian","tidak berkaitan","semua salah"],k:"pelaku cerita",e:"Tokoh adalah pelaku dalam cerita Kancil merupakan tokoh dalam fabel."},
-{t:"Ketika membaca materi tokoh, informasi yang benar adalah…",o:["tempat kejadian","pelaku cerita","tidak berkaitan","kebalikan konsep"],k:"pelaku cerita",e:"Tokoh adalah pelaku dalam cerita Kancil merupakan tokoh dalam fabel."},
-{t:"Manakah jawaban yang sesuai dengan konsep tokoh?",o:["pelaku cerita","tempat kejadian","tidak berkaitan","semua salah"],k:"pelaku cerita",e:"Tokoh adalah pelaku dalam cerita Kancil merupakan tokoh dalam fabel."},
-{t:"Carmen dan Grace membahas tokoh. Jawaban yang tepat adalah…",o:["tempat kejadian","pelaku cerita","tidak berkaitan","kebalikan konsep"],k:"pelaku cerita",e:"Tokoh adalah pelaku dalam cerita Kancil merupakan tokoh dalam fabel."},
-{t:"Dalam materi latar, Latar menjelaskan tempat, waktu, atau suasana cerita. Jawaban yang tepat adalah…",o:["tempat dan waktu","nama pengarang","tidak berkaitan","semua salah"],k:"tempat dan waktu",e:"Latar menjelaskan tempat, waktu, atau suasana cerita Hutan dapat menjadi latar tempat cerita."},
-{t:"Grace sedang belajar tentang latar. Istilah yang sesuai adalah…",o:["nama pengarang","tempat dan waktu","tidak berkaitan","kebalikan konsep"],k:"tempat dan waktu",e:"Latar menjelaskan tempat, waktu, atau suasana cerita Hutan dapat menjadi latar tempat cerita."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan latar.",o:["tempat dan waktu","nama pengarang","tidak berkaitan","semua salah"],k:"tempat dan waktu",e:"Latar menjelaskan tempat, waktu, atau suasana cerita Hutan dapat menjadi latar tempat cerita."},
-{t:"Ketika membaca materi latar, informasi yang benar adalah…",o:["nama pengarang","tempat dan waktu","tidak berkaitan","kebalikan konsep"],k:"tempat dan waktu",e:"Latar menjelaskan tempat, waktu, atau suasana cerita Hutan dapat menjadi latar tempat cerita."},
-{t:"Manakah jawaban yang sesuai dengan konsep latar?",o:["tempat dan waktu","nama pengarang","tidak berkaitan","semua salah"],k:"tempat dan waktu",e:"Latar menjelaskan tempat, waktu, atau suasana cerita Hutan dapat menjadi latar tempat cerita."},
-{t:"Carmen dan Grace membahas latar. Jawaban yang tepat adalah…",o:["nama pengarang","tempat dan waktu","tidak berkaitan","kebalikan konsep"],k:"tempat dan waktu",e:"Latar menjelaskan tempat, waktu, atau suasana cerita Hutan dapat menjadi latar tempat cerita."},
-{t:"Dalam materi amanat, Amanat adalah pesan yang ingin disampaikan penulis. Jawaban yang tepat adalah…",o:["pesan cerita","judul buku","tidak berkaitan","semua salah"],k:"pesan cerita",e:"Amanat adalah pesan yang ingin disampaikan penulis Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Grace sedang belajar tentang amanat. Istilah yang sesuai adalah…",o:["judul buku","pesan cerita","tidak berkaitan","kebalikan konsep"],k:"pesan cerita",e:"Amanat adalah pesan yang ingin disampaikan penulis Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan amanat.",o:["pesan cerita","judul buku","tidak berkaitan","semua salah"],k:"pesan cerita",e:"Amanat adalah pesan yang ingin disampaikan penulis Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Ketika membaca materi amanat, informasi yang benar adalah…",o:["judul buku","pesan cerita","tidak berkaitan","kebalikan konsep"],k:"pesan cerita",e:"Amanat adalah pesan yang ingin disampaikan penulis Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Manakah jawaban yang sesuai dengan konsep amanat?",o:["pesan cerita","judul buku","tidak berkaitan","semua salah"],k:"pesan cerita",e:"Amanat adalah pesan yang ingin disampaikan penulis Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Carmen dan Grace membahas amanat. Jawaban yang tepat adalah…",o:["judul buku","pesan cerita","tidak berkaitan","kebalikan konsep"],k:"pesan cerita",e:"Amanat adalah pesan yang ingin disampaikan penulis Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Dalam materi fakta dan opini, Fakta dapat dibuktikan, sedangkan opini merupakan pendapat. Jawaban yang tepat adalah…",o:["fakta dan opini","judul dan tokoh","tidak berkaitan","semua salah"],k:"fakta dan opini",e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat Menurutku cerita itu menarik merupakan opini."},
-{t:"Grace sedang belajar tentang fakta dan opini. Istilah yang sesuai adalah…",o:["judul dan tokoh","fakta dan opini","tidak berkaitan","kebalikan konsep"],k:"fakta dan opini",e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat Menurutku cerita itu menarik merupakan opini."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan fakta dan opini.",o:["fakta dan opini","judul dan tokoh","tidak berkaitan","semua salah"],k:"fakta dan opini",e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat Menurutku cerita itu menarik merupakan opini."},
-{t:"Ketika membaca materi fakta dan opini, informasi yang benar adalah…",o:["judul dan tokoh","fakta dan opini","tidak berkaitan","kebalikan konsep"],k:"fakta dan opini",e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat Menurutku cerita itu menarik merupakan opini."},
-{t:"Manakah jawaban yang sesuai dengan konsep fakta dan opini?",o:["fakta dan opini","judul dan tokoh","tidak berkaitan","semua salah"],k:"fakta dan opini",e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat Menurutku cerita itu menarik merupakan opini."},
-{t:"Carmen dan Grace membahas fakta dan opini. Jawaban yang tepat adalah…",o:["judul dan tokoh","fakta dan opini","tidak berkaitan","kebalikan konsep"],k:"fakta dan opini",e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat Menurutku cerita itu menarik merupakan opini."},
-{t:"Dalam materi ringkasan, Ringkasan memuat inti bacaan secara singkat dan jelas. Jawaban yang tepat adalah…",o:["inti bacaan","seluruh teks disalin","tidak berkaitan","semua salah"],k:"inti bacaan",e:"Ringkasan memuat inti bacaan secara singkat dan jelas Ringkasan tidak mengubah makna bacaan."},
-{t:"Grace sedang belajar tentang ringkasan. Istilah yang sesuai adalah…",o:["seluruh teks disalin","inti bacaan","tidak berkaitan","kebalikan konsep"],k:"inti bacaan",e:"Ringkasan memuat inti bacaan secara singkat dan jelas Ringkasan tidak mengubah makna bacaan."},
-{t:"Pilih jawaban yang paling sesuai untuk menjelaskan ringkasan.",o:["inti bacaan","seluruh teks disalin","tidak berkaitan","semua salah"],k:"inti bacaan",e:"Ringkasan memuat inti bacaan secara singkat dan jelas Ringkasan tidak mengubah makna bacaan."},
-{t:"Ketika membaca materi ringkasan, informasi yang benar adalah…",o:["seluruh teks disalin","inti bacaan","tidak berkaitan","kebalikan konsep"],k:"inti bacaan",e:"Ringkasan memuat inti bacaan secara singkat dan jelas Ringkasan tidak mengubah makna bacaan."},
-{t:"Manakah jawaban yang sesuai dengan konsep ringkasan?",o:["inti bacaan","seluruh teks disalin","tidak berkaitan","semua salah"],k:"inti bacaan",e:"Ringkasan memuat inti bacaan secara singkat dan jelas Ringkasan tidak mengubah makna bacaan."},
-{t:"Carmen dan Grace membahas ringkasan. Jawaban yang tepat adalah…",o:["seluruh teks disalin","inti bacaan","tidak berkaitan","kebalikan konsep"],k:"inti bacaan",e:"Ringkasan memuat inti bacaan secara singkat dan jelas Ringkasan tidak mengubah makna bacaan."}
+{t:'Ide pokok adalah…',o:['gagasan utama yang menjiwai paragraf','kalimat terakhir paragraf','judul bacaan','nama penulis'],k:'gagasan utama yang menjiwai paragraf',e:'Ide pokok merupakan inti dari sebuah paragraf.'},
+{t:'Kalimat utama biasanya terdapat di…',o:['awal atau akhir paragraf','tengah paragraf saja','daftar isi','sampul buku'],k:'awal atau akhir paragraf',e:'Kalimat utama bisa di awal (deduktif) atau akhir (induktif).'},
+{t:'Fakta adalah pernyataan yang…',o:['dapat dibuktikan kebenarannya','berupa pendapat pribadi','selalu salah','tidak bisa diperiksa'],k:'dapat dibuktikan kebenarannya',e:'Fakta bersifat objektif dan dapat diverifikasi.'},
+{t:'Opini adalah pernyataan yang berupa…',o:['pendapat atau pikiran seseorang','data statistik','hasil pengukuran','kejadian nyata'],k:'pendapat atau pikiran seseorang',e:'Opini bersifat subjektif dan belum tentu benar.'},
+{t:'Tokoh utama dalam cerita disebut…',o:['protagonis','antagonis','figuran','narator'],k:'protagonis',e:'Protagonis adalah tokoh yang memegang peran utama.'},
+{t:'Tokoh yang memiliki sifat jahat atau menjadi lawan protagonis disebut…',o:['antagonis','protagonis','tritagonis','narator'],k:'antagonis',e:'Antagonis adalah tokoh penentang atau jahat dalam cerita.'},
+{t:'Latar dalam cerita mencakup…',o:['tempat, waktu, dan suasana','nama tokoh saja','alur cerita saja','pesan moral saja'],k:'tempat, waktu, dan suasana',e:'Latar (setting) menjelaskan di mana, kapan, dan bagaimana suasana cerita.'},
+{t:'Alur cerita adalah…',o:['rangkaian peristiwa dari awal sampai akhir','nama-nama tokoh','tempat kejadian','pesan pengarang'],k:'rangkaian peristiwa dari awal sampai akhir',e:'Alur adalah jalan cerita atau urutan kejadian.'},
+{t:'Pesan moral yang ingin disampaikan pengarang disebut…',o:['amanat','tema','latar','alur'],k:'amanat',e:'Amanat adalah pesan atau nilai moral dalam cerita.'},
+{t:'Ringkasan adalah…',o:['inti bacaan dalam bentuk singkat','salinan seluruh teks','daftar nama tokoh','judul cerita'],k:'inti bacaan dalam bentuk singkat',e:'Ringkasan menyajikan inti bacaan dengan kalimat sendiri.'},
+{t:'Teks prosedur berisi…',o:['langkah-langkah melakukan sesuatu','cerita hewan','puisi indah','daftar nama'],k:'langkah-langkah melakukan sesuatu',e:'Teks prosedur menjelaskan cara melakukan sesuatu secara berurutan.'},
+{t:'Ciri teks prosedur adalah menggunakan kalimat…',o:['perintah','tanya','berita','seru saja'],k:'perintah',e:'Teks prosedur banyak memakai kalimat perintah atau instruksi.'},
+{t:'Pantun terdiri dari … baris per bait.',o:['4','2','6','8'],k:'4',e:'Pantun standar terdiri dari 4 baris.'},
+{t:'Dua baris pertama pantun disebut…',o:['sampiran','isi','rima','bait'],k:'sampiran',e:'Baris 1 dan 2 adalah sampiran, baris 3 dan 4 adalah isi.'},
+{t:'Rima pantun yang benar adalah…',o:['a-b-a-b','a-a-a-a','a-b-b-a','b-a-a-b'],k:'a-b-a-b',e:'Pantun memiliki pola rima akhir a-b-a-b.'},
+{t:'Puisi berbeda dari pantun karena puisi…',o:['tidak terikat jumlah baris dan rima','selalu 4 baris','selalu bersampiran','tidak punya makna'],k:'tidak terikat jumlah baris dan rima',e:'Puisi bebas, sedangkan pantun terikat aturan.'},
+{t:'Grace membaca cerita tentang kelinci yang rajin. Kelinci tersebut adalah…',o:['tokoh','latar','alur','amanat'],k:'tokoh',e:'Kelinci adalah tokoh dalam cerita tersebut.'},
+{t:'"Panda sedang belajar dengan giat di perpustakaan." Kalimat ini menunjukkan latar…',o:['tempat','waktu','suasana','perasaan'],k:'tempat',e:'Perpustakaan adalah keterangan tempat.'},
+{t:'Inferensi dalam membaca berarti…',o:['menyimpulkan informasi tersirat','membaca dengan suara keras','menyalin teks','menghitung kata'],k:'menyimpulkan informasi tersirat',e:'Inferensi adalah kemampuan menarik kesimpulan dari petunjuk dalam teks.'},
+{t:'Prediksi dalam membaca berarti…',o:['menduga kejadian selanjutnya','mengulang bacaan','menghapus teks','mengganti judul'],k:'menduga kejadian selanjutnya',e:'Prediksi adalah menebak apa yang akan terjadi berdasarkan petunjuk.'},
+{t:'Kalimat penjelas berfungsi untuk…',o:['menguraikan kalimat utama','mengganti judul','menutup cerita','membuka paragraf'],k:'menguraikan kalimat utama',e:'Kalimat penjelas mendukung dan merinci ide pokok.'},
+{t:'Paragraf deduktif memiliki kalimat utama di…',o:['awal paragraf','akhir paragraf','tengah paragraf','tidak ada'],k:'awal paragraf',e:'Deduktif = umum ke khusus, kalimat utama di awal.'},
+{t:'Paragraf induktif memiliki kalimat utama di…',o:['akhir paragraf','awal paragraf','tengah paragraf','judul'],k:'akhir paragraf',e:'Induktif = khusus ke umum, kalimat utama di akhir.'},
+{t:'Teks informasi bertujuan untuk…',o:['memberikan fakta dan pengetahuan','menghibur pembaca','menceritakan pengalaman','mengajak membeli barang'],k:'memberikan fakta dan pengetahuan',e:'Teks informasi bersifat faktual dan edukatif.'},
+{t:'Kata kunci dalam paragraf adalah…',o:['kata yang sering muncul dan menjadi inti','kata sambung','kata depan','kata seru'],k:'kata yang sering muncul dan menjadi inti',e:'Kata kunci membantu menemukan ide pokok.'},
+{t:'Carmen membaca teks tentang daur air. Teks tersebut termasuk jenis teks…',o:['informasi','prosedur','fabel','puisi'],k:'informasi',e:'Teks tentang daur air berisi fakta, jadi termasuk teks informasi.'},
+{t:'"Sebaiknya kita membuang sampah pada tempatnya." Kalimat ini termasuk…',o:['opini','fakta','data','angka'],k:'opini',e:'Kata "sebaiknya" menunjukkan saran atau pendapat.'},
+{t:'"Matahari terbit dari timur." Pernyataan ini adalah…',o:['fakta','opini','dugaan','imajinasi'],k:'fakta',e:'Matahari terbit dari timur adalah fakta ilmiah.'},
+{t:'Majas personifikasi adalah…',o:['benda mati seolah hidup','melebih-lebihkan','membandingkan langsung','mengulang kata'],k:'benda mati seolah hidup',e:'Personifikasi memberikan sifat manusia pada benda mati.'},
+{t:'"Angin berbisik di telingaku" termasuk majas…',o:['personifikasi','hiperbola','metafora','simile'],k:'personifikasi',e:'Angin (benda mati) berbisik (perilaku manusia).'},
+{t:'Tema cerita adalah…',o:['gagasan dasar yang menjiwai seluruh cerita','nama tokoh','tempat kejadian','jumlah halaman'],k:'gagasan dasar yang menjiwai seluruh cerita',e:'Tema adalah ide pokok atau gagasan dasar cerita.'},
+{t:'Watak tokoh dapat diketahui dari…',o:['dialog, tindakan, dan deskripsi pengarang','jumlah halaman','warna sampul','nama penerbit'],k:'dialog, tindakan, dan deskripsi pengarang',e:'Karakter tokoh terlihat dari apa yang diucapkan dan dilakukan.'},
+{t:'Kura-kura dalam cerita selalu membantu teman. Ini menunjukkan watak…',o:['baik hati','jahat','pemalas','sombong'],k:'baik hati',e:'Membantu teman adalah ciri watak baik hati.'},
+{t:'Urutan peristiwa dalam cerita disebut…',o:['alur','tema','latar','amanat'],k:'alur',e:'Alur adalah urutan peristiwa atau jalan cerita.'},
+{t:'Bagian awal cerita yang memperkenalkan tokoh dan latar disebut…',o:['orientasi','komplikasi','resolusi','koda'],k:'orientasi',e:'Orientasi adalah pengenalan tokoh, latar, dan waktu.'},
+{t:'Bagian cerita di mana muncul masalah atau konflik disebut…',o:['komplikasi','orientasi','resolusi','koda'],k:'komplikasi',e:'Komplikasi adalah bagian di mana konflik mulai berkembang.'},
+{t:'Bagian akhir cerita di mana masalah selesai disebut…',o:['resolusi','orientasi','komplikasi','abstrak'],k:'resolusi',e:'Resolusi adalah penyelesaian dari konflik.'},
+{t:'Membaca nyaring memerlukan…',o:['lafal, intonasi, dan jeda yang tepat','suara yang berbisik','membaca sangat cepat','tanpa memperhatikan tanda baca'],k:'lafal, intonasi, dan jeda yang tepat',e:'Membaca nyaring harus jelas dan sesuai tanda baca.'},
+{t:'Tanda baca koma (,) digunakan untuk…',o:['memisahkan unsur dalam daftar','mengakhiri kalimat','menanyakan sesuatu','menyeru'],k:'memisahkan unsur dalam daftar',e:'Koma dipakai untuk memisahkan item dalam seri atau daftar.'},
+{t:'Tanda baca titik (.) digunakan untuk…',o:['mengakhiri kalimat berita','mengakhiri kalimat tanya','memisahkan kata','menyeru'],k:'mengakhiri kalimat berita',e:'Titik dipakai di akhir kalimat pernyataan.'},
+{t:'Sinonim adalah kata yang…',o:['maknanya sama atau mirip','maknanya berlawanan','bunyinya sama','ejaannya sama'],k:'maknanya sama atau mirip',e:'Sinonim adalah persamaan kata.'},
+{t:'Antonim adalah kata yang…',o:['maknanya berlawanan','maknanya sama','bunyinya sama','ejaannya sama'],k:'maknanya berlawanan',e:'Antonim adalah lawan kata.'},
+{t:'"Pandai" bersinonim dengan…',o:['cerdas','bodoh','malas','lambat'],k:'cerdas',e:'Pandai dan cerdas memiliki makna yang mirip.'},
+{t:'"Rajin" berantonim dengan…',o:['malas','tekun','giat','semangat'],k:'malas',e:'Rajin berlawanan makna dengan malas.'},
+{t:'Kalimat efektif adalah kalimat yang…',o:['singkat, jelas, dan tidak bertele-tele','panjang dan rumit','banyak pengulangan','sulit dipahami'],k:'singkat, jelas, dan tidak bertele-tele',e:'Kalimat efektif hemat, jelas, dan logis.'},
+{t:'"Para hadirin sekalian" tidak efektif karena…',o:['berlebihan (para + sekalian)','terlalu pendek','tidak ada subjek','tidak ada predikat'],k:'berlebihan (para + sekalian)',e:'"Para" dan "sekalian" sama-sama jamak, cukup pilih satu.'},
+{t:'Peribahasa "Bagai air di daun talas" artinya…',o:['tidak punya pendirian','sangat rajin','selalu berhasil','sangat kaya'],k:'tidak punya pendirian',e:'Air tidak menempel di daun talas, melambangkan orang yang mudah berubah.'},
+{t:'Gagasan pokok sering disebut juga sebagai…',o:['ide pokok','kalimat penjelas','kata kunci','tema bebas'],k:'ide pokok',e:'Gagasan pokok dan ide pokok adalah istilah yang sama.'},
+{t:'Untuk menemukan ide pokok, kita bisa mencari…',o:['kalimat utama','kata sambung','tanda baca','nama pengarang'],k:'kalimat utama',e:'Ide pokok biasanya terdapat dalam kalimat utama.'},
+{t:'Teks fabel adalah cerita yang tokohnya…',o:['hewan yang berperilaku seperti manusia','benda mati','tumbuhan','manusia biasa'],k:'hewan yang berperilaku seperti manusia',e:'Fabel menggunakan hewan sebagai tokoh utama.'},
+{t:'Contoh fabel adalah…',o:['Kancil dan Buaya','Bawang Merah dan Bawang Putih','Malin Kundang','Timun Mas'],k:'Kancil dan Buaya',e:'Kancil dan Buaya adalah cerita fabel karena tokohnya hewan.'},
+{t:'Dalam cerita Bawang Merah dan Bawang Putih, sifat Bawang Putih adalah…',o:['rajin, baik, dan sabar','malas dan jahat','sombong dan pemarah','pendengki'],k:'rajin, baik, dan sabar',e:'Bawang Putih adalah tokoh protagonis yang baik.'},
+{t:'Panda membaca buku setiap hari. Kebiasaan ini menunjukkan…',o:['gemar membaca','malas belajar','suka tidur','tidak peduli'],k:'gemar membaca',e:'Membaca setiap hari adalah ciri gemar membaca.'},
+{t:'Kosa kata baru dalam bacaan dapat dipahami dengan…',o:['melihat kamus atau konteks kalimat','mengabaikannya','menebak sembarangan','menghapusnya'],k:'melihat kamus atau konteks kalimat',e:'Kamus atau konteks membantu memahami kata baru.'},
+{t:'Membaca intensif bertujuan untuk…',o:['memahami informasi secara mendalam','hanya membaca cepat','menghibur diri','mencari kesalahan'],k:'memahami informasi secara mendalam',e:'Membaca intensif dilakukan untuk pemahaman detail.'},
+{t:'Membaca ekstensif bertujuan untuk…',o:['mendapatkan gambaran umum atau hiburan','menganalisis setiap kata','menghafal teks','menyalin teks'],k:'mendapatkan gambaran umum atau hiburan',e:'Membaca ekstensif dilakukan untuk pemahaman global.'},
+{t:'Grafik atau tabel dalam teks informasi berfungsi untuk…',o:['memperjelas data atau fakta','menghias halaman','mengganti teks','menyembunyikan informasi'],k:'memperjelas data atau fakta',e:'Visualisasi data membantu pembaca memahami fakta.'},
+{t:'Carmen membuat ringkasan cerita. Ia harus menggunakan…',o:['kalimat sendiri tanpa mengubah makna','salinan persis dari teks','bahasa asing','kode rahasia'],k:'kalimat sendiri tanpa mengubah makna',e:'Ringkasan yang baik dibuat dengan bahasa sendiri.'},
+{t:'"Menurut saya, matematika itu sulit." Pernyataan ini adalah…',o:['opini','fakta','data','hukum alam'],k:'opini',e:'Ini adalah pendapat pribadi, bukan fakta objektif.'},
+{t:'Kesimpulan adalah…',o:['intisari atau hasil akhir dari suatu pembahasan','awal cerita','daftar isi','kata pengantar'],k:'intisari atau hasil akhir dari suatu pembahasan',e:'Kesimpulan merangkum poin-poin penting.'}
 ];
-
 var B=[
-{t:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia.",k:true,e:"Kancil dan buaya merupakan fabel."},
-{t:"Dalam materi fabel, jawaban yang benar adalah angka.",k:false,e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia"},
-{t:"Kancil dan buaya merupakan fabel.",k:true,e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia"},
-{t:"Materi fabel tidak berkaitan dengan angka.",k:false,e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia"},
-{t:"Konsep fabel dapat dipahami melalui penjelasan berikut: Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia.",k:true,e:"Kancil dan buaya merupakan fabel."},
-{t:"Contoh yang tepat untuk fabel adalah angka.",k:false,e:"Fabel adalah cerita dengan tokoh hewan berperilaku seperti manusia"},
-{t:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa.",k:true,e:"Cerita asal-usul danau dapat disebut legenda."},
-{t:"Dalam materi legenda, jawaban yang benar adalah petunjuk penggunaan.",k:false,e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa"},
-{t:"Cerita asal-usul danau dapat disebut legenda.",k:true,e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa"},
-{t:"Materi legenda tidak berkaitan dengan petunjuk penggunaan.",k:false,e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa"},
-{t:"Konsep legenda dapat dipahami melalui penjelasan berikut: Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa.",k:true,e:"Cerita asal-usul danau dapat disebut legenda."},
-{t:"Contoh yang tepat untuk legenda adalah petunjuk penggunaan.",k:false,e:"Legenda merupakan cerita rakyat tentang asal-usul tempat atau peristiwa"},
-{t:"Cerita Malin Kundang mengajarkan agar menghormati orang tua.",k:true,e:"Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Dalam materi Malin Kundang, jawaban yang benar adalah melupakan keluarga.",k:false,e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua"},
-{t:"Tokoh durhaka mendapat akibat perbuatannya.",k:true,e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua"},
-{t:"Materi Malin Kundang tidak berkaitan dengan melupakan keluarga.",k:false,e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua"},
-{t:"Konsep Malin Kundang dapat dipahami melalui penjelasan berikut: Cerita Malin Kundang mengajarkan agar menghormati orang tua.",k:true,e:"Tokoh durhaka mendapat akibat perbuatannya."},
-{t:"Contoh yang tepat untuk Malin Kundang adalah melupakan keluarga.",k:false,e:"Cerita Malin Kundang mengajarkan agar menghormati orang tua"},
-{t:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan.",k:true,e:"Timun Mas berusaha menyelamatkan diri."},
-{t:"Dalam materi Timun Mas, jawaban yang benar adalah malas dan ceroboh.",k:false,e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan"},
-{t:"Timun Mas berusaha menyelamatkan diri.",k:true,e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan"},
-{t:"Materi Timun Mas tidak berkaitan dengan malas dan ceroboh.",k:false,e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan"},
-{t:"Konsep Timun Mas dapat dipahami melalui penjelasan berikut: Cerita Timun Mas mengajarkan keberanian dan kecerdikan.",k:true,e:"Timun Mas berusaha menyelamatkan diri."},
-{t:"Contoh yang tepat untuk Timun Mas adalah malas dan ceroboh.",k:false,e:"Cerita Timun Mas mengajarkan keberanian dan kecerdikan"},
-{t:"Ide pokok merupakan gagasan utama dalam paragraf.",k:true,e:"Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Dalam materi ide pokok, jawaban yang benar adalah hiasan cerita.",k:false,e:"Ide pokok merupakan gagasan utama dalam paragraf"},
-{t:"Pembaca menemukan ide pokok dengan memahami inti paragraf.",k:true,e:"Ide pokok merupakan gagasan utama dalam paragraf"},
-{t:"Materi ide pokok tidak berkaitan dengan hiasan cerita.",k:false,e:"Ide pokok merupakan gagasan utama dalam paragraf"},
-{t:"Konsep ide pokok dapat dipahami melalui penjelasan berikut: Ide pokok merupakan gagasan utama dalam paragraf.",k:true,e:"Pembaca menemukan ide pokok dengan memahami inti paragraf."},
-{t:"Contoh yang tepat untuk ide pokok adalah hiasan cerita.",k:false,e:"Ide pokok merupakan gagasan utama dalam paragraf"},
-{t:"Tokoh adalah pelaku dalam cerita.",k:true,e:"Kancil merupakan tokoh dalam fabel."},
-{t:"Dalam materi tokoh, jawaban yang benar adalah tempat kejadian.",k:false,e:"Tokoh adalah pelaku dalam cerita"},
-{t:"Kancil merupakan tokoh dalam fabel.",k:true,e:"Tokoh adalah pelaku dalam cerita"},
-{t:"Materi tokoh tidak berkaitan dengan tempat kejadian.",k:false,e:"Tokoh adalah pelaku dalam cerita"},
-{t:"Konsep tokoh dapat dipahami melalui penjelasan berikut: Tokoh adalah pelaku dalam cerita.",k:true,e:"Kancil merupakan tokoh dalam fabel."},
-{t:"Contoh yang tepat untuk tokoh adalah tempat kejadian.",k:false,e:"Tokoh adalah pelaku dalam cerita"},
-{t:"Latar menjelaskan tempat, waktu, atau suasana cerita.",k:true,e:"Hutan dapat menjadi latar tempat cerita."},
-{t:"Dalam materi latar, jawaban yang benar adalah nama pengarang.",k:false,e:"Latar menjelaskan tempat, waktu, atau suasana cerita"},
-{t:"Hutan dapat menjadi latar tempat cerita.",k:true,e:"Latar menjelaskan tempat, waktu, atau suasana cerita"},
-{t:"Materi latar tidak berkaitan dengan nama pengarang.",k:false,e:"Latar menjelaskan tempat, waktu, atau suasana cerita"},
-{t:"Konsep latar dapat dipahami melalui penjelasan berikut: Latar menjelaskan tempat, waktu, atau suasana cerita.",k:true,e:"Hutan dapat menjadi latar tempat cerita."},
-{t:"Contoh yang tepat untuk latar adalah nama pengarang.",k:false,e:"Latar menjelaskan tempat, waktu, atau suasana cerita"},
-{t:"Amanat adalah pesan yang ingin disampaikan penulis.",k:true,e:"Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Dalam materi amanat, jawaban yang benar adalah judul buku.",k:false,e:"Amanat adalah pesan yang ingin disampaikan penulis"},
-{t:"Cerita tentang kejujuran memiliki pesan berkata benar.",k:true,e:"Amanat adalah pesan yang ingin disampaikan penulis"},
-{t:"Materi amanat tidak berkaitan dengan judul buku.",k:false,e:"Amanat adalah pesan yang ingin disampaikan penulis"},
-{t:"Konsep amanat dapat dipahami melalui penjelasan berikut: Amanat adalah pesan yang ingin disampaikan penulis.",k:true,e:"Cerita tentang kejujuran memiliki pesan berkata benar."},
-{t:"Contoh yang tepat untuk amanat adalah judul buku.",k:false,e:"Amanat adalah pesan yang ingin disampaikan penulis"},
-{t:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat.",k:true,e:"Menurutku cerita itu menarik merupakan opini."},
-{t:"Dalam materi fakta dan opini, jawaban yang benar adalah judul dan tokoh.",k:false,e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat"},
-{t:"Menurutku cerita itu menarik merupakan opini.",k:true,e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat"},
-{t:"Materi fakta dan opini tidak berkaitan dengan judul dan tokoh.",k:false,e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat"},
-{t:"Konsep fakta dan opini dapat dipahami melalui penjelasan berikut: Fakta dapat dibuktikan, sedangkan opini merupakan pendapat.",k:true,e:"Menurutku cerita itu menarik merupakan opini."},
-{t:"Contoh yang tepat untuk fakta dan opini adalah judul dan tokoh.",k:false,e:"Fakta dapat dibuktikan, sedangkan opini merupakan pendapat"},
-{t:"Ringkasan memuat inti bacaan secara singkat dan jelas.",k:true,e:"Ringkasan tidak mengubah makna bacaan."},
-{t:"Dalam materi ringkasan, jawaban yang benar adalah seluruh teks disalin.",k:false,e:"Ringkasan memuat inti bacaan secara singkat dan jelas"},
-{t:"Ringkasan tidak mengubah makna bacaan.",k:true,e:"Ringkasan memuat inti bacaan secara singkat dan jelas"},
-{t:"Materi ringkasan tidak berkaitan dengan seluruh teks disalin.",k:false,e:"Ringkasan memuat inti bacaan secara singkat dan jelas"},
-{t:"Konsep ringkasan dapat dipahami melalui penjelasan berikut: Ringkasan memuat inti bacaan secara singkat dan jelas.",k:true,e:"Ringkasan tidak mengubah makna bacaan."},
-{t:"Contoh yang tepat untuk ringkasan adalah seluruh teks disalin.",k:false,e:"Ringkasan memuat inti bacaan secara singkat dan jelas"}
+{t:'Ide pokok adalah gagasan utama yang menjiwai paragraf.',k:true,e:'Ide pokok merupakan inti dari sebuah paragraf.'},
+{t:'Kalimat utama selalu terdapat di tengah paragraf.',k:false,e:'Kalimat utama bisa di awal (deduktif) atau akhir (induktif).'},
+{t:'Fakta adalah pernyataan yang dapat dibuktikan kebenarannya.',k:true,e:'Fakta bersifat objektif dan dapat diverifikasi.'},
+{t:'Opini adalah pernyataan yang selalu benar dan pasti.',k:false,e:'Opini bersifat subjektif dan belum tentu benar.'},
+{t:'Tokoh utama dalam cerita disebut protagonis.',k:true,e:'Protagonis adalah tokoh yang memegang peran utama.'},
+{t:'Antagonis adalah tokoh yang memiliki sifat baik dan penolong.',k:false,e:'Antagonis adalah tokoh penentang atau jahat dalam cerita.'},
+{t:'Latar dalam cerita mencakup tempat, waktu, dan suasana.',k:true,e:'Latar (setting) menjelaskan di mana, kapan, dan bagaimana suasana.'},
+{t:'Alur cerita adalah nama-nama tokoh dalam cerita.',k:false,e:'Alur adalah rangkaian peristiwa atau jalan cerita.'},
+{t:'Pesan moral yang ingin disampaikan pengarang disebut amanat.',k:true,e:'Amanat adalah pesan atau nilai moral dalam cerita.'},
+{t:'Ringkasan adalah salinan persis dari seluruh teks asli.',k:false,e:'Ringkasan menyajikan inti bacaan dengan kalimat sendiri.'},
+{t:'Teks prosedur berisi langkah-langkah melakukan sesuatu.',k:true,e:'Teks prosedur menjelaskan cara melakukan sesuatu secara berurutan.'},
+{t:'Teks prosedur banyak menggunakan kalimat tanya.',k:false,e:'Teks prosedur banyak memakai kalimat perintah atau instruksi.'},
+{t:'Pantun terdiri dari 4 baris per bait.',k:true,e:'Pantun standar terdiri dari 4 baris.'},
+{t:'Dua baris pertama pantun disebut isi.',k:false,e:'Baris 1 dan 2 adalah sampiran, baris 3 dan 4 adalah isi.'},
+{t:'Rima pantun yang benar adalah a-b-a-b.',k:true,e:'Pantun memiliki pola rima akhir a-b-a-b.'},
+{t:'Puisi terikat aturan jumlah baris dan rima seperti pantun.',k:false,e:'Puisi bebas, sedangkan pantun terikat aturan.'},
+{t:'Inferensi dalam membaca berarti menyimpulkan informasi tersirat.',k:true,e:'Inferensi adalah kemampuan menarik kesimpulan dari petunjuk.'},
+{t:'Prediksi dalam membaca berarti menduga kejadian selanjutnya.',k:true,e:'Prediksi adalah menebak apa yang akan terjadi berdasarkan petunjuk.'},
+{t:'Paragraf deduktif memiliki kalimat utama di awal paragraf.',k:true,e:'Deduktif = umum ke khusus, kalimat utama di awal.'},
+{t:'Paragraf induktif memiliki kalimat utama di awal paragraf.',k:false,e:'Induktif = khusus ke umum, kalimat utama di akhir.'},
+{t:'Teks informasi bertujuan memberikan fakta dan pengetahuan.',k:true,e:'Teks informasi bersifat faktual dan edukatif.'},
+{t:'Kata kunci adalah kata yang jarang muncul dalam paragraf.',k:false,e:'Kata kunci adalah kata yang sering muncul dan menjadi inti.'},
+{t:'"Sebaiknya kita membuang sampah pada tempatnya" adalah fakta.',k:false,e:'Kata "sebaiknya" menunjukkan saran atau opini.'},
+{t:'"Matahari terbit dari timur" adalah fakta.',k:true,e:'Matahari terbit dari timur adalah fakta ilmiah.'},
+{t:'Majas personifikasi membuat benda mati seolah hidup.',k:true,e:'Personifikasi memberikan sifat manusia pada benda mati.'},
+{t:'Tema cerita adalah nama tokoh utama.',k:false,e:'Tema adalah gagasan dasar yang menjiwai seluruh cerita.'},
+{t:'Watak tokoh dapat diketahui dari dialog dan tindakannya.',k:true,e:'Karakter tokoh terlihat dari apa yang diucapkan dan dilakukan.'},
+{t:'Bagian awal cerita yang memperkenalkan tokoh disebut orientasi.',k:true,e:'Orientasi adalah pengenalan tokoh, latar, dan waktu.'},
+{t:'Bagian cerita di mana muncul masalah disebut resolusi.',k:false,e:'Bagian muncul masalah disebut komplikasi.'},
+{t:'Bagian akhir cerita di mana masalah selesai disebut resolusi.',k:true,e:'Resolusi adalah penyelesaian dari konflik.'},
+{t:'Membaca nyaring memerlukan lafal, intonasi, dan jeda yang tepat.',k:true,e:'Membaca nyaring harus jelas dan sesuai tanda baca.'},
+{t:'Tanda baca koma digunakan untuk mengakhiri kalimat berita.',k:false,e:'Koma dipakai untuk memisahkan item dalam seri atau daftar.'},
+{t:'Sinonim adalah kata yang maknanya sama atau mirip.',k:true,e:'Sinonim adalah persamaan kata.'},
+{t:'Antonim adalah kata yang maknanya berlawanan.',k:true,e:'Antonim adalah lawan kata.'},
+{t:'"Pandai" bersinonim dengan "bodoh".',k:false,e:'"Pandai" bersinonim dengan "cerdas".'},
+{t:'"Rajin" berantonim dengan "malas".',k:true,e:'Rajin berlawanan makna dengan malas.'},
+{t:'Kalimat efektif harus singkat, jelas, dan tidak bertele-tele.',k:true,e:'Kalimat efektif hemat, jelas, dan logis.'},
+{t:'"Para hadirin sekalian" adalah contoh kalimat efektif.',k:false,e:'"Para" dan "sekalian" sama-sama jamak, sehingga berlebihan.'},
+{t:'Peribahasa "Bagai air di daun talas" artinya tidak punya pendirian.',k:true,e:'Air tidak menempel di daun talas, melambangkan orang yang mudah berubah.'},
+{t:'Gagasan pokok sering disebut juga sebagai ide pokok.',k:true,e:'Gagasan pokok dan ide pokok adalah istilah yang sama.'},
+{t:'Untuk menemukan ide pokok, kita bisa mencari kalimat utama.',k:true,e:'Ide pokok biasanya terdapat dalam kalimat utama.'},
+{t:'Teks fabel adalah cerita yang tokohnya manusia biasa.',k:false,e:'Fabel menggunakan hewan sebagai tokoh utama.'},
+{t:'Kancil dan Buaya adalah contoh cerita fabel.',k:true,e:'Kancil dan Buaya adalah cerita fabel karena tokohnya hewan.'},
+{t:'Bawang Putih dalam cerita rakyat bersifat malas dan jahat.',k:false,e:'Bawang Putih adalah tokoh protagonis yang rajin, baik, dan sabar.'},
+{t:'Membaca setiap hari menunjukkan kebiasaan gemar membaca.',k:true,e:'Membaca setiap hari adalah ciri gemar membaca.'},
+{t:'Kosa kata baru dapat dipahami dengan melihat kamus atau konteks.',k:true,e:'Kamus atau konteks membantu memahami kata baru.'},
+{t:'Membaca intensif bertujuan memahami informasi secara mendalam.',k:true,e:'Membaca intensif dilakukan untuk pemahaman detail.'},
+{t:'Membaca ekstensif bertujuan menganalisis setiap kata secara detail.',k:false,e:'Membaca ekstensif dilakukan untuk mendapatkan gambaran umum.'},
+{t:'Grafik atau tabel dalam teks informasi berfungsi memperjelas data.',k:true,e:'Visualisasi data membantu pembaca memahami fakta.'},
+{t:'Ringkasan yang baik dibuat dengan menyalin persis dari teks.',k:false,e:'Ringkasan yang baik dibuat dengan kalimat sendiri tanpa mengubah makna.'},
+{t:'"Menurut saya, matematika itu sulit" adalah contoh opini.',k:true,e:'Ini adalah pendapat pribadi, bukan fakta objektif.'},
+{t:'Kesimpulan adalah intisari atau hasil akhir dari suatu pembahasan.',k:true,e:'Kesimpulan merangkum poin-poin penting.'},
+{t:'Grace suka membaca buku cerita sebelum tidur. Ini kegiatan literasi.',k:true,e:'Membaca buku adalah bagian dari kegiatan literasi.'},
+{t:'Carmen menulis puisi tentang alam. Ini termasuk kegiatan literasi.',k:true,e:'Menulis karya sastra adalah bagian dari kegiatan literasi.'},
+{t:'Panda tidak perlu memahami ide pokok saat membaca.',k:false,e:'Memahami ide pokok sangat penting dalam membaca.'},
+{t:'Kura-kura selalu memeriksa fakta sebelum menyebarkan informasi.',k:true,e:'Memeriksa fakta adalah sikap literasi digital yang baik.'},
+{t:'Majas hiperbola adalah membandingkan dua hal secara langsung.',k:false,e:'Hiperbola adalah melebih-lebihkan. Membandingkan langsung = metafora.'},
+{t:'Teks prosedur harus memiliki urutan langkah yang logis.',k:true,e:'Urutan langkah yang logis sangat penting dalam teks prosedur.'},
+{t:'Fabel selalu memiliki pesan moral atau amanat.',k:true,e:'Fabel ditulis untuk menyampaikan pesan moral melalui tokoh hewan.'},
+{t:'Membaca dalam hati lebih cepat daripada membaca nyaring.',k:true,e:'Membaca dalam hati (silat) umumnya lebih cepat karena tidak perlu mengucapkan kata.'}
 ];
-var HINTS={p:['Baca soal pelan-pelan, ingat materi Pem. Literasi.','Pikirkan contoh gerakan yang sudah dipraktikkan.','Eliminasi jawaban yang jelas salah.','Periksa kembali sebelum kirim.'],b:['Baca pernyataan, tentukan fakta atau aturan Pem. Literasi.','Ingat materi gerak, kebugaran, atau kesehatan.','Bandingkan dengan yang kamu tahu benar.','Putuskan BENAR atau SALAH dengan yakin.']};
+var HINTS={p:['Baca soal pelan-pelan, ingat materi Literasi.','Pikirkan contoh dari bacaan atau kehidupan sehari-hari.','Eliminasi jawaban yang jelas tidak masuk akal.','Periksa kembali sebelum kirim.'],b:['Baca pernyataan, tentukan benar atau salah berdasarkan kaidah bahasa.','Ingat konsep membaca, menulis, dan memahami teks.','Bandingkan dengan contoh yang kamu tahu benar.','Putuskan BENAR atau SALAH dengan yakin.']};
 var $=function(i){return document.getElementById(i)};
 var N=30,QS=[],ORDER=[],idx=0,rep=0,th=0,ds=0,sel=null,locked=false,MAPID='',TGL='',t0=0;
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -236,9 +237,16 @@ function dailyQuotaState(){
   var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
   var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
   var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
-  return {remaining:remaining,max:Math.floor(remaining/6)};
+  return {remaining:remaining,max:Math.floor(remaining/6),date:key};
 }
 function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
+function saveDailyReward(menit){
+  var q=dailyQuotaState();
+  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
+  var used=ledger&&ledger.date===q.date?Number(ledger.total)||0:0;
+  var newUsed=Math.min(BBM_DAILY_LIMIT,used+menit);
+  try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify({date:q.date,total:newUsed}))}catch(e){}
+}
 function updateDailyQuotaUI(){
   var q=dailyQuotaState(),locked=q.remaining<6,noValid=q.max<5,card=$('bbmDailyQuota');
   if(!card){card=document.createElement('div');card.id='bbmDailyQuota';card.style.cssText='margin:12px 0;padding:13px 14px;border-radius:14px;border:1px solid #b8ddf4;background:#eef8ff;color:#303957;font:700 14px/1.5 system-ui';var anchor=document.querySelector('#s0 .ident'),home=$('s0');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);else if(home)home.insertBefore(card,home.firstChild);}
@@ -298,7 +306,7 @@ if(q.ty==='p'){
  $('fb').className='fb no';$('fb').textContent='Belum tepat. Ini jawabannya ya 💙';$('fb').hidden=false;
  $('sg').textContent='Bintang soal ini: 0/5';$('sg').hidden=false;reveal(q);markOpts(q,sel);$('nx').hidden=false;}}
 else{addHint(q);locked=true;$('sd').disabled=true;$('gt').disabled=true;
- if(q.rt.hints>=4){$('fb').className='fb no';$('fb').textContent='Belum tepat. Ini jawabannya ya 💙';$('fb').hidden=false;$('sg').hidden=false;reveal(q);}
+ if(q.rt.hints>=4){$('fb').className='fb no';$('fb').textContent='Belum tepat. Ini jawabannya ya 💙';$('fb').hidden=false;$('sg').textContent='Bintang soal ini: 0/5';$('sg').hidden=false;reveal(q);}
  else{$('fb').className='fb no';$('fb').textContent='Belum tepat, nanti diulang di Ronde Perbaikan ya 💙';$('fb').hidden=false;$('sg').hidden=true;}
  $('nx').hidden=false;}}
 var s=sc();$('ok').textContent='✅ '+s+'/'+QS.length;$('st').textContent='⭐ '+ds;syncTh();$('pf').style.width=Math.round(s/QS.length*100)+'%';}
@@ -317,17 +325,36 @@ if(miss.length){
  syncTh();
  ORDER=miss;idx=0;$('rpt').textContent=miss.length+' soal diulang sampai benar.';$('rpl').innerHTML=miss.map(function(i){return '<div class="vc miss"><b>'+TN_[QS[i].ty]+'</b><span>'+QS[i].t+'</span></div>'}).join('');show('s3');return}
 finish();}
-function finish(){syncTh();var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
-var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,hadiah=Nt*6,tot=Math.round((Date.now()-t0)/1000);
-$('sc2').textContent=first;var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';$('sr').innerHTML=sr;
-$('ch').textContent=bintang>=5?'Hebat, Grace dan Carmen! 🐼':bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
-$('stt').innerHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
-$('idbox').textContent='ID Sesi: '+MAPID;
-var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.hist.map(function(h){return (h.ok?'✅':'❌')+'"'+h.jaw+'"'}).join(' → ')+' · petunjuk '+q.rt.hints+'/4'}).join('\n');
-var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
-$('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
-$('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';show('s6');
-try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,ketuntasan:100,week:getWeekKeyWIB(),nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:QS.map(function(q){return {ty:q.ty,ok:q.rt.solved,first:q.rt.firstOk,h:q.rt.hints}})},'*')}catch(e){}}
+function finish(){
+  syncTh();
+  var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
+  var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1;
+  var tot=Math.round((Date.now()-t0)/1000);
+  var q=dailyQuotaState();
+  var hadiahFull=Nt*6;
+  var hadiah=Math.min(hadiahFull,q.remaining);
+  var hadiahDibatasi=hadiah<hadiahFull;
+  saveDailyReward(hadiah);
+  $('sc2').textContent=first;
+  var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';
+  $('sr').innerHTML=sr;
+  $('ch').textContent=bintang>=5?'Hebat, Grace dan Carmen! 🐼':bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
+  var sttHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
+  if(hadiahDibatasi) sttHTML+='<br><span style="color:#b45309">⚠️ Hadiah dibatasi dari '+fmt(hadiahFull)+' karena sisa kuota harian tinggal '+dailyFmt(q.remaining)+'.</span>';
+  $('stt').innerHTML=sttHTML;
+  $('idbox').textContent='ID Sesi: '+MAPID;
+  $('det').innerHTML=QS.map(function(q,i){return '<div class="vc'+(q.rt.firstOk?'':' miss')+'"><b>'+(i+1)+'. '+TN_[q.ty]+'</b><span>'+q.t+'</span><span>'+(q.rt.firstOk?'✅ pertama':(q.rt.solved?'❌→✅':'❌ 4/4'))+' · petunjuk '+q.rt.hints+'/4</span></div>'}).join('');
+  $('kb').innerHTML=QS.map(function(q,i){return '<div class="vc"><b>'+(i+1)+'. Kunci: '+(q.ty==='p'?q.k:(q.k?'BENAR':'SALAH'))+'</b><span>'+q.e+'</span></div>'}).join('');
+  var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.hist.map(function(h){return (h.ok?'✅':'❌')+'"'+h.jaw+'"'}).join(' → ')+' · petunjuk '+q.rt.hints+'/4'}).join('\n');
+  var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)';
+  if(hadiahDibatasi) msg+=' (dibatasi dari '+fmt(hadiahFull)+')';
+  msg+='\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
+  $('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
+  $('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';
+  show('s6');
+  updateDailyQuotaUI();
+  try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,ketuntasan:100,week:getWeekKeyWIB(),nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:QS.map(function(q){return {ty:q.ty,ok:q.rt.solved,first:q.rt.firstOk,h:q.rt.hints}})},'*')}catch(e){}
+}
 $('go').onclick=function(){if(!dailyCanStart())return;build();show('s2');render();try{parent.postMessage({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2},'*')}catch(e){}};
 $('sd').onclick=check;$('nx').onclick=next;
 $('rg').onclick=function(){show('s2');render()};$('rz').onclick=function(){show('s2')};$('pz').onclick=function(){show('s4')};$('nw').onclick=function(){show('s0')};
@@ -339,5 +366,5 @@ function upd(){Array.prototype.forEach.call(($('cnt')&&$('cnt').children)||[],fu
 var __bbmUpdBase=upd;upd=function(){__bbmUpdBase();updateDailyQuotaUI()};
 window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-config'&&d.mapel===SEL){if(d.n)N=Math.max(5,Math.min(40,d.n));$('cnt').style.display='none';if($('cnt').previousElementSibling)$('cnt').previousElementSibling.style.display='none';upd();}});
 try{parent.postMessage({type:'bbm-ready',mapel:SEL,n:N},'*')}catch(e){}
-upd();
+upd();$('info').textContent='Bank: '+A.length+' PG + '+B.length+' Benar/Salah.';
 </script></body></html>
