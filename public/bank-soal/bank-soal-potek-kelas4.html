@@ -665,12 +665,30 @@ return (k+1)+'. ['+o.k.toUpperCase()+' · '+o.topik+'] '+parts.join(' → ')+' �
 function DONE(){for(var z=0;z<N;z++)if(!lg[z]||!lg[z].ok)return after();
 if(fin)return;fin=1;pau=0;cdOff();clearInterval(TM);TM=null;if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
 push();del(AKEY);finish()}
-function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=Math.min(CO,qDaily.remaining);saveDailyReward(CO);var qToday=dailyQuotaState(),usedToday=qToday.used;
+
+function dailyActivityLogText(qToday,usedToday){
+  var note=null;
+  try{
+    note=JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1')||'null');
+    if(!note||note.date!==qToday.date){
+      var all=JSON.parse(localStorage.getItem('bbm_daily_activity_notes_v1')||'{}');
+      note=all&&all[qToday.date]?all[qToday.date]:null;
+    }
+  }catch(e){note=null}
+  var status='—';
+  if(note&&note.status==='Hari Sekolah')status='🏫 Hari Sekolah';
+  else if(note&&note.status==='Hari Libur')status='🎈 Hari Libur';
+  else if(note&&note.status==='Libur Sekolah')status='📚 Libur Sekolah: '+(note.reason||'—');
+  var ibadah=note&&note.ibadah?('🙏 Ibadah: ✅ Ada — "'+note.ibadah+'"'):'🙏 Ibadah: —';
+  var kegiatan=note&&note.kegiatan?('⛪ Kegiatan Gereja: ✅ Ada — "'+note.kegiatan+'"'):'⛪ Kegiatan Gereja: —';
+  return '📅 HARI INI:\n• Status: '+status+'\n• '+ibadah+'\n• '+kegiatan+'\n• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)\n• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)';
+}
+function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=Math.min(CO,qDaily.remaining);saveDailyReward(CO);var qToday=dailyQuotaState(),usedToday=qToday.used,dailyCard=dailyActivityLogText(qToday,usedToday);
 var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
 var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
 for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
 var q1=Math.round(a/M1*100),q2=M2?Math.round(b/M2*100):0,wk=[];for(k=0;k<N;k++)if(lg[k].rp)wk.push(k);
-var L=['LAPORAN BELAJAR GRACE','Mapel: '+NAME+' · Kelas 4 SD · Kurikulum Merdeka','SD Negeri Gelamjaya II · TP 2026/2027 Gasal','ID Sesi: '+MAPID,'Tanggal: '+TGL,'📅 HARI INI:','• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)','• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)','Mode: 2 · Buka Kunci HP','Tipe aktif: '+TN_[PAIR[0]]+' + '+TN_[PAIR[1]],'Jumlah soal: '+N+' ('+SN+'+'+(N-SN)+')',
+var L=['LAPORAN BELAJAR GRACE','Mapel: '+NAME+' · Kelas 4 SD · Kurikulum Merdeka','SD Negeri Gelamjaya II · TP 2026/2027 Gasal','ID Sesi: '+MAPID,'Tanggal: '+TGL,dailyCard,'Mode: 2 · Buka Kunci HP','Tipe aktif: '+TN_[PAIR[0]]+' + '+TN_[PAIR[1]],'Jumlah soal: '+N+' ('+SN+'+'+(N-SN)+')',
 'KETUNTASAN: 100% ('+N+'/'+N+') ✅ SYARAT BUKA KUNCI TERPENUHI','Nilai belajar (percobaan pertama): '+Math.round(ft/N*100)+'% ('+ft+'/'+N+')','Bintang: '+ds+'/5 · total '+tb+'/'+MAX,'Petunjuk: '+th+' kali','Ronde perbaikan: '+rep+' ulang',
 'STATUS: '+('LULUS ✅ → sesi depan rotasi tipe'),'Kuota '+NAME+': '+qOf(WK,SEL)+'/3','Tipe A '+TN_[PAIR[0]]+': '+a+'/'+M1+' ('+q1+'%)','Tipe B '+TN_[PAIR[1]]+': '+b+'/'+M2+' ('+q2+'%)','',
 'LOG JAWABAN (urutan percobaan tiap soal):'];
