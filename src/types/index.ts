@@ -27,7 +27,8 @@ export type ScreenId =
   | 's-tema'
   | 's-grup'
   | 's-video'
-  | 's-member';
+  | 's-member'
+  | 's-bonus';
 
 export type GameTipe =
   | 'mancing'
