@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-13T02:17:33Z",
+  "updatedAt": "2026-12-15T02:10:15Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,30 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "2SlUGjVzG9g",
+      "title": "가보자고 #Hearts2Hearts #하츠투하츠 #H2H #STELLA #A_NA",
+      "title_id": "Ayo #Hearts2Hearts #HeartsToHearts #H2H #STELLA #A_NA",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-14T12:30:06Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=2SlUGjVzG9g",
+      "thumbnail": "https://img.youtube.com/vi/2SlUGjVzG9g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "V3BmzW-O4nI",
+      "title": "나도해볼래 #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #YUHA",
+      "title_id": "Saya ingin mencobanya juga #Hearts2Hearts #HeartsToHearts #H2H #CARMEN #YUHA",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-14T08:30:16Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=V3BmzW-O4nI",
+      "thumbnail": "https://img.youtube.com/vi/V3BmzW-O4nI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "gze0psDlOmM",
       "title": "RUDE 못 해요🥺#Hearts2Hearts #H2H #RUDE! #TWICE #NAYEON @TWICE @IM_NAYEON_0922",
@@ -4957,6 +4981,30 @@
     }
   ],
   "shorts": [
+    {
+      "id": "2SlUGjVzG9g",
+      "title": "가보자고 #Hearts2Hearts #하츠투하츠 #H2H #STELLA #A_NA",
+      "title_id": "Ayo #Hearts2Hearts #HeartsToHearts #H2H #STELLA #A_NA",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-14T12:30:06Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=2SlUGjVzG9g",
+      "thumbnail": "https://img.youtube.com/vi/2SlUGjVzG9g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "V3BmzW-O4nI",
+      "title": "나도해볼래 #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #YUHA",
+      "title_id": "Saya ingin mencobanya juga #Hearts2Hearts #HeartsToHearts #H2H #CARMEN #YUHA",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-14T08:30:16Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=V3BmzW-O4nI",
+      "thumbnail": "https://img.youtube.com/vi/V3BmzW-O4nI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "gze0psDlOmM",
       "title": "RUDE 못 해요🥺#Hearts2Hearts #H2H #RUDE! #TWICE #NAYEON @TWICE @IM_NAYEON_0922",
