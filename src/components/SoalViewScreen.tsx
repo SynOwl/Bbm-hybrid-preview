@@ -173,6 +173,7 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
+const DAILY_BONUS_CREDIT_KEY = 'bbm_daily_bonus_credit_v1';
 const getTodayKeyWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -188,8 +189,7 @@ const formatMinutesForWhatsApp = (value: number) => {
   return readable + ' (' + total + ' menit)';
 };
 const getDailyActivityNote = () => {
-  const d = new Date();
-  const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const today = getTodayKeyWIB();
   try {
     const all = JSON.parse(localStorage.getItem('bbm_daily_activity_notes_v1') || '{}');
     if (all && all[today]) return all[today];
@@ -232,25 +232,33 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const dateParts = noteDate.split('-').map(Number);
   const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite)
     && new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])).getUTCDay() === 0;
-  const isWorshipDay = reportDayNote?.status === 'Ibadah Gereja' || isSunday;
+  const isWorshipDay = !!reportDayNote?.ibadah || reportDayNote?.status === 'Ibadah Gereja' || isSunday;
   const reportIsHoliday = !isWorshipDay && (
     reportDayNote?.status === 'Hari Libur' ||
     reportDayNote?.status === 'Libur Sekolah' ||
     (!reportDayNote?.status && isHoliday)
   );
-  let ledger: any = null;
+  let ledger: any = null, dailyCredit: any = null;
   try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const ledgerRemaining = ledger?.date === noteDate
-    ? Math.max(0, DAILY_REWARD_LIMIT - Math.max(0, Number(ledger.total) || 0))
-    : Math.max(0, Number(dailyRemaining) || 0);
+  try { dailyCredit = JSON.parse(localStorage.getItem(DAILY_BONUS_CREDIT_KEY) || 'null'); } catch {}
+  const extraQuota = dailyCredit?.date === noteDate ? Math.min(300, Math.max(0, Number(dailyCredit.total) || 0)) : 0;
+  const dailyAllowance = DAILY_REWARD_LIMIT + extraQuota;
+  const usedToday = ledger?.date === noteDate ? Math.min(dailyAllowance, Math.max(0, Number(ledger.total) || 0)) : 0;
+  const ledgerRemaining = Math.max(0, dailyAllowance - usedToday);
   const awardedMinutes = isWorshipDay ? DAILY_REWARD_LIMIT
     : reportIsHoliday ? 0 : Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
+  const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
+    : reportDayNote?.status === 'Hari Libur' ? '🎈 Hari Libur'
+    : reportDayNote?.status === 'Libur Sekolah' ? '📚 Libur Sekolah: ' + (reportDayNote?.reason || '—')
+    : '—';
   const activityLines = [
-    '📅 CATATAN HARI INI:',
-    '• Status: ' + (reportDayNote?.status || '-'),
-    '• Ibadah: ' + (reportDayNote?.ibadah || '-'),
-    '• Kegiatan: ' + (reportDayNote?.kegiatan || '-'),
+    '📅 HARI INI:',
+    '• Status: ' + statusLine,
+    '• Ibadah: ' + (reportDayNote?.ibadah ? '✅ Ada — "' + reportDayNote.ibadah + '"' : '—'),
+    '• Kegiatan Gereja: ' + (reportDayNote?.kegiatan ? '✅ Ada — "' + reportDayNote.kegiatan + '"' : '—'),
+    '• Terpakai: ' + formatMinutesForWhatsApp(usedToday),
+    '• Sisa kuota: ' + formatMinutesForWhatsApp(ledgerRemaining),
   ];
   const rewardLines = [
     '',
