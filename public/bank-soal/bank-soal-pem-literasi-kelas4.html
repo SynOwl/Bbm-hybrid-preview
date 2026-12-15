@@ -367,7 +367,7 @@ function finish(){
   $('det').innerHTML=QS.map(function(q,i){return '<div class="vc'+(q.rt.firstOk?'':' miss')+'"><b>'+(i+1)+'. '+TN_[q.ty]+'</b><span>'+q.t+'</span><span>'+(q.rt.firstOk?'✅ pertama':(q.rt.solved?'❌→✅':'❌ 4/4'))+' · petunjuk '+q.rt.hints+'/4</span></div>'}).join('');
   $('kb').innerHTML=QS.map(function(q,i){return '<div class="vc"><b>'+(i+1)+'. Kunci: '+(q.ty==='p'?q.k:(q.k?'BENAR':'SALAH'))+'</b><span>'+q.e+'</span></div>'}).join('');
   var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.hist.map(function(h){return (h.ok?'✅':'❌')+'"'+h.jaw+'"'}).join(' → ')+' · petunjuk '+q.rt.hints+'/4'}).join('\n');
-  var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n'+dailyCard\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)';
+  var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n'+dailyCard+'\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)';
   if(hadiahDibatasi) msg+=' (dibatasi dari '+fmt(hadiahFull)+')';
   msg+='\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
   $('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
