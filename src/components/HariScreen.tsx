@@ -14,9 +14,9 @@ const readToday = (): Note => {
   try {
     const date = todayKey();
     const all = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
-    if (all && all[date]) return all[date];
+    if (all && all[date]) { const saved = all[date]; if (saved.status === 'Ibadah Gereja') return { ...saved, status: '', ibadah: saved.ibadah || 'Ibadah Gereja' }; if (saved.status === 'Kegiatan Gereja') return { ...saved, status: '', kegiatan: saved.kegiatan || 'Kegiatan Gereja' }; return saved; }
     const legacy = JSON.parse(localStorage.getItem(NOTE_KEY) || 'null');
-    if (legacy?.date === date) return legacy;
+    if (legacy?.date === date) { if (legacy.status === 'Ibadah Gereja') return { ...legacy, status: '', ibadah: legacy.ibadah || 'Ibadah Gereja' }; if (legacy.status === 'Kegiatan Gereja') return { ...legacy, status: '', kegiatan: legacy.kegiatan || 'Kegiatan Gereja' }; return legacy; }
   } catch {}
   return { date: todayKey(), status: '', ibadah: '', ibadahTime: '', kegiatan: '', reason: '' };
 };
@@ -44,11 +44,7 @@ export const HariScreen: React.FC = () => {
     } catch {}
   };
   const pilihKartu = (status: string) => {
-    const patch: Partial<Note> = { status, reason: '' };
-    if (status === 'Ibadah Gereja') patch.ibadah = 'Ibadah Gereja';
-    if (status === 'Kegiatan Gereja') patch.kegiatan = 'Kegiatan Gereja';
-    if (status !== 'Ibadah Gereja') patch.ibadah = '';
-    if (status !== 'Kegiatan Gereja') patch.kegiatan = '';
+    const patch: Partial<Note> = { status, reason: status === 'Libur Sekolah' ? note.reason : '' };
     save(patch);
     pilihHari(status);
   };
@@ -63,17 +59,17 @@ export const HariScreen: React.FC = () => {
     if (openMenu === 'Libur Sekolah') {
       if (!selectedReason) return;
       const detail = [selectedReason, manualText.trim()].filter(Boolean).join(' — ');
-      save({ status: 'Libur Sekolah', reason: detail, kegiatan: '' });
+      save({ status: 'Libur Sekolah', reason: detail });
       pilihHari('Libur Sekolah — ' + detail);
     } else if (openMenu === 'Kegiatan Gereja') {
       if (!selectedActivity) return;
       const detail = [selectedActivity, manualText.trim()].filter(Boolean).join(' — ');
-      save({ status: 'Kegiatan Gereja', kegiatan: detail, ibadah: '', reason: '' });
+      save({ kegiatan: detail });
       pilihHari('Kegiatan Gereja — ' + detail);
     } else if (openMenu === 'Ibadah Gereja') {
       if (!selectedWorship) return;
       const detail = [selectedWorship, manualText.trim()].filter(Boolean).join(' — ');
-      save({ status: 'Ibadah Gereja', ibadah: detail, kegiatan: '', reason: '' });
+      save({ ibadah: detail });
       pilihHari('Ibadah Gereja — ' + detail);
     }
     setOpenMenu(null);
@@ -111,13 +107,13 @@ export const HariScreen: React.FC = () => {
           <span style={{fontSize:27}}>🎈</span><span><b>Hari Libur</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Tanggal merah / libur</small></span>
         </button>
         <div>
-          <button type="button" style={cardStyle(note.status === 'Ibadah Gereja')} onClick={() => bukaMenu('Ibadah Gereja')}>
+          <button type="button" style={cardStyle(!!note.ibadah || note.status === 'Ibadah Gereja')} onClick={() => bukaMenu('Ibadah Gereja')}>
             <span style={{fontSize:27}}>🙏</span><span><b>Ibadah Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Acara ibadah · jatah Mode 2 sampai 7 jam/hari</small></span>
           </button>
           {openMenu === 'Ibadah Gereja' && menuPanel('Pilih jenis ibadah:', IBADAH_OPTIONS, selectedWorship, setSelectedWorship)}
         </div>
         <div>
-          <button type="button" style={cardStyle(note.status === 'Kegiatan Gereja')} onClick={() => bukaMenu('Kegiatan Gereja')}>
+          <button type="button" style={cardStyle(!!note.kegiatan || note.status === 'Kegiatan Gereja')} onClick={() => bukaMenu('Kegiatan Gereja')}>
             <span style={{fontSize:27}}>⛪</span><span><b>Kegiatan Gereja</b><small style={{display:'block',opacity:.7,fontWeight:500}}>Pilih jenis kegiatan</small></span>
           </button>
           {openMenu === 'Kegiatan Gereja' && menuPanel('Pilih kegiatan gereja:', KEGIATAN_OPTIONS, selectedActivity, setSelectedActivity)}
