@@ -227,21 +227,24 @@ var N=30,QS=[],ORDER=[],idx=0,rep=0,th=0,ds=0,sel=null,locked=false,MAPID='',TGL
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function fmt(m){var h=Math.floor(m/60),r=m%60;if(h&&r)return h+' jam '+r+' menit';if(h)return h+' jam';return r+' menit'}
 function syncTh(){th=QS.reduce(function(acc,q){return acc+(q.rt?q.rt.hints:0)},0);$('hi').textContent='💡 '+th;}
-var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420;
+var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420,BBM_DAILY_CREDIT_KEY='bbm_daily_bonus_credit_v1';
 function dailyQuotaState(){
   var d=new Date(Date.now()+7*60*60*1000);
   var key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
-  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
-  var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
-  var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
-  return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used};
+  var ledger=null,credit=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
+  try{credit=JSON.parse(localStorage.getItem(BBM_DAILY_CREDIT_KEY)||'null')}catch(e){}
+  var extra=credit&&credit.date===key?Math.min(300,Math.max(0,Number(credit.total)||0)):0;
+  var allowance=BBM_DAILY_LIMIT+extra;
+  var used=ledger&&ledger.date===key?Math.min(allowance,Math.max(0,Number(ledger.total)||0)):0;
+  var remaining=Math.max(0,allowance-used);
+  return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used,allowance:allowance,extra:extra};
 }
 function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
 function saveDailyReward(menit){
   var q=dailyQuotaState();
   var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
   var used=ledger&&ledger.date===q.date?Math.max(0,Number(ledger.total)||0):0;
-  var newUsed=Math.min(BBM_DAILY_LIMIT,used+Math.max(0,Number(menit)||0));
+  var newUsed=Math.min(q.allowance,used+Math.max(0,Number(menit)||0));
   try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify({date:q.date,total:newUsed}))}catch(e){}
 }
 function updateDailyQuotaUI(){
