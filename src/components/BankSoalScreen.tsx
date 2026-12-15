@@ -33,11 +33,9 @@ const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const getDailyQuota = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-  let ledger: any = null, credit: any = null;
+  let ledger: any = null;
   try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  try { credit = JSON.parse(localStorage.getItem('bbm_daily_bonus_credit_v1') || 'null'); } catch {}
-  const extra = credit?.date === date ? Math.min(300, Math.max(0, Number(credit.total) || 0)) : 0;
-  const allowance = 420 + extra;
+  const allowance = 420;
   const storedUsed = ledger?.days && typeof ledger.days === 'object' ? ledger.days[date] : (ledger?.date === date ? ledger.total : 0);
   const used = Math.min(allowance, Math.max(0, Number(storedUsed) || 0));
   const remaining = Math.max(0, allowance - used);
