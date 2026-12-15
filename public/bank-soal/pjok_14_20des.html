@@ -323,7 +323,7 @@ if(miss.length){
  ORDER=miss;idx=0;$('rpt').textContent=miss.length+' soal diulang sampai benar.';$('rpl').innerHTML=miss.map(function(i){return '<div class="vc miss"><b>'+TN_[QS[i].ty]+'</b><span>'+QS[i].t+'</span></div>'}).join('');show('s3');return}
 finish();}
 function finish(){syncTh();var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
-var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,hadiah=Nt*6,tot=Math.round((Date.now()-t0)/1000);
+var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,tot=Math.round((Date.now()-t0)/1000);var q=dailyQuotaState(),hadiahFull=Nt*6,hadiah=Math.min(hadiahFull,q.remaining),hadiahDibatasi=hadiah<hadiahFull;saveDailyReward(hadiah);
 $('sc2').textContent=first;var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';$('sr').innerHTML=sr;
 $('ch').textContent=bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
 $('stt').innerHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
