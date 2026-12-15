@@ -257,9 +257,12 @@ function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+'
 function saveDailyReward(menit){
   var q=dailyQuotaState();
   var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
-  var used=ledger&&ledger.date===q.date?Math.max(0,Number(ledger.total)||0):0;
+  var storedUsed=ledger&&ledger.days&&typeof ledger.days==='object'?ledger.days[q.date]:(ledger&&ledger.date===q.date?ledger.total:0);
+  var used=Math.max(0,Number(storedUsed)||0);
   var newUsed=Math.min(q.allowance,used+Math.max(0,Number(menit)||0));
-  try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify({date:q.date,total:newUsed}))}catch(e){}
+  var days=ledger&&ledger.days&&typeof ledger.days==='object'?ledger.days:{};
+  days[q.date]=newUsed;
+  try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify({date:q.date,total:newUsed,days:days}))}catch(e){}
 }
 function updateDailyQuotaUI(){
   var q=dailyQuotaState(),n=dailySelectedCount(),locked=q.remaining<6,noValid=q.max<5,card=$('bbmDailyQuota');
