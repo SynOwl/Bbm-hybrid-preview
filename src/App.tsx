@@ -186,7 +186,7 @@ const runOneTimeRecoverySeed = () => {
 
 export const App: React.FC = () => {
   const { screen, potongKuota, catatRekap, showToast } = useApp();
-  const [recoverySeedChecked] = useState(() => { runOneTimeRecoverySeed(); return true; });
+  useState(() => { runOneTimeRecoverySeed(); return true; });
   const [activeHtml, setActiveHtml] = useState<string>('');
   useEffect(() => {
     // Ringankan galeri panjang: browser memuat gambar saat mendekati layar.
