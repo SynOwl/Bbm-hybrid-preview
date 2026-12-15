@@ -144,8 +144,49 @@ const UpdateNoticeModal: React.FC = () => {
   );
 };
 
+const runOneTimeRecoverySeed = () => {
+  try {
+    if (localStorage.getItem('bbm_seed_done_v1') === '1') return;
+    const seedRows = [
+      { mapel: 'B. Inggris', date: '2026-12-14', menit: 180, first: true },
+      { mapel: 'B. Indonesia', date: '2026-12-14', menit: 180, first: true },
+      { mapel: 'POTEK', date: '2026-12-14', menit: 60, first: true },
+      { mapel: 'B. Inggris', date: '2026-12-15', menit: 180, first: false },
+      { mapel: 'B. Indonesia', date: '2026-12-15', menit: 180, first: false },
+    ];
+    const days: Record<string, number> = {};
+    seedRows.forEach((row) => { days[row.date] = (days[row.date] || 0) + row.menit; });
+    let oldDaily: any = null;
+    try { oldDaily = JSON.parse(localStorage.getItem('bbm_daily_reward_ledger_v1') || 'null'); } catch {}
+    const todayDate = (() => {
+      const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+    })();
+    const mergedDays = { ...(oldDaily?.days || {}), ...days };
+    const todayTotal = Number(mergedDays[todayDate] ?? (oldDaily?.date === todayDate ? oldDaily?.total : 0)) || 0;
+    localStorage.setItem('bbm_daily_reward_ledger_v1', JSON.stringify({
+      date: todayDate,
+      total: todayTotal,
+      days: mergedDays,
+    }));
+    localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify({
+      week: '2026-12-14',
+      bonuses: [
+        { id: 1, mapel: 'B. Inggris', menit: 30, diambil: false },
+        { id: 2, mapel: 'B. Indonesia', menit: 30, diambil: false },
+        { id: 3, mapel: 'POTEK', menit: 30, diambil: false },
+      ],
+      claimed: [],
+    }));
+    localStorage.setItem('bbm_seed_done_v1', '1');
+  } catch (error) {
+    console.warn('BBM recovery seed belum berhasil; akan dicoba lagi saat aplikasi dibuka.', error);
+  }
+};
+
 export const App: React.FC = () => {
   const { screen, potongKuota, catatRekap, showToast } = useApp();
+  const [recoverySeedChecked] = useState(() => { runOneTimeRecoverySeed(); return true; });
   const [activeHtml, setActiveHtml] = useState<string>('');
   useEffect(() => {
     // Ringankan galeri panjang: browser memuat gambar saat mendekati layar.
