@@ -33,10 +33,13 @@ const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const getDailyQuota = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-  let ledger: any = null;
+  let ledger: any = null, credit: any = null;
   try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const used = ledger?.date === date ? Math.min(420, Math.max(0, Number(ledger.total) || 0)) : 0;
-  const remaining = Math.max(0, 420 - used);
+  try { credit = JSON.parse(localStorage.getItem('bbm_daily_bonus_credit_v1') || 'null'); } catch {}
+  const extra = credit?.date === date ? Math.min(300, Math.max(0, Number(credit.total) || 0)) : 0;
+  const allowance = 420 + extra;
+  const used = ledger?.date === date ? Math.min(allowance, Math.max(0, Number(ledger.total) || 0)) : 0;
+  const remaining = Math.max(0, allowance - used);
   return { remaining, maxQuestions: Math.floor(remaining / 6) };
 };
 const formatQuota = (minutes: number) => {
