@@ -445,7 +445,7 @@ function dailyQuotaState(){
   var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
   var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
   var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
-  return {remaining:remaining,max:Math.floor(remaining/6),date:key};
+  return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used};
 }
 function dailySelectedCount(){return typeof CNT!=='undefined'?Number(CNT||0):(typeof N!=='undefined'?Number(N||0):0)}
 function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
@@ -665,12 +665,12 @@ return (k+1)+'. ['+o.k.toUpperCase()+' · '+o.topik+'] '+parts.join(' → ')+' �
 function DONE(){for(var z=0;z<N;z++)if(!lg[z]||!lg[z].ok)return after();
 if(fin)return;fin=1;pau=0;cdOff();clearInterval(TM);TM=null;if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
 push();del(AKEY);finish()}
-function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=Math.min(CO,qDaily.remaining);saveDailyReward(CO);
+function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=Math.min(CO,qDaily.remaining);saveDailyReward(CO);var qToday=dailyQuotaState(),usedToday=qToday.used;
 var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
 var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
 for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
 var q1=Math.round(a/M1*100),q2=M2?Math.round(b/M2*100):0,wk=[];for(k=0;k<N;k++)if(lg[k].rp)wk.push(k);
-var L=['LAPORAN BELAJAR GRACE','Mapel: '+NAME+' · Kelas 4 SD · Kurikulum Merdeka','SD Negeri Gelamjaya II · TP 2026/2027 Gasal','ID Sesi: '+MAPID,'Tanggal: '+TGL,'Mode: 2 · Buka Kunci HP','Tipe aktif: '+TN_[PAIR[0]]+' + '+TN_[PAIR[1]],'Jumlah soal: '+N+' ('+SN+'+'+(N-SN)+')',
+var L=['LAPORAN BELAJAR GRACE','Mapel: '+NAME+' · Kelas 4 SD · Kurikulum Merdeka','SD Negeri Gelamjaya II · TP 2026/2027 Gasal','ID Sesi: '+MAPID,'Tanggal: '+TGL,'📅 HARI INI:','• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)','• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)','Mode: 2 · Buka Kunci HP','Tipe aktif: '+TN_[PAIR[0]]+' + '+TN_[PAIR[1]],'Jumlah soal: '+N+' ('+SN+'+'+(N-SN)+')',
 'KETUNTASAN: 100% ('+N+'/'+N+') ✅ SYARAT BUKA KUNCI TERPENUHI','Nilai belajar (percobaan pertama): '+Math.round(ft/N*100)+'% ('+ft+'/'+N+')','Bintang: '+ds+'/5 · total '+tb+'/'+MAX,'Petunjuk: '+th+' kali','Ronde perbaikan: '+rep+' ulang',
 'STATUS: '+('LULUS ✅ → sesi depan rotasi tipe'),'Kuota '+NAME+': '+qOf(WK,SEL)+'/3','Tipe A '+TN_[PAIR[0]]+': '+a+'/'+M1+' ('+q1+'%)','Tipe B '+TN_[PAIR[1]]+': '+b+'/'+M2+' ('+q2+'%)','',
 'LOG JAWABAN (urutan percobaan tiap soal):'];
