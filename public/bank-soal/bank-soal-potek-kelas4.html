@@ -665,7 +665,7 @@ return (k+1)+'. ['+o.k.toUpperCase()+' · '+o.topik+'] '+parts.join(' → ')+' �
 function DONE(){for(var z=0;z<N;z++)if(!lg[z]||!lg[z].ok)return after();
 if(fin)return;fin=1;pau=0;cdOff();clearInterval(TM);TM=null;if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}
 push();del(AKEY);finish()}
-function finish(){scr='d';
+function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=Math.min(CO,qDaily.remaining);saveDailyReward(CO);
 var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
 var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
 for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
@@ -676,7 +676,7 @@ var L=['LAPORAN BELAJAR GRACE','Mapel: '+NAME+' · Kelas 4 SD · Kurikulum Merde
 'LOG JAWABAN (urutan percobaan tiap soal):'];
 for(k=0;k<N;k++)L.push(logLine(k));
 if(wk.length)L.push('','SARAN LATIHAN RINGAN (nomor yang bisa diperkuat): '+wk.map(function(k){return k+1}).join(', '));
-L.push('','TOTAL WAKTU: '+fmt(tot)+' (pool '+TOT+' menit)','Rata-rata: '+av+' detik/soal','Hadiah: '+CO+' menit ('+N+' × 6 menit, tanpa dipotong)','','Kunci & pembahasan lengkap: tombol Unduh laporan (.txt).');
+L.push('','TOTAL WAKTU: '+fmt(tot)+' (pool '+TOT+' menit)','Rata-rata: '+av+' detik/soal','Hadiah: '+CO+' menit (dibatasi sesuai sisa kuota harian; awal '+hadiahFull+' menit)','','Kunci & pembahasan lengkap: tombol Unduh laporan (.txt).');
 msg=L.join('\n');
 txt=msg+'\n\n=== LOG LENGKAP PER PERCOBAAN ('+LOG.length+' percobaan) ===\n'+LOG.map(function(l){
 return '#'+l.no+' ['+(TN_[l.type]||l.type)+' · '+l.topik+'] ronde '+l.round+' · '+(l.ok?'BENAR':'SALAH')+'\n  soal : '+l.q+'\n  jawab: '+l.jawab+'\n  kunci: '+l.kunci+'\n  petunjuk '+l.h+' · salah '+l.w+' · '+l.t+'s'}).join('\n')
