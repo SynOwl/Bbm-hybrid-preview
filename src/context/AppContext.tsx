@@ -976,7 +976,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const potongKuota = (namaMapel: string, sesiId?: string, bonusMingguan = false): boolean => {
-    if (saveFirstMapelBonus(namaMapel)) showToast('🎁 Bonus mapel pertama +30 menit tersimpan!');
     if (!namaMapel) return false;
     // ID sesi membuat pencatatan kuota idempoten: satu sesi hanya dihitung sekali.
     if (sesiId) {
@@ -991,6 +990,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     riwayat[namaMapel] = pakai;
     setRiwayatMapelMingguIni(riwayat);
     try { localStorage.setItem('riwayatMapelMingguIni', JSON.stringify(riwayat)); } catch {}
+    if (saveFirstMapelBonus(namaMapel)) showToast('🎁 Bonus mapel pertama +30 menit tersimpan!');
     // Bonus mapel disimpan terpisah dari tabunganGame dan hanya mengikuti kunci minggu Senin 00.00 WIB.
     // Bank soal terintegrasi (bonusMingguan=true) mencatat bonusnya sendiri agar tidak terhitung dua kali.
     if (pakai === 1 && !bonusMingguan) {
