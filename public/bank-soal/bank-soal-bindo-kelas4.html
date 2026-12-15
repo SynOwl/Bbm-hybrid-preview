@@ -202,14 +202,32 @@ if(miss.length){
  syncTh();
  ORDER=miss;idx=0;$('rpt').textContent=miss.length+' soal diulang sampai benar.';$('rpl').innerHTML=miss.map(function(i){return '<div class="vc miss"><b>'+TN_[QS[i].ty]+'</b><span>'+QS[i].t+'</span></div>'}).join('');show('s3');return}
 finish();}
+
+function dailyActivityLogText(qToday,usedToday){
+  var note=null;
+  try{
+    note=JSON.parse(localStorage.getItem('bbm_daily_activity_note_v1')||'null');
+    if(!note||note.date!==qToday.date){
+      var all=JSON.parse(localStorage.getItem('bbm_daily_activity_notes_v1')||'{}');
+      note=all&&all[qToday.date]?all[qToday.date]:null;
+    }
+  }catch(e){note=null}
+  var status='—';
+  if(note&&note.status==='Hari Sekolah')status='🏫 Hari Sekolah';
+  else if(note&&note.status==='Hari Libur')status='🎈 Hari Libur';
+  else if(note&&note.status==='Libur Sekolah')status='📚 Libur Sekolah: '+(note.reason||'—');
+  var ibadah=note&&note.ibadah?('🙏 Ibadah: ✅ Ada — "'+note.ibadah+'"'):'🙏 Ibadah: —';
+  var kegiatan=note&&note.kegiatan?('⛪ Kegiatan Gereja: ✅ Ada — "'+note.kegiatan+'"'):'⛪ Kegiatan Gereja: —';
+  return '📅 HARI INI:\n• Status: '+status+'\n• '+ibadah+'\n• '+kegiatan+'\n• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)\n• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)';
+}
 function finish(){syncTh();var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
-var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,tot=Math.round((Date.now()-t0)/1000);var q=dailyQuotaState(),hadiahFull=Nt*6,hadiah=Math.min(hadiahFull,q.remaining),hadiahDibatasi=hadiah<hadiahFull;saveDailyReward(hadiah);var qToday=dailyQuotaState(),usedToday=qToday.used;
+var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,tot=Math.round((Date.now()-t0)/1000);var q=dailyQuotaState(),hadiahFull=Nt*6,hadiah=Math.min(hadiahFull,q.remaining),hadiahDibatasi=hadiah<hadiahFull;saveDailyReward(hadiah);var qToday=dailyQuotaState(),usedToday=qToday.used,dailyCard=dailyActivityLogText(qToday,usedToday);
 $('sc2').textContent=first;var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';$('sr').innerHTML=sr;
 $('ch').textContent=bintang>=5?'Hebat, Grace dan Carmen! 🐼':bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
 $('stt').innerHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
 $('idbox').textContent='ID Sesi: '+MAPID;
 var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.hist.map(function(h){return (h.ok?'✅':'❌')+'"'+h.jaw+'"'}).join(' → ')+' · petunjuk '+q.rt.hints+'/4'}).join('\n');
-var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📅 HARI INI:\n• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)\n• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
+var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n'+dailyCard\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
 $('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
 $('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';show('s6');
 try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,ketuntasan:100,week:getWeekKeyWIB(),nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:QS.map(function(q){return {ty:q.ty,ok:q.rt.solved,first:q.rt.firstOk,h:q.rt.hints}})},'*')}catch(e){}}
