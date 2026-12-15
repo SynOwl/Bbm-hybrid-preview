@@ -38,7 +38,8 @@ const getDailyQuota = () => {
   try { credit = JSON.parse(localStorage.getItem('bbm_daily_bonus_credit_v1') || 'null'); } catch {}
   const extra = credit?.date === date ? Math.min(300, Math.max(0, Number(credit.total) || 0)) : 0;
   const allowance = 420 + extra;
-  const used = ledger?.date === date ? Math.min(allowance, Math.max(0, Number(ledger.total) || 0)) : 0;
+  const storedUsed = ledger?.days && typeof ledger.days === 'object' ? ledger.days[date] : (ledger?.date === date ? ledger.total : 0);
+  const used = Math.min(allowance, Math.max(0, Number(storedUsed) || 0));
   const remaining = Math.max(0, allowance - used);
   return { remaining, maxQuestions: Math.floor(remaining / 6) };
 };
