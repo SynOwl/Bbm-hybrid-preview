@@ -107,12 +107,11 @@ var N=30,QS=[],ORDER=[],idx=0,rep=0,th=0,ds=0,sel=null,locked=false,MAPID='',TGL
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function fmt(m){var h=Math.floor(m/60),r=m%60;if(h&&r)return h+' jam '+r+' menit';if(h)return h+' jam';return r+' menit'}
 function syncTh(){th=QS.reduce(function(acc,q){return acc+(q.rt?q.rt.hints:0)},0);$('hi').textContent='💡 '+th;}
-var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420,BBM_DAILY_CREDIT_KEY='bbm_daily_bonus_credit_v1';
+var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420;
 function dailyQuotaState(){
   var d=new Date(Date.now()+7*60*60*1000);
   var key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
-  var ledger=null,credit=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
-  try{credit=JSON.parse(localStorage.getItem(BBM_DAILY_CREDIT_KEY)||'null')}catch(e){}
+  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
   var extra=credit&&credit.date===key?Math.min(300,Math.max(0,Number(credit.total)||0)):0;
   var allowance=BBM_DAILY_LIMIT+extra;
   var storedUsed=ledger&&ledger.days&&typeof ledger.days==='object'?ledger.days[key]:(ledger&&ledger.date===key?ledger.total:0);
