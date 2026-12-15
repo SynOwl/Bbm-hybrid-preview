@@ -237,16 +237,23 @@ function dailyQuotaState(){
   var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
   var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
   var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
-  return {remaining:remaining,max:Math.floor(remaining/6)};
+  return {remaining:remaining,max:Math.floor(remaining/6),date:key};
 }
 function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
+function saveDailyReward(menit){
+  var q=dailyQuotaState();
+  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
+  var used=ledger&&ledger.date===q.date?Math.max(0,Number(ledger.total)||0):0;
+  var newUsed=Math.min(BBM_DAILY_LIMIT,used+Math.max(0,Number(menit)||0));
+  try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify({date:q.date,total:newUsed}))}catch(e){}
+}
 function updateDailyQuotaUI(){
   var q=dailyQuotaState(),locked=q.remaining<6,noValid=q.max<5,card=$('bbmDailyQuota');
   if(!card){card=document.createElement('div');card.id='bbmDailyQuota';card.style.cssText='margin:12px 0;padding:13px 14px;border-radius:14px;border:1px solid #b8ddf4;background:#eef8ff;color:#303957;font:700 14px/1.5 system-ui';var anchor=document.querySelector('#s0 .ident'),home=$('s0');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);else if(home)home.insertBefore(card,home.firstChild);}
   var msg=locked?'<b>🔒 Mode Buka Kunci terkunci hari ini.</b><br>Kuota harian 7 jam sudah terpakai semua. Besok bisa main lagi ya Grace! 🐰':'<b>Sisa kuota hari ini: '+dailyFmt(q.remaining)+' ('+q.remaining+' menit) · Max '+q.max+' soal</b>';
   if(!locked&&noValid)msg+='<div style="margin-top:5px;color:#9a4b35">Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>';
   if(!locked&&N>q.max)msg+='<div style="margin-top:5px;color:#b45309">Kuota hari ini tidak cukup untuk '+N+' soal. Pilih maksimal '+q.max+' soal.</div>';
-  if(!locked&&N*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+dailyFmt(q.remaining)+' sesuai sisa kuota.</div>';
+  if(!locked&&N*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+q.remaining+' menit sesuai sisa kuota.</div>';
   if(locked||noValid)msg+='<button type="button" id="bbmDailyHome" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#514fc2;color:white;font-weight:900">🏠 Kembali ke Beranda</button>';
   card.style.background=locked?'#fff0f0':'#eef8ff';card.style.borderColor=locked?'#f3b6b6':'#b8ddf4';card.innerHTML=msg;
   var home=$('bbmDailyHome');if(home)home.onclick=function(){try{parent.postMessage({type:'bbm-exit',mapel:SEL},'*')}catch(e){}};
@@ -319,7 +326,7 @@ if(miss.length){
  ORDER=miss;idx=0;$('rpt').textContent=miss.length+' soal diulang sampai benar.';$('rpl').innerHTML=miss.map(function(i){return '<div class="vc miss"><b>'+TN_[QS[i].ty]+'</b><span>'+QS[i].t+'</span></div>'}).join('');show('s3');return}
 finish();}
 function finish(){syncTh();var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
-var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,hadiah=Nt*6,tot=Math.round((Date.now()-t0)/1000);
+var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,tot=Math.round((Date.now()-t0)/1000);var q=dailyQuotaState(),hadiahFull=Nt*6,hadiah=Math.min(hadiahFull,q.remaining),hadiahDibatasi=hadiah<hadiahFull;saveDailyReward(hadiah);
 $('sc2').textContent=first;var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';$('sr').innerHTML=sr;
 $('ch').textContent=bintang>=5?'Hebat, Grace dan Carmen! 🐼':bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
 $('stt').innerHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
