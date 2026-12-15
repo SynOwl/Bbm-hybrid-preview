@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-15T02:10:15Z",
+  "updatedAt": "2026-12-15T21:35:11Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "2av3kGMDjTE",
+      "title": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "title_id": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-15T08:30:06Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=2av3kGMDjTE",
+      "thumbnail": "https://img.youtube.com/vi/2av3kGMDjTE/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "2SlUGjVzG9g",
       "title": "가보자고 #Hearts2Hearts #하츠투하츠 #H2H #STELLA #A_NA",
@@ -4981,6 +4993,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "2av3kGMDjTE",
+      "title": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "title_id": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-15T08:30:06Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=2av3kGMDjTE",
+      "thumbnail": "https://img.youtube.com/vi/2av3kGMDjTE/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "2SlUGjVzG9g",
       "title": "가보자고 #Hearts2Hearts #하츠투하츠 #H2H #STELLA #A_NA",
