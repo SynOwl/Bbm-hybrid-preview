@@ -24,6 +24,10 @@ const readLedger = (): BonusLedger => {
   } catch {}
   return { week: bonusWeekWIB(), bonuses: [], claimed: [] };
 };
+const formatMinutes = (minutes: number) => {
+  const hours = Math.floor(minutes / 60), rest = minutes % 60;
+  return hours ? hours + ' jam' + (rest ? ' ' + rest + ' menit' : '') : minutes + ' menit';
+};
 const dailyQuota = () => {
   const date = todayWIB();
   let ledger: any = null, credit: any = null;
@@ -31,7 +35,8 @@ const dailyQuota = () => {
   try { credit = JSON.parse(localStorage.getItem(DAILY_CREDIT_KEY) || 'null'); } catch {}
   const extra = credit?.date === date ? Math.min(300, Math.max(0, Number(credit.total) || 0)) : 0;
   const allowance = 420 + extra;
-  const used = ledger?.date === date ? Math.min(allowance, Math.max(0, Number(ledger.total) || 0)) : 0;
+  const storedUsed = ledger?.days && typeof ledger.days === 'object' ? ledger.days[date] : (ledger?.date === date ? ledger.total : 0);
+  const used = Math.min(allowance, Math.max(0, Number(storedUsed) || 0));
   return { allowance, used, remaining: Math.max(0, allowance - used), extra };
 };
 
@@ -86,14 +91,14 @@ export const BonusScreen: React.FC = () => {
         <p>Bonus +30 menit dari sesi pertama setiap mapel, Senin–Sabtu.</p>
       </div>
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-        <b>Total bonus tersedia</b>
+        <b>Total bonus tersimpan</b>
         <div style={{ fontSize: 30, fontWeight: 900, margin: '6px 0' }}>{total} menit</div>
         <div style={{ fontSize: 13, opacity: .75 }}>Maksimal 300 menit per minggu · Bonus hangus Minggu 00.00 WIB.</div>
       </div>
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <b>Kuota HP hari ini</b>
-        <div style={{ fontSize: 24, fontWeight: 900, margin: '6px 0' }}>{quota.remaining} menit tersisa</div>
-        <div style={{ fontSize: 13, opacity: .75 }}>Kuota dasar 420 menit + bonus hari ini {quota.extra} menit. Terpakai {quota.used} menit.</div>
+        <div style={{ fontSize: 24, fontWeight: 900, margin: '6px 0' }}>Sisa {formatMinutes(quota.remaining)} ({quota.remaining} menit)</div>
+        <div style={{ fontSize: 13, opacity: .75 }}>Kuota dasar 420 menit + bonus hari ini {quota.extra} menit. Terpakai {formatMinutes(quota.used)} ({quota.used} menit).</div>
       </div>
       {notice && <div role="status" className="card" style={{ padding: 12, marginBottom: 12 }}>{notice}</div>}
       {isSundayWIB() && <div className="card" style={{ padding: 12, marginBottom: 12 }}>Bonus tidak dapat diklaim pada hari Minggu. Bonus pekan sebelumnya sudah hangus.</div>}
