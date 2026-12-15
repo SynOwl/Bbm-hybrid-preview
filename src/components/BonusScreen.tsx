@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { bukaWA } from '../utils/whatsapp';
 
 type BonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
@@ -45,6 +46,7 @@ export const BonusScreen: React.FC = () => {
   const [ledger, setLedger] = useState<BonusLedger>(readLedger);
   const [notice, setNotice] = useState('');
   const [quota, setQuota] = useState(dailyQuota);
+  const [lastClaim, setLastClaim] = useState<{ id: number; mapel: string; total: number } | null>(null);
   const available = ledger.bonuses.filter(item => !item.diambil);
   const total = available.reduce((sum, item) => sum + Math.max(0, Number(item.menit) || 0), 0);
 
@@ -75,7 +77,9 @@ export const BonusScreen: React.FC = () => {
       };
       localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
       setLedger(next);
-      setQuota(dailyQuota());
+      const updatedQuota = dailyQuota();
+      setQuota(updatedQuota);
+      setLastClaim({ id: item.id, mapel: item.mapel, total: updatedQuota.allowance });
       setNotice('✅ Bonus 30 menit ditambahkan ke kuota hari ini');
       showToast('✅ Bonus 30 menit ditambahkan ke kuota hari ini');
     } catch {
@@ -102,6 +106,15 @@ export const BonusScreen: React.FC = () => {
       </div>
       {notice && <div role="status" className="card" style={{ padding: 12, marginBottom: 12 }}>{notice}</div>}
       {isSundayWIB() && <div className="card" style={{ padding: 12, marginBottom: 12 }}>Bonus tidak dapat diklaim pada hari Minggu. Bonus pekan sebelumnya sudah hangus.</div>}
+      {lastClaim && <div className="card" style={{ padding: 14, marginBottom: 12 }}>
+        <div style={{ fontWeight: 800, marginBottom: 10 }}>✅ Bonus {lastClaim.id} ({lastClaim.mapel}) berhasil ditambahkan.</div>
+        <button type="button" className="btn-p" style={{ width: '100%', minHeight: 48 }} onClick={() => {
+          const jam = Math.floor(lastClaim.total / 60);
+          const menit = lastClaim.total % 60;
+          const pesan = `Mi, Grace baru ambil bonus ${lastClaim.id} (${lastClaim.mapel}) +30 menit. Kuota hari ini sekarang ${lastClaim.total} menit (${jam} jam ${menit} menit). Tolong update Family Link ya!`;
+          bukaWA(pesan, showToast);
+        }}>📨 Kirim ke Mami</button>
+      </div>}
       <div style={{ display: 'grid', gap: 10 }}>
         {available.length ? available.map(item => (
           <div key={item.id} className="card" style={{ padding: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
