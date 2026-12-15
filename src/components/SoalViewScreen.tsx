@@ -173,7 +173,6 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
-const DAILY_BONUS_CREDIT_KEY = 'bbm_daily_bonus_credit_v1';
 const getTodayKeyWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -238,13 +237,13 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     reportDayNote?.status === 'Libur Sekolah' ||
     (!reportDayNote?.status && isHoliday)
   );
-  let ledger: any = null, dailyCredit: any = null;
+  let ledger: any = null;
   try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  try { dailyCredit = JSON.parse(localStorage.getItem(DAILY_BONUS_CREDIT_KEY) || 'null'); } catch {}
-  const extraQuota = dailyCredit?.date === noteDate ? Math.min(300, Math.max(0, Number(dailyCredit.total) || 0)) : 0;
-  const dailyAllowance = DAILY_REWARD_LIMIT + extraQuota;
-  const usedToday = ledger?.date === noteDate ? Math.min(dailyAllowance, Math.max(0, Number(ledger.total) || 0)) : 0;
-  const ledgerRemaining = Math.max(0, dailyAllowance - usedToday);
+  const storedUsedToday = ledger?.days && typeof ledger.days === 'object'
+    ? ledger.days[noteDate]
+    : (ledger?.date === noteDate ? ledger.total : 0);
+  const usedToday = Math.min(DAILY_REWARD_LIMIT, Math.max(0, Number(storedUsedToday) || 0));
+  const ledgerRemaining = Math.max(0, DAILY_REWARD_LIMIT - usedToday);
   const awardedMinutes = isWorshipDay ? DAILY_REWARD_LIMIT
     : reportIsHoliday ? 0 : Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
@@ -653,7 +652,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           ? '🎁 Hadiah dibatasi sesuai sisa kuota harian. ' + mapelNama + ' tetap tercatat selesai.'
           : (getDailyActivityNote().status === 'Hari Libur' || getDailyActivityNote().status === 'Libur Sekolah'
             ? '🏖️ Latihan opsional selesai. Tidak ada hadiah buka kunci hari ini.'
-            : '✅ ' + mapelNama + ' tuntas. Hadiah cair, bonus +30 menit tersimpan, dan progress mingguan dicatat.'))
+            : '✅ ' + mapelNama + ' tuntas. Hadiah sesi dicatat dan bonus +30 menit tersimpan terpisah untuk diatur Mami di Family Link.'))
         : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
     };
     window.addEventListener('message', onMessage);
