@@ -250,10 +250,17 @@ function dailyQuotaState(){
   var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
   var used=ledger&&ledger.date===key?Math.min(BBM_DAILY_LIMIT,Math.max(0,Number(ledger.total)||0)):0;
   var remaining=Math.max(0,BBM_DAILY_LIMIT-used);
-  return {remaining:remaining,max:Math.floor(remaining/6)};
+  return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used};
 }
 function dailySelectedCount(){return Number(N||0)}
 function dailyFmt(m){var h=Math.floor(m/60),r=m%60;return h?(h+' jam'+(r?' '+r+' menit':'')):m+' menit'}
+function saveDailyReward(menit){
+  var q=dailyQuotaState();
+  var ledger=null;try{ledger=JSON.parse(localStorage.getItem(BBM_DAILY_KEY)||'null')}catch(e){}
+  var used=ledger&&ledger.date===q.date?Math.max(0,Number(ledger.total)||0):0;
+  var newUsed=Math.min(BBM_DAILY_LIMIT,used+Math.max(0,Number(menit)||0));
+  try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify({date:q.date,total:newUsed}))}catch(e){}
+}
 function updateDailyQuotaUI(){
   var q=dailyQuotaState(),n=dailySelectedCount(),locked=q.remaining<6,noValid=q.max<5,card=$('bbmDailyQuota');
   if(!card){
@@ -268,7 +275,7 @@ function updateDailyQuotaUI(){
     : '<b>Sisa kuota hari ini: '+dailyFmt(q.remaining)+' ('+q.remaining+' menit) · Max '+q.max+' soal</b>';
   if(!locked&&noValid)msg+='<div style="margin-top:5px;color:#9a4b35">Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>';
   if(!locked&&n>q.max)msg+='<div style="margin-top:5px;color:#b45309">Kuota hari ini tidak cukup untuk '+n+' soal. Pilih maksimal '+q.max+' soal.</div>';
-  if(!locked&&n*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+dailyFmt(q.remaining)+' sesuai sisa kuota.</div>';
+  if(!locked&&n*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+q.remaining+' menit sesuai sisa kuota.</div>';
   if(locked||noValid)msg+='<button type="button" id="bbmDailyHome" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#514fc2;color:white;font-weight:900">🏠 Kembali ke Beranda</button>';
   card.style.background=locked?'#fff0f0':'#eef8ff';card.style.borderColor=locked?'#f3b6b6':'#b8ddf4';card.innerHTML=msg;
   var home=$('bbmDailyHome');if(home)home.onclick=function(){try{parent.postMessage({type:'bbm-exit',mapel:SEL},'*')}catch(e){}};
@@ -356,7 +363,7 @@ if(miss.length){
  ORDER=miss;idx=0;$('rpt').textContent=miss.length+' soal diulang sampai benar.';$('rpl').innerHTML=miss.map(function(i){return '<div class="vc miss"><b>'+TN_[QS[i].ty]+'</b><span>'+QS[i].t+'</span></div>'}).join('');show('s3');return}
 finish();}
 function finish(){syncTh();var Nt=QS.length,fo=QS.filter(function(q){return q.rt.firstOk}).length,first=Math.round(fo/Nt*100);
-var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,hadiah=Nt*6,tot=Math.round((Date.now()-t0)/1000);
+var bintang=first>=90?5:first>=75?4:first>=60?3:first>=40?2:1,tot=Math.round((Date.now()-t0)/1000);var q=dailyQuotaState(),hadiahFull=Nt*6,hadiah=Math.min(hadiahFull,q.remaining),hadiahDibatasi=hadiah<hadiahFull;saveDailyReward(hadiah);var qToday=dailyQuotaState(),usedToday=qToday.used;
 $('sc2').textContent=first;var sr='';for(var i=0;i<5;i++)sr+='<span class="'+(i<bintang?'on':'off')+'">★</span>';$('sr').innerHTML=sr;
 $('ch').textContent=bintang>=4?'Luar biasa Grace! 🐰':'Terus semangat Grace! 🐢';
 $('stt').innerHTML='Mapel: <b>'+NAME+'</b><br>KETUNTASAN: <b>'+Nt+'/'+Nt+' (100%) ✅</b><br>Nilai pertama: <b>'+first+'%</b><br>Bintang: <b>'+bintang+'/5</b><br>Petunjuk: '+th+' · Ronde: '+rep+'<br>STATUS: <b>LULUS ✅</b><br>Waktu: '+Math.floor(tot/60)+'m '+(tot%60)+'s<br>Hadiah: <b>'+fmt(hadiah)+' ('+hadiah+' menit)</b>';
@@ -364,7 +371,7 @@ $('idbox').textContent='ID Sesi: '+MAPID;
 $('det').innerHTML=QS.map(function(q,i){return '<div class="vc'+(q.rt.firstOk?'':' miss')+'"><b>'+(i+1)+'. '+TN_[q.ty]+'</b><span>'+q.t+'</span><span>'+(q.rt.firstOk?'✅ pertama':(q.rt.solved?'❌→✅':'❌ 4/4'))+' · petunjuk '+q.rt.hints+'/4</span></div>'}).join('');
 $('kb').innerHTML=QS.map(function(q,i){return '<div class="vc"><b>'+(i+1)+'. Kunci: '+(q.ty==='p'?q.k:(q.k?'BENAR':'SALAH'))+'</b><span>'+q.e+'</span></div>'}).join('');
 var log=QS.map(function(q,i){return (i+1)+'. ['+q.ty.toUpperCase()+'] '+q.rt.hist.map(function(h){return (h.ok?'✅':'❌')+'"'+h.jaw+'"'}).join(' → ')+' · petunjuk '+q.rt.hints+'/4'}).join('\n');
-var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
+var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID: '+MAPID+'\n\n📅 HARI INI:\n• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)\n• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)\n\n📊 NILAI:\n• KETUNTASAN: '+Nt+'/'+Nt+' (100%) ✅\n• Nilai pertama: '+first+'%\n• Bintang: '+bintang+'/5\n• Petunjuk: '+th+' · Ronde: '+rep+'\n• STATUS: LULUS ✅\n\n💰 HADIAH:\n• Perolehan: '+fmt(hadiah)+' ('+hadiah+' menit)\n\n👉 MOHON BUKA FAMILY LINK '+fmt(hadiah)+' YA MI.\n\n--- LOG ---\n'+log;
 $('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
 $('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';show('s6');
 try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,ketuntasan:100,week:getWeekKeyWIB(),nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:[].concat.apply([],QS.map(function(q,i){var key=q.ty==='p'?q.k:(q.k?'BENAR':'SALAH');return q.rt.hist.map(function(h,j){return {no:i+1,topik:q.t,q:q.t,jawab:h.jaw,kunci:key,ok:h.ok?1:0,round:j+1}})}))},'*')}catch(e){}}
