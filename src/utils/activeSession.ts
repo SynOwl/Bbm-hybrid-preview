@@ -25,9 +25,9 @@ export const archiveActiveSession = (
     let archive: any[] = [];
     try {
       const parsed = JSON.parse(archiveRaw || '[]');
-      if (!Array.isArray(parsed)) return 0;
+      if (!Array.isArray(parsed)) return false;
       archive = parsed;
-    } catch { if (archiveRaw !== null) return 0; }
+    } catch { if (archiveRaw !== null) return false; }
     archive = archive.filter(item => item?.session?.sesi_id !== active.sesi_id);
     archive.push({
       session: { ...active, status },
