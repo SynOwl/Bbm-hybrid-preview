@@ -22,7 +22,6 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
         const saved = Date.parse(item.disimpan_pada);
         return Number.isFinite(saved) && now - saved <= 24 * 60 * 60 * 1000;
       }) : [];
-      localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(valid));
       setPendingSessions(valid);
     } catch { setPendingSessions([]); }
   };
