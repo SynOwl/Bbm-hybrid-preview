@@ -1,16 +1,40 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-15T21:35:11Z",
+  "updatedAt": "2026-12-16T09:36:52Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
     {
+      "id": "8-d8pA5BN3g",
+      "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",
+      "title_id": "in sync  #Hearts2Hearts  #하츠투하츠  #H2H   #CARMEN   #A_NA",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-16T08:30:15Z",
+      "url": "https://www.youtube.com/watch?v=8-d8pA5BN3g",
+      "thumbnail": "https://img.youtube.com/vi/8-d8pA5BN3g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "8-d8pA5BN3g",
+      "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",
+      "title_id": "in sync  #Hearts2Hearts  #하츠투하츠  #H2H   #CARMEN   #A_NA",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-16T08:30:15Z",
+      "url": "https://www.youtube.com/watch?v=8-d8pA5BN3g",
+      "thumbnail": "https://img.youtube.com/vi/8-d8pA5BN3g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "2av3kGMDjTE",
       "title": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
-      "title_id": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "title_id": "ritme dan aku #Hearts2Hearts #HeartsToHearts #H2H #JUUN #Jooeun",
       "type": "youtube",
       "kind": "video",
       "isShort": false,
@@ -22,7 +46,7 @@
     {
       "id": "2av3kGMDjTE",
       "title": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
-      "title_id": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "title_id": "ritme dan aku #Hearts2Hearts #HeartsToHearts #H2H #JUUN #Jooeun",
       "type": "youtube",
       "kind": "short",
       "isShort": true,
@@ -1145,30 +1169,6 @@
       "published": "2026-11-16T10:30:16Z",
       "url": "https://www.youtube.com/watch?v=u-0J0GgFQTA",
       "thumbnail": "https://img.youtube.com/vi/u-0J0GgFQTA/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "Te14NdT14i8",
-      "title": "私は☆ #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #JUUN",
-      "title_id": "Saya ☆ #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #JUUN",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-16T09:30:01Z",
-      "url": "https://www.youtube.com/watch?v=Te14NdT14i8",
-      "thumbnail": "https://img.youtube.com/vi/Te14NdT14i8/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "Te14NdT14i8",
-      "title": "私は☆ #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #JUUN",
-      "title_id": "Saya ☆ #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #JUUN",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-16T09:30:01Z",
-      "url": "https://www.youtube.com/watch?v=Te14NdT14i8",
-      "thumbnail": "https://img.youtube.com/vi/Te14NdT14i8/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

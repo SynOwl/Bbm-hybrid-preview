@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-15T21:35:11Z",
+  "updatedAt": "2026-12-16T09:36:52Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -9,9 +9,21 @@
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
     {
+      "id": "8-d8pA5BN3g",
+      "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",
+      "title_id": "in sync  #Hearts2Hearts  #하츠투하츠  #H2H   #CARMEN   #A_NA",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-16T08:30:15Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=8-d8pA5BN3g",
+      "thumbnail": "https://img.youtube.com/vi/8-d8pA5BN3g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "2av3kGMDjTE",
       "title": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
-      "title_id": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "title_id": "ritme dan aku #Hearts2Hearts #HeartsToHearts #H2H #JUUN #Jooeun",
       "kind": "video",
       "isShort": false,
       "published": "2026-12-15T08:30:06Z",
@@ -4994,9 +5006,21 @@
   ],
   "shorts": [
     {
+      "id": "8-d8pA5BN3g",
+      "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",
+      "title_id": "in sync  #Hearts2Hearts  #하츠투하츠  #H2H   #CARMEN   #A_NA",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-16T08:30:15Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=8-d8pA5BN3g",
+      "thumbnail": "https://img.youtube.com/vi/8-d8pA5BN3g/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
       "id": "2av3kGMDjTE",
       "title": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
-      "title_id": "rhythm and me #Hearts2Hearts #하츠투하츠 #H2H #JUUN #주은",
+      "title_id": "ritme dan aku #Hearts2Hearts #HeartsToHearts #H2H #JUUN #Jooeun",
       "kind": "short",
       "isShort": true,
       "published": "2026-12-15T08:30:06Z",
