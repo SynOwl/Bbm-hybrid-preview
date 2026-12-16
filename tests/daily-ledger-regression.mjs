@@ -173,5 +173,6 @@ const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', im
 assert.ok(bonusSource.includes('getDailyUsedMinutes'));
 const appSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
 assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
+assert.ok(appSource.includes('expireStalePendingSessions();'));
 console.log('AUDIT PEMBACA HIJAU — BonusScreen dan AppProvider juga menjalankan migrasi bersama.');
 
