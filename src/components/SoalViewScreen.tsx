@@ -230,15 +230,6 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     ? { ...(dayNote || {}), ...(currentDayNote || {}) }
     : (dayNote || currentDayNote || {});
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
-  const dateParts = noteDate.split('-').map(Number);
-  const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite)
-    && new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])).getUTCDay() === 0;
-  const isWorshipDay = !!reportDayNote?.ibadah || reportDayNote?.status === 'Ibadah Gereja' || isSunday;
-  const reportIsHoliday = !isWorshipDay && (
-    reportDayNote?.status === 'Hari Libur' ||
-    reportDayNote?.status === 'Libur Sekolah' ||
-    (!reportDayNote?.status && isHoliday)
-  );
   ensureDailyLedgerUnified();
   const usedToday = getDailyUsedMinutes();
   const ledgerRemaining = Math.max(0, DAILY_REWARD_LIMIT - usedToday);
@@ -259,14 +250,10 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const rewardLines = [
     '',
     '💰 HADIAH BUKA KUNCI:',
-    isWorshipDay
-      ? '• Perolehan: Ibadah Gereja/Minggu = ' + formatMinutesForWhatsApp(awardedMinutes)
-      : '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
-    '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes) +
-      '',
-    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(isWorshipDay ? 0 : ledgerRemaining),
+    '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
+    '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(ledgerRemaining),
     '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(awardedMinutes) + ' YA MI.',
-    ...(reportIsHoliday ? ['Hari ini libur, hadiah buka kunci tidak dicairkan.'] : []),
   ];
   const message = [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
