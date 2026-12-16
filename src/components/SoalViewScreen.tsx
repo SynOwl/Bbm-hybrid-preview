@@ -175,8 +175,8 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
-const getTodayKeyWIB = () => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+const getTodayKeyWIB = (now: Date = new Date()) => {
+  const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
