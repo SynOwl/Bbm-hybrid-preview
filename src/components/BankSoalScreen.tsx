@@ -116,14 +116,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
           throw new Error('MAPID/jumlah tidak cocok');
         }
         if (aktif) {
-          // Bank POTEK sudah tersedia di repo; hapus timer permintaan lama khusus POTEK.
-          const waitingMapel = (localStorage.getItem('menungguMapel') || '').toLowerCase();
-          if (potekBank && (!waitingMapel || waitingMapel === 'potek' || waitingMapel.includes('prakarya') || waitingMapel.includes('teknologi'))) {
-            localStorage.removeItem('menungguSoal');
-            localStorage.removeItem('waktuBatasTunggu');
-            localStorage.removeItem('cobaKirimUlang');
-            localStorage.removeItem('menungguMapel');
-          }
+          // Jangan hapus key pending/konfirmasi otomatis; status ini adalah bukti alur WA.
           setHtml(content); setStatus('ready');
         }
       })
