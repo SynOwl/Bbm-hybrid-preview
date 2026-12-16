@@ -4,6 +4,7 @@ import { MAPEL } from '../data/constants';
 import { isHariMinggu } from '../utils/storage';
 import { suaraKlik } from '../utils/audio';
 import { bukaWA } from '../utils/whatsapp';
+import { getWeeklyQuotaUsage } from '../utils/weeklyQuota';
 
 export const MapelScreen: React.FC = () => {
  const {go,setCurrentMapel,riwayatMapelMingguIni,mapelMingguGratis,showToast}=useApp();
@@ -23,7 +24,7 @@ export const MapelScreen: React.FC = () => {
  const mm=Math.floor(waktuSisaDetik/60),ss=waktuSisaDetik%60,timerText=`${mm<10?'0':''}${mm}:${ss<10?'0':''}${ss}`;
  return <div className="screen"><div className="head">💖 Pilih Mata Pelajaran</div>
  {menunggu&&waktuSisaDetik>0?<div className="banner-kunci">⏳ Tunggu Mami kirim soal. <span className="timer-kecil">{timerText}</span><button className="btn-kirim-ulang" onClick={handleKirimUlang}>📤 Kirim Ulang ke Mami</button></div>:localStorage.getItem('menungguSoal')==='true'?<div className="banner-kunci">😢 Mami belum kirim soal. Kirim ulang permintaan ya 💙<br/><span style={{fontSize:11,opacity:.8}}>Percobaan: {cobaKirimUlang}/3</span><button className="btn-kirim-ulang" onClick={handleKirimUlang}>📤 Kirim Ulang ke Mami</button></div>:todaySunday?<div className="banner-minggu">🌸 <b>Sesi Latihan Hari Minggu</b><br/>Pilih 1 mapel, tanpa cair/bonus.<br/>Mapel gratis: <b>{mapelMingguGratis}</b> 💙</div>:null}
- <div id="mapelList">{MAPEL.map(m=>{const limit=3,pakai=Number(riwayatMapelMingguIni[m.nama])||0,sisa=limit-pakai,isSundayFree=todaySunday&&m.nama===mapelMingguGratis;const locked=!isSundayFree&&(sisa<=0||menunggu);const warnaKuota=sisa<=0?{color:'#FF5252',fontWeight:900 as const}:{color:'#FFD700',fontWeight:900 as const};
+ <div id="mapelList">{MAPEL.map(m=>{const usage=getWeeklyQuotaUsage(riwayatMapelMingguIni,m.nama),limit=usage.limit,pakai=usage.used,sisa=usage.remaining,isSundayFree=todaySunday&&m.nama===mapelMingguGratis;const locked=!isSundayFree&&(sisa<=0||menunggu);const warnaKuota=sisa<=0?{color:'#FF5252',fontWeight:900 as const}:{color:'#FFD700',fontWeight:900 as const};
  return <div key={m.nama} className={locked?'opt-item locked':'opt-item'} aria-disabled={locked} style={{opacity:locked?0.5:1,cursor:locked?'not-allowed':'pointer'}} onClick={()=>{if(!locked)handleSelectMapel(m.nama);}}>
  <div className="o-icon">{locked?'🔒':m.icon}</div><div style={{flex:1}}><div className="o-title">{m.nama}</div>{!locked&&<div className="o-sub" style={warnaKuota}>Kuota: {pakai} / {limit}</div>}</div>{isSundayFree?<div style={{fontSize:20}}>🎁</div>:locked?<div style={{fontSize:20}}>🔒</div>:null}</div>;
  })}</div>
