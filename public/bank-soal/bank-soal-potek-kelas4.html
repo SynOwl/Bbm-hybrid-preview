@@ -702,7 +702,7 @@ function dailyActivityLogText(qToday,usedToday){
   var kegiatan=note&&note.kegiatan?('⛪ Kegiatan Gereja: ✅ Ada — "'+note.kegiatan+'"'):'⛪ Kegiatan Gereja: —';
   return '📅 HARI INI:\n• Status: '+status+'\n• '+ibadah+'\n• '+kegiatan+'\n• Terpakai: '+dailyFmt(usedToday)+' ('+usedToday+' menit)\n• Sisa kuota: '+dailyFmt(qToday.remaining)+' ('+qToday.remaining+' menit)';
 }
-function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=Math.min(CO,qDaily.remaining);saveDailyReward(CO);var qToday=dailyQuotaState(),usedToday=qToday.used,dailyCard=dailyActivityLogText(qToday,usedToday);
+function finish(){scr='d';var qDaily=dailyQuotaState(),hadiahFull=CO;CO=hadiahFull;saveDailyReward(CO);var qToday=dailyQuotaState(),usedToday=qToday.used,dailyCard=dailyActivityLogText(qToday,usedToday);
 var tot=0,k;for(k=0;k<N;k++)tot+=(lg[k].t||0)+(lg[k].t2||0);
 var sc=Math.round(tb/MAX*100),ds=Math.min(5,Math.round(sc/20)),av=Math.round(tot/N),a=0,b=0;
 for(k=0;k<SN;k++)a+=lg[k].b;for(k=SN;k<N;k++)b+=lg[k].b;
