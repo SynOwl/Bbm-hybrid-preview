@@ -5,6 +5,8 @@ import { suaraKlik } from '../utils/audio';
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
+const APP_BUILD_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
+const APP_BUILD_TIME = import.meta.env.VITE_BUILD_TIME || 'unknown';
 const dailyQuotaState = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -28,6 +30,7 @@ export const SoalCountScreen: React.FC = () => {
   const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
+  const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && (Object.keys(diagnosticLedger).length > 0) ? 'TERBACA' : 'LEDGER RUSAK');
   const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const diagnosticBankUsed = diagnosticLedger?.days && typeof diagnosticLedger.days === 'object' ? diagnosticLedger.days[diagnosticDate] : (diagnosticLedger?.date === diagnosticDate ? diagnosticLedger.total : 0);
   const diagnosticBankRemaining = Math.max(0, 420 - Math.min(420, Math.max(0, Number(diagnosticBankUsed) || 0)));
@@ -55,6 +58,8 @@ export const SoalCountScreen: React.FC = () => {
       <details open style={{ background: '#fff8e8', border: '2px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 14, color: '#303957' }}>
         <summary style={{ fontWeight: 900, cursor: 'pointer' }}>🛠️ Diagnostik kuota sementara · Mami</summary>
         <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
+          <b>Build aplikasi:</b> {APP_BUILD_COMMIT.slice(0, 7)} · {APP_BUILD_TIME}<br />
+          <b>Status ledger:</b> {diagnosticLedgerStatus}<br />
           <b>Waktu WIB / tanggal kunci:</b> {diagnosticDate}<br />
           <b>SoalCountScreen.dailyQuotaState():</b> {JSON.stringify(dailyQuota)}<br />
           <b>BankSoalScreen.dailyQuotaState() (pembacaan days):</b> {JSON.stringify(diagnosticBankState)}<br />
