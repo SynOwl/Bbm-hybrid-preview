@@ -5,7 +5,47 @@ import { suaraKlik } from '../utils/audio';
 
 const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/main/public/bank-soal/';
 function getBankPath(mapel: string, jumlah: number): string | null {
-  const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\
+const readConfirmationAudit = () => {
+  const rows: any[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i) || '';
+      if (!key.startsWith('bbm_confirmed_session_')) continue;
+      const raw = localStorage.getItem(key);
+      try {
+        const item = JSON.parse(raw || 'null');
+        if (!item || typeof item !== 'object') {
+          rows.push({ key, timestamp: 'tidak terbaca', source: 'tidak diketahui', raw });
+          continue;
+        }
+        const automatic = item.konfirmasi_otomatis === true || item.konfirmasi_via === 'AUTO_CONFIRM';
+        const source = automatic ? 'auto' : (item.konfirmasi_via ? 'manual' : 'tidak tercatat');
+        rows.push({
+          sesi_id: item.sesi_id || item.id || key.replace('bbm_confirmed_session_', ''),
+          mapel: item.mapel || '',
+          timestamp: item.waktu_konfirmasi || item.completedAt || item.updatedAt || 'timestamp tidak tercatat',
+          source,
+          konfirmasi_via: item.konfirmasi_via || '',
+          key
+        });
+      } catch {
+        rows.push({ key, timestamp: 'tidak terbaca', source: 'tidak diketahui', raw });
+      }
+    }
+  } catch {}
+  return rows.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+};
+const readPendingAudit = () => {
+  const keys = ['bbm_session_ready_confirmation_v1', 'bbm_pending_sessions_v1', 'bbm_active_session_v1', 'menungguSoal', 'menungguMapel', 'waktuBatasTunggu', 'cobaKirimUlang'];
+  const result: Record<string, string> = {};
+  keys.forEach(key => {
+    try { result[key] = localStorage.getItem(key) ?? '(key tidak ada)'; }
+    catch { result[key] = '(gagal dibaca)'; }
+  });
+  return result;
+};
+u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   if (nama === 'ipas' && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-ipas-kelas4.html';
   if ((nama === 'pem literasi' || nama.includes('literasi')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pem-literasi-kelas4.html';
   if (nama.startsWith('pabd') && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) {
@@ -64,7 +104,9 @@ export const BankSoalScreen: React.FC = () => {
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
   const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && Object.keys(diagnosticLedger).length > 0 ? 'TERBACA' : 'LEDGER RUSAK');
-  const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
+    const diagnosticConfirmationAudit = readConfirmationAudit();
+  const diagnosticPendingAudit = readPendingAudit();
+const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const diagnosticCountUsed = diagnosticLedger?.date === diagnosticDate ? Math.min(420, Math.max(0, Number(diagnosticLedger.total) || 0)) : 0;
   const diagnosticCountState = { date: diagnosticDate, used: diagnosticCountUsed, remaining: Math.max(0, 420 - diagnosticCountUsed), maxQuestions: Math.floor(Math.max(0, 420 - diagnosticCountUsed) / 6) };
 
@@ -214,6 +256,10 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
           <b>BankSoalScreen.dailyQuotaState():</b> {JSON.stringify(dailyQuota)}<br />
           <b>ISI MENTAH localStorage · bbm_daily_reward_ledger_v1:</b>
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{diagnosticLedgerRaw}</pre>
+          <b>CATATAN KONFIRMASI SESI (read-only; sumber dari record tersimpan):</b>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{JSON.stringify(diagnosticConfirmationAudit, null, 2)}</pre>
+          <b>ISI MENTAH KEY KONFIRMASI & KEY PENDING:</b>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{JSON.stringify(diagnosticPendingAudit, null, 2)}</pre>
         </div>
       </details>
       <div style={{ background: 'linear-gradient(135deg,#514fc2,#9275ed)', color: '#fff', borderRadius: 22, padding: 22, marginBottom: 16 }}>
