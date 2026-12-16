@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { expireStaleActiveSession } from '../utils/activeSession';
+import { expireStaleActiveSession, expireStalePendingSessions } from '../utils/activeSession';
 import { ensureDailyLedgerUnified } from '../utils/dailyLedger';
 import { ScreenId, H2HEvent, RekapItem, H2HMember, SheetsSyncStatus, GraceStatusPayload, YouTubeArchiveItem, H2HProfile } from '../types';
 import {
@@ -672,7 +672,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Sesi BERJALAN yang tertinggal lebih dari 24 jam diarsipkan tanpa dihitung selesai.
   useEffect(() => {
-    const checkStaleSession = () => { expireStaleActiveSession(); };
+    const checkStaleSession = () => { expireStaleActiveSession(); expireStalePendingSessions(); };
     checkStaleSession();
     window.addEventListener('focus', checkStaleSession);
     document.addEventListener('visibilitychange', checkStaleSession);

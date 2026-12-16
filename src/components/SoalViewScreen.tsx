@@ -230,20 +230,10 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     ? { ...(dayNote || {}), ...(currentDayNote || {}) }
     : (dayNote || currentDayNote || {});
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
-  const dateParts = noteDate.split('-').map(Number);
-  const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite)
-    && new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])).getUTCDay() === 0;
-  const isWorshipDay = !!reportDayNote?.ibadah || reportDayNote?.status === 'Ibadah Gereja' || isSunday;
-  const reportIsHoliday = !isWorshipDay && (
-    reportDayNote?.status === 'Hari Libur' ||
-    reportDayNote?.status === 'Libur Sekolah' ||
-    (!reportDayNote?.status && isHoliday)
-  );
   ensureDailyLedgerUnified();
   const usedToday = getDailyUsedMinutes();
   const ledgerRemaining = Math.max(0, DAILY_REWARD_LIMIT - usedToday);
-  const awardedMinutes = isWorshipDay ? DAILY_REWARD_LIMIT
-    : reportIsHoliday ? 0 : Math.max(0, Number(rewardMinutes) || 0);
+  const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
   const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
     : reportDayNote?.status === 'Hari Libur' ? '🎈 Hari Libur'
@@ -260,14 +250,10 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const rewardLines = [
     '',
     '💰 HADIAH BUKA KUNCI:',
-    isWorshipDay
-      ? '• Perolehan: Ibadah Gereja/Minggu = ' + formatMinutesForWhatsApp(awardedMinutes)
-      : '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
-    '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes) +
-      (reportIsHoliday ? ' (hari libur, tidak cair)' : (!isWorshipDay && formulaMinutes > awardedMinutes) ? ' (Hadiah dibatasi sesuai sisa kuota harian)' : ''),
-    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(isWorshipDay ? 0 : ledgerRemaining),
+    '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
+    '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(ledgerRemaining),
     '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(awardedMinutes) + ' YA MI.',
-    ...(reportIsHoliday ? ['Hari ini libur, hadiah buka kunci tidak dicairkan.'] : []),
   ];
   const message = [
     '🎉 LAPORAN BELAJAR GRACE 🎉',
@@ -497,20 +483,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
         ensureDailyLedgerUnified();
-        const dailyUsedAtStart = getDailyUsedMinutes();
-        const dailyRemainingAtStart = Math.max(0, DAILY_REWARD_LIMIT - dailyUsedAtStart);
-        const maxQuestionsAtStart = Math.floor(dailyRemainingAtStart / 6);
-        if (dailyRemainingAtStart < 6) {
-          showToast('🔒 Kuota harian Mode Buka Kunci sudah habis. Besok bisa main lagi.');
-          iframe.contentWindow?.postMessage({
-            type: 'bbm-quota-denied', mapel: subject,
-            remaining: dailyRemainingAtStart, maxQuestions: maxQuestionsAtStart
-          }, '*');
-          return;
-        }
-        if (count > maxQuestionsAtStart) {
-          showToast('🎁 Hadiah sesi ini akan dibatasi sesuai sisa kuota ' + dailyRemainingAtStart + ' menit.');
-        }
+        ensureDailyLedgerUnified();
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
         if (Number(weeklySubject?.sesi || 0) >= 3) {
@@ -559,7 +532,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const dateParts = noteDate.split('-').map(Number);
         const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite) &&
           new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() === 0;
-        // Status yang dipilih Grace menjadi sumber utama; Minggu juga otomatis mendapat jatah ibadah penuh.
         const isWorshipDay = dayNote?.status === 'Ibadah Gereja' || isSunday;
         const isHoliday = !isWorshipDay &&
           (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
@@ -582,23 +554,19 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         };
         const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
         const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
-        // Ibadah Gereja/Minggu selalu menetapkan kuota harian tepat 420 menit.
-        const rewardMinutes = isWorshipDay ? DAILY_REWARD_LIMIT : isHoliday ? 0 : priorAward
-          ? Math.max(0, Number(priorAward.reward) || 0)
-          : Math.min(count * 6, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
-        rewardWasCapped = !isWorshipDay && !isHoliday && count * 6 > rewardMinutes;
-        if (isWorshipDay) {
-          if (priorAwardIndex >= 0) dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: DAILY_REWARD_LIMIT };
-          else dailyLedger.sessions.push({ mapid: data.mapid, reward: DAILY_REWARD_LIMIT });
-          dailyLedger.total = DAILY_REWARD_LIMIT;
-        } else if (!isHoliday && !priorAward) {
+        const rewardMinutes = count * 6;
+        rewardWasCapped = false;
+        if (priorAwardIndex >= 0) {
+          const previousReward = Math.max(0, Number(priorAward.reward) || 0);
+          dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
+          dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward;
+        } else {
           dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
           dailyLedger.total = dailyUsedBefore + rewardMinutes;
         }
         // Satu penulisan menjaga days, date, total, dan sessions tetap konsisten.
         writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, { sessions: dailyLedger.sessions });
-        const dailyRemaining = isWorshipDay ? 0 :
-          Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
+        const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
@@ -666,9 +634,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       showToast(counted
         ? (rewardWasCapped
           ? '🎁 Hadiah dibatasi sesuai sisa kuota harian. ' + mapelNama + ' tetap tercatat selesai.'
-          : (getDailyActivityNote().status === 'Hari Libur' || getDailyActivityNote().status === 'Libur Sekolah'
-            ? '🏖️ Latihan opsional selesai. Tidak ada hadiah buka kunci hari ini.'
-            : '✅ ' + mapelNama + ' tuntas. Hadiah sesi dicatat dan bonus +30 menit tersimpan terpisah untuk diatur Mami di Family Link.'))
+          : '✅ ' + mapelNama + ' tuntas. Hadiah sesi dicatat penuh dan bonus +30 menit tersimpan terpisah untuk diatur Mami di Family Link.')
         : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
     };
     window.addEventListener('message', onMessage);

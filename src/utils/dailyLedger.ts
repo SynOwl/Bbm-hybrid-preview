@@ -17,8 +17,7 @@ const shiftDateKey = (key: string, days: number): string => {
   return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' + String(date.getUTCDate()).padStart(2, '0');
 };
 
-const clampMinutes = (value: unknown): number =>
-  Math.min(DAILY_REWARD_LIMIT, Math.max(0, Number(value) || 0));
+const clampMinutes = (value: unknown): number => Math.max(0, Number(value) || 0);
 
 const parseLedger = (raw: string | null): Ledger | null => {
   if (!raw) return null;

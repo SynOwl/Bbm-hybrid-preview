@@ -96,8 +96,8 @@ export const BankSoalScreen: React.FC = () => {
   const waktuPengerjaanMenit = Math.max(0, currentJumlah) * 2;
   const labelHadiahWaktu = currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ';
   const dailyQuota = dailyQuotaState();
-  const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
-  const exceedsDailyQuota = currentMode === 2 && currentJumlah > dailyQuota.maxQuestions;
+  const mode2Unavailable = false;
+  const exceedsDailyQuota = false;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
   const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && Object.keys(diagnosticLedger).length > 0 ? 'TERBACA' : 'LEDGER RUSAK');
@@ -210,8 +210,6 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
 
   const bukaBankTersedia = () => {
     const quotaNow = dailyQuotaState();
-    if (currentMode === 2 && quotaNow.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
-    if (currentMode === 2 && currentJumlah > quotaNow.maxQuestions) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + quotaNow.maxQuestions + ' soal.'); return; }
     suaraKlik();
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
     try {
@@ -234,8 +232,6 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
 
   const mintaBankSoal = () => {
     const quotaNow = dailyQuotaState();
-    if (currentMode === 2 && quotaNow.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
-    if (currentMode === 2 && currentJumlah > quotaNow.maxQuestions) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + quotaNow.maxQuestions + ' soal.'); return; }
     suaraKlik();
     const now = new Date();
     const hari = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -296,15 +292,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         <h2 style={{ margin: '9px 0 6px', fontSize: 24 }}>Belajar Bareng Mami 💖</h2>
         <div style={{ fontSize: 14, lineHeight: 1.55, opacity: .94 }}>{mapel} · {currentJumlah > 0 ? currentJumlah + ' soal' : 'Jumlah soal belum dipilih'} · {modeNama}</div>
       </div>
-      {currentMode === 2 && <div style={{ background: mode2Unavailable ? '#fff0f0' : '#eef8ff', border: '1px solid ' + (mode2Unavailable ? '#f3b6b6' : '#b8ddf4'), color: '#303957', borderRadius: 14, padding: 13, marginBottom: 14, lineHeight: 1.5 }}>
-        {dailyQuota.remaining < 6
-          ? <><b>🔒 Mode Buka Kunci terkunci hari ini.</b><br />Kuota harian 7 jam sudah terpakai semua. Besok bisa main lagi ya Grace! 🐰</>
-          : <><b>Sisa kuota hari ini: {formatQuota(dailyQuota.remaining)} ({dailyQuota.remaining} menit) · Max {dailyQuota.maxQuestions} soal</b>
-            {exceedsDailyQuota && <div style={{ color: '#9a4b35', marginTop: 5 }}>Kuota hari ini tidak cukup untuk {currentJumlah} soal. Pilih maksimal {dailyQuota.maxQuestions} soal.</div>}
-            {currentJumlah * 6 > dailyQuota.remaining && <div style={{ color: '#9a4b35', marginTop: 5 }}>Hadiah dibatasi sesuai sisa kuota.</div>}
-            {mode2Unavailable && <div style={{ marginTop: 5 }}>Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>}
-          </>}
-      </div>}
+      {currentMode === 2 && <div style={{ background: '#eef8ff', border: '1px solid #b8ddf4', color: '#303957', borderRadius: 14, padding: 13, marginBottom: 14, lineHeight: 1.5 }}><b>Hadiah sesi dihitung penuh: jumlah soal × 6 menit.</b><br />Plafon penggunaan HP diatur oleh Mami melalui Family Link.</div>}
       {mode2Unavailable && <button type="button" className="btn-s" onClick={() => go('s-dash')} style={{ width: '100%', marginBottom: 12 }}>🏠 Kembali ke Beranda</button>}
       <div style={{ background: '#fff', border: '1px solid #e9eaf4', borderRadius: 20, padding: 18, marginBottom: 14, color: '#303957' }}>
         <b>STATUS BANK GITHUB</b>
@@ -312,8 +300,8 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
           {status === 'checking' ? '⏳ Memeriksa bank soal di GitHub…' : status === 'ready' ? '✅ Bank soal tersedia. Bisa langsung dibuka tanpa meminta lewat WhatsApp.' : 'ℹ️ Bank soal untuk pilihan ini belum ditemukan di GitHub. WhatsApp tersedia sebagai jalur cadangan.'}
         </div>
       </div>
-      {status === 'ready' && <button type="button" disabled={mode2Unavailable || exceedsDailyQuota} onClick={bukaBankTersedia} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#1f9d65,#2fd08a)', color: '#fff', fontWeight: 900, fontSize: 16, cursor: 'pointer' }}>📖 Buka Bank Soal {currentJumlah} Nomor</button>}
-      {status === 'missing' && <button type="button" disabled={mode2Unavailable || exceedsDailyQuota} onClick={mintaBankSoal} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>📲 Minta Soal ke WhatsApp Mami</button>}
+      {status === 'ready' && <button type="button"  onClick={bukaBankTersedia} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#1f9d65,#2fd08a)', color: '#fff', fontWeight: 900, fontSize: 16, cursor: 'pointer' }}>📖 Buka Bank Soal {currentJumlah} Nomor</button>}
+      {status === 'missing' && <button type="button"  onClick={mintaBankSoal} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>📲 Minta Soal ke WhatsApp Mami</button>}
       <button type="button" className="btn-s back-button-floating" onClick={() => go('s-metode')} style={{ width: '100%', marginTop: 10 }}>← Kembali</button>
     </div>
   );

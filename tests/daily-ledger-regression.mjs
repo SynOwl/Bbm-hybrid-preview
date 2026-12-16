@@ -5,9 +5,10 @@ import {
   DAILY_LEDGER_MIGRATION_KEY,
   DAILY_REWARD_KEY,
   ensureDailyLedgerUnified,
-  getDailyQuotaState
+  getDailyQuotaState,
+  writeDailyLedgerDay
 } from '../src/utils/dailyLedger.ts';
-import { archiveActiveSession, expireStaleActiveSession, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
+import { archiveActiveSession, expireStaleActiveSession, expireStalePendingSessions, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY, PENDING_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../src/utils/bbmResultDiagnostics.ts';
 import { getWeeklyQuotaUsage } from '../src/utils/weeklyQuota.ts';
 
@@ -54,6 +55,28 @@ const tomorrowQuota = getDailyQuotaState(secondStore, tomorrow);
 assert.equal(tomorrowQuota.used, 0);
 assert.equal(tomorrowQuota.remaining, 420);
 console.log('UJI 3 HIJAU — setelah guard migrasi aktif, hari baru kembali ke 420 menit.');
+const overLimitStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.stringify({ date: '2026-12-16', total: 420, days: { '2026-12-16': 420 } }) });
+writeDailyLedgerDay(480, overLimitStore, migrationDay);
+assert.equal(JSON.parse(overLimitStore.getItem(DAILY_REWARD_KEY)).days['2026-12-16'], 480);
+assert.equal(getDailyQuotaState(overLimitStore, migrationDay).used, 480);
+console.log('UJI 3B HIJAU — ledger menerima hadiah penuh di atas plafon 420 menit.');
+
+const pendingStore = new MemoryStorage({
+  bbm_pending_sessions_v1: JSON.stringify([
+    { session: { sesi_id: 'bindo-n5-m2-20261213-1652', status: 'BERJALAN' }, html: '<html>bindo</html>', disimpan_pada: '2026-12-13T09:52:00.000Z' },
+    { session: { sesi_id: 'pjok-pending-1797254481049', status: 'BERJALAN' }, html: '<html>pjok</html>', disimpan_pada: '2026-12-14T10:00:00.000Z' },
+    { session: { sesi_id: 'today-pending', status: 'BERJALAN' }, html: '<html>today</html>', disimpan_pada: '2026-12-16T06:30:00.000Z' }
+  ]),
+  [DAILY_REWARD_KEY]: JSON.stringify({ date: '2026-12-16', total: 420, days: { '2026-12-16': 420 } })
+});
+const ledgerBeforePendingExpiry = pendingStore.getItem(DAILY_REWARD_KEY);
+assert.equal(expireStalePendingSessions(new Date('2026-12-16T07:00:00.000Z'), pendingStore), 2);
+assert.deepEqual(JSON.parse(pendingStore.getItem('bbm_pending_sessions_v1')).map(x => x.session.sesi_id), ['today-pending']);
+const pendingArchive = JSON.parse(pendingStore.getItem(PENDING_SESSION_ARCHIVE_KEY));
+assert.deepEqual(pendingArchive.map(x => x.session.sesi_id).sort(), ['bindo-n5-m2-20261213-1652', 'pjok-pending-1797254481049'].sort());
+assert.equal(pendingStore.getItem(DAILY_REWARD_KEY), ledgerBeforePendingExpiry);
+console.log('UJI 4B HIJAU — pending >24 jam diarsipkan; sesi hari ini dipertahankan; ledger tidak berubah.');
+
 
 const staleSession = {
   sesi_id: 'pjok-n10-m2-20261214-2027',
@@ -126,7 +149,13 @@ for (const file of htmlFiles) {
   assert.ok(html.includes('function ensureDailyLedgerUnified()'), file + ' migration helper');
   assert.ok(html.includes('function dailyQuotaState(){' + String.fromCharCode(10) + '  ensureDailyLedgerUnified();'), file + ' days-first reader');
   assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
+  assert.ok(html.includes('used+Math.max(0,Number(menit)||0)'), file + ' uncapped full reward writer');
+  if (file === 'bank-soal-potek-kelas4.html') assert.ok(html.includes('CO=hadiahFull'), file + ' full question reward');
+  else assert.ok(html.includes('hadiah=hadiahFull'), file + ' full question reward');
+  assert.ok(!html.includes('Math.min(CO,qDaily.remaining)') && !html.includes('Math.min(hadiahFull,q.remaining)') && !html.includes('Math.min(N*6,q.remaining)') && !html.includes('Math.min(n*6,q.remaining)'), file + ' no capped award');
   assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
+  assert.ok(html.includes('function dailyCanStart(){return true}'), file + ' unlimited daily chip gate');
+  assert.ok(!html.includes('Kuota tidak cukup untuk'), file + ' no daily chip denial message');
 }
 const markers = [
   ['pjok_14_20des.html', 'bbm_active_pjok_20261214'],
@@ -144,5 +173,6 @@ const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', im
 assert.ok(bonusSource.includes('getDailyUsedMinutes'));
 const appSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
 assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
+assert.ok(appSource.includes('expireStalePendingSessions();'));
 console.log('AUDIT PEMBACA HIJAU — BonusScreen dan AppProvider juga menjalankan migrasi bersama.');
 
