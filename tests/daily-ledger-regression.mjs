@@ -7,7 +7,7 @@ import {
   ensureDailyLedgerUnified,
   getDailyQuotaState
 } from '../src/utils/dailyLedger.ts';
-import { expireStaleActiveSession, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
+import { archiveActiveSession, expireStaleActiveSession, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../src/utils/bbmResultDiagnostics.ts';
 import { getWeeklyQuotaUsage } from '../src/utils/weeklyQuota.ts';
 
@@ -73,6 +73,12 @@ const freshStore = new MemoryStorage({ [ACTIVE_SESSION_KEY]: JSON.stringify({
 }) });
 assert.equal(expireStaleActiveSession(new Date('2026-12-16T07:00:00.000Z'), freshStore), false);
 console.log('UJI 4 HIJAU — sesi >24 jam diarsipkan dan active key dibersihkan; sesi yang belum 24 jam tetap aktif.');
+const manualStore = new MemoryStorage({ [ACTIVE_SESSION_KEY]: JSON.stringify({
+  ...staleSession, dibuat_pada: '2026-12-16T06:00:00.000Z'
+}) });
+assert.equal(archiveActiveSession('DIBUANG_MANUAL', manualStore, new Date('2026-12-16T07:00:00.000Z')), true);
+assert.equal(JSON.parse(manualStore.getItem(EXPIRED_SESSION_ARCHIVE_KEY))[0].session.status, 'DIBUANG_MANUAL');
+console.log('UJI MANUAL HIJAU — pembuangan hanya terjadi melalui fungsi arsip manual yang dipanggil setelah konfirmasi UI.');
 
 const resultData = {
   mapel: 'pjok', mapid: 'pjok-n10-m2-20261216-1443',
@@ -118,7 +124,7 @@ const htmlFiles = [
 for (const file of htmlFiles) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
   assert.ok(html.includes('function ensureDailyLedgerUnified()'), file + ' migration helper');
-  assert.ok(html.includes('function dailyQuotaState(){\\n  ensureDailyLedgerUnified();'), file + ' days-first reader');
+  assert.match(html, /function dailyQuotaState\\(\\)\\{\\s*ensureDailyLedgerUnified\\(\\);/, file + ' days-first reader');
   assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
   assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
 }
