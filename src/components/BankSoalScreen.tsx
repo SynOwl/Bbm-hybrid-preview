@@ -156,7 +156,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
   };
 
   const mintaBankSoal = () => {
-    const quotaNow = getDailyQuota();
+    const quotaNow = dailyQuotaState();
     if (currentMode === 2 && quotaNow.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
     if (currentMode === 2 && currentJumlah > quotaNow.maxQuestions) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + quotaNow.maxQuestions + ' soal.'); return; }
     suaraKlik();
