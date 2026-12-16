@@ -96,7 +96,7 @@ export const BankSoalScreen: React.FC = () => {
   const waktuPengerjaanMenit = Math.max(0, currentJumlah) * 2;
   const labelHadiahWaktu = currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ';
   const dailyQuota = dailyQuotaState();
-  const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
+  const mode2Unavailable = false;
   const exceedsDailyQuota = false;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
