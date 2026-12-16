@@ -159,8 +159,8 @@ function updateDailyQuotaUI(){
   if(!card){card=document.createElement('div');card.id='bbmDailyQuota';card.style.cssText='margin:12px 0;padding:13px 14px;border-radius:14px;border:1px solid #b8ddf4;background:#eef8ff;color:#303957;font:700 14px/1.5 system-ui';var anchor=document.querySelector('#s0 .ident'),home=$('s0');if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);else if(home)home.insertBefore(card,home.firstChild);}
   var msg=locked?'<b>🔒 Mode Buka Kunci terkunci hari ini.</b><br>Kuota harian '+dailyFmt(q.allowance)+' sudah terpakai semua. Besok bisa main lagi ya Grace! 🐰':'<b>Sisa kuota hari ini: '+dailyFmt(q.remaining)+' ('+q.remaining+' menit) · Max '+q.max+' soal</b>';
   if(!locked&&noValid)msg+='<div style="margin-top:5px;color:#9a4b35">Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>';
-  if(!locked&&N>q.max)msg+='<div style="margin-top:5px;color:#b45309">Kuota hari ini tidak cukup untuk '+N+' soal. Pilih maksimal '+q.max+' soal.</div>';
-  if(!locked&&N*6>q.remaining)msg+='<div style="margin-top:5px;color:#b45309">Hadiah dibatasi '+q.remaining+' menit sesuai sisa kuota.</div>';
+  color:#b45309">Kuota hari ini tidak cukup untuk '+N+' soal. Pilih maksimal '+q.max+' soal.</div>';
+  color:#b45309">Hadiah dibatasi '+q.remaining+' menit sesuai sisa kuota.</div>';
   if(locked||noValid)msg+='<button type="button" id="bbmDailyHome" style="width:100%;margin-top:10px;padding:11px;border:0;border-radius:10px;background:#514fc2;color:white;font-weight:900">🏠 Kembali ke Beranda</button>';
   card.style.background=locked?'#fff0f0':'#eef8ff';card.style.borderColor=locked?'#f3b6b6':'#b8ddf4';card.innerHTML=msg;
   var home=$('bbmDailyHome');if(home)home.onclick=function(){try{parent.postMessage({type:'bbm-exit',mapel:SEL},'*')}catch(e){}};
