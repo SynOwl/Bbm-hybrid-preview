@@ -16,43 +16,54 @@ const readConfirmationAudit = () => {
       const raw = localStorage.getItem(key);
       try {
         const item = JSON.parse(raw || 'null');
-        if (!item || typeof item !== 'object') {
-          rows.push({ key, timestamp: 'tidak terbaca', source: 'tidak diketahui', raw });
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+          rows.push({ key, timestamp: 'tidak terbaca', source: 'TIDAK DIKETAHUI', raw });
           continue;
         }
         const automatic = item.konfirmasi_otomatis === true || item.konfirmasi_via === 'AUTO_CONFIRM';
-        const source = automatic
-          ? 'auto'
-          : item.konfirmasi_via === 'KIRIM_KE_WA_MAMI'
-            ? 'manual'
-            : item.konfirmasi_via === 'BBM_RESULT'
-              ? 'BBM_RESULT / bukan bukti klik manual'
-              : 'tidak tercatat';
+        const manual = item.konfirmasi_via === 'KIRIM_KE_WA_MAMI';
+        const source = automatic ? 'AUTO' : manual ? 'MANUAL' : item.konfirmasi_via === 'BBM_RESULT' ? 'BBM_RESULT / bukan bukti klik manual' : 'TIDAK DIKETAHUI';
         rows.push({
           sesi_id: item.sesi_id || item.id || key.replace('bbm_confirmed_session_', ''),
           mapel: item.mapel || '',
           timestamp: item.waktu_konfirmasi || item.completedAt || item.updatedAt || 'timestamp tidak tercatat',
           source,
-          konfirmasi_via: item.konfirmasi_via || '',
-          key
+          raw
         });
       } catch {
-        rows.push({ key, timestamp: 'tidak terbaca', source: 'tidak diketahui', raw });
+        rows.push({ key, timestamp: 'tidak terbaca', source: 'TIDAK DIKETAHUI', raw });
       }
     }
   } catch {}
   return rows.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
 };
-const readPendingAudit = () => {
-  const keys = ['bbm_session_ready_confirmation_v1', 'bbm_pending_sessions_v1', 'bbm_active_session_v1', 'menungguSoal', 'menungguMapel', 'waktuBatasTunggu', 'cobaKirimUlang'];
+const readRawAuditKeys = () => {
+  const keys = [
+    'bbm_sesi_terhitung_v1',
+    'riwayatMapelMingguIni',
+    'kuotaSekarang',
+    'bbm_weekly_bonus_v1',
+    'bbm_weekly_progress_v1',
+    'bbm_session_ready_confirmation_v1',
+    'bbm_pending_sessions_v1',
+    'bbm_active_session_v1',
+    'menungguSoal',
+    'menungguMapel',
+    'waktuBatasTunggu',
+    'cobaKirimUlang'
+  ];
   const result: Record<string, string> = {};
   keys.forEach(key => {
     try { result[key] = localStorage.getItem(key) ?? '(key tidak ada)'; }
     catch { result[key] = '(gagal dibaca)'; }
   });
+  try {
+    const week = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
+    const key = 'progress-minggu-' + week;
+    result[key] = localStorage.getItem(key) ?? '(key tidak ada)';
+  } catch {}
   return result;
 };
-
 const dailyQuotaState = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -78,7 +89,7 @@ export const SoalCountScreen: React.FC = () => {
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
   const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && (Object.keys(diagnosticLedger).length > 0) ? 'TERBACA' : 'LEDGER RUSAK');
     const diagnosticConfirmationAudit = readConfirmationAudit();
-  const diagnosticPendingAudit = readPendingAudit();
+  const diagnosticPendingAudit = readRawAuditKeys();
 const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const diagnosticBankUsed = diagnosticLedger?.days && typeof diagnosticLedger.days === 'object' ? diagnosticLedger.days[diagnosticDate] : (diagnosticLedger?.date === diagnosticDate ? diagnosticLedger.total : 0);
   const diagnosticBankRemaining = Math.max(0, 420 - Math.min(420, Math.max(0, Number(diagnosticBankUsed) || 0)));
@@ -115,7 +126,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{diagnosticLedgerRaw}</pre>
           <b>CATATAN KONFIRMASI SESI (read-only; sumber dari record tersimpan):</b>
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{JSON.stringify(diagnosticConfirmationAudit, null, 2)}</pre>
-          <b>ISI MENTAH KEY KONFIRMASI & KEY PENDING:</b>
+          <b>ISI MENTAH KEY TERLINDUNGI, RIWAYAT MAPEL, BONUS MINGGUAN, KONFIRMASI & PENDING:</b>
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{JSON.stringify(diagnosticPendingAudit, null, 2)}</pre>
         </div>
       </details>
