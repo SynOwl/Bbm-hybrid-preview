@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { expireStaleActiveSession } from '../utils/activeSession';
+import { ensureDailyLedgerUnified } from '../utils/dailyLedger';
 import { ScreenId, H2HEvent, RekapItem, H2HMember, SheetsSyncStatus, GraceStatusPayload, YouTubeArchiveItem, H2HProfile } from '../types';
 import {
   MAX_SAVING,
@@ -665,6 +666,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Ignore
     }
   }, []);
+
+  // Jalankan migrasi ledger backup-first sekali pada awal aplikasi.
+  useEffect(() => { ensureDailyLedgerUnified(); }, []);
 
   // Sesi BERJALAN yang tertinggal lebih dari 24 jam diarsipkan tanpa dihitung selesai.
   useEffect(() => {
