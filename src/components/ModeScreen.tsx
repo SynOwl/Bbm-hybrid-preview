@@ -2,14 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaState } from '../utils/dailyLedger';
-import { archiveActiveSession, readActiveSession } from '../utils/activeSession';
+import { archiveActiveSession, expireStaleActiveSession, readActiveSession } from '../utils/activeSession';
 
 const getDailyQuota = () => getDailyQuotaState();
 
 export const ModeScreen: React.FC = () => {
   const { go, setCurrentMode } = useApp();
   const [activeSession, setActiveSession] = useState<any>(null);
-  useEffect(() => { setActiveSession(readActiveSession()); }, []);
+  useEffect(() => {
+    const refreshActiveSession = () => {
+      expireStaleActiveSession();
+      setActiveSession(readActiveSession());
+    };
+    refreshActiveSession();
+    window.addEventListener('focus', refreshActiveSession);
+    return () => window.removeEventListener('focus', refreshActiveSession);
+  }, []);
   const handleDiscardActiveSession = () => {
     if (!window.confirm('Buang sesi aktif yang belum terkonfirmasi dan simpan ke arsip? Sesi ini tidak akan dihitung selesai.')) return;
     if (archiveActiveSession('DIBUANG_MANUAL')) setActiveSession(null);
