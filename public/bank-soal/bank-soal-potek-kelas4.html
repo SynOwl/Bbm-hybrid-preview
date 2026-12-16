@@ -469,7 +469,7 @@ function dailyQuotaState(){
 
   var allowance=BBM_DAILY_LIMIT;
   var storedUsed=ledger&&ledger.days&&typeof ledger.days==='object'?ledger.days[key]:(ledger&&ledger.date===key?ledger.total:0);
-  var used=Math.min(allowance,Math.max(0,Number(storedUsed)||0));
+  var used=Math.max(0,Number(storedUsed)||0);
   var remaining=Math.max(0,allowance-used);
   return {remaining:remaining,max:Math.floor(remaining/6),date:key,used:used,allowance:allowance};
 }
@@ -482,7 +482,7 @@ function saveDailyReward(menit){
   var days=ledger&&ledger.days&&typeof ledger.days==='object'&&!Array.isArray(ledger.days)?Object.assign({},ledger.days):{};
   var stored=Object.prototype.hasOwnProperty.call(days,q.date)?days[q.date]:(ledger&&ledger.date===q.date?ledger.total:0);
   var used=Math.max(0,Number(stored)||0);
-  var newUsed=Math.min(q.allowance,used+Math.max(0,Number(menit)||0));
+  var newUsed=used+Math.max(0,Number(menit)||0);
   days[q.date]=newUsed;
   try{localStorage.setItem(BBM_DAILY_KEY,JSON.stringify(Object.assign({},ledger||{},{date:q.date,total:newUsed,days:days})))}catch(e){}
 }
