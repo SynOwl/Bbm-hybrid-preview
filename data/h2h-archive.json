@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-16T09:36:52Z",
+  "updatedAt": "2026-12-16T19:37:36Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,30 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "9V3TK7kWDaY",
+      "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "title_id": "Oppa ada di sini #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-16T12:00:16Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=9V3TK7kWDaY",
+      "thumbnail": "https://img.youtube.com/vi/9V3TK7kWDaY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "dmArJemQLaM",
+      "title": "[vlog] Selamat makan! 먹고 놀고 또 먹는 발리🥥 (w.이안)ㅣ첫 승마・전통 의상 체험・집밥 한 상・사파리 투어・밤마다 수영ㅣI’M A BALI GIRL𓂃𓇼",
+      "title_id": "[vlog] Selamat makan! Makan, bermain, dan makan di Bali🥥 (w. Ian)ㅣMenunggang kuda pertama kali・Pengalaman kostum tradisional・Makanan rumahan・Tur Safari・Berenang setiap malamㅣAKU GADIS BALI𓂃𓇼",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-16T11:00:08Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=dmArJemQLaM",
+      "thumbnail": "https://img.youtube.com/vi/dmArJemQLaM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "8-d8pA5BN3g",
       "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",
@@ -5005,6 +5029,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "9V3TK7kWDaY",
+      "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "title_id": "Oppa ada di sini #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-16T12:00:16Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=9V3TK7kWDaY",
+      "thumbnail": "https://img.youtube.com/vi/9V3TK7kWDaY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "8-d8pA5BN3g",
       "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",

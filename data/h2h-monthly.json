@@ -1,12 +1,48 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-16T09:36:52Z",
+  "updatedAt": "2026-12-16T19:37:36Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "9V3TK7kWDaY",
+      "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "title_id": "Oppa ada di sini #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-16T12:00:16Z",
+      "url": "https://www.youtube.com/watch?v=9V3TK7kWDaY",
+      "thumbnail": "https://img.youtube.com/vi/9V3TK7kWDaY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "9V3TK7kWDaY",
+      "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "title_id": "Oppa ada di sini #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-16T12:00:16Z",
+      "url": "https://www.youtube.com/watch?v=9V3TK7kWDaY",
+      "thumbnail": "https://img.youtube.com/vi/9V3TK7kWDaY/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "dmArJemQLaM",
+      "title": "[vlog] Selamat makan! 먹고 놀고 또 먹는 발리🥥 (w.이안)ㅣ첫 승마・전통 의상 체험・집밥 한 상・사파리 투어・밤마다 수영ㅣI’M A BALI GIRL𓂃𓇼",
+      "title_id": "[vlog] Selamat makan! Makan, bermain, dan makan di Bali🥥 (w. Ian)ㅣMenunggang kuda pertama kali・Pengalaman kostum tradisional・Makanan rumahan・Tur Safari・Berenang setiap malamㅣAKU GADIS BALI𓂃𓇼",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-16T11:00:08Z",
+      "url": "https://www.youtube.com/watch?v=dmArJemQLaM",
+      "thumbnail": "https://img.youtube.com/vi/dmArJemQLaM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "8-d8pA5BN3g",
       "title": "in sync #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #A_NA",
@@ -1133,42 +1169,6 @@
       "published": "2026-11-17T09:30:34Z",
       "url": "https://www.youtube.com/watch?v=d3lDJZPzuIs",
       "thumbnail": "https://img.youtube.com/vi/d3lDJZPzuIs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "NIVIoNmurJs",
-      "title": "저를 딸로 받아주신다고요?(σ̴̶̷  ̫σ̴̶̷ )✧ | Hearts2Hearts 하츠투하츠 ‘ICONIC HEART’ Promotion Event in Japan BH2ND #4",
-      "title_id": "Apakah kamu menerimaku sebagai putrimu? (σ̴̶̷ ̫σ̴̶̷ )✧ | Acara Promosi Hearts2Hearts 'ICONIC HEART' di Jepang BH2ND #4",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-16T11:00:02Z",
-      "url": "https://www.youtube.com/watch?v=NIVIoNmurJs",
-      "thumbnail": "https://img.youtube.com/vi/NIVIoNmurJs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "u-0J0GgFQTA",
-      "title": "누가 제일 멋져?ㅋ #Hearts2Hearts #하츠투하츠 #STELLA #JUUN #A_NA",
-      "title_id": "Siapa yang paling keren?ㅋㅋ #Hearts2Hearts #HeartsToHearts #STELLA #JUUN #A_NA",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-16T10:30:16Z",
-      "url": "https://www.youtube.com/watch?v=u-0J0GgFQTA",
-      "thumbnail": "https://img.youtube.com/vi/u-0J0GgFQTA/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "u-0J0GgFQTA",
-      "title": "누가 제일 멋져?ㅋ #Hearts2Hearts #하츠투하츠 #STELLA #JUUN #A_NA",
-      "title_id": "Siapa yang paling keren?ㅋㅋ #Hearts2Hearts #HeartsToHearts #STELLA #JUUN #A_NA",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-16T10:30:16Z",
-      "url": "https://www.youtube.com/watch?v=u-0J0GgFQTA",
-      "thumbnail": "https://img.youtube.com/vi/u-0J0GgFQTA/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]
