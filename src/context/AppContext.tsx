@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { expireStaleActiveSession } from '../utils/activeSession';
 import { ScreenId, H2HEvent, RekapItem, H2HMember, SheetsSyncStatus, GraceStatusPayload, YouTubeArchiveItem, H2HProfile } from '../types';
 import {
   MAX_SAVING,
@@ -594,17 +595,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const mDitutup = localStorage.getItem('mingguSudahDitutup') || '';
       setMingguSudahDitutup(mDitutup);
 
-      let curK: Record<string, number> = JSON.parse(localStorage.getItem('kuotaSekarang') || '{}');
-      let curR: Record<string, number> = JSON.parse(localStorage.getItem('riwayatMapelMingguIni') || '{}');
-
-      // Reset mingguan ditangani oleh pemeriksaan waktu yang juga berjalan saat
-      // aplikasi kembali aktif, bukan hanya ketika aplikasi pertama dibuka.
-
-      MAPEL_DEFAULT.forEach((m) => {
-        if (typeof curK[m] !== 'number') curK[m] = 3;
-      });
+      let savedHistory: any = {};
+      try { savedHistory = JSON.parse(localStorage.getItem('riwayatMapelMingguIni') || '{}'); } catch {}
+      const curR: Record<string, number> = {};
+      if (savedHistory && typeof savedHistory === 'object' && !Array.isArray(savedHistory)) {
+        Object.entries(savedHistory).forEach(([mapel, value]) => {
+          const count = Number(value);
+          if (Number.isFinite(count) && count >= 0) curR[mapel] = Math.floor(count);
+        });
+      }
+      // kuotaSekarang menyimpan kapasitas (3), bukan jumlah sesi terpakai.
+      // Sumber jumlah pemakaian mingguan hanya riwayatMapelMingguIni.
+      const curK: Record<string, number> = {};
+      MAPEL_DEFAULT.forEach((m) => { curK[m] = 3; });
       setKuotaSekarang(curK);
       setRiwayatMapelMingguIni(curR);
+      try { localStorage.setItem('kuotaSekarang', JSON.stringify(curK)); } catch {}
 
       // Rekap
       const rkp = JSON.parse(localStorage.getItem('bbm_rekap_mingguan_v2') || '[]');
@@ -658,6 +664,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // Ignore
     }
+  }, []);
+
+  // Sesi BERJALAN yang tertinggal lebih dari 24 jam diarsipkan tanpa dihitung selesai.
+  useEffect(() => {
+    const checkStaleSession = () => { expireStaleActiveSession(); };
+    checkStaleSession();
+    window.addEventListener('focus', checkStaleSession);
+    document.addEventListener('visibilitychange', checkStaleSession);
+    return () => {
+      window.removeEventListener('focus', checkStaleSession);
+      document.removeEventListener('visibilitychange', checkStaleSession);
+    };
   }, []);
 
   // Pemeriksaan otomatis untuk pergantian hari/minggu dan pembaruan foto resmi.
