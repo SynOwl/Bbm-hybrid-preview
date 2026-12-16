@@ -31,7 +31,9 @@ export const SoalCountScreen: React.FC = () => {
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
   const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && (Object.keys(diagnosticLedger).length > 0) ? 'TERBACA' : 'LEDGER RUSAK');
-  const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
+    const diagnosticConfirmationAudit = readConfirmationAudit();
+  const diagnosticPendingAudit = readPendingAudit();
+const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const diagnosticBankUsed = diagnosticLedger?.days && typeof diagnosticLedger.days === 'object' ? diagnosticLedger.days[diagnosticDate] : (diagnosticLedger?.date === diagnosticDate ? diagnosticLedger.total : 0);
   const diagnosticBankRemaining = Math.max(0, 420 - Math.min(420, Math.max(0, Number(diagnosticBankUsed) || 0)));
   const diagnosticBankState = { date: diagnosticDate, used: 420 - diagnosticBankRemaining, remaining: diagnosticBankRemaining, maxQuestions: Math.floor(diagnosticBankRemaining / 6) };
@@ -65,6 +67,10 @@ export const SoalCountScreen: React.FC = () => {
           <b>BankSoalScreen.dailyQuotaState() (pembacaan days):</b> {JSON.stringify(diagnosticBankState)}<br />
           <b>ISI MENTAH localStorage · bbm_daily_reward_ledger_v1:</b>
           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{diagnosticLedgerRaw}</pre>
+          <b>CATATAN KONFIRMASI SESI (read-only; sumber dari record tersimpan):</b>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{JSON.stringify(diagnosticConfirmationAudit, null, 2)}</pre>
+          <b>ISI MENTAH KEY KONFIRMASI & KEY PENDING:</b>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{JSON.stringify(diagnosticPendingAudit, null, 2)}</pre>
         </div>
       </details>
       <div className="head">💖 Mau berapa soal?</div>
