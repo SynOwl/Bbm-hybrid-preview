@@ -25,8 +25,9 @@ export const archiveActiveSession = (
     let archive: any[] = [];
     try {
       const parsed = JSON.parse(archiveRaw || '[]');
-      if (Array.isArray(parsed)) archive = parsed;
-    } catch {}
+      if (!Array.isArray(parsed)) return 0;
+      archive = parsed;
+    } catch { if (archiveRaw !== null) return 0; }
     archive = archive.filter(item => item?.session?.sesi_id !== active.sesi_id);
     archive.push({
       session: { ...active, status },
@@ -63,8 +64,9 @@ export const expireStalePendingSessions = (
     let pending: any[] = [];
     try {
       const parsed = JSON.parse(raw || '[]');
-      if (Array.isArray(parsed)) pending = parsed;
-    } catch {}
+      if (!Array.isArray(parsed)) return 0;
+      pending = parsed;
+    } catch { if (raw !== null) return 0; }
     const archiveRaw = storage.getItem(PENDING_SESSION_ARCHIVE_KEY);
     let archive: any[] = [];
     try {
