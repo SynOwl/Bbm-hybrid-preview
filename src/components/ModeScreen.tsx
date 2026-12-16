@@ -23,10 +23,9 @@ export const ModeScreen: React.FC = () => {
     if (archiveActiveSession('DIBUANG_MANUAL')) setActiveSession(null);
   };
   const dailyQuota = getDailyQuota();
-  const mode2Locked = dailyQuota.maxQuestions < 5;
+  const mode2Locked = false;
 
   const handleSelect = (mode: number) => {
-    if (mode === 2 && getDailyQuota().maxQuestions < 5) return;
     suaraKlik();
     setCurrentMode(mode);
     go('s-mapel');
@@ -48,7 +47,7 @@ export const ModeScreen: React.FC = () => {
         </div>
       </div>
 
-      <div className="opt-item" onClick={() => handleSelect(2)} aria-disabled={mode2Locked} style={mode2Locked ? { opacity: 0.45, filter: 'grayscale(1)', cursor: 'not-allowed', pointerEvents: 'none' } : undefined}>
+      <div className="opt-item" onClick={() => handleSelect(2)} >
         <div className="o-icon">🔒</div>
         <div>
           <div className="o-title">2. BUKA KUNCI HP</div>
