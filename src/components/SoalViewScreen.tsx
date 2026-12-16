@@ -542,11 +542,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (counted) {
         const dayNote = getDailyActivityNote();
         const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
-        const dateParts = noteDate.split('-').map(Number);
-        const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite) &&
-          new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() === 0;
-        // Status yang dipilih Grace menjadi sumber utama; Minggu juga otomatis mendapat jatah ibadah penuh.
-        const isWorshipDay = dayNote?.status === 'Ibadah Gereja' || isSunday;
         const isHoliday = !isWorshipDay &&
           (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
         const dailyNow = new Date();
@@ -568,7 +563,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         };
         const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
         const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
-        // Ibadah Gereja/Minggu selalu menetapkan kuota harian tepat 420 menit.
         const rewardMinutes = count * 6;
         rewardWasCapped = false;
         if (priorAwardIndex >= 0) {
@@ -581,8 +575,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         // Satu penulisan menjaga days, date, total, dan sessions tetap konsisten.
         writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, { sessions: dailyLedger.sessions });
-        const dailyRemaining = isWorshipDay ? 0 :
-          Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
+        const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
@@ -650,9 +643,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       showToast(counted
         ? (rewardWasCapped
           ? '🎁 Hadiah dibatasi sesuai sisa kuota harian. ' + mapelNama + ' tetap tercatat selesai.'
-          : (getDailyActivityNote().status === 'Hari Libur' || getDailyActivityNote().status === 'Libur Sekolah'
-            ? '🏖️ Latihan opsional selesai. Tidak ada hadiah buka kunci hari ini.'
-            : '✅ ' + mapelNama + ' tuntas. Hadiah sesi dicatat dan bonus +30 menit tersimpan terpisah untuk diatur Mami di Family Link.'))
+          : '✅ ' + mapelNama + ' tuntas. Hadiah sesi dicatat penuh dan bonus +30 menit tersimpan terpisah untuk diatur Mami di Family Link.')
         : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
     };
     window.addEventListener('message', onMessage);
