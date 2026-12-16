@@ -47,6 +47,7 @@ const readRawAuditKeys = () => {
     'bbm_weekly_progress_v1',
     'bbm_session_ready_confirmation_v1',
     'bbm_pending_sessions_v1',
+    'bbm_expired_pending_sessions_v1',
     'bbm_active_session_v1',
     'menungguSoal',
     'menungguMapel',
