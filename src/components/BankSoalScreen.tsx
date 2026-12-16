@@ -97,7 +97,7 @@ export const BankSoalScreen: React.FC = () => {
   const labelHadiahWaktu = currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ';
   const dailyQuota = dailyQuotaState();
   const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
-  const exceedsDailyQuota = currentMode === 2 && currentJumlah > dailyQuota.maxQuestions;
+  const exceedsDailyQuota = false;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
   const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && Object.keys(diagnosticLedger).length > 0 ? 'TERBACA' : 'LEDGER RUSAK');
@@ -301,7 +301,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         </div>
       </div>
       {status === 'ready' && <button type="button"  onClick={bukaBankTersedia} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#1f9d65,#2fd08a)', color: '#fff', fontWeight: 900, fontSize: 16, cursor: 'pointer' }}>📖 Buka Bank Soal {currentJumlah} Nomor</button>}
-      {status === 'missing' && <button type="button" disabled={mode2Unavailable || exceedsDailyQuota} onClick={mintaBankSoal} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>📲 Minta Soal ke WhatsApp Mami</button>}
+      {status === 'missing' && <button type="button"  onClick={mintaBankSoal} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>📲 Minta Soal ke WhatsApp Mami</button>}
       <button type="button" className="btn-s back-button-floating" onClick={() => go('s-metode')} style={{ width: '100%', marginTop: 10 }}>← Kembali</button>
     </div>
   );
