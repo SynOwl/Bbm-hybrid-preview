@@ -124,7 +124,7 @@ const htmlFiles = [
 for (const file of htmlFiles) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
   assert.ok(html.includes('function ensureDailyLedgerUnified()'), file + ' migration helper');
-  assert.ok(html.includes('function dailyQuotaState()' + String.fromCharCode(10) + '  ensureDailyLedgerUnified();'), file + ' days-first reader');
+  assert.ok(html.includes('function dailyQuotaState(){' + String.fromCharCode(10) + '  ensureDailyLedgerUnified();'), file + ' days-first reader');
   assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
   assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
 }
