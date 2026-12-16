@@ -152,7 +152,7 @@ for (const file of htmlFiles) {
   assert.ok(html.includes('used+Math.max(0,Number(menit)||0)'), file + ' uncapped full reward writer');
   if (file === 'bank-soal-potek-kelas4.html') assert.ok(html.includes('CO=hadiahFull'), file + ' full question reward');
   else assert.ok(html.includes('hadiah=hadiahFull'), file + ' full question reward');
-  assert.ok(!/Math\\.min\\((?:hadiahFull|CO|N\\*6|n\\*6),q(?:Daily)?\\.remaining\\)/.test(html), file + ' no capped award');
+  assert.ok(!html.includes('Math.min(CO,qDaily.remaining)') && !html.includes('Math.min(hadiahFull,q.remaining)') && !html.includes('Math.min(N*6,q.remaining)') && !html.includes('Math.min(n*6,q.remaining)'), file + ' no capped award');
   assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
   assert.ok(html.includes('function dailyCanStart(){return true}'), file + ' unlimited daily chip gate');
   assert.ok(!html.includes('Kuota tidak cukup untuk'), file + ' no daily chip denial message');
