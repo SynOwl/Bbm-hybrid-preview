@@ -30,7 +30,7 @@ function getBankPath(mapel: string, jumlah: number): string | null {
 }
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-const getDailyQuota = () => {
+const dailyQuotaState = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   let ledger: any = null;
@@ -55,9 +55,14 @@ export const BankSoalScreen: React.FC = () => {
   const modeNama = currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci';
   const waktuPengerjaanMenit = Math.max(0, currentJumlah) * 2;
   const labelHadiahWaktu = currentMode === 2 ? '🎁 Hadiah Buka Kunci: ' : '🎁 Hadiah Tambah Waktu: ';
-  const dailyQuota = getDailyQuota();
+  const dailyQuota = dailyQuotaState();
   const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
   const exceedsDailyQuota = currentMode === 2 && currentJumlah > dailyQuota.maxQuestions;
+  const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
+  const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
+  const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
+  const diagnosticCountUsed = diagnosticLedger?.date === diagnosticDate ? Math.min(420, Math.max(0, Number(diagnosticLedger.total) || 0)) : 0;
+  const diagnosticCountState = { date: diagnosticDate, used: diagnosticCountUsed, remaining: Math.max(0, 420 - diagnosticCountUsed), maxQuestions: Math.floor(Math.max(0, 420 - diagnosticCountUsed) / 6) };
 
   useEffect(() => {
     let aktif = true;
@@ -127,7 +132,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
   }, [mapel, currentJumlah, currentMode]);
 
   const bukaBankTersedia = () => {
-    const quotaNow = getDailyQuota();
+    const quotaNow = dailyQuotaState();
     if (currentMode === 2 && quotaNow.remaining < 6) { showToast('🔒 Kuota harian Mode Buka Kunci sudah habis.'); go('s-dash'); return; }
     if (currentMode === 2 && currentJumlah > quotaNow.maxQuestions) { showToast('⛔ Kuota hari ini tidak cukup untuk ' + currentJumlah + ' soal. Maksimal ' + quotaNow.maxQuestions + ' soal.'); return; }
     suaraKlik();
@@ -192,6 +197,16 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
 
   return (
     <div className="screen" style={{ maxWidth: 620, margin: '0 auto', padding: '18px 16px 32px' }}>
+      <details open style={{ background: '#fff8e8', border: '2px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 14, color: '#303957' }}>
+        <summary style={{ fontWeight: 900, cursor: 'pointer' }}>🛠️ Diagnostik kuota sementara · Mami</summary>
+        <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
+          <b>Waktu WIB / tanggal kunci:</b> {diagnosticDate}<br />
+          <b>SoalCountScreen.dailyQuotaState() (pembacaan total):</b> {JSON.stringify(diagnosticCountState)}<br />
+          <b>BankSoalScreen.dailyQuotaState():</b> {JSON.stringify(dailyQuota)}<br />
+          <b>ISI MENTAH localStorage · bbm_daily_reward_ledger_v1:</b>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{diagnosticLedgerRaw}</pre>
+        </div>
+      </details>
       <div style={{ background: 'linear-gradient(135deg,#514fc2,#9275ed)', color: '#fff', borderRadius: 22, padding: 22, marginBottom: 16 }}>
         <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: 1 }}>BANK SOAL GRACE</div>
         <h2 style={{ margin: '9px 0 6px', fontSize: 24 }}>Belajar Bareng Mami 💖</h2>
