@@ -34,7 +34,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     const restored = { ...item.session, status: 'BERJALAN' };
     localStorage.setItem('bbm_active_session_v1', JSON.stringify(restored));
     localStorage.setItem('soalHTMLTerakhir', item.html);
-    localStorage.removeItem('bbm_session_ready_confirmation_v1');
+    // Pertahankan catatan konfirmasi pending; hanya alur konfirmasi eksplisit yang boleh menutupnya.
     onLoadHtml(item.html);
     go('s-soal-view');
     showToast('📖 Sesi lama dibuka kembali. Lanjutkan dari soal yang tersimpan.');
