@@ -529,6 +529,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (counted) {
         const dayNote = getDailyActivityNote();
         const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
+        const dateParts = noteDate.split('-').map(Number);
+        const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite) &&
+          new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() === 0;
+        const isWorshipDay = dayNote?.status === 'Ibadah Gereja' || isSunday;
         const isHoliday = !isWorshipDay &&
           (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
         const dailyNow = new Date();
