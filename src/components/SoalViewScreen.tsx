@@ -563,7 +563,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const isWorshipDay = dayNote?.status === 'Ibadah Gereja' || isSunday;
         const isHoliday = !isWorshipDay &&
           (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
-        const dailyKey = getTodayKeyWIB();
+        const dailyNow = new Date();
+        const dailyKey = getTodayKeyWIB(dailyNow);
         ensureDailyLedgerUnified();
         const storedLedger = readDailyLedger();
         const previousDays = storedLedger?.days && typeof storedLedger.days === 'object' ? storedLedger.days : {};
@@ -595,7 +596,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           dailyLedger.total = dailyUsedBefore + rewardMinutes;
         }
         // Satu penulisan menjaga days, date, total, dan sessions tetap konsisten.
-        writeDailyLedgerDay(dailyLedger.total, undefined, new Date(), { sessions: dailyLedger.sessions });
+        writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, { sessions: dailyLedger.sessions });
         const dailyRemaining = isWorshipDay ? 0 :
           Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
