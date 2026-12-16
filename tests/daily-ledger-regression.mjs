@@ -129,10 +129,10 @@ for (const file of htmlFiles) {
   assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
 }
 const markers = [
-  ['pjok_14_20des.html', 'bbm_active_pjok_20261216'],
-  ['bank-soal-pabd-kelas4.html', 'bbm_active_pabd_20261216'],
-  ['bank-soal-pem-literasi-kelas4.html', 'bbm_active_literasi_20261216'],
-  ['bank-soal-ppkn-kelas4.html', 'bbm_active_ppkn_20261216']
+  ['pjok_14_20des.html', 'bbm_active_pjok_20261214'],
+  ['bank-soal-pabd-kelas4.html', 'bbm_active_pabd_20261214'],
+  ['bank-soal-pem-literasi-kelas4.html', 'bbm_active_literasi_20261214'],
+  ['bank-soal-ppkn-kelas4.html', 'bbm_active_ppkn_20261214']
 ];
 for (const [file, marker] of markers) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
