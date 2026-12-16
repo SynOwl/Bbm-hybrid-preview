@@ -111,7 +111,7 @@ const UpdateNoticeModal: React.FC = () => {
 // Bersihkan kredit bonus harian lama; bonus mingguan tidak pernah mengubah batas harian 420 menit.
 const runOneTimeRecoverySeed = () => {
   try {
-    localStorage.removeItem('bbm_daily_bonus_credit_v1');
+    // Jangan bersihkan kredit/bonus lama saat aplikasi dibuka; pertahankan sebagai bukti.
     if (localStorage.getItem('bbm_seed_done_v1') === '1') return;
 
     // Jangan sentuh ledger yang sudah ada sebelum kondisi perangkat diverifikasi.
