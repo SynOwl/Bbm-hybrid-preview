@@ -149,6 +149,8 @@ for (const file of htmlFiles) {
   assert.ok(html.includes('function ensureDailyLedgerUnified()'), file + ' migration helper');
   assert.ok(html.includes('function dailyQuotaState(){' + String.fromCharCode(10) + '  ensureDailyLedgerUnified();'), file + ' days-first reader');
   assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
+  assert.ok(html.includes('used+Math.max(0,Number(menit)||0)'), file + ' uncapped full reward writer');
+  assert.ok(html.includes('hadiah=hadiahFull'), file + ' full question reward');
   assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
   assert.ok(html.includes('function dailyCanStart(){return true}'), file + ' unlimited daily chip gate');
   assert.ok(!html.includes('Kuota tidak cukup untuk'), file + ' no daily chip denial message');
