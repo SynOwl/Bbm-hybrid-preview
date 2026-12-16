@@ -149,6 +149,15 @@ const runOneTimeRecoverySeed = () => {
   try {
     localStorage.removeItem('bbm_daily_bonus_credit_v1');
     if (localStorage.getItem('bbm_seed_done_v1') === '1') return;
+
+    // Jangan sentuh ledger yang sudah ada sebelum kondisi perangkat diverifikasi.
+    // Seed historis hanya boleh mengisi perangkat yang benar-benar belum punya ledger.
+    const existingLedgerRaw = localStorage.getItem('bbm_daily_reward_ledger_v1');
+    if (existingLedgerRaw !== null) {
+      localStorage.setItem('bbm_seed_done_v1', '1');
+      return;
+    }
+
     const seedRows = [
       { mapel: 'B. Inggris', date: '2026-12-14', menit: 180, first: true },
       { mapel: 'B. Indonesia', date: '2026-12-14', menit: 180, first: true },
@@ -158,18 +167,15 @@ const runOneTimeRecoverySeed = () => {
     ];
     const days: Record<string, number> = {};
     seedRows.forEach((row) => { days[row.date] = (days[row.date] || 0) + row.menit; });
-    let oldDaily: any = null;
-    try { oldDaily = JSON.parse(localStorage.getItem('bbm_daily_reward_ledger_v1') || 'null'); } catch {}
     const todayDate = (() => {
       const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
       return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
     })();
-    const mergedDays = { ...(oldDaily?.days || {}), ...days };
-    const todayTotal = Number(mergedDays[todayDate] ?? (oldDaily?.date === todayDate ? oldDaily?.total : 0)) || 0;
+    const todayTotal = Number(days[todayDate] || 0);
     localStorage.setItem('bbm_daily_reward_ledger_v1', JSON.stringify({
       date: todayDate,
       total: todayTotal,
-      days: mergedDays,
+      days,
     }));
     localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify({
       week: '2026-12-14',
