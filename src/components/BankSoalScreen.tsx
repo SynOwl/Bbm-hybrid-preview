@@ -30,6 +30,8 @@ function getBankPath(mapel: string, jumlah: number): string | null {
 }
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
+const APP_BUILD_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
+const APP_BUILD_TIME = import.meta.env.VITE_BUILD_TIME || 'unknown';
 const dailyQuotaState = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -50,6 +52,7 @@ export const BankSoalScreen: React.FC = () => {
   const { go, selectedDay, currentMode, currentMapel, currentJumlah, currentWaktu, currentMetode, showToast } = useApp();
   const [status, setStatus] = useState<'checking' | 'ready' | 'missing'>('checking');
   const [html, setHtml] = useState('');
+  const [loadedBankDiag, setLoadedBankDiag] = useState('Belum ada bank HTML yang berhasil dimuat.');
   const mapel = currentMapel || 'B. Indonesia';
   const mapelLabelWA = mapel === 'PABD' ? 'PABD — Kristen' : mapel;
   const modeNama = currentMode === 1 ? 'Tambah Waktu' : 'Buka Kunci';
@@ -60,6 +63,7 @@ export const BankSoalScreen: React.FC = () => {
   const exceedsDailyQuota = currentMode === 2 && currentJumlah > dailyQuota.maxQuestions;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
+  const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && Object.keys(diagnosticLedger).length > 0 ? 'TERBACA' : 'LEDGER RUSAK');
   const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const diagnosticCountUsed = diagnosticLedger?.date === diagnosticDate ? Math.min(420, Math.max(0, Number(diagnosticLedger.total) || 0)) : 0;
   const diagnosticCountState = { date: diagnosticDate, used: diagnosticCountUsed, remaining: Math.max(0, 420 - diagnosticCountUsed), maxQuestions: Math.floor(Math.max(0, 420 - diagnosticCountUsed) / 6) };
@@ -117,6 +121,15 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         }
         if (aktif) {
           // Jangan hapus key pending/konfirmasi otomatis; status ini adalah bukti alur WA.
+          const marker = content.match(/bbm_active_[a-z0-9_]+/i)?.[0] || 'marker tidak ditemukan';
+          const countType = (type: 'A' | 'B') => {
+            const start = content.indexOf('var ' + type + '=[');
+            if (start < 0) return 'tidak terbaca';
+            const end = content.indexOf('];', start);
+            if (end < 0) return 'tidak terbaca';
+            return (content.slice(start, end).match(/\{t\s*:/g) || []).length;
+          };
+          setLoadedBankDiag(JSON.stringify({ path: path, marker: marker, PG: countType('A'), BS: countType('B') }));
           setHtml(content); setStatus('ready');
         }
       })
@@ -193,7 +206,10 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       <details open style={{ background: '#fff8e8', border: '2px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 14, color: '#303957' }}>
         <summary style={{ fontWeight: 900, cursor: 'pointer' }}>🛠️ Diagnostik kuota sementara · Mami</summary>
         <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
+          <b>Build aplikasi:</b> {APP_BUILD_COMMIT.slice(0, 7)} · {APP_BUILD_TIME}<br />
+          <b>Status ledger:</b> {diagnosticLedgerStatus}<br />
           <b>Waktu WIB / tanggal kunci:</b> {diagnosticDate}<br />
+          <b>Identitas bank HTML yang berhasil dimuat:</b> {loadedBankDiag}<br />
           <b>SoalCountScreen.dailyQuotaState() (pembacaan total):</b> {JSON.stringify(diagnosticCountState)}<br />
           <b>BankSoalScreen.dailyQuotaState():</b> {JSON.stringify(dailyQuota)}<br />
           <b>ISI MENTAH localStorage · bbm_daily_reward_ledger_v1:</b>
