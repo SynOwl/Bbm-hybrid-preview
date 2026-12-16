@@ -7,6 +7,52 @@ const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
 const APP_BUILD_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
 const APP_BUILD_TIME = import.meta.env.VITE_BUILD_TIME || 'unknown';
+const readConfirmationAudit = () => {
+  const rows: any[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i) || '';
+      if (!key.startsWith('bbm_confirmed_session_')) continue;
+      const raw = localStorage.getItem(key);
+      try {
+        const item = JSON.parse(raw || 'null');
+        if (!item || typeof item !== 'object') {
+          rows.push({ key, timestamp: 'tidak terbaca', source: 'tidak diketahui', raw });
+          continue;
+        }
+        const automatic = item.konfirmasi_otomatis === true || item.konfirmasi_via === 'AUTO_CONFIRM';
+        const source = automatic
+          ? 'auto'
+          : item.konfirmasi_via === 'KIRIM_KE_WA_MAMI'
+            ? 'manual'
+            : item.konfirmasi_via === 'BBM_RESULT'
+              ? 'BBM_RESULT / bukan bukti klik manual'
+              : 'tidak tercatat';
+        rows.push({
+          sesi_id: item.sesi_id || item.id || key.replace('bbm_confirmed_session_', ''),
+          mapel: item.mapel || '',
+          timestamp: item.waktu_konfirmasi || item.completedAt || item.updatedAt || 'timestamp tidak tercatat',
+          source,
+          konfirmasi_via: item.konfirmasi_via || '',
+          key
+        });
+      } catch {
+        rows.push({ key, timestamp: 'tidak terbaca', source: 'tidak diketahui', raw });
+      }
+    }
+  } catch {}
+  return rows.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
+};
+const readPendingAudit = () => {
+  const keys = ['bbm_session_ready_confirmation_v1', 'bbm_pending_sessions_v1', 'bbm_active_session_v1', 'menungguSoal', 'menungguMapel', 'waktuBatasTunggu', 'cobaKirimUlang'];
+  const result: Record<string, string> = {};
+  keys.forEach(key => {
+    try { result[key] = localStorage.getItem(key) ?? '(key tidak ada)'; }
+    catch { result[key] = '(gagal dibaca)'; }
+  });
+  return result;
+};
+
 const dailyQuotaState = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
