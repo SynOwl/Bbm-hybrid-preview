@@ -52,45 +52,9 @@ import { DailyStudyReminder } from './components/DailyStudyReminder';
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
   useEffect(() => {
-    // Sesi lama yang sudah selesai otomatis dianggap tuntas agar Grace bisa lanjut.
-    // Pencatatan kuota tetap idempoten berdasarkan ID sesi.
-    if (screen === 's-soal-view') return;
-    try {
-      const raw = localStorage.getItem('bbm_session_ready_confirmation_v1');
-      if (!raw) return;
-      const session = JSON.parse(raw);
-      if (!session?.sesi_id || !session?.mapel) return;
-
-      const counted = potongKuota(session.mapel, session.sesi_id);
-      if (counted) {
-        const completedAt = new Date().toISOString();
-        const hasil = session.hasil || {};
-        const skor = Number(hasil.skor_percobaan_pertama ?? hasil.skor ?? hasil.score ?? 0);
-        const menit = Number(hasil.waktu_pengerjaan_menit ?? hasil.waktuMenit ?? 0);
-        catatRekap({
-          id: session.sesi_id,
-          jenis: 'Belajar',
-          mapel: session.mapel,
-          jumlahSoal: session.jumlah_soal || 0,
-          skor,
-          menit,
-          waktu: completedAt,
-        });
-        showToast('✅ Sesi sebelumnya dianggap selesai. Grace bisa lanjut ke soal berikutnya.');
-      }
-
-      const confirmed = {
-        ...session,
-        status: 'TERKONFIRMASI',
-        waktu_konfirmasi: new Date().toISOString(),
-        konfirmasi_otomatis: true,
-      };
-      localStorage.setItem('bbm_confirmed_session_' + session.sesi_id, JSON.stringify(confirmed));
-      localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
-      localStorage.removeItem('bbm_session_ready_confirmation_v1');
-    } catch {
-      showToast('⚠️ Sesi lama belum bisa dibereskan. Data pengerjaan tetap disimpan.');
-    }
+    // Konfirmasi sesi hanya boleh dilakukan lewat tindakan eksplisit Grace.
+    // Jangan mengubah/menghapus bbm_session_ready_confirmation_v1 saat mount.
+    void screen; void potongKuota; void catatRekap; void showToast;
   }, [screen, potongKuota, catatRekap, showToast]);
 
   return null;
@@ -158,25 +122,7 @@ const runOneTimeRecoverySeed = () => {
       return;
     }
 
-    const seedRows = [
-      { mapel: 'B. Inggris', date: '2026-12-14', menit: 180, first: true },
-      { mapel: 'B. Indonesia', date: '2026-12-14', menit: 180, first: true },
-      { mapel: 'POTEK', date: '2026-12-14', menit: 60, first: true },
-      { mapel: 'B. Inggris', date: '2026-12-15', menit: 180, first: false },
-      { mapel: 'B. Indonesia', date: '2026-12-15', menit: 180, first: false },
-    ];
-    const days: Record<string, number> = {};
-    seedRows.forEach((row) => { days[row.date] = (days[row.date] || 0) + row.menit; });
-    const todayDate = (() => {
-      const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-      return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-    })();
-    const todayTotal = Number(days[todayDate] || 0);
-    localStorage.setItem('bbm_daily_reward_ledger_v1', JSON.stringify({
-      date: todayDate,
-      total: todayTotal,
-      days,
-    }));
+    // Recovery seed tidak pernah membuat/menulis ledger harian saat launch.
     localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify({
       week: '2026-12-14',
       bonuses: [
