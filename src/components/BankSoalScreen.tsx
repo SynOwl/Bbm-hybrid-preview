@@ -270,7 +270,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
 
   return (
     <div className="screen" style={{ maxWidth: 620, margin: '0 auto', padding: '18px 16px 32px' }}>
-      <details open style={{ background: '#fff8e8', border: '2px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 14, color: '#303957' }}>
+      <details hidden open style={{ background: '#fff8e8', border: '2px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 14, color: '#303957' }}>
         <summary style={{ fontWeight: 900, cursor: 'pointer' }}>🛠️ Diagnostik kuota sementara · Mami</summary>
         <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
           <b>Build aplikasi:</b> {APP_BUILD_COMMIT.slice(0, 7)} · {APP_BUILD_TIME}<br />
