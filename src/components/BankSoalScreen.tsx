@@ -137,9 +137,30 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
-    fetch(BANK_BASE + path + '?v=' + Date.now(), { cache: 'no-store' })
-      .then((response) => { if (!response.ok) throw new Error('HTTP ' + response.status); return response.text(); })
-      .then((content) => {
+    // Read-only diagnostics: record exact request/response identity; no storage writes here.
+    const rawFetchUrl = BANK_BASE + path + '?v=' + Date.now();
+    fetch(rawFetchUrl, { cache: 'no-store' })
+      .then((response) => {
+        const responseUrl = response.url;
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.text().then((content) => ({ content, responseUrl }));
+      })
+      .then(({ content, responseUrl }) => {
+        let djb2 = 5381;
+        for (let i = 0; i < content.length; i++) djb2 = ((djb2 * 33) ^ content.charCodeAt(i)) >>> 0;
+        const writerStart = content.indexOf('function saveDailyReward');
+        let writerLength = null;
+        if (writerStart >= 0) {
+          const openBrace = content.indexOf('{', writerStart);
+          if (openBrace >= 0) {
+            let depth = 0;
+            for (let i = openBrace; i < content.length; i++) {
+              if (content[i] === '{') depth++;
+              else if (content[i] === '}' && --depth === 0) { writerLength = i - writerStart + 1; break; }
+            }
+          }
+        }
+        const writerVersion = content.match(/BBM_WRITER_VERSION:\s*([A-Za-z0-9._-]+)/i)?.[1] || 'marker tidak ada';
         const mapIdMatch = content.match(/\b(?:const|let|var)\s+MAPID\s*=\s*['"]([^'"]+)['"]/i)
           || content.match(/\bMAPID\s*[:=]\s*['"]([^'"]+)['"]/i)
           || content.match(/\bvar\s+MAPID\s*=\s*['"]pabdk-n['"]\s*\+\s*NN\s*\+\s*['"]-['"]\s*\+\s*DS8/i);
@@ -177,7 +198,18 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
             if (end < 0) return 'tidak terbaca';
             return (content.slice(start, end).match(/\{t\s*:/g) || []).length;
           };
-          setLoadedBankDiag(JSON.stringify({ path: path, marker: marker, PG: countType('A'), BS: countType('B') }));
+          setLoadedBankDiag(JSON.stringify({
+            path: path,
+            marker: marker,
+            PG: countType('A'),
+            BS: countType('B'),
+            rawFetchUrl: rawFetchUrl,
+            responseUrl: responseUrl,
+            responseLength: content.length,
+            djb2XorUtf16: djb2.toString(16).padStart(8, '0'),
+            saveDailyRewardSourceLength: writerLength,
+            writerVersion: writerVersion
+          }));
           setHtml(content); setStatus('ready');
         }
       })
