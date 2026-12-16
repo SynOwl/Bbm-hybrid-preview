@@ -1,20 +1,27 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { suaraKlik } from '../utils/audio';
+import { getDailyQuotaState } from '../utils/dailyLedger';
+import { archiveActiveSession, expireStaleActiveSession, readActiveSession } from '../utils/activeSession';
 
-const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-const getDailyQuota = () => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-  let ledger: any = null;
-  try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const used = ledger?.date === date ? Math.min(420, Math.max(0, Number(ledger.total) || 0)) : 0;
-  const remaining = Math.max(0, 420 - used);
-  return { remaining, maxQuestions: Math.floor(remaining / 6) };
-};
+const getDailyQuota = () => getDailyQuotaState();
 
 export const ModeScreen: React.FC = () => {
   const { go, setCurrentMode } = useApp();
+  const [activeSession, setActiveSession] = useState<any>(null);
+  useEffect(() => {
+    const refreshActiveSession = () => {
+      expireStaleActiveSession();
+      setActiveSession(readActiveSession());
+    };
+    refreshActiveSession();
+    window.addEventListener('focus', refreshActiveSession);
+    return () => window.removeEventListener('focus', refreshActiveSession);
+  }, []);
+  const handleDiscardActiveSession = () => {
+    if (!window.confirm('Buang sesi aktif yang belum terkonfirmasi dan simpan ke arsip? Sesi ini tidak akan dihitung selesai.')) return;
+    if (archiveActiveSession('DIBUANG_MANUAL')) setActiveSession(null);
+  };
   const dailyQuota = getDailyQuota();
   const mode2Locked = dailyQuota.maxQuestions < 5;
 
@@ -28,6 +35,11 @@ export const ModeScreen: React.FC = () => {
   return (
     <div className="screen">
       <div className="head">💖 Menu Pakai HP</div>
+      {activeSession?.status === 'BERJALAN' && <div style={{ background: '#fff8e8', border: '1px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 12, color: '#303957' }}>
+        <b>⏳ Ada sesi aktif yang belum terkonfirmasi.</b>
+        <div style={{ fontSize: 12, overflowWrap: 'anywhere', margin: '6px 0' }}>{activeSession.sesi_id}</div>
+        <button type="button" className="btn-s" onClick={handleDiscardActiveSession} style={{ width: '100%' }}>🗂️ Buang sesi aktif dan arsipkan</button>
+      </div>}
       <div className="opt-item" onClick={() => handleSelect(1)}>
         <div className="o-icon">⏱️</div>
         <div>

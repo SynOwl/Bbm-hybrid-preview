@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { MODE1_OPTIONS, MODE2_OPTIONS } from '../data/constants';
 import { suaraKlik } from '../utils/audio';
+import { getDailyQuotaState } from '../utils/dailyLedger';
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
@@ -64,15 +65,7 @@ const readRawAuditKeys = () => {
   } catch {}
   return result;
 };
-const dailyQuotaState = () => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-  let ledger: any = null;
-  try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const used = ledger?.date === date ? Math.min(DAILY_REWARD_LIMIT, Math.max(0, Number(ledger.total) || 0)) : 0;
-  const remaining = Math.max(0, DAILY_REWARD_LIMIT - used);
-  return { remaining, maxQuestions: Math.floor(remaining / 6) };
-};
+const dailyQuotaState = () => getDailyQuotaState();
 const formatQuota = (minutes: number) => {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;

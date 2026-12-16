@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
+import { getDailyUsedMinutes } from '../utils/dailyLedger';
 
 type BonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
-const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-const todayWIB = () => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-};
+
 const bonusWeekWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const day = d.getUTCDay();
@@ -29,11 +26,7 @@ const formatMinutes = (minutes: number) => {
   return hours ? hours + ' jam' + (rest ? ' ' + rest + ' menit' : '') : minutes + ' menit';
 };
 const dailyQuota = () => {
-  const date = todayWIB();
-  let ledger: any = null;
-  try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const storedUsed = ledger?.days && typeof ledger.days === 'object' ? ledger.days[date] : (ledger?.date === date ? ledger.total : 0);
-  const used = Math.min(420, Math.max(0, Number(storedUsed) || 0));
+  const used = getDailyUsedMinutes();
   return { allowance: 420, used, remaining: Math.max(0, 420 - used) };
 };
 
