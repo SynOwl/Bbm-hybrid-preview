@@ -5,7 +5,7 @@ import { suaraKlik } from '../utils/audio';
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const DAILY_REWARD_LIMIT = 420;
-const getDailyQuota = () => {
+const dailyQuotaState = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   let ledger: any = null;
@@ -24,11 +24,17 @@ export const SoalCountScreen: React.FC = () => {
   const { go, currentMode, setCurrentJumlah, setCurrentWaktu, setCurrentMetode } = useApp();
   const [pilihan, setPilihan] = useState<{ soal: number; waktu: string } | null>(null);
   const options = currentMode === 1 ? MODE1_OPTIONS : MODE2_OPTIONS;
-  const dailyQuota = getDailyQuota();
+  const dailyQuota = dailyQuotaState();
   const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
+  const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
+  const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
+  const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
+  const diagnosticBankUsed = diagnosticLedger?.days && typeof diagnosticLedger.days === 'object' ? diagnosticLedger.days[diagnosticDate] : (diagnosticLedger?.date === diagnosticDate ? diagnosticLedger.total : 0);
+  const diagnosticBankRemaining = Math.max(0, 420 - Math.min(420, Math.max(0, Number(diagnosticBankUsed) || 0)));
+  const diagnosticBankState = { date: diagnosticDate, used: 420 - diagnosticBankRemaining, remaining: diagnosticBankRemaining, maxQuestions: Math.floor(diagnosticBankRemaining / 6) };
 
   const handleSelect = (soal: number, waktu: string) => {
-    if (currentMode === 2 && soal > getDailyQuota().maxQuestions) return;
+    if (currentMode === 2 && soal > dailyQuotaState().maxQuestions) return;
     suaraKlik();
     setPilihan({ soal, waktu });
   };
@@ -46,6 +52,16 @@ export const SoalCountScreen: React.FC = () => {
 
   return (
     <div className="screen">
+      <details open style={{ background: '#fff8e8', border: '2px solid #d6a84b', borderRadius: 12, padding: 12, marginBottom: 14, color: '#303957' }}>
+        <summary style={{ fontWeight: 900, cursor: 'pointer' }}>🛠️ Diagnostik kuota sementara · Mami</summary>
+        <div style={{ fontSize: 12, marginTop: 8, lineHeight: 1.5 }}>
+          <b>Waktu WIB / tanggal kunci:</b> {diagnosticDate}<br />
+          <b>SoalCountScreen.dailyQuotaState():</b> {JSON.stringify(dailyQuota)}<br />
+          <b>BankSoalScreen.dailyQuotaState() (pembacaan days):</b> {JSON.stringify(diagnosticBankState)}<br />
+          <b>ISI MENTAH localStorage · bbm_daily_reward_ledger_v1:</b>
+          <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontSize: 11, background: '#f2f2f2', padding: 9, borderRadius: 8 }}>{diagnosticLedgerRaw}</pre>
+        </div>
+      </details>
       <div className="head">💖 Mau berapa soal?</div>
       {currentMode === 2 && <div style={{ background: mode2Unavailable ? '#fff0f0' : '#eef8ff', border: '1px solid ' + (mode2Unavailable ? '#f3b6b6' : '#b8ddf4'), borderRadius: 14, padding: 13, marginBottom: 14, color: '#303957', lineHeight: 1.5 }}>
         {dailyQuota.remaining < 6
