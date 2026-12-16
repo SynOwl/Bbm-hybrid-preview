@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ensureDailyLedgerUnified, getDailyUsedMinutes, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
+import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 
 interface SoalViewScreenProps {
@@ -462,49 +463,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
 
       if (data.type === 'bbm-result') {
-        const incomingId = String(data.mapid || '');
-        const idPatternPass = mapelAllowed && idPattern.test(incomingId);
-        const idCount = Number(incomingId.match(countPattern)?.[1] || 0);
-        const countMatches = idPatternPass && idCount === Number(data.n);
-        const completionPass = data.ketuntasan === 100;
-        const weekPass = data.week === getWeekKeyWIB();
-        let activeSnapshot: any = null;
-        try {
-          const activeRaw = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-          if (activeRaw && typeof activeRaw === 'object') activeSnapshot = {
-            sesi_id: activeRaw.sesi_id || null, status: activeRaw.status || null,
-            mapel: activeRaw.mapel || null, mode: activeRaw.mode ?? null
-          };
-        } catch {}
-        const activeSessionPass = Boolean(activeSnapshot && activeSnapshot.mode === 2 &&
-          activeSnapshot.sesi_id === incomingId && activeSnapshot.mapel === mapelNama);
-        const firstRejectionReason = !mapelAllowed ? 'MAPEL_TIDAK_DIKENAL'
-          : !idPatternPass ? 'POLA_ID_TIDAK_COCOK'
-          : !countMatches ? 'N_TIDAK_COCOK_DENGAN_ID'
-          : !completionPass ? 'KETUNTASAN_BUKAN_100'
-          : !weekPass ? 'MINGGU_TIDAK_COCOK'
-          : !activeSessionPass ? 'ACTIVE_SESSION_TIDAK_COCOK'
-          : null;
-        const diagnostic = {
-          timestamp: new Date().toISOString(),
-          incomingSessionId: incomingId,
-          mapel: subject,
-          gates: {
-            idPattern: { pass: idPatternPass },
-            countMatches: { pass: countMatches, idCount, dataN: Number(data.n) },
-            completion: { pass: completionPass, value: data.ketuntasan },
-            week: { pass: weekPass, incoming: data.week, current: getWeekKeyWIB() },
-            activeSession: { pass: activeSessionPass, snapshot: activeSnapshot }
-          },
-          firstRejectionReason,
-          acceptedByGates: firstRejectionReason === null
-        };
-        try {
-          const prior = JSON.parse(localStorage.getItem('bbm_result_diagnostics_v1') || '[]');
-          const rows = Array.isArray(prior) ? prior : [];
-          rows.push(diagnostic);
-          localStorage.setItem('bbm_result_diagnostics_v1', JSON.stringify(rows.slice(-100)));
-        } catch {}
+        let activeForDiagnostic: any = null;
+        try { activeForDiagnostic = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
+        appendBbmResultDiagnostic(buildBbmResultDiagnostic(
+          data, subject, mapelAllowed, mapelNama, getWeekKeyWIB(), activeForDiagnostic
+        ));
       }
       if (!mapelAllowed) return;
 
