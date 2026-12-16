@@ -77,7 +77,7 @@ export const SoalCountScreen: React.FC = () => {
   const [pilihan, setPilihan] = useState<{ soal: number; waktu: string } | null>(null);
   const options = currentMode === 1 ? MODE1_OPTIONS : MODE2_OPTIONS;
   const dailyQuota = dailyQuotaState();
-  const mode2Unavailable = currentMode === 2 && dailyQuota.maxQuestions < 5;
+  const mode2Unavailable = false;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
   const diagnosticLedger = (() => { try { return JSON.parse(diagnosticLedgerRaw); } catch { return null; } })();
   const diagnosticLedgerStatus = diagnosticLedgerRaw === '(key tidak ada)' ? 'KEY TIDAK ADA' : (diagnosticLedger && typeof diagnosticLedger === 'object' && !Array.isArray(diagnosticLedger) && (Object.keys(diagnosticLedger).length > 0) ? 'TERBACA' : 'LEDGER RUSAK');
@@ -89,14 +89,12 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
   const diagnosticBankState = { date: diagnosticDate, used: 420 - diagnosticBankRemaining, remaining: diagnosticBankRemaining, maxQuestions: Math.floor(diagnosticBankRemaining / 6) };
 
   const handleSelect = (soal: number, waktu: string) => {
-    if (currentMode === 2 && soal > dailyQuotaState().maxQuestions) return;
     suaraKlik();
     setPilihan({ soal, waktu });
   };
 
   const konfirmasiPilihan = () => {
     if (!pilihan) return;
-    if (currentMode === 2 && pilihan.soal > dailyQuotaState().maxQuestions) { setPilihan(null); return; }
     suaraKlik();
     setCurrentJumlah(pilihan.soal);
     setCurrentWaktu(pilihan.waktu);
@@ -125,18 +123,16 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       </details>
       <div className="head">💖 Mau berapa soal?</div>
       {currentMode === 2 && <div style={{ background: mode2Unavailable ? '#fff0f0' : '#eef8ff', border: '1px solid ' + (mode2Unavailable ? '#f3b6b6' : '#b8ddf4'), borderRadius: 14, padding: 13, marginBottom: 14, color: '#303957', lineHeight: 1.5 }}>
-        {dailyQuota.remaining < 6
-          ? <><b>🔒 Mode Buka Kunci terkunci hari ini.</b><br />Kuota harian 7 jam sudah terpakai semua. Besok bisa main lagi ya Grace! 🐰</>
-          : <><b>Sisa kuota hari ini: {formatQuota(dailyQuota.remaining)} ({dailyQuota.remaining} menit) · Max {dailyQuota.maxQuestions} soal</b>{dailyQuota.maxQuestions < 5 && <div>Sisa kuota belum cukup untuk sesi minimal 5 soal (30 menit).</div>}</>}
+        <><b>Hadiah tercatat penuh sesuai jumlah soal (6 menit per soal).</b><br />Plafon penggunaan HP diatur oleh Mami melalui Family Link.</>
       </div>}
       <div>
         {options.map((opt) => {
-          const disabled = currentMode === 2 && (mode2Unavailable || opt.soal > dailyQuota.maxQuestions);
+          const disabled = false;
           return <div key={opt.soal} className="opt-item" role="button" aria-disabled={disabled} tabIndex={disabled ? -1 : 0}
             onClick={() => { if (!disabled) handleSelect(opt.soal, opt.waktu); }}
             style={disabled ? { opacity: 0.38, filter: 'grayscale(1)', cursor: 'not-allowed', pointerEvents: 'none' } : undefined}>
             <div className="o-icon">🔢</div>
-            <div><div className="o-title">{opt.soal} soal</div><div className="o-sub">≈ {opt.waktu}{disabled && currentMode === 2 ? ' · melebihi sisa kuota' : ''}</div></div>
+            <div><div className="o-title">{opt.soal} soal</div><div className="o-sub">≈ {opt.waktu}</div></div>
           </div>;
         })}
       </div>
@@ -148,8 +144,8 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
           <h3 id="konfirmasi-jumlah-title" style={{ textAlign: 'center', margin: '8px 0' }}>Yakin pilih {pilihan.soal} soal?</h3>
           <p style={{ textAlign: 'center', lineHeight: 1.5, fontSize: 14 }}>Kamu akan mengerjakan <b>{pilihan.soal} soal</b>. Periksa dulu, ya!</p>
           <p style={{ textAlign: 'center', lineHeight: 1.5, fontSize: 13, color: '#9a4b35' }}>Kalau sudah tekan “Ya, mulai”, jumlah soal tidak bisa diganti saat sesi berjalan. Kalau mau ganti, tekan “Pilih lagi”.</p>
-          {currentMode === 2 && pilihan.soal > dailyQuotaState().maxQuestions && <p style={{ textAlign: 'center', lineHeight: 1.5, fontSize: 13, color: '#b42318', fontWeight: 800 }}>Kuota hari ini tidak cukup untuk {pilihan.soal} soal. Maksimal {dailyQuotaState().maxQuestions} soal.</p>}
-          <button type="button" className="btn-s" onClick={konfirmasiPilihan} disabled={currentMode === 2 && pilihan.soal > dailyQuotaState().maxQuestions} style={{ width: '100%', marginTop: 8, opacity: currentMode === 2 && pilihan.soal > dailyQuotaState().maxQuestions ? 0.45 : 1 }}>✅ Ya, mulai belajar</button>
+          
+          <button type="button" className="btn-s" onClick={konfirmasiPilihan} style={{ width: '100%', marginTop: 8 }}>✅ Ya, mulai belajar</button>
           <button type="button" className="btn-s" onClick={() => { suaraKlik(); setPilihan(null); }} style={{ width: '100%', marginTop: 8, background: '#f1f1f7', color: '#4b4b65' }}>↩ Pilih lagi</button>
         </div>
       </div>}
