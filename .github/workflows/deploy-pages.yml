@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build production app
-        run: npm run build
+        run: VITE_BUILD_COMMIT="$GITHUB_SHA" VITE_BUILD_TIME="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
