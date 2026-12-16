@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { deteksiMapelDariHTML, isHariMinggu } from '../utils/storage';
+import { expireStalePendingSessions } from '../utils/activeSession';
 import { suaraKlik } from '../utils/audio';
 
 interface UploadSoalScreenProps { onLoadHtml: (html: string) => void; }
@@ -13,15 +14,13 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
   const refreshPendingSessions = () => {
     try {
-      const today = new Date();
-      const todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      expireStalePendingSessions();
+      const now = Date.now();
       const list = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
       const valid = Array.isArray(list) ? list.filter((item) => {
         if (!item?.session?.sesi_id || !item?.html || !item?.disimpan_pada) return false;
-        const saved = new Date(item.disimpan_pada);
-        if (Number.isNaN(saved.getTime())) return false;
-        const savedKey = saved.getFullYear() + '-' + String(saved.getMonth() + 1).padStart(2, '0') + '-' + String(saved.getDate()).padStart(2, '0');
-        return savedKey === todayKey;
+        const saved = Date.parse(item.disimpan_pada);
+        return Number.isFinite(saved) && now - saved <= 24 * 60 * 60 * 1000;
       }) : [];
       localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(valid));
       setPendingSessions(valid);
