@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
 import { suaraKlik } from '../utils/audio';
+import { getDailyQuotaState } from '../utils/dailyLedger';
 
 const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/main/public/bank-soal/';
 function getBankPath(mapel: string, jumlah: number): string | null {
@@ -78,17 +79,7 @@ const readRawAuditKeys = () => {
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const APP_BUILD_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
 const APP_BUILD_TIME = import.meta.env.VITE_BUILD_TIME || 'unknown';
-const dailyQuotaState = () => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const date = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-  let ledger: any = null;
-  try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const allowance = 420;
-  const storedUsed = ledger?.days && typeof ledger.days === 'object' ? ledger.days[date] : (ledger?.date === date ? ledger.total : 0);
-  const used = Math.min(allowance, Math.max(0, Number(storedUsed) || 0));
-  const remaining = Math.max(0, allowance - used);
-  return { remaining, maxQuestions: Math.floor(remaining / 6) };
-};
+const dailyQuotaState = () => getDailyQuotaState();
 const formatQuota = (minutes: number) => {
   const hours = Math.floor(minutes / 60), rest = minutes % 60;
   return hours ? hours + ' jam' + (rest ? ' ' + rest + ' menit' : '') : minutes + ' menit';
