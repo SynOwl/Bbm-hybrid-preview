@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   DAILY_LEDGER_BACKUP_KEY,
   DAILY_LEDGER_MIGRATION_KEY,
@@ -88,6 +89,11 @@ assert.equal(diagnostic.gates.completion.pass, true);
 assert.equal(diagnostic.gates.week.pass, true);
 assert.equal(diagnostic.gates.activeSession.pass, false);
 assert.equal(diagnostic.firstRejectionReason, 'ACTIVE_SESSION_TIDAK_COCOK');
+const validActive = { sesi_id: resultData.mapid, status: 'BERJALAN', mapel: 'PJOK', mode: 2 };
+assert.equal(buildBbmResultDiagnostic({ ...resultData, mapid: 'pjok-n99-m2-20261216-1443' }, 'pjok', true, 'PJOK', '2026-12-14', validActive).firstRejectionReason, 'POLA_ID_TIDAK_COCOK');
+assert.equal(buildBbmResultDiagnostic({ ...resultData, n: 15 }, 'pjok', true, 'PJOK', '2026-12-14', validActive).firstRejectionReason, 'N_TIDAK_COCOK_DENGAN_ID');
+assert.equal(buildBbmResultDiagnostic({ ...resultData, ketuntasan: 90 }, 'pjok', true, 'PJOK', '2026-12-14', validActive).firstRejectionReason, 'KETUNTASAN_BUKAN_100');
+assert.equal(buildBbmResultDiagnostic({ ...resultData, week: '2026-12-07' }, 'pjok', true, 'PJOK', '2026-12-14', validActive).firstRejectionReason, 'MINGGU_TIDAK_COCOK');
 const diagnosticStore = new MemoryStorage({ [ACTIVE_SESSION_KEY]: JSON.stringify(staleSession) });
 appendBbmResultDiagnostic(diagnostic, diagnosticStore);
 assert.equal(JSON.parse(diagnosticStore.getItem('bbm_result_diagnostics_v1')).length, 1);
@@ -101,3 +107,36 @@ assert.deepEqual(getWeeklyQuotaUsage(history, 'potek'), { used: 1, limit: 3, rem
 assert.deepEqual(getWeeklyQuotaUsage(history, 'pjok'), { used: 2, limit: 3, remaining: 1 });
 assert.deepEqual(getWeeklyQuotaUsage(history, 'ipas'), { used: 0, limit: 3, remaining: 3 });
 console.log('UJI 6 HIJAU — pemakaian mingguan mengikuti riwayat, bukan inisialisasi kapasitas kuota.');
+
+const htmlFiles = [
+  'pjok_14_20des.html', 'bank-soal-mtk-kelas4.html', 'bank-soal-sbdp-kelas4.html',
+  'bank-soal-ipas-kelas4.html', 'bank-soal-ppkn-kelas4.html', 'bank-soal-pabd-kelas4.html',
+  'bank-soal-bindo-kelas4.html', 'bank-soal-potek-kelas4.html',
+  'bank-soal-bing-kelas4-14_20des.html', 'bank-soal-bing-kelas4-21_27des.html',
+  'bank-soal-pem-literasi-kelas4.html'
+];
+for (const file of htmlFiles) {
+  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
+  assert.ok(html.includes('function ensureDailyLedgerUnified()'), file + ' migration helper');
+  assert.ok(html.includes('function dailyQuotaState(){\\n  ensureDailyLedgerUnified();'), file + ' days-first reader');
+  assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
+  assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
+}
+const markers = [
+  ['pjok_14_20des.html', 'bbm_active_pjok_20261216'],
+  ['bank-soal-pabd-kelas4.html', 'bbm_active_pabd_20261216'],
+  ['bank-soal-pem-literasi-kelas4.html', 'bbm_active_literasi_20261216'],
+  ['bank-soal-ppkn-kelas4.html', 'bbm_active_ppkn_20261216']
+];
+for (const [file, marker] of markers) {
+  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
+  assert.ok(html.includes('name="bbm-bank-marker"') && html.includes(marker), file + ' marker');
+}
+console.log('AUDIT HTML HIJAU — 11/11 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
+
+const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
+assert.ok(bonusSource.includes('getDailyUsedMinutes'));
+const appSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
+assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
+console.log('AUDIT PEMBACA HIJAU — BonusScreen dan AppProvider juga menjalankan migrasi bersama.');
+
