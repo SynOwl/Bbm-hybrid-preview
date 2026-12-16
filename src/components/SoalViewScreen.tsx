@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
+import { ensureDailyLedgerUnified, getDailyUsedMinutes, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
 import { suaraKlik } from '../utils/audio';
 
 interface SoalViewScreenProps {
@@ -237,12 +238,8 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     reportDayNote?.status === 'Libur Sekolah' ||
     (!reportDayNote?.status && isHoliday)
   );
-  let ledger: any = null;
-  try { ledger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-  const storedUsedToday = ledger?.days && typeof ledger.days === 'object'
-    ? ledger.days[noteDate]
-    : (ledger?.date === noteDate ? ledger.total : 0);
-  const usedToday = Math.min(DAILY_REWARD_LIMIT, Math.max(0, Number(storedUsedToday) || 0));
+  ensureDailyLedgerUnified();
+  const usedToday = getDailyUsedMinutes();
   const ledgerRemaining = Math.max(0, DAILY_REWARD_LIMIT - usedToday);
   const awardedMinutes = isWorshipDay ? DAILY_REWARD_LIMIT
     : reportIsHoliday ? 0 : Math.max(0, Number(rewardMinutes) || 0);
@@ -458,10 +455,58 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (!data || typeof data !== 'object') return;
       if (data.type === 'bbm-exit') { go('s-dash'); return; }
       const subject = String(data.mapel || '').toLowerCase();
-      if (!allowed.includes(subject)) return;
+      const mapelAllowed = allowed.includes(subject);
       const mapelNama = WEEKLY_MAPELS[subject];
-      const idPattern = new RegExp('^' + subject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
-      const countPattern = new RegExp('^' + subject + '-n(\\d+)-');
+      const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
+      const idPattern = new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
+      const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
+
+      if (data.type === 'bbm-result') {
+        const incomingId = String(data.mapid || '');
+        const idPatternPass = mapelAllowed && idPattern.test(incomingId);
+        const idCount = Number(incomingId.match(countPattern)?.[1] || 0);
+        const countMatches = idPatternPass && idCount === Number(data.n);
+        const completionPass = data.ketuntasan === 100;
+        const weekPass = data.week === getWeekKeyWIB();
+        let activeSnapshot: any = null;
+        try {
+          const activeRaw = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+          if (activeRaw && typeof activeRaw === 'object') activeSnapshot = {
+            sesi_id: activeRaw.sesi_id || null, status: activeRaw.status || null,
+            mapel: activeRaw.mapel || null, mode: activeRaw.mode ?? null
+          };
+        } catch {}
+        const activeSessionPass = Boolean(activeSnapshot && activeSnapshot.mode === 2 &&
+          activeSnapshot.sesi_id === incomingId && activeSnapshot.mapel === mapelNama);
+        const firstRejectionReason = !mapelAllowed ? 'MAPEL_TIDAK_DIKENAL'
+          : !idPatternPass ? 'POLA_ID_TIDAK_COCOK'
+          : !countMatches ? 'N_TIDAK_COCOK_DENGAN_ID'
+          : !completionPass ? 'KETUNTASAN_BUKAN_100'
+          : !weekPass ? 'MINGGU_TIDAK_COCOK'
+          : !activeSessionPass ? 'ACTIVE_SESSION_TIDAK_COCOK'
+          : null;
+        const diagnostic = {
+          timestamp: new Date().toISOString(),
+          incomingSessionId: incomingId,
+          mapel: subject,
+          gates: {
+            idPattern: { pass: idPatternPass },
+            countMatches: { pass: countMatches, idCount, dataN: Number(data.n) },
+            completion: { pass: completionPass, value: data.ketuntasan },
+            week: { pass: weekPass, incoming: data.week, current: getWeekKeyWIB() },
+            activeSession: { pass: activeSessionPass, snapshot: activeSnapshot }
+          },
+          firstRejectionReason,
+          acceptedByGates: firstRejectionReason === null
+        };
+        try {
+          const prior = JSON.parse(localStorage.getItem('bbm_result_diagnostics_v1') || '[]');
+          const rows = Array.isArray(prior) ? prior : [];
+          rows.push(diagnostic);
+          localStorage.setItem('bbm_result_diagnostics_v1', JSON.stringify(rows.slice(-100)));
+        } catch {}
+      }
+      if (!mapelAllowed) return;
 
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
@@ -488,10 +533,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
-        let dailyLedgerAtStart: any = null;
-        try { dailyLedgerAtStart = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-        const dailyUsedAtStart = dailyLedgerAtStart?.date === getTodayKeyWIB()
-          ? Math.max(0, Number(dailyLedgerAtStart.total) || 0) : 0;
+        ensureDailyLedgerUnified();
+        const dailyUsedAtStart = getDailyUsedMinutes();
         const dailyRemainingAtStart = Math.max(0, DAILY_REWARD_LIMIT - dailyUsedAtStart);
         const maxQuestionsAtStart = Math.floor(dailyRemainingAtStart / 6);
         if (dailyRemainingAtStart < 6) {
@@ -558,15 +601,24 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const isHoliday = !isWorshipDay &&
           (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
         const dailyKey = getTodayKeyWIB();
-        let dailyLedger: any = null;
-        try { dailyLedger = JSON.parse(localStorage.getItem(DAILY_REWARD_KEY) || 'null'); } catch {}
-        if (!dailyLedger || dailyLedger.date !== dailyKey) dailyLedger = { date: dailyKey, total: 0, sessions: [] };
-        dailyLedger.sessions = Array.isArray(dailyLedger.sessions) ? dailyLedger.sessions : [];
+        ensureDailyLedgerUnified();
+        const storedLedger = readDailyLedger();
+        const previousDays = storedLedger?.days && typeof storedLedger.days === 'object' ? storedLedger.days : {};
+        const hasTodayEntry = Object.prototype.hasOwnProperty.call(previousDays, dailyKey);
+        const dailyUsedBefore = Math.max(0, Number(hasTodayEntry
+          ? previousDays[dailyKey]
+          : storedLedger?.date === dailyKey ? storedLedger.total : 0) || 0);
+        const sameLedgerDay = storedLedger?.date === dailyKey;
+        const dailyLedger: any = {
+          ...(storedLedger || {}),
+          date: dailyKey,
+          total: dailyUsedBefore,
+          days: { ...previousDays },
+          sessions: sameLedgerDay && Array.isArray(storedLedger?.sessions) ? [...storedLedger.sessions] : []
+        };
         const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
         const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
-        const dailyUsedBefore = Math.max(0, Number(dailyLedger.total) || 0);
-        // Ibadah Gereja/Minggu selalu menetapkan kuota harian tepat 420 menit,
-        // tidak dipengaruhi jumlah soal, pemakaian sebelumnya, atau hadiah sesi lama.
+        // Ibadah Gereja/Minggu selalu menetapkan kuota harian tepat 420 menit.
         const rewardMinutes = isWorshipDay ? DAILY_REWARD_LIMIT : isHoliday ? 0 : priorAward
           ? Math.max(0, Number(priorAward.reward) || 0)
           : Math.min(count * 6, Math.max(0, DAILY_REWARD_LIMIT - dailyUsedBefore));
@@ -575,12 +627,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           if (priorAwardIndex >= 0) dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: DAILY_REWARD_LIMIT };
           else dailyLedger.sessions.push({ mapid: data.mapid, reward: DAILY_REWARD_LIMIT });
           dailyLedger.total = DAILY_REWARD_LIMIT;
-          try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         } else if (!isHoliday && !priorAward) {
           dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
           dailyLedger.total = dailyUsedBefore + rewardMinutes;
-          try { localStorage.setItem(DAILY_REWARD_KEY, JSON.stringify(dailyLedger)); } catch {}
         }
+        // Satu penulisan menjaga days, date, total, dan sessions tetap konsisten.
+        writeDailyLedgerDay(dailyLedger.total, undefined, new Date(), { sessions: dailyLedger.sessions });
         const dailyRemaining = isWorshipDay ? 0 :
           Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
