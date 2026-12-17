@@ -349,7 +349,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (!/LAPORAN BELAJAR GRACE/i.test(laporan)) return;
         const sesi = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         // Bank mingguan memakai tautan laporan yang dihitung Wrapper, bukan tautan bawaan HTML.
-        if (/^(?:bindo|bing|ppkn|potek|ipas|literasi|pabd|mtk|pjok|sbdp)-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$/.test(String(sesi?.sesi_id || ''))) {
+        if (/^(?:bindo|bing|ppkn|potek|ipas|literasi|pabd|mtk|pjok|sbdp)-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$/.test(String(sesi?.sesi_id || ''))) {
           event.preventDefault();
           event.stopImmediatePropagation();
           return;
