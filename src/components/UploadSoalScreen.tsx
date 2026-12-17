@@ -92,7 +92,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     const countMatch = html.match(/\bvar\s+NN\s*=\s*(\d+)/i);
     const now = new Date();
     const dateKey = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const sesiId = pabdBank ? 'pabd-pending-' + Date.now()
+    let sesiId = pabdBank ? 'pabd-pending-' + Date.now()
       : literasiBank ? 'literasi-pending-' + Date.now()
       : ipasBank ? 'ipas-pending-' + Date.now()
       : bindoBank ? 'bindo-pending-' + Date.now()
@@ -140,9 +140,19 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
       }
     }
     let idsTerhitung: string[] = [];
-    try { idsTerhitung = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]'); } catch {}
-    if (idsTerhitung.includes(sesiId)) {
-      showToast('⚠️ ID sesi ini sudah pernah dihitung. Minta HTML dengan ID sesi baru.'); return;
+    try {
+      const savedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+      if (Array.isArray(savedIds)) idsTerhitung = savedIds;
+    } catch {}
+    // ID sementara untuk unggahan dibuat unik di wrapper; MAPID asli bank tetap dipakai saat bbm-start.
+    const baseSesiId = sesiId;
+    let retryId = 0;
+    while (
+      idsTerhitung.includes(sesiId) ||
+      !!localStorage.getItem('bbm_confirmed_session_' + sesiId)
+    ) {
+      retryId += 1;
+      sesiId = baseSesiId + '-' + retryId;
     }
 
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
