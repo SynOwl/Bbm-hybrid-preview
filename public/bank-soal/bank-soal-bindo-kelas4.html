@@ -183,7 +183,7 @@ function updateDailyQuotaUI(){
   var info=document.getElementById('info');if(info)info.innerHTML='Hadiah penuh: '+(n*6)+' menit ('+n+' soal × 6 menit).';
 }
 function dailyCanStart(){return true}
-function makeWIBSessionStamp(){var d=new Date(Date.now()+7*60*60*1000);return String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'-'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')}
+function makeWIBSessionStamp(){var d=new Date(Date.now()+7*60*60*1000),used=[];try{var saved=JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1')||'[]');if(Array.isArray(saved))used=saved;var active=JSON.parse(localStorage.getItem('bbm_active_session_v1')||'null');if(active&&active.sesi_id)used.push(active.sesi_id)}catch(e){}for(var i=0;i<10080;i++){var stamp=String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'-'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0');var candidate='bindo-n'+N+'-m2-'+stamp;if(used.indexOf(candidate)<0&&!localStorage.getItem('bbm_confirmed_session_'+candidate))return stamp;d.setUTCMinutes(d.getUTCMinutes()+1)}throw new Error('Tidak dapat membuat ID sesi baru yang belum tercatat')}
 function getWeekKeyWIB(){var d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
 window.addEventListener('message',function(e){var d=e.data||{};if(d.type==='bbm-quota-denied'&&(!d.mapel||d.mapel===SEL)){show('s0');updateDailyQuotaUI()}});
 function build(){var na=Math.min(Math.ceil(N/2),A.length),nb=Math.min(N-na,B.length);
