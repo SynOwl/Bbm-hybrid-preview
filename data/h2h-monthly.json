@@ -1,12 +1,60 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-16T19:37:36Z",
+  "updatedAt": "2026-12-17T14:13:04Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "YvL3RPYn270",
+      "title": "wild wild #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "title_id": "liar liar #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-17T10:30:29Z",
+      "url": "https://www.youtube.com/watch?v=YvL3RPYn270",
+      "thumbnail": "https://img.youtube.com/vi/YvL3RPYn270/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "YvL3RPYn270",
+      "title": "wild wild #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "title_id": "liar liar #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-17T10:30:29Z",
+      "url": "https://www.youtube.com/watch?v=YvL3RPYn270",
+      "thumbnail": "https://img.youtube.com/vi/YvL3RPYn270/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "oOUo8eCch0k",
+      "title": "good girls #Hearts2Hearts #하츠투하츠#JIWOO #YUHA #STELLA",
+      "title_id": "good girls  #Hearts2Hearts  #하츠투하츠 #JIWOO   #YUHA   #STELLA",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-17T08:30:38Z",
+      "url": "https://www.youtube.com/watch?v=oOUo8eCch0k",
+      "thumbnail": "https://img.youtube.com/vi/oOUo8eCch0k/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "oOUo8eCch0k",
+      "title": "good girls #Hearts2Hearts #하츠투하츠#JIWOO #YUHA #STELLA",
+      "title_id": "good girls  #Hearts2Hearts  #하츠투하츠 #JIWOO   #YUHA   #STELLA",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-17T08:30:38Z",
+      "url": "https://www.youtube.com/watch?v=oOUo8eCch0k",
+      "thumbnail": "https://img.youtube.com/vi/oOUo8eCch0k/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "9V3TK7kWDaY",
       "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
@@ -1121,54 +1169,6 @@
       "published": "2026-11-18T09:30:12Z",
       "url": "https://www.youtube.com/watch?v=-ahLqJOaGzU",
       "thumbnail": "https://img.youtube.com/vi/-ahLqJOaGzU/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "ZnKKZZjOBUA",
-      "title": "🌸🍒　#Hearts2Hearts #하츠투하츠 #H2H #YUHA #유하",
-      "title_id": "🌸🍒　 #Hearts2Hearts #HeartsToHearts #H2H #YUHA #Yuha",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-17T10:30:39Z",
-      "url": "https://www.youtube.com/watch?v=ZnKKZZjOBUA",
-      "thumbnail": "https://img.youtube.com/vi/ZnKKZZjOBUA/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "ZnKKZZjOBUA",
-      "title": "🌸🍒　#Hearts2Hearts #하츠투하츠 #H2H #YUHA #유하",
-      "title_id": "🌸🍒　 #Hearts2Hearts #HeartsToHearts #H2H #YUHA #Yuha",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-17T10:30:39Z",
-      "url": "https://www.youtube.com/watch?v=ZnKKZZjOBUA",
-      "thumbnail": "https://img.youtube.com/vi/ZnKKZZjOBUA/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "d3lDJZPzuIs",
-      "title": "もしもし ♡ #Hearts2Hearts #하츠투하츠 #H2H #YE_ON #예온",
-      "title_id": "Halo ♡ #Hearts2Hearts #하츠투하츠 #H2H #YE_ON #예온",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-17T09:30:34Z",
-      "url": "https://www.youtube.com/watch?v=d3lDJZPzuIs",
-      "thumbnail": "https://img.youtube.com/vi/d3lDJZPzuIs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "d3lDJZPzuIs",
-      "title": "もしもし ♡ #Hearts2Hearts #하츠투하츠 #H2H #YE_ON #예온",
-      "title_id": "Halo ♡ #Hearts2Hearts #하츠투하츠 #H2H #YE_ON #예온",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-17T09:30:34Z",
-      "url": "https://www.youtube.com/watch?v=d3lDJZPzuIs",
-      "thumbnail": "https://img.youtube.com/vi/d3lDJZPzuIs/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

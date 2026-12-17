@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-16T19:37:36Z",
+  "updatedAt": "2026-12-17T14:13:04Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,30 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "YvL3RPYn270",
+      "title": "wild wild #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "title_id": "liar liar #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-17T10:30:29Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=YvL3RPYn270",
+      "thumbnail": "https://img.youtube.com/vi/YvL3RPYn270/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "oOUo8eCch0k",
+      "title": "good girls #Hearts2Hearts #하츠투하츠#JIWOO #YUHA #STELLA",
+      "title_id": "good girls  #Hearts2Hearts  #하츠투하츠 #JIWOO   #YUHA   #STELLA",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-17T08:30:38Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=oOUo8eCch0k",
+      "thumbnail": "https://img.youtube.com/vi/oOUo8eCch0k/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "9V3TK7kWDaY",
       "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
@@ -5029,6 +5053,30 @@
     }
   ],
   "shorts": [
+    {
+      "id": "YvL3RPYn270",
+      "title": "wild wild #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
+      "title_id": "liar liar #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-17T10:30:29Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=YvL3RPYn270",
+      "thumbnail": "https://img.youtube.com/vi/YvL3RPYn270/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "oOUo8eCch0k",
+      "title": "good girls #Hearts2Hearts #하츠투하츠#JIWOO #YUHA #STELLA",
+      "title_id": "good girls  #Hearts2Hearts  #하츠투하츠 #JIWOO   #YUHA   #STELLA",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-17T08:30:38Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=oOUo8eCch0k",
+      "thumbnail": "https://img.youtube.com/vi/oOUo8eCch0k/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "9V3TK7kWDaY",
       "title": "오빠 왔다 #Hearts2Hearts #H2H #SuperJuniorDnE @SUPERJUNIORDnE #DONGHAE #EUNHYUK",
