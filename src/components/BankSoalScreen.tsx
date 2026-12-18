@@ -104,6 +104,7 @@ export const BankSoalScreen: React.FC = () => {
     const diagnosticConfirmationAudit = readConfirmationAudit();
   const diagnosticPendingAudit = readRawAuditKeys();
 const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
+  const bingNotAvailableYet = String(mapel).toLowerCase().includes('inggris') && diagnosticDate < '2026-12-21';
   const diagnosticCountUsed = diagnosticLedger?.date === diagnosticDate ? Math.min(420, Math.max(0, Number(diagnosticLedger.total) || 0)) : 0;
   const diagnosticCountState = { date: diagnosticDate, used: diagnosticCountUsed, remaining: Math.max(0, 420 - diagnosticCountUsed), maxQuestions: Math.floor(Math.max(0, 420 - diagnosticCountUsed) / 6) };
 
@@ -119,21 +120,22 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
     const bindoAllowedCounts = currentMode === 1 && todayWIBKey >= '2026-12-21'
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
-    const path = isBindoMapel
-      ? (todayWIBKey >= '2026-12-21'
-        ? (bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4-new.html' : null)
-        : (currentMode === 2 && bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4.html' : null))
-      : currentMode === 2
-      ? (isWeekBankMapel
-        ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
-        : isMtkMapel
-          ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? 'bank-soal-mtk-kelas4.html' : null)
-          : (isBingMapel && todayWIBKey >= '2026-12-21'
-            ? 'bank-soal-bing-kelas4-21_27des.html'
-            : isBingMapel && todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20'
-              ? 'bank-soal-bing-kelas4-14_20des.html'
-              : getBankPath(mapel, currentJumlah)))
-      : null;
+    const bingAllowedCounts = currentMode === 1
+      ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+      : [5, 10, 15, 20, 25, 30, 35, 40];
+    const path = isBingMapel
+      ? (todayWIBKey >= '2026-12-21' && bingAllowedCounts.includes(currentJumlah) ? 'bank-soal-bing-kelas4-new.html' : null)
+      : isBindoMapel
+        ? (todayWIBKey >= '2026-12-21'
+          ? (bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4-new.html' : null)
+          : (currentMode === 2 && bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4.html' : null))
+        : currentMode === 2
+          ? (isWeekBankMapel
+            ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
+            : isMtkMapel
+              ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? 'bank-soal-mtk-kelas4.html' : null)
+              : getBankPath(mapel, currentJumlah))
+          : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
     // Read-only diagnostics: record exact request/response identity; no storage writes here.
@@ -167,9 +169,9 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
 const pabdBank = path === 'bank-soal-pabd-kelas4.html' && content.includes('bbm_active_pabd_20261214') && /\bSEL\s*=\s*['"]pabd['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
 const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_20261214') && /\bSEL\s*=\s*['"]bindo['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const bindoDualBank = path === 'bank-soal-bindo-kelas4-new.html' && content.includes("BBM_BANK_ID='bindo_dual_v1'") && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result');
+        const bingDualBank = path === 'bank-soal-bing-kelas4-new.html' && content.includes("BBM_BANK_ID='bing_dual_v1'") && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
-        const bingWeekBank = path === 'bank-soal-bing-kelas4-14_20des.html' && content.includes('bbm_active_bing_20261214') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_LIMIT=420');
-        const bingFinalBank = path === 'bank-soal-bing-kelas4-21_27des.html' && content.includes('bbm_active_bing_final_20261221') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
+        const bingLegacyBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
 const ppknBank = path === 'bank-soal-ppkn-kelas4.html' && content.includes('bbm_active_ppkn_20261214') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const potekBank = path === 'bank-soal-potek-kelas4.html' && content.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(content);
 const ipasBank = path === 'bank-soal-ipas-kelas4.html' && content.includes('bbm_active_ipas_20261214') && /\bSEL\s*=\s*['"]ipas['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
@@ -182,7 +184,8 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
             : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
-          : (bingBank || bingWeekBank || bingFinalBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : (bingBank || bingLegacyBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : bingDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : ppknBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : potekBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : ipasBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
@@ -230,7 +233,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       if (html.includes("BBM_BANK_ID='bindo_dual_v1'")) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah, mode: currentMode }));
       if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_bing_20261214/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
-      if (/bbm_active_bing_final_20261221/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
+      if (html.includes("BBM_BANK_ID='bing_dual_v1'")) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah, mode: currentMode }));
       if (/bbm_active_ppkn_v3/.test(html)) localStorage.setItem('bbm_ppkn_selection_v1', JSON.stringify({ mapel: 'ppkn', n: currentJumlah }));
       if (/bbm_active_potek_v2/.test(html)) localStorage.setItem('bbm_potek_selection_v1', JSON.stringify({ mapel: 'potek', n: currentJumlah }));
       if (/bbm_active_ipas_v1/.test(html)) localStorage.setItem('bbm_ipas_selection_v1', JSON.stringify({ mapel: 'ipas', n: currentJumlah }));
@@ -310,11 +313,11 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       <div style={{ background: '#fff', border: '1px solid #e9eaf4', borderRadius: 20, padding: 18, marginBottom: 14, color: '#303957' }}>
         <b>STATUS BANK GITHUB</b>
         <div style={{ marginTop: 8, fontSize: 14 }}>
-          {status === 'checking' ? '⏳ Memeriksa bank soal di GitHub…' : status === 'ready' ? '✅ Bank soal tersedia. Bisa langsung dibuka tanpa meminta lewat WhatsApp.' : 'ℹ️ Bank soal untuk pilihan ini belum ditemukan di GitHub. WhatsApp tersedia sebagai jalur cadangan.'}
+          {bingNotAvailableYet ? 'ℹ️ Bank soal B. Inggris belum tersedia. Aktif mulai 21 Desember 2026.' : status === 'checking' ? '⏳ Memeriksa bank soal di GitHub…' : status === 'ready' ? '✅ Bank soal tersedia. Bisa langsung dibuka tanpa meminta lewat WhatsApp.' : 'ℹ️ Bank soal untuk pilihan ini belum ditemukan di GitHub. WhatsApp tersedia sebagai jalur cadangan.'}
         </div>
       </div>
       {status === 'ready' && <button type="button"  onClick={bukaBankTersedia} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#1f9d65,#2fd08a)', color: '#fff', fontWeight: 900, fontSize: 16, cursor: 'pointer' }}>📖 Buka Bank Soal {currentJumlah} Nomor</button>}
-      {status === 'missing' && <button type="button"  onClick={mintaBankSoal} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>📲 Minta Soal ke WhatsApp Mami</button>}
+      {status === 'missing' && !bingNotAvailableYet && <button type="button"  onClick={mintaBankSoal} style={{ width: '100%', minHeight: 54, border: 0, borderRadius: 16, padding: 14, background: 'linear-gradient(115deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15, cursor: 'pointer' }}>📲 Minta Soal ke WhatsApp Mami</button>}
       <button type="button" className="btn-s back-button-floating" onClick={() => go('s-metode')} style={{ width: '100%', marginTop: 10 }}>← Kembali</button>
     </div>
   );
