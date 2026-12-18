@@ -141,7 +141,6 @@ const htmlFiles = [
   'pjok_14_20des.html', 'bank-soal-mtk-kelas4.html', 'bank-soal-sbdp-kelas4.html',
   'bank-soal-ipas-kelas4.html', 'bank-soal-ppkn-kelas4.html', 'bank-soal-pabd-kelas4.html',
   'bank-soal-bindo-kelas4.html', 'bank-soal-potek-kelas4.html',
-  'bank-soal-bing-kelas4-14_20des.html', 'bank-soal-bing-kelas4-21_27des.html',
   'bank-soal-pem-literasi-kelas4.html'
 ];
 for (const file of htmlFiles) {
@@ -167,7 +166,33 @@ for (const [file, marker] of markers) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
   assert.ok(html.includes('name="bbm-bank-marker"') && html.includes(marker), file + ' marker');
 }
-console.log('AUDIT HTML HIJAU — 11/11 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
+console.log('AUDIT HTML HIJAU — 9/9 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
+const bingDualHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bingDualHtml.includes("var SEL='bing'"));
+assert.ok(bingDualHtml.includes("const BBM_BANK_ID='bing_dual_v1'"));
+for (const eventName of ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control']) assert.ok(bingDualHtml.includes(eventName));
+assert.ok(!/localStorage\.(?:setItem|removeItem|getItem)\s*\(\s*['"]bbm_daily_reward_ledger_v1/.test(bingDualHtml));
+assert.ok(!/localStorage\.(?:setItem|removeItem|getItem)\s*\(\s*['"]bbm_sesi_terhitung_v1/.test(bingDualHtml));
+assert.ok(!/saveDailyReward\s*\(/.test(bingDualHtml));
+const bingBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+assert.ok(bingBankSource.includes("'bank-soal-bing-kelas4-new.html'"));
+assert.ok(bingBankSource.includes("todayWIBKey >= '2026-12-21'"));
+assert.ok(!bingBankSource.includes('bank-soal-bing-kelas4-14_20des.html'));
+assert.ok(!bingBankSource.includes('bank-soal-bing-kelas4-21_27des.html'));
+const bingWrapper = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(bingWrapper.includes("htmlContent.includes(\"BBM_BANK_ID='bing_dual_v1'\")"));
+assert.ok(bingWrapper.includes("type: 'bbm-pause-control'"));
+assert.ok(bingWrapper.includes("resultMode === 1 ? data.selesai === true"));
+assert.ok(bingWrapper.includes("resultMode === 2 && Number(data.ketuntasan) === 100"));
+const bingStartBranch = bingWrapper.slice(bingWrapper.indexOf("if (data.type === 'bbm-start')"), bingWrapper.indexOf("const validCompletion ="));
+assert.ok(bingStartBranch.includes("if (!dualBingBank) ensureDailyLedgerUnified();"));
+const bingResultBranch = bingWrapper.slice(bingWrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)"), bingWrapper.indexOf("// Simpan payload mentah segera saat bbm-result diterima"));
+assert.ok(!bingResultBranch.includes('ensureDailyLedgerUnified'));
+assert.ok(!bingResultBranch.includes('writeDailyLedgerDay'));
+assert.ok(!bingResultBranch.includes("potongKuota(mapelNama, String(data.mapid)"));
+assert.ok(bingResultBranch.includes("potongKuota(mapelNama, undefined, true)"));
+assert.ok(bingWrapper.includes("mapel_kode: pendingMode1Claim.mapelKode || 'bindo'"));
+console.log('AUDIT INTEGRASI B. INGGRIS HIJAU — dual-mode, bridge, timer/jeda, dan larangan ledger diverifikasi.');
 
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
 assert.ok(bonusSource.includes('getDailyUsedMinutes'));
@@ -176,3 +201,44 @@ assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
 assert.ok(appSource.includes('expireStalePendingSessions();'));
 console.log('AUDIT PEMBACA HIJAU — BonusScreen dan AppProvider juga menjalankan migrasi bersama.');
 
+
+
+// GLOBAL QUESTION-COUNT REGRESSION: app selection is authoritative for every subject.
+const globalBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+const globalWrapperSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(globalBankSource.includes("localStorage.setItem('bbm_session_selection_v1'"), 'BankSoalScreen persists global selected count');
+assert.ok(globalBankSource.includes('Number(currentJumlah)'), 'global selected count is normalized from the selected app state');
+assert.ok(globalWrapperSource.includes("localStorage.getItem('bbm_session_selection_v1')"), 'SoalViewScreen reads global selected count');
+assert.ok(globalWrapperSource.includes('configuredCount = Number(savedSelection.n)'), 'bbm-ready prefers selected count over HTML default');
+const globalStartGuard = globalWrapperSource.slice(globalWrapperSource.indexOf("if (data.type === 'bbm-start')"), globalWrapperSource.indexOf("if (data.type !== 'bbm-result')"));
+assert.ok(globalStartGuard.includes('selectedCountAtStart > 0 && count !== selectedCountAtStart'), 'all subjects reject a mismatched session count');
+const exactCountBanks = [
+  'bank-soal-ppkn-kelas4.html', 'bank-soal-ipas-kelas4.html',
+  'bank-soal-pem-literasi-kelas4.html', 'bank-soal-pabd-kelas4.html',
+  'bank-soal-mtk-kelas4.html', 'pjok_14_20des.html',
+  'bank-soal-sbdp-kelas4.html', 'bank-soal-bindo-kelas4.html'
+];
+for (const file of exactCountBanks) {
+  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
+  assert.ok(html.includes('QS.length!==N'), file + ' aborts if built queue differs from selected count');
+}
+const potekCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-potek-kelas4.html', import.meta.url), 'utf8');
+assert.ok(potekCountHtml.includes('Q.length!==CNT'), 'POTEK aborts if built queue differs from requested count');
+const bindoDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bindo-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bindoDualCountHtml.includes('S.queue.length!==S.count'), 'B. Indonesia dual bank aborts on count mismatch');
+const bingDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bingDualCountHtml.includes('S.queue.length!==S.count'), 'B. Inggris dual bank aborts on count mismatch');
+
+const pjokBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+assert.ok(pjokBankSource.includes("'bank-soal-pjok-kelas4-new.html'"));
+const pjokWrapperSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(pjokWrapperSource.includes('htmlContent.includes("BBM_BANK_ID=\'pjok_dual_v1\'")'));
+assert.ok(pjokWrapperSource.includes("setSessionTimerSeconds(count * 120)"));
+assert.ok(pjokWrapperSource.includes("resultMode === 1 ? data.selesai === true"));
+const pjokDualHtml = readFileSync('public/bank-soal/bank-soal-pjok-kelas4-new.html', 'utf8');
+assert.match(pjokDualHtml, /BBM_BANK_ID='pjok_dual_v1'/);
+for (const eventName of ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control']) assert.ok(pjokDualHtml.includes(eventName), 'PJOK bridge event missing: ' + eventName);
+assert.match(pjokDualHtml, /S\.queue\.length!==Number\(S\.count\)/);
+assert.ok(!/localStorage\.setItem\(['\"]bbm_(?:daily_reward_ledger_v1|sesi_terhitung_v1)/.test(pjokDualHtml), 'PJOK HTML must not write app ledger keys');
+
+console.log('AUDIT JUMLAH SOAL GLOBAL HIJAU — pilihan aplikasi mengalahkan default HTML dan seluruh bank memvalidasi jumlah antrean.');

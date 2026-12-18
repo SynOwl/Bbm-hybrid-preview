@@ -766,7 +766,7 @@ function audit(){
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
 $("btnStart").onclick=()=>{
- sfx.tap();build();S.screen="quiz";
+ sfx.tap();build();console.log("[BBM][BINDO][startSession] jumlah dipilih vs antrean:",{selectedCount:S.count,queueCount:S.queue.length,mode:S.mode});if(S.queue.length!==S.count){toast("Jumlah soal tidak sesuai pilihan. Silakan pilih ulang.");return}S.screen="quiz";
  const n=S.queue.length,now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0"),ms=String(now.getMilliseconds()).padStart(3,"0");
  const mapid=`bindo-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}${ms}`;

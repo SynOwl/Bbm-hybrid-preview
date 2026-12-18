@@ -720,5 +720,43 @@ addEventListener("keydown",e=>{
 addEventListener("beforeunload",save);
 renderSetup();
 </script>
+
+<script>
+const BBM_BANK_ID='pjok_dual_v1';
+const SEL='pjok';
+(function(){
+ const valid=(m,n)=>m===1?[5,10,15,20,25,30,35,40,45,50,55,60].includes(n):m===2&&[5,10,15,20,25,30,35,40].includes(n);
+ const weekWIB=()=>{const d=new Date(Date.now()+7*3600000);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+ let sessionId='',started=false;
+ const send=data=>{try{parent.postMessage(data,'*')}catch(e){}};
+ addEventListener('message',e=>{
+  const d=e.data;if(!d||typeof d!=='object')return;
+  if(d.type==='bbm-config'&&d.mapel==='pjok'){const m=Number(d.mode),n=Number(d.n);if(!valid(m,n))return;S.mode=m;S.count=n;S.timer=false;save();renderSetup();}
+  if(d.type==='bbm-pause-control'&&S.screen==='quiz'){S.paused=!!d.paused;if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else renderQ()}
+ });
+ document.addEventListener('click',e=>{
+  if(!e.target.closest('#btnStart'))return;
+  if(!valid(Number(S.mode),Number(S.count))){e.preventDefault();e.stopImmediatePropagation();toast('Pilihan sesi tidak valid.');return}
+  setTimeout(()=>{
+   if(S.screen!=='quiz')return;
+   if(S.queue.length!==Number(S.count)){clearInterval(S.tick);S.tick=null;goSetup();toast('Jumlah antrean tidak sesuai pilihan.');return}
+   const d=new Date(),stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+   sessionId='pjok-n'+S.count+'-m'+S.mode+'-'+stamp+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+   started=true;send({type:'bbm-start',mapel:'pjok',mode:S.mode,n:S.count,mapid:sessionId});
+  },0);
+ },true);
+ const originalFinish=finish;
+ finish=function(){
+  if(!started||S.queue.length!==Number(S.count))return;
+  const n=S.queue.length,benar=S.queue.filter(clean).length,solved=S.queue.filter(x=>x.solved).length;
+  const hint=S.queue.reduce((a,x)=>a+x.hints,0),salah=Math.max(0,n-benar),waktu=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+  originalFinish();
+  send({type:'bbm-result',mapel:'pjok',mode:S.mode,n,mapid:sessionId,selesai:true,benar,salah,hint,waktu,
+   ketuntasan:n?Math.round(solved/n*100):0,nilai:n?Math.round(benar/n*100):0,week:weekWIB()});
+  started=false;sessionId='';
+ };
+ send({type:'bbm-ready',mapel:'pjok',n:S.count,mode:S.mode});
+})();
+</script>
 </body>
 </html>
