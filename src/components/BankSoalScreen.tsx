@@ -116,8 +116,11 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
     const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const todayWIBKey = nowWIB.getUTCFullYear() + '-' + String(nowWIB.getUTCMonth() + 1).padStart(2, '0') + '-' + String(nowWIB.getUTCDate()).padStart(2, '0');
     const isBindoMapel = mapelNormalized === 'b indonesia' || mapelNormalized === 'bahasa indonesia' || mapelNormalized.includes('bahasa indonesia');
+    const bindoAllowedCounts = currentMode === 1
+      ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+      : [5, 10, 15, 20, 25, 30, 35, 40];
     const path = isBindoMapel
-      ? ([5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+      ? (bindoAllowedCounts.includes(currentJumlah)
         ? (todayWIBKey >= '2026-12-21' ? 'bank-soal-bindo-kelas4-new.html' : 'bank-soal-bindo-kelas4.html')
         : null)
       : currentMode === 2
@@ -174,7 +177,9 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         const mtkBank = path === 'bank-soal-mtk-kelas4.html' && content.includes('bbm_active_mtk_20261214') && /\bSEL\s*=\s*['"]mtk['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const pjokBank = path === 'pjok_14_20des.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY');
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm_active_sbdp_20261214') && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
-        if (bindoDualBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+        if (bindoDualBank ? !(currentMode === 1
+            ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah)
+            : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : (bingBank || bingWeekBank || bingFinalBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
