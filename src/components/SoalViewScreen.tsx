@@ -282,6 +282,13 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const { go, showToast, potongKuota, catatRekap } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [sessionTimerSeconds, setSessionTimerSeconds] = useState<number>(0);
+  const [sessionTimerPaused, setSessionTimerPaused] = useState<boolean>(false);
+  const [sessionTimerVisible, setSessionTimerVisible] = useState<boolean>(false);
+  const [sessionTimerActive, setSessionTimerActive] = useState<boolean>(false);
+  const sessionTimerIntervalRef = useRef<number | null>(null);
+  const sessionTimerIdRef = useRef<string>('');
+  const dualBindoBank = htmlContent.includes("BBM_BANK_ID='bindo_dual_v1'");
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
@@ -445,7 +452,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelAllowed = allowed.includes(subject);
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-      const idPattern = new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
+      const idPattern = dualBindoBank
+        ? /^bindo-n(?:5|10|15|20|25|30|35|40)-m[12]-\d{8}-\d{6}$/
+        : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
       const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
 
       if (data.type === 'bbm-result') {
@@ -462,7 +471,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (![5, 10, 15, 20, 25, 30, 35, 40].includes(readyCount)) return;
         let configuredCount = readyCount;
         const selectionKey = subject === 'pjok' ? 'bbm_pjok_selection_v1'
-          : subject === 'bing' ? 'bbm_bing_selection_v1' : '';
+          : subject === 'bing' ? 'bbm_bing_selection_v1'
+          : subject === 'bindo' && dualBindoBank ? 'bbm_bindo_selection_v1' : '';
         if (selectionKey) {
           try {
             const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
@@ -472,14 +482,22 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             }
           } catch {}
         }
+        let configuredMode = 2;
+        if (subject === 'bindo' && dualBindoBank) {
+          try {
+            const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
+            if (savedSelection?.mapel === 'bindo' && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
+          } catch {}
+        }
         iframe.contentWindow?.postMessage({
-          type: 'bbm-config', mapel: subject, n: configuredCount, mode: 2
+          type: 'bbm-config', mapel: subject, n: configuredCount, mode: configuredMode
         }, '*');
         return;
       }
 
       if (data.type === 'bbm-start') {
-        if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
+        const sessionMode = Number(data.mode);
+        if ((dualBindoBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
         ensureDailyLedgerUnified();
@@ -499,18 +517,35 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         localStorage.setItem('bbm_active_session_v1', JSON.stringify({
           sesi_id: data.mapid, mapel: mapelNama, mapel_kode: subject,
-          jumlah_soal: count, status: 'BERJALAN', mode: 2,
+          jumlah_soal: count, status: 'BERJALAN', mode: sessionMode,
           dibuat_pada: new Date().toISOString()
         }));
+        if (dualBindoBank && subject === 'bindo') {
+          sessionTimerIdRef.current = String(data.mapid);
+          setSessionTimerSeconds(count * 120);
+          setSessionTimerPaused(false);
+          setSessionTimerVisible(true);
+          setSessionTimerActive(true);
+        }
         return;
       }
 
       if (data.type !== 'bbm-result') return;
       if (!idPattern.test(String(data.mapid || ''))) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
-      if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== getWeekKeyWIB()) return;
+      const resultMode = Number(data.mode);
+      const validCompletion = dualBindoBank && subject === 'bindo'
+        ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
+        : resultMode === 2 && Number(data.ketuntasan) === 100;
+      if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-      if (!active || active.mode !== 2 || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (dualBindoBank && sessionTimerIdRef.current === String(data.mapid)) {
+        setSessionTimerActive(false);
+        setSessionTimerPaused(false);
+        setSessionTimerVisible(false);
+        sessionTimerIdRef.current = '';
+      }
       // Simpan payload mentah segera saat bbm-result diterima; metadata hadiah dilengkapi di bawah.
       try {
         localStorage.setItem('last-session-result', JSON.stringify({
@@ -686,13 +721,44 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     siapkanWhatsAppSesi(savedProgress);
     setMiniReportProgress(savedProgress);
   };
+  useEffect(() => {
+    if (!sessionTimerActive || sessionTimerPaused || sessionTimerSeconds <= 0) return;
+    sessionTimerIntervalRef.current = window.setInterval(() => {
+      setSessionTimerSeconds(value => Math.max(0, value - 1));
+    }, 1000);
+    return () => {
+      if (sessionTimerIntervalRef.current !== null) {
+        window.clearInterval(sessionTimerIntervalRef.current);
+        sessionTimerIntervalRef.current = null;
+      }
+    };
+  }, [sessionTimerActive, sessionTimerPaused, sessionTimerSeconds > 0]);
+
+  const toggleSessionPause = () => {
+    if (!sessionTimerActive) return;
+    const nextPaused = !sessionTimerPaused;
+    iframeRef.current?.contentWindow?.postMessage({ type: 'bbm-pause-control', paused: nextPaused }, '*');
+    setSessionTimerPaused(nextPaused);
+  };
+
+  const formatSessionTimer = (seconds: number) => {
+    const mm = Math.floor(seconds / 60);
+    const ss = seconds % 60;
+    return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  };
+
   const sendBankConfig = () => {
     try {
       const frame = iframeRef.current?.contentWindow as any;
       const subject = String(frame?.SEL || '').toLowerCase();
       const count = Number(frame?.CNT || 0);
       if (!WEEKLY_MAPELS[subject] || ![5, 10, 15, 20, 25, 30, 35, 40].includes(count)) return;
-      frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode: 2 }, '*');
+      let mode = 2;
+      if (subject === 'bindo' && dualBindoBank) {
+        const selection = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null');
+        if (selection?.mapel === 'bindo' && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
+      }
+      frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode }, '*');
     } catch {}
   };
 
@@ -735,6 +801,14 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         flexDirection: 'column',
       }}
     >
+      {sessionTimerVisible && dualBindoBank && (
+        <div style={{ position: 'fixed', top: 8, left: 8, right: 8, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '9px 12px', borderRadius: 14, background: 'rgba(12,20,52,.96)', color: '#fff', boxShadow: '0 4px 18px rgba(0,0,0,.28)' }}>
+          <strong>⏱ Total sesi {formatSessionTimer(sessionTimerSeconds)}</strong>
+          <button type="button" onClick={toggleSessionPause} disabled={!sessionTimerActive} style={{ border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 800, background: sessionTimerPaused ? '#2fd08a' : '#ffcf3d', color: '#10172f', opacity: sessionTimerActive ? 1 : .6 }}>
+            {sessionTimerPaused ? '▶ Lanjutkan' : '⏸ Jeda'}
+          </button>
+        </div>
+      )}
       <iframe
         ref={iframeRef}
         title="Soal Grace"
