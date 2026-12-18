@@ -744,7 +744,13 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   useEffect(() => {
     if (!sessionTimerActive || sessionTimerPaused || sessionTimerSeconds <= 0) return;
     sessionTimerIntervalRef.current = window.setInterval(() => {
-      setSessionTimerSeconds(value => Math.max(0, value - 1));
+      setSessionTimerSeconds(value => {
+        if (value <= 1) {
+          setSessionTimerActive(false);
+          return 0;
+        }
+        return value - 1;
+      });
     }, 1000);
     return () => {
       if (sessionTimerIntervalRef.current !== null) {
