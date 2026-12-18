@@ -171,7 +171,6 @@ const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bb
         const bindoDualBank = path === 'bank-soal-bindo-kelas4-new.html' && content.includes("BBM_BANK_ID='bindo_dual_v1'") && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result');
         const bingDualBank = path === 'bank-soal-bing-kelas4-new.html' && content.includes("BBM_BANK_ID='bing_dual_v1'") && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
-        const bingLegacyBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
 const ppknBank = path === 'bank-soal-ppkn-kelas4.html' && content.includes('bbm_active_ppkn_20261214') && /\bSEL\s*=\s*['"]ppkn['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const potekBank = path === 'bank-soal-potek-kelas4.html' && content.includes('bbm_active_potek_v2') && /\bSEL\s*=\s*['"]potek['"]/i.test(content);
 const ipasBank = path === 'bank-soal-ipas-kelas4.html' && content.includes('bbm_active_ipas_20261214') && /\bSEL\s*=\s*['"]ipas['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
@@ -184,7 +183,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
             : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
-          : (bingBank || bingLegacyBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : bingBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bingDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : ppknBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : potekBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
