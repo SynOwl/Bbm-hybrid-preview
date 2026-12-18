@@ -168,6 +168,7 @@ for (const [file, marker] of markers) {
 }
 console.log('AUDIT HTML HIJAU — 9/9 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
 const bingDualHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bingDualHtml.includes("var SEL='bing'"));
 assert.ok(bingDualHtml.includes("const BBM_BANK_ID='bing_dual_v1'"));
 for (const eventName of ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control']) assert.ok(bingDualHtml.includes(eventName));
 assert.ok(!/localStorage\.(?:setItem|removeItem|getItem)\s*\(\s*['"]bbm_daily_reward_ledger_v1/.test(bingDualHtml));
