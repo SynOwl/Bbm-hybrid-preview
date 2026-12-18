@@ -780,6 +780,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         return;
       }
       mode1ClaimInProgressRef.current = true;
+      localStorage.setItem(claimKey, '1');
       const count = Math.max(0, Number(pendingMode1Claim.count) || 0);
       const rewardMinutes = count * 5;
       const completedAt = new Date().toISOString();
@@ -799,7 +800,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         hasil: pendingMode1Claim.data,
         hadiah_menit: rewardMinutes
       };
-      localStorage.setItem(claimKey, '1');
       localStorage.setItem('bbm_confirmed_session_' + mapid, JSON.stringify(confirmed));
       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
       localStorage.removeItem('bbm_mode1_pending_claim_v1');
