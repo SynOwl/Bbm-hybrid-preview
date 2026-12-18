@@ -477,6 +477,7 @@ const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:tr
  groups:[],gi:0,qi:0,round:1,queue:[],st:new Map(),log:[],t0:0,tick:null,left:0,viewKey:"",paused:false,
  pauseAt:0,pausedMs:0,autoAdvancePending:false,sessionId:"",streak:0,best:0,passNew:0,focus:null};
 ["mode","count","shuffle","showMeta","timer","tsec","prio","muted"].forEach(k=>{if(k in P.cfg)S[k]=P.cfg[k]});
+S.prio=true;
 try {
  const selected=JSON.parse(localStorage.getItem("bbm_bindo_selection_v1")||"null");
  if(selected?.mapel==="bindo"){
@@ -777,7 +778,8 @@ $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
 $("btnAgain").onclick=()=>{sfx.tap();goSetup()};
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{S.mode=+b.dataset.mode;sfx.tap();const c=counts();if(!c.includes(S.count))S.count=S.mode===2?30:20;save();renderSetup()});
 $("chips").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;S.count=+b.dataset.n;sfx.tap();save();renderSetup()};
-[["swSh","shuffle"],["swId","showMeta"],["swTm","timer"],["swRp","prio"]].forEach(([id,k])=>$(id).onclick=()=>{S[k]=!S[k];sfx.tap();save();renderSetup();if(S.screen==="quiz"&&(k==="showMeta"||k==="timer"))renderQ()});
+[["swSh","shuffle"],["swId","showMeta"],["swTm","timer"]].forEach(([id,k])=>$(id).onclick=()=>{S[k]=!S[k];sfx.tap();save();renderSetup();if(S.screen==="quiz"&&(k==="showMeta"||k==="timer"))renderQ()});
+$("swRp").onclick=()=>{S.prio=true;sfx.tap();save();renderSetup();toast("Wajib Ulang selalu diprioritaskan")};
 $("tM").onclick=()=>{S.tsec=Math.max(30,S.tsec-15);sfx.tap();save();renderSetup()};
 $("tP").onclick=()=>{S.tsec=Math.min(300,S.tsec+15);sfx.tap();save();renderSetup()};
 $("btnSound").onclick=()=>{S.muted=!S.muted;if(!S.muted)sfx.tap();save();renderSetup();toast(S.muted?"Suara mati":"Suara nyala")};
