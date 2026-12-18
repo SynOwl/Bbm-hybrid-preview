@@ -389,7 +389,7 @@ var msg='🎉 LAPORAN BELAJAR GRACE 🎉\nMapel: '+NAME+'\nTanggal: '+TGL+'\nID:
 $('wa').href='https://wa.me/'+WANUM+'?text='+encodeURIComponent(msg);
 $('ftx2').textContent='Hadiah '+fmt(hadiah)+' · jam tidur 21.00 💙';show('s6');
 try{parent.postMessage({type:'bbm-result',mapel:SEL,mapid:MAPID,n:Nt,ketuntasan:100,week:getWeekKeyWIB(),nilai:first,bintang:bintang,hint:th,ronde:rep,hadiah:hadiah,waktuDetik:tot,lulus:true,tanggal:TGL,log:QS.map(function(q){return {ty:q.ty,ok:q.rt.solved,first:q.rt.firstOk,h:q.rt.hints}})},'*')}catch(e){}}
-$('go').onclick=function(){if(!dailyCanStart())return;build();show('s2');render();try{parent.postMessage({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2},'*')}catch(e){}};
+$('go').onclick=function(){if(!dailyCanStart())return;build();console.log('[BBM]['+(SEL||'MAPEL').toUpperCase()+'][build] target vs antrean:',{targetCount:N,queueCount:Array.isArray(QS)?QS.length:0});if(!Array.isArray(QS)||QS.length!==N){alert('Jumlah soal yang terbentuk tidak sesuai pilihan ('+N+'). Sesi dibatalkan.');return}show('s2');render();try{parent.postMessage({type:'bbm-start',mapel:SEL,mapid:MAPID,n:N,mode:2},'*')}catch(e){}};
 $('sd').onclick=check;$('nx').onclick=next;
 $('rg').onclick=function(){show('s2');render()};$('rz').onclick=function(){show('s2')};$('pz').onclick=function(){show('s4')};$('nw').onclick=function(){show('s0')};
 $('gt').onclick=function(){var q=cur();if(locked||q.rt.attempts>0||q.rt.hintUsed||q.rt.hints>=4)return;q.rt.hintUsed=true;addHint(q);$('gt').disabled=true;};
