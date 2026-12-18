@@ -232,7 +232,7 @@ assert.ok(bingDualCountHtml.includes('S.queue.length!==S.count'), 'B. Inggris du
 const pjokBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
 assert.ok(pjokBankSource.includes("'bank-soal-pjok-kelas4-new.html'"));
 const pjokWrapperSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
-assert.ok(pjokWrapperSource.includes("htmlContent.includes(\\\"BBM_BANK_ID='pjok_dual_v1'\\\")"));
+assert.ok(pjokWrapperSource.includes('htmlContent.includes("BBM_BANK_ID=\'pjok_dual_v1\'")'));
 assert.ok(pjokWrapperSource.includes("setSessionTimerSeconds(count * 120)"));
 assert.ok(pjokWrapperSource.includes("resultMode === 1 ? data.selesai === true"));
 const pjokDualHtml = readFileSync('public/bank-soal/bank-soal-pjok-kelas4-new.html', 'utf8');
