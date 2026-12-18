@@ -481,23 +481,33 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           : [5, 10, 15, 20, 25, 30, 35, 40];
         if (!validReadyCounts.includes(readyCount)) return;
         let configuredCount = readyCount;
-        const selectionKey = subject === 'pjok' ? 'bbm_pjok_selection_v1'
-          : subject === 'bing' ? 'bbm_bing_selection_v1'
-          : subject === 'bindo' && dualBindoBank ? 'bbm_bindo_selection_v1' : '';
-        if (selectionKey) {
-          try {
-            const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
-            const selectedCount = Number(savedSelection?.n);
-            if (savedSelection?.mapel === subject && validReadyCounts.includes(selectedCount)) {
-              configuredCount = selectedCount;
-            }
-          } catch {}
-        }
         let configuredMode = 2;
-        if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
+        let savedSelection: any = null;
+        try {
+          savedSelection = JSON.parse(localStorage.getItem('bbm_session_selection_v1') || 'null');
+        } catch {}
+        // Pilihan dari aplikasi selalu mengalahkan default bank HTML (sering kali 30).
+        if (savedSelection?.mapel === subject && validReadyCounts.includes(Number(savedSelection.n))) {
+          configuredCount = Number(savedSelection.n);
+          if ([1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
+        } else {
+          // Kompatibilitas dengan sesi lama yang belum menyimpan selection global.
+          const selectionKey = subject === 'pjok' ? 'bbm_pjok_selection_v1'
+            : subject === 'bing' ? 'bbm_bing_selection_v1'
+            : subject === 'bindo' ? 'bbm_bindo_selection_v1'
+            : subject === 'ppkn' ? 'bbm_ppkn_selection_v1'
+            : subject === 'pabd' ? 'bbm_pabd_selection_v1'
+            : subject === 'potek' ? 'bbm_potek_selection_v1'
+            : subject === 'ipas' ? 'bbm_ipas_selection_v1'
+            : subject === 'literasi' ? 'bbm_literasi_selection_v1'
+            : subject === 'mtk' ? 'bbm_mtk_selection_v1'
+            : subject === 'sbdp' ? 'bbm_sbdp_selection_v1' : '';
           try {
-            const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
-            if (savedSelection?.mapel === subject && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
+            const legacySelection = selectionKey ? JSON.parse(localStorage.getItem(selectionKey) || 'null') : null;
+            if (legacySelection?.mapel === subject && validReadyCounts.includes(Number(legacySelection.n))) {
+              configuredCount = Number(legacySelection.n);
+              if ([1, 2].includes(Number(legacySelection.mode))) configuredMode = Number(legacySelection.mode);
+            }
           } catch {}
         }
         console.log('[BBM][' + subject.toUpperCase() + '][bbm-ready] konfigurasi dikirim:', {
@@ -514,18 +524,16 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if ((dualModeBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         let selectedCountAtStart = 0;
-        if (subject === 'bing' && dualBingBank) {
-          try {
-            const selected = JSON.parse(localStorage.getItem('bbm_bing_selection_v1') || 'null');
-            selectedCountAtStart = selected?.mapel === 'bing' ? Number(selected.n) : 0;
-          } catch {}
-        }
-        console.log('[BBM][' + subject.toUpperCase() + '][bbm-start] validasi jumlah:', {
+        try {
+          const selected = JSON.parse(localStorage.getItem('bbm_session_selection_v1') || 'null');
+          if (selected?.mapel === subject) selectedCountAtStart = Number(selected.n);
+        } catch {}
+        console.log('[BBM][' + subject.toUpperCase() + '][bbm-start] validasi jumlah global:', {
           selectedCountAtStart, mapIdCount: count, messageCount: Number(data.n), mode: sessionMode
         });
-        if (count !== Number(data.n) || (subject === 'bing' && dualBingBank && selectedCountAtStart > 0 && count !== selectedCountAtStart)) {
-          console.error('[BBM][' + subject.toUpperCase() + '] jumlah sesi tidak sama dengan pilihan pengguna; sesi dibatalkan.');
-          showToast('⚠️ Jumlah soal sesi tidak sesuai pilihan. Silakan buka ulang pengaturan sesi.');
+        if (count !== Number(data.n) || (selectedCountAtStart > 0 && count !== selectedCountAtStart)) {
+          console.error('[BBM][' + subject.toUpperCase() + '] jumlah sesi berbeda dari pilihan pengguna; sesi dibatalkan.');
+          showToast('⚠️ Jumlah soal yang dibuka tidak sesuai pilihan (' + selectedCountAtStart + '). Sesi dibatalkan, silakan ulangi.');
           return;
         }
         if (!dualBingBank) ensureDailyLedgerUnified();
@@ -879,23 +887,26 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     try {
       const frame = iframeRef.current?.contentWindow as any;
       const subject = String(frame?.SEL || '').toLowerCase();
-      const count = Number(frame?.CNT || 0);
-      if (!WEEKLY_MAPELS[subject] || !(dualModeBank ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40]).includes(count)) return;
+      const frameCount = Number(frame?.CNT || 0);
+      if (!WEEKLY_MAPELS[subject]) return;
+      const validCounts = dualModeBank
+        ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+        : [5, 10, 15, 20, 25, 30, 35, 40];
       let mode = 2;
-      let configuredCount = count;
-      if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
-        const selectionKey = subject === 'bing' ? 'bbm_bing_selection_v1' : 'bbm_bindo_selection_v1';
-        const selection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
-        const validCounts = dualModeBank
-          ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
-          : [5, 10, 15, 20, 25, 30, 35, 40];
-        const selectedCount = Number(selection?.n);
-        if (selection?.mapel === subject && validCounts.includes(selectedCount)) configuredCount = selectedCount;
-        if (selection?.mapel === subject && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
-        console.log('[BBM][' + subject.toUpperCase() + '][iframe-onLoad] konfigurasi otoritatif:', {
-          iframeDefaultCount: count, selectedCount, configuredCount, mode, selectionKey
-        });
-      }
+      let configuredCount = validCounts.includes(frameCount) ? frameCount : 0;
+      let selectedCount = 0;
+      try {
+        const selection = JSON.parse(localStorage.getItem('bbm_session_selection_v1') || 'null');
+        if (selection?.mapel === subject && validCounts.includes(Number(selection.n))) {
+          selectedCount = Number(selection.n);
+          configuredCount = selectedCount;
+          if ([1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
+        }
+      } catch {}
+      if (!validCounts.includes(configuredCount)) return;
+      console.log('[BBM][' + subject.toUpperCase() + '][iframe-onLoad] konfigurasi global:', {
+        iframeDefaultCount: frameCount, selectedCount, configuredCount, mode
+      });
       frame.postMessage({ type: 'bbm-config', mapel: subject, n: configuredCount, mode }, '*');
     } catch {}
   };
