@@ -270,7 +270,7 @@ background:linear-gradient(135deg,var(--kunyit),var(--delima));color:#fff;font-w
     </div>
     <div class="notice warn"><b>Aturan hint.</b> Memakai hint = tidak menambah pass dan butir masuk daftar ulang sesi berikutnya, lintas Mode 1 &amp; 2.</div>
    </div>
-   <div class="notice"><b>Batas jujur.</b> Pratinjau mandiri. Tidak menulis <code>bbm_daily_reward_ledger_v1</code> atau kunci aplikasi lain. Progres di <code>rb_bing_v3</code>. Belum terintegrasi &amp; belum diuji di perangkat.</div>
+   <div class="notice"><b>Batas integrasi.</b> HTML hanya menyimpan progres mastery dan pengaturan lokal. Kuota, reward, serta pencatatan sesi diproses oleh aplikasi induk melalui bridge.</div>
   </div>
  </div>
 </section>
@@ -679,8 +679,6 @@ function finish(){
   h=S.queue.reduce((a,s)=>a+s.hints,0),pct=n?Math.round(fo/n*100):0,stars=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1,
   rep=S.queue.filter(s=>s.hints>0).map(s=>s.item.id);
  const mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
- const hadiahMenit=n*6,hadiahJam=Math.floor(hadiahMenit/60),sisaMenit=hadiahMenit%60;
- const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
  const sessId=BBM_SESSION_ID||("bing-n"+n+"-m"+S.mode+"-"+y+mo+d+"-"+Date.now());
@@ -699,12 +697,11 @@ function finish(){
   "ID: "+sessId,"","📊 NILAI:","• Jumlah soal: "+n,"• Benar percobaan pertama: "+fo+"/"+n+" ("+pct+"%)",
   "• "+(S.mode===2?"Ketuntasan: "+sol+"/"+n:"Dijawab: "+closedN(S.queue)+"/"+n),
   "• Bintang: "+stars+"/5","• Bantuan dipakai: "+h,"• Ronde: "+S.round,"• Pass baru: "+S.passNew,"• Wajib ulang: "+rep.length,
-  "• Waktu pengerjaan: "+mins+" menit","","💰 HADIAH:","• Perolehan: "+hadiahStr+" ("+hadiahMenit+" menit)",
-  "","👉 MOHON BUKA FAMILY LINK "+hadiahStr+" YA MI.","","— LOG —",
+  "• Waktu pengerjaan: "+mins+" menit","","— LOG —",
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
- const benar=sol,salah=Math.max(0,n-benar),ketuntasan=n?Math.round(sol/n*100):0,waktuDetik=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
+ const benar=S.queue.filter(s=>s.lastOk===true).length,salah=Math.max(0,n-benar),ketuntasan=n?Math.round(closedN(S.queue)/n*100):0,waktuDetik=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
  bbmPost({type:"bbm-result",mapel:"bing",mode:S.mode,mapid:sessId,sesi_id:sessId,n,jumlah:n,benar,salah,hint:h,waktu:waktuDetik,waktuDetik,ketuntasan,selesai:true,nilai:pct,bintang:stars,week:bbmWeekKey(),rondePerbaikan:Math.max(0,S.round-1),log:S.log.map(l=>({id:l.id,topik:l.q,ok:l.ok?1:0,hint:l.hints,round:l.round}))});
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
