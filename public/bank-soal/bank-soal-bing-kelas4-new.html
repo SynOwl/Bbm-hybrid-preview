@@ -476,6 +476,8 @@ const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:tr
  streak:0,best:0,passNew:0,focus:null};
 ["mode","count","shuffle","showMeta","timer","tsec","prio","muted"].forEach(k=>{if(k in P.cfg)S[k]=P.cfg[k]});
 if(S.mode!==1&&S.mode!==2)S.mode=2;
+try{const appSelection=JSON.parse(localStorage.getItem("bbm_bing_selection_v1")||"null");if(appSelection?.mapel==="bing"){if([1,2].includes(Number(appSelection.mode)))S.mode=Number(appSelection.mode);const n=Number(appSelection.n);if(counts().includes(n))S.count=n}}catch(e){}
+window.SEL="bing";window.CNT=S.count;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
@@ -509,6 +511,7 @@ function renderSetup(){
  $("heroT").textContent=INV.total;
  $("heroM").innerHTML=[`<b>${INV.total}</b> butir`,...Object.keys(TNAME).map(t=>`<b>${INV.type[t]||0}</b> ${TNAME[t]}`),`<b>${INV.lv.mudah}</b> mudah · <b>${INV.lv.sedang}</b> sedang · <b>${INV.lv.menantang}</b> menantang`].map(t=>`<span class="tag">${t}</span>`).join("");
  const cs=counts();if(!cs.includes(S.count)){S.count=S.mode===2?30:20;save()}
+ window.CNT=S.count;
  $("chips").innerHTML=cs.map(n=>`<button class="chip${n===S.count?" on":""}" data-n="${n}">${n}</button>`).join("");
  $("cNote").textContent=S.mode===2?"Mode 2: pilihan 5–40, bawaan 30.":"Mode 1: pilihan 5–60. Bawaan resmi aplikasi belum diketahui; ini pilihan pratinjau.";
  const av=BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3)).length;
@@ -781,7 +784,7 @@ window.addEventListener("message",e=>{
  if(d.type==="bbm-config"&&d.mapel==="bing"){
   if([1,2].includes(Number(d.mode)))S.mode=Number(d.mode);
   const n=Number(d.n);if(counts().includes(n))S.count=n;
-  save();renderSetup();
+  window.CNT=S.count;save();renderSetup();
  }
  if(d.type==="bbm-pause-control"&&S.screen==="quiz"){
   S.paused=Boolean(d.paused);clearInterval(S.tick);S.tick=null;
