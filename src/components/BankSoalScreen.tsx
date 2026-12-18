@@ -232,7 +232,11 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       if (html.includes("BBM_BANK_ID='bindo_dual_v1'")) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah, mode: currentMode }));
       if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_bing_20261214/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
-      if (html.includes("BBM_BANK_ID='bing_dual_v1'")) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah, mode: currentMode }));
+      if (html.includes("BBM_BANK_ID='bing_dual_v1'")) {
+        const bingSelection = { mapel: 'bing', n: currentJumlah, mode: currentMode };
+        console.log('[BBM][BING][BankSoalScreen] menyimpan pilihan sesi:', bingSelection);
+        localStorage.setItem('bbm_bing_selection_v1', JSON.stringify(bingSelection));
+      }
       if (/bbm_active_ppkn_v3/.test(html)) localStorage.setItem('bbm_ppkn_selection_v1', JSON.stringify({ mapel: 'ppkn', n: currentJumlah }));
       if (/bbm_active_potek_v2/.test(html)) localStorage.setItem('bbm_potek_selection_v1', JSON.stringify({ mapel: 'potek', n: currentJumlah }));
       if (/bbm_active_ipas_v1/.test(html)) localStorage.setItem('bbm_ipas_selection_v1', JSON.stringify({ mapel: 'ipas', n: currentJumlah }));
