@@ -460,12 +460,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
       const idPattern = dualPjokBank
-        ? /^pjok-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$|^pjok-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1-\\d{8}-\\d{4}$/
+        ? /^pjok-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$|^pjok-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1-\d{8}-\d{4}$/
         : dualBindoBank
         ? /^(?:bindo-n(?:5|10|15|20|25|30|35|40)-m2|bindo-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{9}$/
         : dualBingBank
           ? /^(?:bing-n(?:5|10|15|20|25|30|35|40)-m2|bing-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{13}$/
-          : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
+          : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$');
       const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
 
       if (data.type === 'bbm-result') {
