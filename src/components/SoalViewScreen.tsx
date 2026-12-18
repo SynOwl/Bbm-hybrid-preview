@@ -582,6 +582,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
             skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
           const weekly = getWeeklyProgress();
+          weekly.mapel = weekly.mapel || {};
           const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
           const firstSession = Number(previous.sesi || 0) === 0;
           weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
