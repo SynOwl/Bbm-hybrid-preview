@@ -494,7 +494,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           } catch {}
         }
         let configuredMode = 2;
-      if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
+        if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
           try {
             const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
             if (savedSelection?.mapel === subject && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
@@ -864,7 +864,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const count = Number(frame?.CNT || 0);
       if (!WEEKLY_MAPELS[subject] || !(dualModeBank ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40]).includes(count)) return;
       let mode = 2;
-        if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
+      if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
         const selectionKey = subject === 'bing' ? 'bbm_bing_selection_v1' : 'bbm_bindo_selection_v1';
         const selection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
         if (selection?.mapel === subject && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
