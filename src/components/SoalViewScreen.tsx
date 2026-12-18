@@ -293,6 +293,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const sessionTimerIntervalRef = useRef<number | null>(null);
   const sessionTimerIdRef = useRef<string>('');
   const dualBindoBank = htmlContent.includes("BBM_BANK_ID='bindo_dual_v1'");
+  const dualBingBank = htmlContent.includes("BBM_BANK_ID='bing_dual_v1'");
+  const dualModeBank = dualBindoBank || dualBingBank;
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
@@ -458,7 +460,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
       const idPattern = dualBindoBank
         ? /^(?:bindo-n(?:5|10|15|20|25|30|35|40)-m2|bindo-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{9}$/
-        : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
+        : dualBingBank
+          ? /^(?:bing-n(?:5|10|15|20|25|30|35|40)-m2|bing-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{13}$/
+          : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
       const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
 
       if (data.type === 'bbm-result') {
@@ -472,7 +476,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
-        const validReadyCounts = dualBindoBank
+        const validReadyCounts = dualModeBank
           ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
           : [5, 10, 15, 20, 25, 30, 35, 40];
         if (!validReadyCounts.includes(readyCount)) return;
@@ -490,10 +494,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           } catch {}
         }
         let configuredMode = 2;
-        if (subject === 'bindo' && dualBindoBank) {
+        if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
           try {
             const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
-            if (savedSelection?.mapel === 'bindo' && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
+            if (savedSelection?.mapel === subject && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
           } catch {}
         }
         iframe.contentWindow?.postMessage({
@@ -504,11 +508,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
       if (data.type === 'bbm-start') {
         const sessionMode = Number(data.mode);
-        if ((dualBindoBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
+        if ((dualModeBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
-        ensureDailyLedgerUnified();
-        ensureDailyLedgerUnified();
+        if (!dualBingBank) ensureDailyLedgerUnified();
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
         if (Number(weeklySubject?.sesi || 0) >= 3) {
@@ -527,7 +530,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           jumlah_soal: count, status: 'BERJALAN', mode: sessionMode,
           dibuat_pada: new Date().toISOString()
         }));
-        if (dualBindoBank && subject === 'bindo') {
+        if (dualModeBank && (subject === 'bindo' || subject === 'bing')) {
           sessionTimerIdRef.current = String(data.mapid);
           setSessionTimerSeconds(count * 120);
           setSessionTimerPaused(false);
@@ -541,29 +544,67 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (!idPattern.test(String(data.mapid || ''))) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
       const resultMode = Number(data.mode);
-      const validCompletion = dualBindoBank && subject === 'bindo'
+      const validCompletion = dualModeBank && (subject === 'bindo' || subject === 'bing')
         ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
         : resultMode === 2 && Number(data.ketuntasan) === 100;
       if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
-      if (dualBindoBank && sessionTimerIdRef.current === String(data.mapid)) {
+      if (dualModeBank && sessionTimerIdRef.current === String(data.mapid)) {
         setSessionTimerActive(false);
         setSessionTimerPaused(false);
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
       }
-      if (dualBindoBank && subject === 'bindo' && resultMode === 1) {
+      if (dualModeBank && (subject === 'bindo' || subject === 'bing') && resultMode === 1) {
         const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
         if (localStorage.getItem(claimKey) === '1') return;
         const completedAt = new Date().toISOString();
-        const pending = { data, mapelNama, count, mapid: String(data.mapid), completedAt };
+        const pending = { data, mapelNama, mapelKode: subject, count, mapid: String(data.mapid), completedAt };
         localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pending));
         localStorage.setItem('bbm_active_session_v1', JSON.stringify({
           ...active, status: 'BERJALAN', hasil: data, selesai_pada: completedAt, menunggu_klaim: true
         }));
         setPendingMode1Claim(pending);
         showToast('✅ Sesi Mode 1 selesai. Tekan SIMPAN/KLAIM untuk menyimpan waktu tambahan.');
+        return;
+      }
+      if (dualBingBank && subject === 'bing' && resultMode === 2) {
+        const completedAt = new Date().toISOString();
+        const bingQuotaKey = 'bbm_bing_quota_counted_' + String(data.mapid);
+        const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
+        const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
+        if (counted) localStorage.setItem(bingQuotaKey, '1');
+        const rewardMinutes = Math.max(0, count) * 6;
+        if (counted) {
+          addSaving(rewardMinutes);
+          addTodayReward('belajar', rewardMinutes);
+          catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
+            skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
+          const weekly = getWeeklyProgress();
+          const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+          const firstSession = Number(previous.sesi || 0) === 0;
+          weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
+            nilai: Number(data.nilai) || 0, bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
+            mapid: data.mapid, tanggal: completedAt };
+          weekly.bonusMapel = weekly.bonusMapel || {};
+          const bingDayNote = getDailyActivityNote();
+          const bingHoliday = bingDayNote?.status === 'Hari Libur' || bingDayNote?.status === 'Libur Sekolah';
+          if (firstSession && !bingHoliday) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
+          weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
+          weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
+          weekly.results.push({ mapel: 'bing', mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+            bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: rewardMinutes,
+            waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
+            rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: true, tanggal: completedAt });
+          saveWeeklyProgress(weekly);
+        }
+        const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
+          konfirmasi_via: 'BBM_RESULT', hasil: data, hadiah_menit: counted ? rewardMinutes : 0 };
+        localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+        localStorage.removeItem('bbm_session_ready_confirmation_v1');
+        showToast(counted ? '✅ B. Inggris Mode 2 tuntas 100%. Kuota dan reward diproses aplikasi.' : '✅ Hasil B. Inggris sudah pernah tercatat; tidak dihitung ulang.');
         return;
       }
       // Simpan payload mentah segera saat bbm-result diterima; metadata hadiah dilengkapi di bawah.
@@ -794,7 +835,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const confirmed = {
         ...(active || {}),
         sesi_id: mapid,
-        mapel: pendingMode1Claim.mapelNama || 'B. Indonesia',
+        mapel: pendingMode1Claim.mapelNama || (pendingMode1Claim.mapelKode === 'bing' ? 'B. Inggris' : 'B. Indonesia'),
         mapel_kode: 'bindo',
         jumlah_soal: count,
         mode: 1,
@@ -821,11 +862,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const frame = iframeRef.current?.contentWindow as any;
       const subject = String(frame?.SEL || '').toLowerCase();
       const count = Number(frame?.CNT || 0);
-      if (!WEEKLY_MAPELS[subject] || ![5, 10, 15, 20, 25, 30, 35, 40].includes(count)) return;
+      if (!WEEKLY_MAPELS[subject] || !(dualModeBank ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40]).includes(count)) return;
       let mode = 2;
-      if (subject === 'bindo' && dualBindoBank) {
+        if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
         const selection = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null');
-        if (selection?.mapel === 'bindo' && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
+        if (selection?.mapel === subject && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
       }
       frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode }, '*');
     } catch {}
@@ -870,7 +911,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         flexDirection: 'column',
       }}
     >
-      {sessionTimerVisible && dualBindoBank && (
+      {sessionTimerVisible && dualModeBank && (
         <div style={{ position: 'fixed', top: 8, left: 8, right: 8, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '9px 12px', borderRadius: 14, background: 'rgba(12,20,52,.96)', color: '#fff', boxShadow: '0 4px 18px rgba(0,0,0,.28)' }}>
           <strong>⏱ Total sesi {formatSessionTimer(sessionTimerSeconds)}</strong>
           <button type="button" onClick={toggleSessionPause} disabled={!sessionTimerActive} style={{ border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 800, background: sessionTimerPaused ? '#2fd08a' : '#ffcf3d', color: '#10172f', opacity: sessionTimerActive ? 1 : .6 }}>
@@ -878,7 +919,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           </button>
         </div>
       )}
-      {pendingMode1Claim && dualBindoBank && (
+      {pendingMode1Claim && dualModeBank && (
         <div role="dialog" aria-modal="true" aria-label="Klaim waktu tambahan Mode 1" style={{ position: 'fixed', inset: 0, zIndex: 12000, background: 'rgba(5,10,28,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
           <div style={{ width: '100%', maxWidth: 420, borderRadius: 20, padding: 22, background: '#fff', color: '#17213e', boxShadow: '0 18px 50px rgba(0,0,0,.32)', textAlign: 'center' }}>
             <div style={{ fontSize: 32 }}>🎉</div>
