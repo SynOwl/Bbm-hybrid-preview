@@ -279,13 +279,17 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
 };
 
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
-  const { go, showToast, potongKuota, catatRekap } = useApp();
+  const { go, showToast, potongKuota, catatRekap, addSaving, addTodayReward } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [sessionTimerSeconds, setSessionTimerSeconds] = useState<number>(0);
   const [sessionTimerPaused, setSessionTimerPaused] = useState<boolean>(false);
   const [sessionTimerVisible, setSessionTimerVisible] = useState<boolean>(false);
   const [sessionTimerActive, setSessionTimerActive] = useState<boolean>(false);
+  const [pendingMode1Claim, setPendingMode1Claim] = useState<any>(() => {
+    try { return JSON.parse(localStorage.getItem('bbm_mode1_pending_claim_v1') || 'null'); } catch { return null; }
+  });
+  const mode1ClaimInProgressRef = useRef<boolean>(false);
   const sessionTimerIntervalRef = useRef<number | null>(null);
   const sessionTimerIdRef = useRef<string>('');
   const dualBindoBank = htmlContent.includes("BBM_BANK_ID='bindo_dual_v1'");
@@ -453,7 +457,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
       const idPattern = dualBindoBank
-        ? /^bindo-n(?:5|10|15|20|25|30|35|40)-m[12]-\d{8}-\d{6}$/
+        ? /^(?:bindo-n(?:5|10|15|20|25|30|35|40)-m2|bindo-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{6}$/
         : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
       const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
 
@@ -468,7 +472,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
-        if (![5, 10, 15, 20, 25, 30, 35, 40].includes(readyCount)) return;
+        const validReadyCounts = dualBindoBank
+          ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+          : [5, 10, 15, 20, 25, 30, 35, 40];
+        if (!validReadyCounts.includes(readyCount)) return;
         let configuredCount = readyCount;
         const selectionKey = subject === 'pjok' ? 'bbm_pjok_selection_v1'
           : subject === 'bing' ? 'bbm_bing_selection_v1'
@@ -477,7 +484,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           try {
             const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
             const selectedCount = Number(savedSelection?.n);
-            if (savedSelection?.mapel === subject && [5, 10, 15, 20, 25, 30, 35, 40].includes(selectedCount)) {
+            if (savedSelection?.mapel === subject && validReadyCounts.includes(selectedCount)) {
               configuredCount = selectedCount;
             }
           } catch {}
@@ -545,6 +552,19 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setSessionTimerPaused(false);
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
+      }
+      if (dualBindoBank && subject === 'bindo' && resultMode === 1) {
+        const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
+        if (localStorage.getItem(claimKey) === '1') return;
+        const completedAt = new Date().toISOString();
+        const pending = { data, mapelNama, count, mapid: String(data.mapid), completedAt };
+        localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pending));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify({
+          ...active, status: 'BERJALAN', hasil: data, selesai_pada: completedAt, menunggu_klaim: true
+        }));
+        setPendingMode1Claim(pending);
+        showToast('✅ Sesi Mode 1 selesai. Tekan SIMPAN/KLAIM untuk menyimpan waktu tambahan.');
+        return;
       }
       // Simpan payload mentah segera saat bbm-result diterima; metadata hadiah dilengkapi di bawah.
       try {
@@ -747,6 +767,51 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
   };
 
+  const claimMode = () => {
+    if (!pendingMode1Claim || mode1ClaimInProgressRef.current) return;
+    const mapid = String(pendingMode1Claim.mapid || pendingMode1Claim.data?.mapid || '');
+    if (!mapid) return;
+    const claimKey = 'bbm_mode1_claimed_' + mapid;
+    try {
+      if (localStorage.getItem(claimKey) === '1') {
+        localStorage.removeItem('bbm_mode1_pending_claim_v1');
+        setPendingMode1Claim(null);
+        showToast('Sesi ini sudah pernah diklaim.');
+        return;
+      }
+      mode1ClaimInProgressRef.current = true;
+      const count = Math.max(0, Number(pendingMode1Claim.count) || 0);
+      const rewardMinutes = count * 5;
+      const completedAt = new Date().toISOString();
+      addSaving(rewardMinutes);
+      addTodayReward('belajar', rewardMinutes);
+      const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+      const confirmed = {
+        ...(active || {}),
+        sesi_id: mapid,
+        mapel: pendingMode1Claim.mapelNama || 'B. Indonesia',
+        mapel_kode: 'bindo',
+        jumlah_soal: count,
+        mode: 1,
+        status: 'TERKONFIRMASI',
+        waktu_konfirmasi: completedAt,
+        konfirmasi_via: 'CLAIM_MODE',
+        hasil: pendingMode1Claim.data,
+        hadiah_menit: rewardMinutes
+      };
+      localStorage.setItem(claimKey, '1');
+      localStorage.setItem('bbm_confirmed_session_' + mapid, JSON.stringify(confirmed));
+      localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+      localStorage.removeItem('bbm_mode1_pending_claim_v1');
+      setPendingMode1Claim(null);
+      showToast('🎁 ' + rewardMinutes + ' menit waktu tambahan berhasil disimpan.');
+    } catch {
+      showToast('⚠️ Klaim belum berhasil disimpan. Silakan coba lagi.');
+    } finally {
+      mode1ClaimInProgressRef.current = false;
+    }
+  };
+
   const sendBankConfig = () => {
     try {
       const frame = iframeRef.current?.contentWindow as any;
@@ -807,6 +872,17 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           <button type="button" onClick={toggleSessionPause} disabled={!sessionTimerActive} style={{ border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 800, background: sessionTimerPaused ? '#2fd08a' : '#ffcf3d', color: '#10172f', opacity: sessionTimerActive ? 1 : .6 }}>
             {sessionTimerPaused ? '▶ Lanjutkan' : '⏸ Jeda'}
           </button>
+        </div>
+      )}
+      {pendingMode1Claim && dualBindoBank && (
+        <div role="dialog" aria-modal="true" aria-label="Klaim waktu tambahan Mode 1" style={{ position: 'fixed', inset: 0, zIndex: 12000, background: 'rgba(5,10,28,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+          <div style={{ width: '100%', maxWidth: 420, borderRadius: 20, padding: 22, background: '#fff', color: '#17213e', boxShadow: '0 18px 50px rgba(0,0,0,.32)', textAlign: 'center' }}>
+            <div style={{ fontSize: 32 }}>🎉</div>
+            <h2 style={{ margin: '8px 0' }}>Sesi Mode 1 selesai</h2>
+            <p>{pendingMode1Claim.count} soal sudah dijawab. Waktu tambahan yang dapat disimpan: <b>{pendingMode1Claim.count * 5} menit</b>.</p>
+            <p style={{ fontSize: 13, opacity: .72 }}>Hadiah baru dicatat setelah tombol SIMPAN/KLAIM ditekan.</p>
+            <button type="button" onClick={claimMode} style={{ width: '100%', border: 0, borderRadius: 12, padding: 14, background: '#2fd08a', color: '#071a25', fontWeight: 900 }}>SIMPAN / KLAIM</button>
+          </div>
         </div>
       )}
       <iframe
