@@ -765,8 +765,8 @@ function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="se
 $("btnStart").onclick=()=>{
  sfx.tap();build();S.screen="quiz";
  const n=S.queue.length,now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
-  hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const mapid=`bindo-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+  hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0"),ms=String(now.getMilliseconds()).padStart(3,"0");
+ const mapid=`bindo-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}${ms}`;
  S.sessionId=mapid;
  bbmPost({type:"bbm-start",mapel:"bindo",mode:S.mode,n,mapid});
  $("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");
