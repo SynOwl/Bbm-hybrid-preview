@@ -141,7 +141,6 @@ const htmlFiles = [
   'pjok_14_20des.html', 'bank-soal-mtk-kelas4.html', 'bank-soal-sbdp-kelas4.html',
   'bank-soal-ipas-kelas4.html', 'bank-soal-ppkn-kelas4.html', 'bank-soal-pabd-kelas4.html',
   'bank-soal-bindo-kelas4.html', 'bank-soal-potek-kelas4.html',
-  'bank-soal-bing-kelas4-14_20des.html', 'bank-soal-bing-kelas4-21_27des.html',
   'bank-soal-pem-literasi-kelas4.html'
 ];
 for (const file of htmlFiles) {
@@ -167,7 +166,28 @@ for (const [file, marker] of markers) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
   assert.ok(html.includes('name="bbm-bank-marker"') && html.includes(marker), file + ' marker');
 }
-console.log('AUDIT HTML HIJAU — 11/11 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
+console.log('AUDIT HTML HIJAU — 9/9 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
+const bingDualHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bingDualHtml.includes("const BBM_BANK_ID='bing_dual_v1'"));
+for (const eventName of ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control']) assert.ok(bingDualHtml.includes(eventName));
+assert.ok(!/localStorage\.(?:setItem|removeItem|getItem)\s*\(\s*['"]bbm_daily_reward_ledger_v1/.test(bingDualHtml));
+assert.ok(!/localStorage\.(?:setItem|removeItem|getItem)\s*\(\s*['"]bbm_sesi_terhitung_v1/.test(bingDualHtml));
+assert.ok(!/saveDailyReward\s*\(/.test(bingDualHtml));
+const bingBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+assert.ok(bingBankSource.includes("'bank-soal-bing-kelas4-new.html'"));
+assert.ok(bingBankSource.includes("todayWIBKey >= '2026-12-21'"));
+assert.ok(!bingBankSource.includes('bank-soal-bing-kelas4-14_20des.html'));
+assert.ok(!bingBankSource.includes('bank-soal-bing-kelas4-21_27des.html'));
+const bingWrapper = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(bingWrapper.includes("htmlContent.includes(\"BBM_BANK_ID='bing_dual_v1'\")"));
+assert.ok(bingWrapper.includes("type: 'bbm-pause-control'"));
+assert.ok(bingWrapper.includes("resultMode === 1 ? data.selesai === true"));
+assert.ok(bingWrapper.includes("resultMode === 2 && Number(data.ketuntasan) === 100"));
+const bingResultBranch = bingWrapper.slice(bingWrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)"), bingWrapper.indexOf("// Simpan payload mentah segera saat bbm-result diterima"));
+assert.ok(!bingResultBranch.includes('ensureDailyLedgerUnified'));
+assert.ok(!bingResultBranch.includes('writeDailyLedgerDay'));
+assert.ok(!bingResultBranch.includes("potongKuota(mapelNama, String(data.mapid)"));
+console.log('AUDIT INTEGRASI B. INGGRIS HIJAU — dual-mode, bridge, timer/jeda, dan larangan ledger diverifikasi.');
 
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
 assert.ok(bonusSource.includes('getDailyUsedMinutes'));
