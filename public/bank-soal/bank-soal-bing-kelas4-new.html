@@ -464,6 +464,7 @@ const BANK=Object.freeze([
 const BYID=new Map(BANK.map(b=>[b.id,b]));
 const INV=(()=>{const t={},l={mudah:0,sedang:0,menantang:0};BANK.forEach(b=>{t[b.type]=(t[b.type]||0)+1;l[b.lv]++});return{total:BANK.length,type:t,lv:l}})();
 const KEY="rb_bing_v3";
+var SEL='bing';
 const BBM_BANK_ID='bing_dual_v1';
 const bbmPost=payload=>{try{window.parent.postMessage(payload,"*")}catch(e){}};
 const bbmWeekKey=()=>{const d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
