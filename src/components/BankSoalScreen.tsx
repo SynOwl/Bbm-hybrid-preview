@@ -227,6 +227,17 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
     suaraKlik();
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
     try {
+      const selectedSubject = html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || '';
+      const validSelectedCounts = selectedSubject === 'bing' || selectedSubject === 'bindo'
+        ? (currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40])
+        : [5, 10, 15, 20, 25, 30, 35, 40];
+      if (!selectedSubject || !validSelectedCounts.includes(Number(currentJumlah))) {
+        showToast('⚠️ Pilihan jumlah soal tidak valid. Silakan pilih ulang.');
+        return;
+      }
+      const globalSelection = { mapel: selectedSubject, n: Number(currentJumlah), mode: Number(currentMode), savedAt: Date.now() };
+      console.log('[BBM][BankSoalScreen] pilihan sesi dikunci:', globalSelection);
+      localStorage.setItem('bbm_session_selection_v1', JSON.stringify(globalSelection));
       if (/bbm_active_pabd_v2/.test(html)) localStorage.setItem('bbm_pabd_selection_v1', JSON.stringify({ mapel: 'pabd', n: currentJumlah }));
       if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah, mode: currentMode }));
       if (html.includes("BBM_BANK_ID='bindo_dual_v1'")) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah, mode: currentMode }));
