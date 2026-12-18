@@ -270,7 +270,7 @@ background:linear-gradient(135deg,var(--kunyit),var(--delima));color:#fff;font-w
     </div>
     <div class="notice warn"><b>Aturan hint.</b> Memakai hint = tidak menambah pass dan butir masuk daftar ulang sesi berikutnya, lintas Mode 1 &amp; 2.</div>
    </div>
-   <div class="notice"><b>Batas jujur.</b> Pratinjau mandiri. Tidak menulis <code>bbm_daily_reward_ledger_v1</code> atau kunci aplikasi lain. Progres di <code>rb_bindo_v3</code>. Belum terintegrasi &amp; belum diuji di perangkat.</div>
+   <div class="notice"><b>Batas jujur.</b> Bank menyimpan mastery dan Wajib Ulang di <code>rb_bindo_v3</code>, serta tidak menulis ledger aplikasi. Bridge <code>bbm-ready/start/result</code> aktif saat dimuat di wrapper; uji perangkat tetap diperlukan.</div>
   </div>
  </div>
 </section>
@@ -539,8 +539,11 @@ function build(){
  let pool=BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3));
  if(pool.length<n)pool=BANK.slice();
  let pick=[];
- if(P.repeat.length)pick=shuf(P.repeat.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
  if(S.focus&&S.focus.length)pick=shuf(S.focus.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
+ if(P.repeat.length){
+  const required=shuf(P.repeat.map(id=>BYID.get(id)).filter(Boolean));
+  pick=required.concat(pick.filter(p=>!required.some(r=>r.id===p.id))).slice(0,n);
+ }
  pick=pick.concat(shuf(pool.filter(b=>!pick.some(p=>p.id===b.id))).slice(0,Math.max(0,n-pick.length))).slice(0,n);
  S.focus=null;S.st=new Map();S.queue=[];S.log=[];S.round=1;S.t0=Date.now();S.pausedMs=0;S.pauseAt=0;S.autoAdvancePending=false;S.sessionId="";S.viewKey="";S.streak=0;S.best=0;S.passNew=0;S.paused=false;S.left=0;
  pick.forEach(it=>{const st=fresh(it);S.st.set(it.id,st);S.queue.push(st)});
@@ -753,7 +756,7 @@ function audit(){
  ${chk(dupOpt.length?"fail":"pass",dupOpt.length?"✕":"✓","Opsi PG/Isian berbeda semua",dupOpt.length?dupOpt.map(b=>b.id).join(", "):"Tidak ada opsi kembar")}
  ${chk(cleanB?"pass":"fail",cleanB?"✓":"✕","Inventaris bebas state sesi","BANK dibekukan; state di Map terpisah")}
  ${chk("warn","!","Kebenaran isi kunci perlu tinjauan manusia","Pemeriksaan ini struktural, bukan penilaian materi")}
- ${chk("warn","!","Belum terintegrasi & belum diuji perangkat","Pratinjau mandiri; tidak menulis ledger aplikasi")}</div></div>
+ ${chk("warn","!","Uji perangkat masih diperlukan","Bridge bbm-ready/start/result tersedia; tidak menulis ledger aplikasi")}</div></div>
  <div class="drs"><h3>ID aktif (${INV.total})</h3><div class="idlist">${ids.join(" · ")}</div></div>
  <div class="drs"><h3>ID pensiun (${RETIRED.length})</h3><div class="idlist">${RETIRED.join(" · ")}</div></div>
  <div class="drs"><h3>Tabel inventaris</h3><div class="tw"><table><thead><tr><th>ID</th><th>Tipe</th><th>Tingkat</th><th>Kompetensi</th><th>Kunci</th></tr></thead><tbody>
