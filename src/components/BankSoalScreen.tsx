@@ -115,7 +115,15 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
     const isWeekBankMapel = ['b indonesia', 'bahasa indonesia', 'ipas', 'ppkn', 'pkn', 'pem literasi', 'literasi'].includes(mapelNormalized) || mapelNormalized.startsWith('pabd');
     const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const todayWIBKey = nowWIB.getUTCFullYear() + '-' + String(nowWIB.getUTCMonth() + 1).padStart(2, '0') + '-' + String(nowWIB.getUTCDate()).padStart(2, '0');
-    const path = currentMode === 2
+    const isBindoMapel = mapelNormalized === 'b indonesia' || mapelNormalized === 'bahasa indonesia' || mapelNormalized.includes('bahasa indonesia');
+    const bindoAllowedCounts = currentMode === 1 && todayWIBKey >= '2026-12-21'
+      ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+      : [5, 10, 15, 20, 25, 30, 35, 40];
+    const path = isBindoMapel
+      ? (todayWIBKey >= '2026-12-21'
+        ? (bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4-new.html' : null)
+        : (currentMode === 2 && bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4.html' : null))
+      : currentMode === 2
       ? (isWeekBankMapel
         ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
         : isMtkMapel
@@ -158,6 +166,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
         const countMatch = content.match(/\bvar\s+NN\s*=\s*(\d+)/i);
 const pabdBank = path === 'bank-soal-pabd-kelas4.html' && content.includes('bbm_active_pabd_20261214') && /\bSEL\s*=\s*['"]pabd['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
 const bindoBank = path === 'bank-soal-bindo-kelas4.html' && content.includes('bbm_active_bindo_20261214') && /\bSEL\s*=\s*['"]bindo['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
+        const bindoDualBank = path === 'bank-soal-bindo-kelas4-new.html' && content.includes("BBM_BANK_ID='bindo_dual_v1'") && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result');
         const bingBank = path === 'bank-soal-bing-kelas4.html' && content.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(content);
         const bingWeekBank = path === 'bank-soal-bing-kelas4-14_20des.html' && content.includes('bbm_active_bing_20261214') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_LIMIT=420');
         const bingFinalBank = path === 'bank-soal-bing-kelas4-21_27des.html' && content.includes('bbm_active_bing_final_20261221') && /\bSEL\s*=\s*['"]bing['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-result');
@@ -168,7 +177,10 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         const mtkBank = path === 'bank-soal-mtk-kelas4.html' && content.includes('bbm_active_mtk_20261214') && /\bSEL\s*=\s*['"]mtk['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
         const pjokBank = path === 'pjok_14_20des.html' && /\bSEL\s*=\s*['"]pjok['"]/i.test(content) && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY');
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm_active_sbdp_20261214') && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
-        if (pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+        if (bindoDualBank ? !(currentMode === 1
+            ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah)
+            : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
+          : pabdBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : bindoBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : (bingBank || bingWeekBank || bingFinalBank) ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : ppknBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
@@ -214,7 +226,8 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
     try {
       if (/bbm_active_pabd_v2/.test(html)) localStorage.setItem('bbm_pabd_selection_v1', JSON.stringify({ mapel: 'pabd', n: currentJumlah }));
-      if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah }));
+      if (/bbm_active_bindo_v3/.test(html)) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah, mode: currentMode }));
+      if (html.includes("BBM_BANK_ID='bindo_dual_v1'")) localStorage.setItem('bbm_bindo_selection_v1', JSON.stringify({ mapel: 'bindo', n: currentJumlah, mode: currentMode }));
       if (/bbm_active_bing_v3/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_bing_20261214/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));
       if (/bbm_active_bing_final_20261221/.test(html)) localStorage.setItem('bbm_bing_selection_v1', JSON.stringify({ mapel: 'bing', n: currentJumlah }));

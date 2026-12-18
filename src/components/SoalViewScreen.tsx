@@ -279,9 +279,20 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
 };
 
 export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) => {
-  const { go, showToast, potongKuota, catatRekap } = useApp();
+  const { go, showToast, potongKuota, catatRekap, addSaving, addTodayReward } = useApp();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [sessionTimerSeconds, setSessionTimerSeconds] = useState<number>(0);
+  const [sessionTimerPaused, setSessionTimerPaused] = useState<boolean>(false);
+  const [sessionTimerVisible, setSessionTimerVisible] = useState<boolean>(false);
+  const [sessionTimerActive, setSessionTimerActive] = useState<boolean>(false);
+  const [pendingMode1Claim, setPendingMode1Claim] = useState<any>(() => {
+    try { return JSON.parse(localStorage.getItem('bbm_mode1_pending_claim_v1') || 'null'); } catch { return null; }
+  });
+  const mode1ClaimInProgressRef = useRef<boolean>(false);
+  const sessionTimerIntervalRef = useRef<number | null>(null);
+  const sessionTimerIdRef = useRef<string>('');
+  const dualBindoBank = htmlContent.includes("BBM_BANK_ID='bindo_dual_v1'");
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
@@ -445,7 +456,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelAllowed = allowed.includes(subject);
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-      const idPattern = new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
+      const idPattern = dualBindoBank
+        ? /^(?:bindo-n(?:5|10|15|20|25|30|35|40)-m2|bindo-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{9}$/
+        : new RegExp('^' + escapedSubject + '-n(?:5|10|15|20|25|30|35|40)-m2-\\d{8}-\\d{4}$');
       const countPattern = new RegExp('^' + escapedSubject + '-n(\\d+)-');
 
       if (data.type === 'bbm-result') {
@@ -459,27 +472,39 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
-        if (![5, 10, 15, 20, 25, 30, 35, 40].includes(readyCount)) return;
+        const validReadyCounts = dualBindoBank
+          ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+          : [5, 10, 15, 20, 25, 30, 35, 40];
+        if (!validReadyCounts.includes(readyCount)) return;
         let configuredCount = readyCount;
         const selectionKey = subject === 'pjok' ? 'bbm_pjok_selection_v1'
-          : subject === 'bing' ? 'bbm_bing_selection_v1' : '';
+          : subject === 'bing' ? 'bbm_bing_selection_v1'
+          : subject === 'bindo' && dualBindoBank ? 'bbm_bindo_selection_v1' : '';
         if (selectionKey) {
           try {
             const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
             const selectedCount = Number(savedSelection?.n);
-            if (savedSelection?.mapel === subject && [5, 10, 15, 20, 25, 30, 35, 40].includes(selectedCount)) {
+            if (savedSelection?.mapel === subject && validReadyCounts.includes(selectedCount)) {
               configuredCount = selectedCount;
             }
           } catch {}
         }
+        let configuredMode = 2;
+        if (subject === 'bindo' && dualBindoBank) {
+          try {
+            const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
+            if (savedSelection?.mapel === 'bindo' && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
+          } catch {}
+        }
         iframe.contentWindow?.postMessage({
-          type: 'bbm-config', mapel: subject, n: configuredCount, mode: 2
+          type: 'bbm-config', mapel: subject, n: configuredCount, mode: configuredMode
         }, '*');
         return;
       }
 
       if (data.type === 'bbm-start') {
-        if (data.mode !== 2 || !idPattern.test(String(data.mapid || ''))) return;
+        const sessionMode = Number(data.mode);
+        if ((dualBindoBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
         if (count !== Number(data.n)) return;
         ensureDailyLedgerUnified();
@@ -499,18 +524,48 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         localStorage.setItem('bbm_active_session_v1', JSON.stringify({
           sesi_id: data.mapid, mapel: mapelNama, mapel_kode: subject,
-          jumlah_soal: count, status: 'BERJALAN', mode: 2,
+          jumlah_soal: count, status: 'BERJALAN', mode: sessionMode,
           dibuat_pada: new Date().toISOString()
         }));
+        if (dualBindoBank && subject === 'bindo') {
+          sessionTimerIdRef.current = String(data.mapid);
+          setSessionTimerSeconds(count * 120);
+          setSessionTimerPaused(false);
+          setSessionTimerVisible(true);
+          setSessionTimerActive(true);
+        }
         return;
       }
 
       if (data.type !== 'bbm-result') return;
       if (!idPattern.test(String(data.mapid || ''))) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
-      if (count !== Number(data.n) || data.ketuntasan !== 100 || data.week !== getWeekKeyWIB()) return;
+      const resultMode = Number(data.mode);
+      const validCompletion = dualBindoBank && subject === 'bindo'
+        ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
+        : resultMode === 2 && Number(data.ketuntasan) === 100;
+      if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-      if (!active || active.mode !== 2 || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (dualBindoBank && sessionTimerIdRef.current === String(data.mapid)) {
+        setSessionTimerActive(false);
+        setSessionTimerPaused(false);
+        setSessionTimerVisible(false);
+        sessionTimerIdRef.current = '';
+      }
+      if (dualBindoBank && subject === 'bindo' && resultMode === 1) {
+        const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
+        if (localStorage.getItem(claimKey) === '1') return;
+        const completedAt = new Date().toISOString();
+        const pending = { data, mapelNama, count, mapid: String(data.mapid), completedAt };
+        localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pending));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify({
+          ...active, status: 'BERJALAN', hasil: data, selesai_pada: completedAt, menunggu_klaim: true
+        }));
+        setPendingMode1Claim(pending);
+        showToast('✅ Sesi Mode 1 selesai. Tekan SIMPAN/KLAIM untuk menyimpan waktu tambahan.');
+        return;
+      }
       // Simpan payload mentah segera saat bbm-result diterima; metadata hadiah dilengkapi di bawah.
       try {
         localStorage.setItem('last-session-result', JSON.stringify({
@@ -686,13 +741,93 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     siapkanWhatsAppSesi(savedProgress);
     setMiniReportProgress(savedProgress);
   };
+  useEffect(() => {
+    if (!sessionTimerActive || sessionTimerPaused || sessionTimerSeconds <= 0) return;
+    sessionTimerIntervalRef.current = window.setInterval(() => {
+      setSessionTimerSeconds(value => Math.max(0, value - 1));
+    }, 1000);
+    return () => {
+      if (sessionTimerIntervalRef.current !== null) {
+        window.clearInterval(sessionTimerIntervalRef.current);
+        sessionTimerIntervalRef.current = null;
+      }
+    };
+  }, [sessionTimerActive, sessionTimerPaused, sessionTimerSeconds > 0]);
+
+  useEffect(() => {
+    if (sessionTimerActive && sessionTimerSeconds === 0) setSessionTimerActive(false);
+  }, [sessionTimerActive, sessionTimerSeconds]);
+
+  const toggleSessionPause = () => {
+    if (!sessionTimerActive) return;
+    const nextPaused = !sessionTimerPaused;
+    iframeRef.current?.contentWindow?.postMessage({ type: 'bbm-pause-control', paused: nextPaused }, '*');
+    setSessionTimerPaused(nextPaused);
+  };
+
+  const formatSessionTimer = (seconds: number) => {
+    const mm = Math.floor(seconds / 60);
+    const ss = seconds % 60;
+    return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  };
+
+  const claimMode = () => {
+    if (!pendingMode1Claim || mode1ClaimInProgressRef.current) return;
+    const mapid = String(pendingMode1Claim.mapid || pendingMode1Claim.data?.mapid || '');
+    if (!mapid) return;
+    const claimKey = 'bbm_mode1_claimed_' + mapid;
+    try {
+      if (localStorage.getItem(claimKey) === '1') {
+        localStorage.removeItem('bbm_mode1_pending_claim_v1');
+        setPendingMode1Claim(null);
+        showToast('Sesi ini sudah pernah diklaim.');
+        return;
+      }
+      mode1ClaimInProgressRef.current = true;
+      localStorage.setItem(claimKey, '1');
+      const count = Math.max(0, Number(pendingMode1Claim.count) || 0);
+      const rewardMinutes = count * 5;
+      const completedAt = new Date().toISOString();
+      addSaving(rewardMinutes);
+      addTodayReward('belajar', rewardMinutes);
+      const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+      const confirmed = {
+        ...(active || {}),
+        sesi_id: mapid,
+        mapel: pendingMode1Claim.mapelNama || 'B. Indonesia',
+        mapel_kode: 'bindo',
+        jumlah_soal: count,
+        mode: 1,
+        status: 'TERKONFIRMASI',
+        waktu_konfirmasi: completedAt,
+        konfirmasi_via: 'CLAIM_MODE',
+        hasil: pendingMode1Claim.data,
+        hadiah_menit: rewardMinutes
+      };
+      localStorage.setItem('bbm_confirmed_session_' + mapid, JSON.stringify(confirmed));
+      localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+      localStorage.removeItem('bbm_mode1_pending_claim_v1');
+      setPendingMode1Claim(null);
+      showToast('🎁 ' + rewardMinutes + ' menit waktu tambahan berhasil disimpan.');
+    } catch {
+      showToast('⚠️ Klaim belum berhasil disimpan. Silakan coba lagi.');
+    } finally {
+      mode1ClaimInProgressRef.current = false;
+    }
+  };
+
   const sendBankConfig = () => {
     try {
       const frame = iframeRef.current?.contentWindow as any;
       const subject = String(frame?.SEL || '').toLowerCase();
       const count = Number(frame?.CNT || 0);
       if (!WEEKLY_MAPELS[subject] || ![5, 10, 15, 20, 25, 30, 35, 40].includes(count)) return;
-      frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode: 2 }, '*');
+      let mode = 2;
+      if (subject === 'bindo' && dualBindoBank) {
+        const selection = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null');
+        if (selection?.mapel === 'bindo' && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
+      }
+      frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode }, '*');
     } catch {}
   };
 
@@ -735,6 +870,25 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         flexDirection: 'column',
       }}
     >
+      {sessionTimerVisible && dualBindoBank && (
+        <div style={{ position: 'fixed', top: 8, left: 8, right: 8, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '9px 12px', borderRadius: 14, background: 'rgba(12,20,52,.96)', color: '#fff', boxShadow: '0 4px 18px rgba(0,0,0,.28)' }}>
+          <strong>⏱ Total sesi {formatSessionTimer(sessionTimerSeconds)}</strong>
+          <button type="button" onClick={toggleSessionPause} disabled={!sessionTimerActive} style={{ border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 800, background: sessionTimerPaused ? '#2fd08a' : '#ffcf3d', color: '#10172f', opacity: sessionTimerActive ? 1 : .6 }}>
+            {sessionTimerPaused ? '▶ Lanjutkan' : '⏸ Jeda'}
+          </button>
+        </div>
+      )}
+      {pendingMode1Claim && dualBindoBank && (
+        <div role="dialog" aria-modal="true" aria-label="Klaim waktu tambahan Mode 1" style={{ position: 'fixed', inset: 0, zIndex: 12000, background: 'rgba(5,10,28,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+          <div style={{ width: '100%', maxWidth: 420, borderRadius: 20, padding: 22, background: '#fff', color: '#17213e', boxShadow: '0 18px 50px rgba(0,0,0,.32)', textAlign: 'center' }}>
+            <div style={{ fontSize: 32 }}>🎉</div>
+            <h2 style={{ margin: '8px 0' }}>Sesi Mode 1 selesai</h2>
+            <p>{pendingMode1Claim.count} soal sudah dijawab. Waktu tambahan yang dapat disimpan: <b>{pendingMode1Claim.count * 5} menit</b>.</p>
+            <p style={{ fontSize: 13, opacity: .72 }}>Hadiah baru dicatat setelah tombol SIMPAN/KLAIM ditekan.</p>
+            <button type="button" onClick={claimMode} style={{ width: '100%', border: 0, borderRadius: 12, padding: 14, background: '#2fd08a', color: '#071a25', fontWeight: 900 }}>SIMPAN / KLAIM</button>
+          </div>
+        </div>
+      )}
       <iframe
         ref={iframeRef}
         title="Soal Grace"

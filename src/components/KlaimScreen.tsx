@@ -25,6 +25,7 @@ export const KlaimScreen: React.FC = () => {
     { key: 'urutan', name: '🧩 INGAT URUTAN' },
     { key: 'kata', name: '🔤 SUSUN KATA' },
     { key: 'teka', name: '📖 TEKA-TEKI' },
+    { key: 'belajar', name: '📚 BELAJAR MODE 1' },
   ];
 
   const actualTotal = rewardKeys.reduce((acc, curr) => {

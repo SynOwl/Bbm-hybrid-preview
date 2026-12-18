@@ -3,11 +3,14 @@ import { useApp } from '../context/AppContext';
 import { suaraKlik } from '../utils/audio';
 
 export const MetodeScreen: React.FC = () => {
-  const { go, currentMode, setCurrentMetode } = useApp();
+  const { go, currentMode, currentMapel, setCurrentMetode } = useApp();
   const handleSelect = () => {
     suaraKlik();
     setCurrentMetode('HTML Aplikasi');
-    go(currentMode === 1 ? 's-rincian' : 's-bank-soal');
+    const mapel = String(currentMapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const isBindo = mapel === 'b indonesia' || mapel === 'bahasa indonesia' || mapel.includes('bahasa indonesia');
+    const todayWIB = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    go(isBindo && todayWIB >= '2026-12-21' ? 's-bank-soal' : currentMode === 1 ? 's-rincian' : 's-bank-soal');
   };
   return (
     <div className="screen">
