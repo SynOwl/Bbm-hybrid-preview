@@ -183,10 +183,14 @@ assert.ok(bingWrapper.includes("htmlContent.includes(\"BBM_BANK_ID='bing_dual_v1
 assert.ok(bingWrapper.includes("type: 'bbm-pause-control'"));
 assert.ok(bingWrapper.includes("resultMode === 1 ? data.selesai === true"));
 assert.ok(bingWrapper.includes("resultMode === 2 && Number(data.ketuntasan) === 100"));
+const bingStartBranch = bingWrapper.slice(bingWrapper.indexOf("if (data.type === 'bbm-start')"), bingWrapper.indexOf("const validCompletion ="));
+assert.ok(bingStartBranch.includes("if (!dualBingBank) ensureDailyLedgerUnified();"));
 const bingResultBranch = bingWrapper.slice(bingWrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)"), bingWrapper.indexOf("// Simpan payload mentah segera saat bbm-result diterima"));
 assert.ok(!bingResultBranch.includes('ensureDailyLedgerUnified'));
 assert.ok(!bingResultBranch.includes('writeDailyLedgerDay'));
 assert.ok(!bingResultBranch.includes("potongKuota(mapelNama, String(data.mapid)"));
+assert.ok(bingResultBranch.includes("potongKuota(mapelNama, undefined, true)"));
+assert.ok(bingWrapper.includes("mapel_kode: pendingMode1Claim.mapelKode || 'bindo'"));
 console.log('AUDIT INTEGRASI B. INGGRIS HIJAU — dual-mode, bridge, timer/jeda, dan larangan ledger diverifikasi.');
 
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
