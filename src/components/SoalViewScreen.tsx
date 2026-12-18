@@ -571,7 +571,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       }
       if (dualBingBank && subject === 'bing' && resultMode === 2) {
         const completedAt = new Date().toISOString();
-        const counted = potongKuota(mapelNama, String(data.mapid), true);
+        const bingQuotaKey = 'bbm_bing_quota_counted_' + String(data.mapid);
+        const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
+        const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
+        if (counted) localStorage.setItem(bingQuotaKey, '1');
         const rewardMinutes = Math.max(0, count) * 6;
         if (counted) {
           addSaving(rewardMinutes);
@@ -580,9 +583,14 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
           const weekly = getWeeklyProgress();
           const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+          const firstSession = Number(previous.sesi || 0) === 0;
           weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
             nilai: Number(data.nilai) || 0, bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
             mapid: data.mapid, tanggal: completedAt };
+          weekly.bonusMapel = weekly.bonusMapel || {};
+          const bingDayNote = getDailyActivityNote();
+          const bingHoliday = bingDayNote?.status === 'Hari Libur' || bingDayNote?.status === 'Libur Sekolah';
+          if (firstSession && !bingHoliday) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
           weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
           weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
           weekly.results.push({ mapel: 'bing', mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
