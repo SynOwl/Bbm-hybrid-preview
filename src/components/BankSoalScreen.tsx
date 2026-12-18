@@ -116,13 +116,13 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
     const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
     const todayWIBKey = nowWIB.getUTCFullYear() + '-' + String(nowWIB.getUTCMonth() + 1).padStart(2, '0') + '-' + String(nowWIB.getUTCDate()).padStart(2, '0');
     const isBindoMapel = mapelNormalized === 'b indonesia' || mapelNormalized === 'bahasa indonesia' || mapelNormalized.includes('bahasa indonesia');
-    const bindoAllowedCounts = currentMode === 1
+    const bindoAllowedCounts = currentMode === 1 && todayWIBKey >= '2026-12-21'
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
     const path = isBindoMapel
-      ? (bindoAllowedCounts.includes(currentJumlah)
-        ? (todayWIBKey >= '2026-12-21' ? 'bank-soal-bindo-kelas4-new.html' : 'bank-soal-bindo-kelas4.html')
-        : null)
+      ? (todayWIBKey >= '2026-12-21'
+        ? (bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4-new.html' : null)
+        : (currentMode === 2 && bindoAllowedCounts.includes(currentJumlah) ? 'bank-soal-bindo-kelas4.html' : null))
       : currentMode === 2
       ? (isWeekBankMapel
         ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
