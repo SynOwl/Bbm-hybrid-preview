@@ -514,7 +514,7 @@ function renderSetup(){
  const cs=counts();if(!cs.includes(S.count)){S.count=S.mode===2?30:20;save()}
  window.CNT=S.count;
  $("chips").innerHTML=cs.map(n=>`<button class="chip${n===S.count?" on":""}" data-n="${n}">${n}</button>`).join("");
- $("cNote").textContent=S.mode===2?"Mode 2: pilihan 5–40, bawaan 30.":"Mode 1: pilihan 5–60. Bawaan resmi aplikasi belum diketahui; ini pilihan pratinjau.";
+ $("cNote").textContent=S.mode===2?"Mode 2: pilihan 5–40; jumlah mengikuti pilihan aplikasi.":"Mode 1: pilihan 5–60; jumlah mengikuti pilihan aplikasi.";
  const av=BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3)).length;
  $("poolInfo").textContent=av+" butir belum tuntas";
  $("lvS").innerHTML=[["mu","Mudah",INV.lv.mudah],["sd","Sedang",INV.lv.sedang],["tn","Menantang",INV.lv.menantang]].map(r=>`<div class="stat ${r[0]}"><b>${r[2]}</b><span>${r[1]}</span></div>`).join("");
