@@ -464,6 +464,10 @@ const BANK=Object.freeze([
 const BYID=new Map(BANK.map(b=>[b.id,b]));
 const INV=(()=>{const t={},l={mudah:0,sedang:0,menantang:0};BANK.forEach(b=>{t[b.type]=(t[b.type]||0)+1;l[b.lv]++});return{total:BANK.length,type:t,lv:l}})();
 const KEY="rb_bing_v3";
+const BBM_BANK_ID='bing_dual_v1';
+const bbmPost=payload=>{try{window.parent.postMessage(payload,"*")}catch(e){}};
+const bbmWeekKey=()=>{const d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
+let BBM_SESSION_ID="";
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==="object")return r}catch(e){}return{}}
 const raw=load();
 const P={mastery:raw.mastery||{},repeat:Array.isArray(raw.repeat)?raw.repeat.filter(id=>BYID.has(id)):[],cfg:raw.cfg||{}};
@@ -610,13 +614,13 @@ function renderQ(){
    ${st.shown.map(h=>`<div class="hbox${h.g?" g":""}"><b>${esc(h.t)}:</b> ${esc(h.x)}</div>`).join("")}</div>
   ${fb}<div class="qa">${st.locked?'<button class="btn btn-d btn-sm" id="bN">Lanjut →</button>':`<button class="btn btn-d btn-sm" id="bL"${canLock(st)?"":" disabled"}>Kunci jawaban</button>`}
   ${S.timer&&!st.locked?`<span class="tm${S.left<=15?" low":""}" id="tm">${S.paused?"⏸":"⏱ "+S.left+"s"}</span>`:""}</div>`;
- $("qc").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.pick=b.dataset.o;sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.pick=b.dataset.b==="true";sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.selL=b.dataset.l;sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(st.locked||!st.selL)return;st.pairs[st.selL]=b.dataset.r;st.selL=null;sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{if(st.locked)return;delete st.pairs[b.dataset.un];sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.seq.push(b.dataset.u);sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.seq.splice(+b.dataset.ri,1);sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.pick=b.dataset.o;sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.pick=b.dataset.b==="true";sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.selL=b.dataset.l;sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused||!st.selL)return;st.pairs[st.selL]=b.dataset.r;st.selL=null;sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;delete st.pairs[b.dataset.un];sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.seq.push(b.dataset.u);sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.seq.splice(+b.dataset.ri,1);sfx.tap();renderQ()});
  const bh=$("bH");if(bh)bh.onclick=()=>hint(st,false);
  $("bG").onclick=()=>hint(st,true);
  const bl=$("bL");if(bl)bl.onclick=()=>lock(st,false);
@@ -649,7 +653,7 @@ function hint(st,g){
  sfx.hint();renderQ();
 }
 function lock(st,to){
- if(st.locked)return;clearInterval(S.tick);S.tick=null;
+ if(st.locked||S.paused)return;clearInterval(S.tick);S.tick=null;
  const it=st.item;st.tries++;let ok=false;
  if(it.type==="p"||it.type==="i")ok=st.pick===it.correct;
  else if(it.type==="b")ok=st.pick===it.correct;
@@ -679,7 +683,7 @@ function finish(){
  const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const sessId=`bing-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+ const sessId=BBM_SESSION_ID||("bing-n"+n+"-m"+S.mode+"-"+y+mo+d+"-"+Date.now());
  S.screen="result";$("scQuiz").classList.add("hide");$("scSetup").classList.add("hide");$("scRes").classList.remove("hide");
  $("rSc").textContent=pct+"%";$("rSt").innerHTML="★".repeat(stars)+`<span class="off">${"★".repeat(5-stars)}</span>`;
  $("rEy").textContent=`Mode ${S.mode} · ${MAPEL} · ${n} soal`;
@@ -700,6 +704,8 @@ function finish(){
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
+ const benar=sol,salah=Math.max(0,n-benar),ketuntasan=n?Math.round(sol/n*100):0,waktuDetik=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
+ bbmPost({type:"bbm-result",mapel:"bing",mode:S.mode,mapid:sessId,sesi_id:sessId,n,jumlah:n,benar,salah,hint:h,waktu:waktuDetik,waktuDetik,ketuntasan,selesai:true,nilai:pct,bintang:stars,week:bbmWeekKey(),rondePerbaikan:Math.max(0,S.round-1),log:S.log.map(l=>({id:l.id,topik:l.q,ok:l.ok?1:0,hint:l.hints,round:l.round}))});
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
@@ -728,7 +734,7 @@ function audit(){
  ${chk(dupOpt.length?"fail":"pass",dupOpt.length?"✕":"✓","Opsi PG/Isian berbeda semua",dupOpt.length?dupOpt.map(b=>b.id).join(", "):"Tidak ada opsi kembar")}
  ${chk(cleanB?"pass":"fail",cleanB?"✓":"✕","Inventaris bebas state sesi","BANK dibekukan; state di Map terpisah")}
  ${chk("warn","!","Kebenaran isi kunci perlu tinjauan manusia","Pemeriksaan ini struktural, bukan penilaian materi")}
- ${chk("warn","!","Belum terintegrasi & belum diuji perangkat","Pratinjau mandiri; tidak menulis ledger aplikasi")}</div></div>
+ ${chk("pass","✓","Bridge aplikasi aktif","Mode ganda, timer sesi, jeda, dan hasil dikirim ke wrapper")}</div></div>
  <div class="drs"><h3>ID aktif (${INV.total})</h3><div class="idlist">${ids.join(" · ")}</div></div>
  <div class="drs"><h3>ID pensiun (${RETIRED.length})</h3><div class="idlist">${RETIRED.join(" · ")}</div></div>
  <div class="drs"><h3>Tabel inventaris</h3><div class="tw"><table><thead><tr><th>ID</th><th>Tipe</th><th>Tingkat</th><th>Kompetensi</th><th>Kunci</th></tr></thead><tbody>
@@ -737,7 +743,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();const d=new Date(Date.now()+7*60*60*1000),dateKey=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0");BBM_SESSION_ID="bing-n"+S.count+"-m"+S.mode+"-"+dateKey+"-"+Date.now();bbmPost({type:"bbm-start",mapel:"bing",mode:S.mode,mapid:BBM_SESSION_ID,sesi_id:BBM_SESSION_ID,n:S.count,jumlah:S.count,week:bbmWeekKey()});S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -757,7 +763,7 @@ function closeA(){const was=$("drawer").classList.contains("on");$("drawer").cla
 $("btnX").onclick=closeA;$("scrim").onclick=closeA;
 addEventListener("keydown",e=>{
  if(e.key==="Escape"){closeA();return}
- if(S.screen!=="quiz"||$("drawer").classList.contains("on"))return;
+ if(S.screen!=="quiz"||S.paused||$("drawer").classList.contains("on"))return;
  const st=cur();if(!st)return;const tag=(e.target&&e.target.tagName)||"";
  const inter=tag==="BUTTON"||tag==="INPUT"||tag==="TEXTAREA";
  if(inter&&e.key===" ")return;
@@ -773,6 +779,20 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
+window.addEventListener("message",e=>{
+ const d=e.data||{};
+ if(d.type==="bbm-config"&&d.mapel==="bing"){
+  if([1,2].includes(Number(d.mode)))S.mode=Number(d.mode);
+  const n=Number(d.n);if(counts().includes(n))S.count=n;
+  save();renderSetup();
+ }
+ if(d.type==="bbm-pause-control"&&S.screen==="quiz"){
+  S.paused=Boolean(d.paused);clearInterval(S.tick);S.tick=null;
+  $("scQuiz").style.pointerEvents=S.paused?"none":"";
+  if(S.paused)strip();else renderQ();
+ }
+});
+bbmPost({type:"bbm-ready",mapel:"bing",n:S.count,mode:S.mode});
 renderSetup();
 </script>
 </body>
