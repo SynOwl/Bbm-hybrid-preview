@@ -201,3 +201,31 @@ assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
 assert.ok(appSource.includes('expireStalePendingSessions();'));
 console.log('AUDIT PEMBACA HIJAU — BonusScreen dan AppProvider juga menjalankan migrasi bersama.');
 
+
+
+// GLOBAL QUESTION-COUNT REGRESSION: app selection is authoritative for every subject.
+const globalBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+const globalWrapperSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(globalBankSource.includes("localStorage.setItem('bbm_session_selection_v1'"), 'BankSoalScreen persists global selected count');
+assert.ok(globalBankSource.includes('Number(currentJumlah)'), 'global selected count is normalized from the selected app state');
+assert.ok(globalWrapperSource.includes("localStorage.getItem('bbm_session_selection_v1')"), 'SoalViewScreen reads global selected count');
+assert.ok(globalWrapperSource.includes('configuredCount = Number(savedSelection.n)'), 'bbm-ready prefers selected count over HTML default');
+const globalStartGuard = globalWrapperSource.slice(globalWrapperSource.indexOf("if (data.type === 'bbm-start')"), globalWrapperSource.indexOf("if (data.type !== 'bbm-result')"));
+assert.ok(globalStartGuard.includes('selectedCountAtStart > 0 && count !== selectedCountAtStart'), 'all subjects reject a mismatched session count');
+const exactCountBanks = [
+  'bank-soal-ppkn-kelas4.html', 'bank-soal-ipas-kelas4.html',
+  'bank-soal-pem-literasi-kelas4.html', 'bank-soal-pabd-kelas4.html',
+  'bank-soal-mtk-kelas4.html', 'pjok_14_20des.html',
+  'bank-soal-sbdp-kelas4.html', 'bank-soal-bindo-kelas4.html'
+];
+for (const file of exactCountBanks) {
+  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
+  assert.ok(html.includes('QS.length!==N'), file + ' aborts if built queue differs from selected count');
+}
+const potekCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-potek-kelas4.html', import.meta.url), 'utf8');
+assert.ok(potekCountHtml.includes('Q.length!==CNT'), 'POTEK aborts if built queue differs from requested count');
+const bindoDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bindo-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bindoDualCountHtml.includes('S.queue.length!==S.count'), 'B. Indonesia dual bank aborts on count mismatch');
+const bingDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bingDualCountHtml.includes('S.queue.length!==S.count'), 'B. Inggris dual bank aborts on count mismatch');
+console.log('AUDIT JUMLAH SOAL GLOBAL HIJAU — pilihan aplikasi mengalahkan default HTML dan seluruh bank memvalidasi jumlah antrean.');
