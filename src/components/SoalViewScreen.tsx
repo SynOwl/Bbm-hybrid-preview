@@ -494,7 +494,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           } catch {}
         }
         let configuredMode = 2;
-        if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
+      if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
           try {
             const savedSelection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
             if (savedSelection?.mapel === subject && [1, 2].includes(Number(savedSelection.mode))) configuredMode = Number(savedSelection.mode);
@@ -836,7 +836,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         ...(active || {}),
         sesi_id: mapid,
         mapel: pendingMode1Claim.mapelNama || (pendingMode1Claim.mapelKode === 'bing' ? 'B. Inggris' : 'B. Indonesia'),
-        mapel_kode: 'bindo',
+        mapel_kode: pendingMode1Claim.mapelKode || 'bindo',
         jumlah_soal: count,
         mode: 1,
         status: 'TERKONFIRMASI',
@@ -865,7 +865,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (!WEEKLY_MAPELS[subject] || !(dualModeBank ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40]).includes(count)) return;
       let mode = 2;
         if ((subject === 'bindo' && dualBindoBank) || (subject === 'bing' && dualBingBank)) {
-        const selection = JSON.parse(localStorage.getItem('bbm_bindo_selection_v1') || 'null');
+        const selectionKey = subject === 'bing' ? 'bbm_bing_selection_v1' : 'bbm_bindo_selection_v1';
+        const selection = JSON.parse(localStorage.getItem(selectionKey) || 'null');
         if (selection?.mapel === subject && [1, 2].includes(Number(selection.mode))) mode = Number(selection.mode);
       }
       frame.postMessage({ type: 'bbm-config', mapel: subject, n: count, mode }, '*');
