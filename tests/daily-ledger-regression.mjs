@@ -228,4 +228,11 @@ const bindoDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-b
 assert.ok(bindoDualCountHtml.includes('S.queue.length!==S.count'), 'B. Indonesia dual bank aborts on count mismatch');
 const bingDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
 assert.ok(bingDualCountHtml.includes('S.queue.length!==S.count'), 'B. Inggris dual bank aborts on count mismatch');
+
+const pjokDualHtml = readFileSync('public/bank-soal/bank-soal-pjok-kelas4-new.html', 'utf8');
+assert.match(pjokDualHtml, /BBM_BANK_ID='pjok_dual_v1'/);
+for (const eventName of ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control']) assert.ok(pjokDualHtml.includes(eventName), 'PJOK bridge event missing: ' + eventName);
+assert.match(pjokDualHtml, /S\.queue\.length!==S\.count/);
+assert.ok(!pjokDualHtml.includes('bbm_daily_reward_ledger_v1') && !pjokDualHtml.includes('bbm_sesi_terhitung_v1'));
+
 console.log('AUDIT JUMLAH SOAL GLOBAL HIJAU — pilihan aplikasi mengalahkan default HTML dan seluruh bank memvalidasi jumlah antrean.');
