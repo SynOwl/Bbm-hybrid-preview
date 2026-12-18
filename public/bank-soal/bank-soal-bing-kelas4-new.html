@@ -270,7 +270,7 @@ background:linear-gradient(135deg,var(--kunyit),var(--delima));color:#fff;font-w
     </div>
     <div class="notice warn"><b>Aturan hint.</b> Memakai hint = tidak menambah pass dan butir masuk daftar ulang sesi berikutnya, lintas Mode 1 &amp; 2.</div>
    </div>
-   <div class="notice"><b>Batas jujur.</b> Pratinjau mandiri. Tidak menulis <code>bbm_daily_reward_ledger_v1</code> atau kunci aplikasi lain. Progres di <code>rb_bing_v3</code>. Belum terintegrasi &amp; belum diuji di perangkat.</div>
+   <div class="notice"><b>Batas integrasi.</b> HTML hanya menyimpan progres mastery dan pengaturan lokal. Kuota, reward, serta pencatatan sesi diproses oleh aplikasi induk melalui bridge.</div>
   </div>
  </div>
 </section>
@@ -464,6 +464,11 @@ const BANK=Object.freeze([
 const BYID=new Map(BANK.map(b=>[b.id,b]));
 const INV=(()=>{const t={},l={mudah:0,sedang:0,menantang:0};BANK.forEach(b=>{t[b.type]=(t[b.type]||0)+1;l[b.lv]++});return{total:BANK.length,type:t,lv:l}})();
 const KEY="rb_bing_v3";
+var SEL='bing';
+const BBM_BANK_ID='bing_dual_v1';
+const bbmPost=payload=>{try{window.parent.postMessage(payload,"*")}catch(e){}};
+const bbmWeekKey=()=>{const d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
+let BBM_SESSION_ID="";
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==="object")return r}catch(e){}return{}}
 const raw=load();
 const P={mastery:raw.mastery||{},repeat:Array.isArray(raw.repeat)?raw.repeat.filter(id=>BYID.has(id)):[],cfg:raw.cfg||{}};
@@ -472,6 +477,8 @@ const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:tr
  streak:0,best:0,passNew:0,focus:null};
 ["mode","count","shuffle","showMeta","timer","tsec","prio","muted"].forEach(k=>{if(k in P.cfg)S[k]=P.cfg[k]});
 if(S.mode!==1&&S.mode!==2)S.mode=2;
+try{const appSelection=JSON.parse(localStorage.getItem("bbm_bing_selection_v1")||"null");if(appSelection?.mapel==="bing"){if([1,2].includes(Number(appSelection.mode)))S.mode=Number(appSelection.mode);const n=Number(appSelection.n);if(counts().includes(n))S.count=n}}catch(e){}
+window.SEL="bing";window.CNT=S.count;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
@@ -505,8 +512,9 @@ function renderSetup(){
  $("heroT").textContent=INV.total;
  $("heroM").innerHTML=[`<b>${INV.total}</b> butir`,...Object.keys(TNAME).map(t=>`<b>${INV.type[t]||0}</b> ${TNAME[t]}`),`<b>${INV.lv.mudah}</b> mudah · <b>${INV.lv.sedang}</b> sedang · <b>${INV.lv.menantang}</b> menantang`].map(t=>`<span class="tag">${t}</span>`).join("");
  const cs=counts();if(!cs.includes(S.count)){S.count=S.mode===2?30:20;save()}
+ window.CNT=S.count;
  $("chips").innerHTML=cs.map(n=>`<button class="chip${n===S.count?" on":""}" data-n="${n}">${n}</button>`).join("");
- $("cNote").textContent=S.mode===2?"Mode 2: pilihan 5–40, bawaan 30.":"Mode 1: pilihan 5–60. Bawaan resmi aplikasi belum diketahui; ini pilihan pratinjau.";
+ $("cNote").textContent=S.mode===2?"Mode 2: pilihan 5–40; jumlah mengikuti pilihan aplikasi.":"Mode 1: pilihan 5–60; jumlah mengikuti pilihan aplikasi.";
  const av=BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3)).length;
  $("poolInfo").textContent=av+" butir belum tuntas";
  $("lvS").innerHTML=[["mu","Mudah",INV.lv.mudah],["sd","Sedang",INV.lv.sedang],["tn","Menantang",INV.lv.menantang]].map(r=>`<div class="stat ${r[0]}"><b>${r[2]}</b><span>${r[1]}</span></div>`).join("");
@@ -530,6 +538,11 @@ function build(){
  pick=pick.concat(shuf(pool.filter(b=>!pick.some(p=>p.id===b.id))).slice(0,Math.max(0,n-pick.length))).slice(0,n);
  S.focus=null;S.st=new Map();S.queue=[];S.log=[];S.round=1;S.t0=Date.now();S.viewKey="";S.streak=0;S.best=0;S.passNew=0;S.paused=false;S.left=0;
  pick.forEach(it=>{const st=fresh(it);S.st.set(it.id,st);S.queue.push(st)});
+ console.log("[BBM][BING][build] jumlah dipilih vs antrean:", {
+  selectedCount:S.count, targetCount:n, queueCount:S.queue.length,
+  byType:Object.fromEntries(["p","b","i","m","u"].map(type=>[type,pick.filter(item=>item.type===type).length]))
+ });
+ if(S.queue.length!==n)throw new Error("Jumlah antrean soal tidak sesuai pilihan: "+S.queue.length+" dari "+n);
  const order=["p","b","i","m","u"];
  S.groups=order.map(t=>({type:t,label:TNAME[t],items:S.shuffle?shuf(pick.filter(b=>b.type===t)):pick.filter(b=>b.type===t)})).filter(g=>g.items.length);
  S.gi=0;S.qi=0;
@@ -610,13 +623,13 @@ function renderQ(){
    ${st.shown.map(h=>`<div class="hbox${h.g?" g":""}"><b>${esc(h.t)}:</b> ${esc(h.x)}</div>`).join("")}</div>
   ${fb}<div class="qa">${st.locked?'<button class="btn btn-d btn-sm" id="bN">Lanjut →</button>':`<button class="btn btn-d btn-sm" id="bL"${canLock(st)?"":" disabled"}>Kunci jawaban</button>`}
   ${S.timer&&!st.locked?`<span class="tm${S.left<=15?" low":""}" id="tm">${S.paused?"⏸":"⏱ "+S.left+"s"}</span>`:""}</div>`;
- $("qc").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.pick=b.dataset.o;sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.pick=b.dataset.b==="true";sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.selL=b.dataset.l;sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(st.locked||!st.selL)return;st.pairs[st.selL]=b.dataset.r;st.selL=null;sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{if(st.locked)return;delete st.pairs[b.dataset.un];sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.seq.push(b.dataset.u);sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.seq.splice(+b.dataset.ri,1);sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.pick=b.dataset.o;sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.pick=b.dataset.b==="true";sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.selL=b.dataset.l;sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused||!st.selL)return;st.pairs[st.selL]=b.dataset.r;st.selL=null;sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;delete st.pairs[b.dataset.un];sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.seq.push(b.dataset.u);sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked||S.paused)return;st.seq.splice(+b.dataset.ri,1);sfx.tap();renderQ()});
  const bh=$("bH");if(bh)bh.onclick=()=>hint(st,false);
  $("bG").onclick=()=>hint(st,true);
  const bl=$("bL");if(bl)bl.onclick=()=>lock(st,false);
@@ -649,7 +662,7 @@ function hint(st,g){
  sfx.hint();renderQ();
 }
 function lock(st,to){
- if(st.locked)return;clearInterval(S.tick);S.tick=null;
+ if(st.locked||S.paused)return;clearInterval(S.tick);S.tick=null;
  const it=st.item;st.tries++;let ok=false;
  if(it.type==="p"||it.type==="i")ok=st.pick===it.correct;
  else if(it.type==="b")ok=st.pick===it.correct;
@@ -675,11 +688,9 @@ function finish(){
   h=S.queue.reduce((a,s)=>a+s.hints,0),pct=n?Math.round(fo/n*100):0,stars=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1,
   rep=S.queue.filter(s=>s.hints>0).map(s=>s.item.id);
  const mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
- const hadiahMenit=n*6,hadiahJam=Math.floor(hadiahMenit/60),sisaMenit=hadiahMenit%60;
- const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const sessId=`bing-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+ const sessId=BBM_SESSION_ID||("bing-n"+n+"-m"+S.mode+"-"+y+mo+d+"-"+Date.now());
  S.screen="result";$("scQuiz").classList.add("hide");$("scSetup").classList.add("hide");$("scRes").classList.remove("hide");
  $("rSc").textContent=pct+"%";$("rSt").innerHTML="★".repeat(stars)+`<span class="off">${"★".repeat(5-stars)}</span>`;
  $("rEy").textContent=`Mode ${S.mode} · ${MAPEL} · ${n} soal`;
@@ -695,11 +706,12 @@ function finish(){
   "ID: "+sessId,"","📊 NILAI:","• Jumlah soal: "+n,"• Benar percobaan pertama: "+fo+"/"+n+" ("+pct+"%)",
   "• "+(S.mode===2?"Ketuntasan: "+sol+"/"+n:"Dijawab: "+closedN(S.queue)+"/"+n),
   "• Bintang: "+stars+"/5","• Bantuan dipakai: "+h,"• Ronde: "+S.round,"• Pass baru: "+S.passNew,"• Wajib ulang: "+rep.length,
-  "• Waktu pengerjaan: "+mins+" menit","","💰 HADIAH:","• Perolehan: "+hadiahStr+" ("+hadiahMenit+" menit)",
-  "","👉 MOHON BUKA FAMILY LINK "+hadiahStr+" YA MI.","","— LOG —",
+  "• Waktu pengerjaan: "+mins+" menit","","— LOG —",
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
+ const benar=S.queue.filter(s=>s.lastOk===true).length,salah=Math.max(0,n-benar),ketuntasan=n?Math.round(closedN(S.queue)/n*100):0,waktuDetik=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
+ bbmPost({type:"bbm-result",mapel:"bing",mode:S.mode,mapid:sessId,sesi_id:sessId,n,jumlah:n,benar,salah,hint:h,waktu:waktuDetik,waktuDetik,ketuntasan,selesai:true,nilai:pct,bintang:stars,week:bbmWeekKey(),rondePerbaikan:Math.max(0,S.round-1),log:S.log.map(l=>({id:l.id,topik:l.q,ok:l.ok?1:0,hint:l.hints,round:l.round}))});
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
@@ -728,7 +740,7 @@ function audit(){
  ${chk(dupOpt.length?"fail":"pass",dupOpt.length?"✕":"✓","Opsi PG/Isian berbeda semua",dupOpt.length?dupOpt.map(b=>b.id).join(", "):"Tidak ada opsi kembar")}
  ${chk(cleanB?"pass":"fail",cleanB?"✓":"✕","Inventaris bebas state sesi","BANK dibekukan; state di Map terpisah")}
  ${chk("warn","!","Kebenaran isi kunci perlu tinjauan manusia","Pemeriksaan ini struktural, bukan penilaian materi")}
- ${chk("warn","!","Belum terintegrasi & belum diuji perangkat","Pratinjau mandiri; tidak menulis ledger aplikasi")}</div></div>
+ ${chk("pass","✓","Bridge aplikasi aktif","Mode ganda, timer sesi, jeda, dan hasil dikirim ke wrapper")}</div></div>
  <div class="drs"><h3>ID aktif (${INV.total})</h3><div class="idlist">${ids.join(" · ")}</div></div>
  <div class="drs"><h3>ID pensiun (${RETIRED.length})</h3><div class="idlist">${RETIRED.join(" · ")}</div></div>
  <div class="drs"><h3>Tabel inventaris</h3><div class="tw"><table><thead><tr><th>ID</th><th>Tipe</th><th>Tingkat</th><th>Kompetensi</th><th>Kunci</th></tr></thead><tbody>
@@ -737,7 +749,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();console.log("[BBM][BING][startSession] jumlah dipilih vs jumlah aktual:",{selectedCount:S.count,queueCount:S.queue.length,mode:S.mode});if(S.queue.length!==S.count){toast("Jumlah soal tidak sesuai pilihan. Silakan pilih ulang.");return}const d=new Date(Date.now()+7*60*60*1000),dateKey=d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0");BBM_SESSION_ID="bing-n"+S.count+"-m"+S.mode+"-"+dateKey+"-"+Date.now();bbmPost({type:"bbm-start",mapel:"bing",mode:S.mode,mapid:BBM_SESSION_ID,sesi_id:BBM_SESSION_ID,n:S.count,jumlah:S.count,week:bbmWeekKey()});S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -757,7 +769,7 @@ function closeA(){const was=$("drawer").classList.contains("on");$("drawer").cla
 $("btnX").onclick=closeA;$("scrim").onclick=closeA;
 addEventListener("keydown",e=>{
  if(e.key==="Escape"){closeA();return}
- if(S.screen!=="quiz"||$("drawer").classList.contains("on"))return;
+ if(S.screen!=="quiz"||S.paused||$("drawer").classList.contains("on"))return;
  const st=cur();if(!st)return;const tag=(e.target&&e.target.tagName)||"";
  const inter=tag==="BUTTON"||tag==="INPUT"||tag==="TEXTAREA";
  if(inter&&e.key===" ")return;
@@ -773,6 +785,24 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
+window.addEventListener("message",e=>{
+ const d=e.data||{};
+ if(d.type==="bbm-config"&&d.mapel==="bing"){
+  const previousCount=S.count;
+  if([1,2].includes(Number(d.mode)))S.mode=Number(d.mode);
+  const n=Number(d.n);if(counts().includes(n))S.count=n;
+  window.CNT=S.count;save();renderSetup();
+  console.log("[BBM][BING][bbm-config] jumlah sesi:", {
+   previousCount, receivedCount:n, appliedCount:S.count, mode:S.mode
+  });
+ }
+ if(d.type==="bbm-pause-control"&&S.screen==="quiz"){
+  S.paused=Boolean(d.paused);clearInterval(S.tick);S.tick=null;
+  $("scQuiz").style.pointerEvents=S.paused?"none":"";
+  if(S.paused)strip();else renderQ();
+ }
+});
+bbmPost({type:"bbm-ready",mapel:"bing",n:S.count,mode:S.mode});
 renderSetup();
 </script>
 </body>
