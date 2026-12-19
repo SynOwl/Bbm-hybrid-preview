@@ -368,9 +368,13 @@ const KEY="rb_ppkn_v3";
 function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==="object")return r}catch(e){}return{}}
 const raw=load();
 const P={mastery:raw.mastery||{},repeat:Array.isArray(raw.repeat)?raw.repeat.filter(id=>BYID.has(id)):[],cfg:raw.cfg||{}};
-const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:true,muted:false,screen:"setup",groups:[],gi:0,qi:0,round:1,queue:[],st:new Map(),log:[],t0:0,tick:null,left:0,viewKey:"",paused:false,streak:0,best:0,passNew:0,focus:null};
+const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:true,muted:false,screen:"setup",groups:[],gi:0,qi:0,round:1,queue:[],st:new Map(),log:[],t0:0,tick:null,left:0,viewKey:"",paused:false,streak:0,best:0,passNew:0,focus:null,mapid:''};
 ["mode","count","shuffle","showMeta","timer","tsec","prio","muted"].forEach(k=>{if(k in P.cfg)S[k]=P.cfg[k]});
 if(S.mode!==1&&S.mode!==2)S.mode=2;
+const BBM_BANK_ID='ppkn_dual_v1';
+const bbmPost=payload=>{try{window.parent.postMessage(payload,'*')}catch(e){}};
+const getWeekKeyWIB=()=>{const d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+const makeWIBSessionId=(n,mode)=>{const d=new Date(Date.now()+7*60*60*1000),stamp=String(d.getUTCFullYear())+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+'-'+String(d.getUTCHours()).padStart(2,'0')+String(d.getUTCMinutes()).padStart(2,'0')+String(d.getUTCSeconds()).padStart(2,'0');return 'ppkn-n'+n+'-m'+mode+'-'+stamp};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
@@ -417,6 +421,7 @@ function build(){
  if(S.prio&&P.repeat.length)pick=shuf(P.repeat.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
  if(S.focus&&S.focus.length)pick=shuf(S.focus.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
  pick=pick.concat(shuf(pool.filter(b=>!pick.some(p=>p.id===b.id))).slice(0,Math.max(0,n-pick.length))).slice(0,n);
+ S.mapid=makeWIBSessionId(n,S.mode);
  S.focus=null;S.st=new Map();S.queue=[];S.log=[];S.round=1;S.t0=Date.now();S.viewKey="";S.streak=0;S.best=0;S.passNew=0;S.paused=false;S.left=0;
  pick.forEach(it=>{const st=fresh(it);S.st.set(it.id,st);S.queue.push(st)});
  const order=["p","b","i","m","u"];
@@ -568,7 +573,7 @@ function finish(){
  const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const sessId=`ppkn-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+ const sessId=S.mapid||`ppkn-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
  S.screen="result";$("scQuiz").classList.add("hide");$("scSetup").classList.add("hide");$("scRes").classList.remove("hide");
  $("rSc").textContent=pct+"%";$("rSt").innerHTML="★".repeat(stars)+`<span class="off">${"★".repeat(5-stars)}</span>`;
  $("rEy").textContent=`Mode ${S.mode} · ${MAPEL} · ${n} soal`;
@@ -590,7 +595,9 @@ function finish(){
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
- prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
+ prune();save();renderSetup();
+ bbmPost({type:'bbm-result',mapel:'ppkn',mapid:sessId,n,mode:S.mode,selesai:S.mode===1,ketuntasan:S.mode===2?(sol===n?100:0):undefined,week:getWeekKeyWIB(),nilai:pct,bintang:stars,hint:h,waktuDetik:Math.max(0,Math.round((Date.now()-S.t0)/1000)),rondePerbaikan:Math.max(0,S.round-1),lulus:S.mode===2?sol===n:undefined,log:S.log});
+ if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
 function audit(){
  const ids=BANK.map(b=>b.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
@@ -625,7 +632,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();bbmPost({type:'bbm-start',mapel:'ppkn',mapid:S.mapid,n:S.queue.length,mode:S.mode});scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -661,7 +668,9 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='bbm-config'&&d.mapel==='ppkn'){const mode=Number(d.mode),n=Number(d.n),valid=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:mode===2?[5,10,15,20,25,30,35,40]:[];if(!valid.includes(n))return;S.mode=mode;S.count=n;save();renderSetup()}if(d.type==='bbm-pause-control'){S.paused=!!d.paused;if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else if(S.screen==='quiz')renderQ()}});
 renderSetup();
+bbmPost({type:'bbm-ready',mapel:'ppkn',n:S.count,mode:S.mode});
 </script>
 </body>
 </html>
