@@ -442,22 +442,29 @@ var BBM_DAILY_KEY='bbm_daily_reward_ledger_v1',BBM_DAILY_LIMIT=420;
 function ensureDailyLedgerUnified(){
   var marker='bbm_ledger_unify_v1',backup='bbm_daily_reward_ledger_backup_v1';
   try{
-    if(localStorage.getItem(marker))return true;
+    var markerRaw=localStorage.getItem(marker),markerData=null;
+    try{markerData=JSON.parse(markerRaw||'null')}catch(e){}
+    if(markerData&&Number(markerData.version)>=2)return true;
     var raw=localStorage.getItem(BBM_DAILY_KEY);
     if(localStorage.getItem(backup)===null)localStorage.setItem(backup,raw===null?'__MISSING__':raw);
     var old=null;
     if(raw!==null){try{old=JSON.parse(raw);if(!old||typeof old!=='object'||Array.isArray(old))return false}catch(e){return false}}
+    var backupRaw=localStorage.getItem(backup),backupData=null;
+    if(backupRaw&&backupRaw!=='__MISSING__'){try{backupData=JSON.parse(backupRaw)}catch(e){}}
     var d=new Date(Date.now()+7*60*60*1000);
     var today=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
     d.setUTCDate(d.getUTCDate()-1);
     var yesterday=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
     var days=old&&old.days&&typeof old.days==='object'&&!Array.isArray(old.days)?Object.assign({},old.days):{};
     var hasToday=Object.prototype.hasOwnProperty.call(days,today);
-    var canSeed=old&&(old.date===today||old.date===yesterday);
-    var used=hasToday?Math.min(420,Math.max(0,Number(days[today])||0)):(canSeed?Math.min(420,Math.max(0,Number(old.total)||0)):0);
+    var used=hasToday?Math.max(0,Number(days[today])||0):(old&&old.date===today?Math.max(0,Number(old.total)||0):0);
+    if(markerData&&Number(markerData.version)===1&&markerData.date===today&&backupData&&backupData.date===yesterday&&hasToday){
+      var baseline=backupData.days&&Object.prototype.hasOwnProperty.call(backupData.days,today)?Math.max(0,Number(backupData.days[today])||0):Math.max(0,Number(backupData.total)||0);
+      used=Math.max(0,used-baseline);
+    }
     days[today]=used;
     localStorage.setItem(BBM_DAILY_KEY,JSON.stringify(Object.assign({},old||{},{date:today,total:used,days:days})));
-    localStorage.setItem(marker,JSON.stringify({version:1,completedAt:new Date().toISOString(),date:today,backupKey:backup}));
+    localStorage.setItem(marker,JSON.stringify({version:2,completedAt:new Date().toISOString(),date:today,backupKey:backup}));
     return true;
   }catch(e){return false}
 }
