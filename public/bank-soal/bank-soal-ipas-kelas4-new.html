@@ -165,7 +165,7 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
     </div>
     <div class="notice warn"><b>Aturan hint.</b> Memakai hint = tidak menambah pass dan butir masuk daftar ulang sesi berikutnya, lintas Mode 1 &amp; 2.</div>
    </div>
-   <div class="notice"><b>Batas jujur.</b> Pratinjau mandiri. Tidak menulis <code>bbm_daily_reward_ledger_v1</code> atau kunci aplikasi lain. Progres di <code>rb_ipas_v3</code>. Belum terintegrasi &amp; belum diuji di perangkat.</div>
+   <div class="notice"><b>Integrasi BBM.</b> Bridge sesi siap untuk Mode 1 &amp; Mode 2. Timer total berjalan 2 menit per soal dan dapat dijeda. Progres latihan lokal di <code>rb_ipas_v3</code>; bank ini tidak menulis ledger atau kunci kuota/reward aplikasi.</div>
   </div>
  </div>
 </section>
@@ -634,7 +634,7 @@ function audit(){
  ${BANK.map(b=>`<tr><td class="mono">${esc(b.id)}</td><td>${TNAME[b.type]}</td><td>${LV[b.lv]}</td><td>${esc(b.comp)}</td><td>${b.type==="b"?(b.correct?"BENAR":"SALAH"):b.type==="m"?b.pairs.length+" pasang":b.type==="u"?b.order.length+" langkah":esc(b.correct)}</td></tr>`).join("")}
  </tbody></table></div></div>`;
 }
-function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
+function goSetup(){bbmStopTimer();clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
 $("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";bbmSessionId="ipas-n"+S.queue.length+"-m"+S.mode+"-"+new Date().toISOString().replace(/[-:TZ.]/g,"").slice(0,14);$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");bbmStartTimer();renderQ();bbmPost({type:"bbm-start",mapel:"ipas",mapid:bbmSessionId,n:S.queue.length,mode:S.mode});scrollTo({top:0,behavior:"smooth"})};
 $("bbmPauseBtn").onclick=()=>{sfx.tap();bbmSetPaused(!S.paused)};
