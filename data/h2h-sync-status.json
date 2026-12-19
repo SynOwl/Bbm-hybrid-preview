@@ -1,15 +1,13 @@
 {
   "schemaVersion": 1,
-  "status": "updated",
-  "message": "Katalog GitHub diperbarui dari kanal YouTube resmi.",
-  "checkedAt": "2026-12-19T12:44:08Z",
-  "completedAt": "2026-12-19T12:44:15Z",
+  "status": "no_changes",
+  "message": "Pemeriksaan berhasil; belum ada upload baru.",
+  "checkedAt": "2026-12-19T17:17:59Z",
+  "completedAt": "2026-12-19T17:18:07Z",
   "catalogUpdatedAt": "2026-12-19T12:44:15Z",
-  "newVideos": 1,
+  "newVideos": 0,
   "newShorts": 0,
-  "newVideoIds": [
-    "onGpL_2ix7w"
-  ],
+  "newVideoIds": [],
   "newShortIds": [],
   "archiveVideos": 440,
   "archiveShorts": 1240,
