@@ -132,9 +132,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
     const pjokAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
-    const path = isPabdMapel
-      ? (todayWIBKey >= '2026-12-21' ? (pabdAllowedCounts.includes(currentJumlah) ? 'bank-soal-pabd-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-pabd-kelas4.html' : null))
-      : isPpknMapel
+    const path = isPpknMapel
       ? (todayWIBKey >= '2026-12-21'
         ? (ppknAllowedCounts.includes(currentJumlah) ? 'bank-soal-ppkn-kelas4-new.html' : null)
         : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-ppkn-kelas4.html' : null))
@@ -152,7 +150,9 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
           ? (todayWIBKey >= '2026-12-21'
             ? ((currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40]).includes(currentJumlah) ? 'bank-soal-ipas-kelas4-new.html' : null)
             : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-ipas-kelas4.html' : null))
-        : currentMode === 2
+        : isPabdMapel
+          ? (todayWIBKey >= '2026-12-21' ? (pabdAllowedCounts.includes(currentJumlah) ? 'bank-soal-pabd-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-pabd-kelas4.html' : null))
+          : currentMode === 2
           ? (isWeekBankMapel
             ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
             : isMtkMapel
