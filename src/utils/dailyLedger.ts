@@ -31,8 +31,8 @@ const parseLedger = (raw: string | null): Ledger | null => {
 
 /**
  * Backup-first one-time migration.
- * Existing days[today] wins. If it is absent, a legacy total dated today or
- * yesterday seeds today once. The guard prevents carrying it into later days.
+ * Existing days[today] wins. A legacy total may seed today only when its
+ * own date is today; yesterday's total must never carry into a new day.
  */
 export const ensureDailyLedgerUnified = (
   storage: LedgerStorage = localStorage,
@@ -48,13 +48,12 @@ export const ensureDailyLedgerUnified = (
     if (raw !== null && !parsed) return false;
 
     const today = getTodayKeyWIB(now);
-    const yesterday = shiftDateKey(today, -1);
     const days = parsed?.days && typeof parsed.days === 'object' && !Array.isArray(parsed.days)
       ? { ...parsed.days }
       : {};
     const hasToday = Object.prototype.hasOwnProperty.call(days, today);
     const legacyDate = String(parsed?.date || '');
-    const legacyCanSeedToday = legacyDate === today || legacyDate === yesterday;
+    const legacyCanSeedToday = legacyDate === today;
     const usedToday = hasToday
       ? clampMinutes(days[today])
       : legacyCanSeedToday ? clampMinutes(parsed?.total) : 0;
