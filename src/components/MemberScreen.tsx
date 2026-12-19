@@ -162,9 +162,14 @@ export const MemberScreen: React.FC = () => {
   } = useApp();
 
   const members = h2hProfile?.members?.length === 8 ? h2hProfile.members : MEMBER;
-  const defaultGroupPhoto = h2hProfile?.group?.groupPhotoUrl || 'https://hips.hearstapps.com/hmg-prod/images/eee8b03c-98a3-4740-b83b-b0953f98fd68.png?crop=0.492xw%3A0.984xh%3B0.00489xw%2C0.00977xh&resize=1200%3A%2A';
-  const savedManualGroupPhoto = localStorage.getItem('fotoGrupH2H') || '';
-  const bannerPhoto = savedManualGroupPhoto || getStableRandomOT8Banner(ot8Photos) || fotoGrup || defaultGroupPhoto;
+  const savedManualGroupPhoto = (() => {
+    try {
+      const saved = localStorage.getItem('fotoGrupH2H') || '';
+      return saved.startsWith('data:image/') ? saved : '';
+    } catch { return ''; }
+  })();
+  const bannerPhoto = savedManualGroupPhoto || (fotoGrup.startsWith('data:image/') ? fotoGrup : '') || getStableRandomOT8Banner(ot8Photos);
+  const [groupPhotoFailed, setGroupPhotoFailed] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showGroupAlbum, setShowGroupAlbum] = useState(false);
   const [activeUploadMemberId, setActiveUploadMemberId] = useState<string | null>(null);
@@ -199,14 +204,23 @@ export const MemberScreen: React.FC = () => {
   const handleGroupFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('⚠️ Pilih file gambar dari Galeri HP.');
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const dataUrl = ev.target?.result as string;
-      if (dataUrl) {
+      const dataUrl = ev.target?.result;
+      if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+        setGroupPhotoFailed(false);
         setFotoGrup(dataUrl);
-        showToast('✅ Foto grup tersimpan!');
+        showToast('✅ Foto grup tersimpan di HP!');
+      } else {
+        showToast('⚠️ Foto grup tidak berhasil dibaca. Coba pilih lagi.');
       }
     };
+    reader.onerror = () => showToast('⚠️ Foto grup gagal dibaca. Coba pilih lagi.');
     reader.readAsDataURL(file);
     e.target.value = '';
   };
@@ -214,7 +228,8 @@ export const MemberScreen: React.FC = () => {
   const handleRemoveGroupPhoto = () => {
     suaraKlik();
     if (window.confirm('Hapus foto grup?')) {
-      setFotoGrup(defaultGroupPhoto);
+      setGroupPhotoFailed(false);
+      setFotoGrup('');
       showToast('🗑️ Foto grup direset');
     }
   };
@@ -231,13 +246,17 @@ export const MemberScreen: React.FC = () => {
       <div
         className="grup-banner"
         onClick={() => {
-          if (fotoGrup) openLightbox(fotoGrup);
+          if (bannerPhoto && !groupPhotoFailed) openLightbox(bannerPhoto);
           else groupFileInputRef.current?.click();
         }}
       >
-        {bannerPhoto ? (
+        {bannerPhoto && !groupPhotoFailed ? (
           <>
-            <img src={bannerPhoto} alt="Foto grup Hearts2Hearts OT8" />
+            <img
+              src={bannerPhoto}
+              alt="Foto grup Hearts2Hearts OT8"
+              onError={() => setGroupPhotoFailed(true)}
+            />
             <span
               className="edit-badge"
               onClick={(e) => {
@@ -249,9 +268,11 @@ export const MemberScreen: React.FC = () => {
             </span>
           </>
         ) : (
-          <div className="empty">
-            📸 Foto Grup H2H OT8
-            <small>Tap Ganti untuk pilih foto</small>
+          <div className="empty" style={{ minHeight: 190, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 18, background: 'linear-gradient(135deg, rgba(255,105,180,.22), rgba(137,120,255,.24), rgba(75,190,220,.20))', border: '1px solid rgba(255,255,255,.24)', color: 'inherit', textAlign: 'center', padding: 20 }}>
+            <span aria-hidden="true" style={{ fontSize: 42 }}>💖</span>
+            <strong>Hearts2Hearts OT8</strong>
+            <small>{groupPhotoFailed ? 'Foto belum dapat dimuat.' : 'Belum ada foto grup.'}</small>
+            <button type="button" className="edit-badge" onClick={(e) => { e.stopPropagation(); groupFileInputRef.current?.click(); }}>🔄 Ganti dari Galeri</button>
           </div>
         )}
       </div>

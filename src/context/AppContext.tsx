@@ -226,9 +226,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [tampilanFoto, setTampilanFotoState] = useState<string>('cover');
   const [fotoLatarCustom, setFotoLatarCustomState] = useState<string>('');
   const [fotoAvatar, setFotoAvatarState] = useState<string>('');
-  const [fotoGrup, setFotoGrupState] = useState<string>(
-    'https://hips.hearstapps.com/hmg-prod/images/eee8b03c-98a3-4740-b83b-b0953f98fd68.png?crop=0.492xw%3A0.984xh%3B0.00489xw%2C0.00977xh&resize=1200%3A%2A'
-  );
+  const [fotoGrup, setFotoGrupState] = useState<string>('');
   const [memberCustomPhotos, setMemberCustomPhotos] = useState<Record<string, string>>({});
   const [memberOfficialPhotos, setMemberOfficialPhotos] = useState<Record<string, string>>({});
   const [h2hProfile, setH2HProfile] = useState<H2HProfile | null>(null);
@@ -524,8 +522,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const savedAvatar = localStorage.getItem('fotoAvatar') || '';
       setFotoAvatarState(savedAvatar);
 
-      const savedGrup = localStorage.getItem('fotoGrupH2H');
-      if (savedGrup) setFotoGrupState(savedGrup);
+      const savedGrup = localStorage.getItem('fotoGrupH2H') || '';
+      if (savedGrup.startsWith('data:image/')) {
+        setFotoGrupState(savedGrup);
+      } else if (savedGrup) {
+        // Bersihkan URL remote/blob lama: keduanya bukan penyimpanan foto pengguna yang persisten.
+        localStorage.removeItem('fotoGrupH2H');
+        setFotoGrupState('');
+      }
 
       const today = getLocalDate();
       const todayWIB = getTodayKeyWIB();
@@ -742,10 +746,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (member?.id && member?.photoUrl) map[member.id] = member.photoUrl;
         });
         setMemberOfficialPhotos(map);
-        // Foto pilihan pengguna tidak pernah ditimpa oleh foto grup dari katalog.
-        if (!localStorage.getItem('fotoGrupH2H') && data.group.groupPhotoUrl) {
-          setFotoGrupState(data.group.groupPhotoUrl);
-        }
+        // Foto banner grup tidak mengambil URL remote katalog; gunakan foto lokal pilihan pengguna
+        // atau placeholder bertema di MemberScreen.
       } catch {
         // Pertahankan profil yang sudah tampil; file foto lama tetap menjadi fallback.
         try {
@@ -1090,9 +1092,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const setFotoGrup = (src: string) => {
-    setFotoGrupState(src);
+    const persistentDataUrl = typeof src === 'string' && src.startsWith('data:image/') ? src : '';
+    setFotoGrupState(persistentDataUrl);
     try {
-      localStorage.setItem('fotoGrupH2H', src);
+      if (persistentDataUrl) localStorage.setItem('fotoGrupH2H', persistentDataUrl);
+      else localStorage.removeItem('fotoGrupH2H');
     } catch {}
   };
 
