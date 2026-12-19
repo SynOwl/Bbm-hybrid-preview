@@ -64,7 +64,7 @@ export const ensureDailyLedgerUnified = (
       : parsed?.date === today ? clampMinutes(parsed.total) : 0;
 
     // Repair v1 migrations that copied yesterday's total into today's entry.
-    if (backup?.date === yesterday && hasToday) {
+    if (Number(marker?.version) === 1 && marker?.date === today && backup?.date === yesterday && hasToday) {
       const baseline = backup.days && Object.prototype.hasOwnProperty.call(backup.days, today)
         ? clampMinutes(backup.days[today])
         : clampMinutes(backup.total);
