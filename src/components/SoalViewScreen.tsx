@@ -295,7 +295,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const dualBindoBank = htmlContent.includes("BBM_BANK_ID='bindo_dual_v1'");
   const dualBingBank = htmlContent.includes("BBM_BANK_ID='bing_dual_v1'");
   const dualPjokBank = htmlContent.includes("BBM_BANK_ID='pjok_dual_v1'");
-  const dualModeBank = dualBindoBank || dualBingBank || dualPjokBank;
+  const dualPpknBank = htmlContent.includes("BBM_BANK_ID='ppkn_dual_v1'");
+  const dualModeBank = dualBindoBank || dualBingBank || dualPjokBank || dualPpknBank;
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
@@ -459,7 +460,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelAllowed = allowed.includes(subject);
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-      const idPattern = dualPjokBank
+      const idPattern = dualPpknBank
+        ? /^ppkn-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{6}$|^ppkn-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1-\d{8}-\d{6}$/
+        : dualPjokBank
         ? /^pjok-n(?:5|10|15|20|25|30|35|40)-m2-\d{8}-\d{4}$|^pjok-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1-\d{8}-\d{4}$/
         : dualBindoBank
         ? /^(?:bindo-n(?:5|10|15|20|25|30|35|40)-m2|bindo-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m1)-\d{8}-\d{9}$/
@@ -479,9 +482,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
       if (data.type === 'bbm-ready') {
         const readyCount = Number(data.n);
-        const validReadyCounts = dualModeBank
-          ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
-          : [5, 10, 15, 20, 25, 30, 35, 40];
+        const validReadyCounts = dualPpknBank
+          ? (Number(data.mode) === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40])
+          : dualModeBank
+            ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+            : [5, 10, 15, 20, 25, 30, 35, 40];
         if (!validReadyCounts.includes(readyCount)) return;
         let configuredCount = readyCount;
         let configuredMode = 2;
@@ -540,6 +545,23 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           showToast('⚠️ Jumlah soal yang dibuka tidak sesuai pilihan (' + selectedCountAtStart + '). Sesi dibatalkan, silakan ulangi.');
           return;
         }
+        if (dualPpknBank) {
+          const activePpkn = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+          if (activePpkn?.status !== 'TERKONFIRMASI' && activePpkn?.sesi_id && activePpkn.sesi_id !== data.mapid) {
+            showToast('⏳ Ada sesi lain yang belum selesai. Sesi baru tidak menggantikannya.');
+            return;
+          }
+          localStorage.setItem('bbm_active_session_v1', JSON.stringify({
+            sesi_id: data.mapid, mapel: mapelNama, mapel_kode: subject,
+            jumlah_soal: count, status: 'BERJALAN', mode: sessionMode, dibuat_pada: new Date().toISOString()
+          }));
+          sessionTimerIdRef.current = String(data.mapid);
+          setSessionTimerSeconds(count * 120);
+          setSessionTimerPaused(false);
+          setSessionTimerVisible(true);
+          setSessionTimerActive(true);
+          return;
+        }
         if (!dualBingBank) ensureDailyLedgerUnified();
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
@@ -559,7 +581,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           jumlah_soal: count, status: 'BERJALAN', mode: sessionMode,
           dibuat_pada: new Date().toISOString()
         }));
-        if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok')) {
+        if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn')) {
           sessionTimerIdRef.current = String(data.mapid);
           setSessionTimerSeconds(count * 120);
           setSessionTimerPaused(false);
@@ -573,9 +595,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (!idPattern.test(String(data.mapid || ''))) return;
       const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
       const resultMode = Number(data.mode);
-      const validCompletion = dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok')
+      const validCompletion = dualPpknBank
         ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
-        : resultMode === 2 && Number(data.ketuntasan) === 100;
+        : dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok')
+          ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
+          : resultMode === 2 && Number(data.ketuntasan) === 100;
       if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
@@ -584,6 +608,14 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setSessionTimerPaused(false);
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
+      }
+      if (dualPpknBank) {
+        const completed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: new Date().toISOString(), konfirmasi_via: 'BBM_RESULT', hasil: data };
+        localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(completed));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify(completed));
+        localStorage.removeItem('bbm_session_ready_confirmation_v1');
+        showToast('✅ Hasil PPKn diterima. Timer sesi selesai.');
+        return;
       }
       if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok') && resultMode === 1) {
         const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
