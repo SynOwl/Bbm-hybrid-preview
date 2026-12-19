@@ -45,10 +45,21 @@ const secondStore = new MemoryStorage({
 });
 assert.equal(ensureDailyLedgerUnified(secondStore, migrationDay), true);
 const secondLedger = JSON.parse(secondStore.getItem(DAILY_REWARD_KEY));
-assert.equal(secondLedger.days['2026-12-16'], 360);
-assert.equal(secondLedger.total, 360);
+assert.equal(secondLedger.days['2026-12-16'], 0);
+assert.equal(secondLedger.total, 0);
 assert.ok(secondStore.getItem(DAILY_LEDGER_BACKUP_KEY));
-console.log('UJI 2 HIJAU — legacy total 360 dari tanggal kemarin disalin sekali ke days[today].');
+console.log('UJI 2 HIJAU — legacy total 360 dari kemarin tidak dibawa ke hari ini.');
+const migratedV1Store = new MemoryStorage({
+  [DAILY_REWARD_KEY]: JSON.stringify({ date: '2026-12-16', total: 390, days: { '2026-12-16': 390 } }),
+  [DAILY_LEDGER_BACKUP_KEY]: JSON.stringify({ date: '2026-12-15', total: 360, days: { '2026-12-15': 360 } }),
+  [DAILY_LEDGER_MIGRATION_KEY]: JSON.stringify({ version: 1, date: '2026-12-16' })
+});
+assert.equal(ensureDailyLedgerUnified(migratedV1Store, migrationDay), true);
+const repairedV1 = JSON.parse(migratedV1Store.getItem(DAILY_REWARD_KEY));
+assert.equal(repairedV1.days['2026-12-16'], 30);
+assert.equal(repairedV1.total, 30);
+assert.equal(JSON.parse(migratedV1Store.getItem(DAILY_LEDGER_MIGRATION_KEY)).version, 2);
+console.log('UJI 2B HIJAU — migrasi v1 diperbaiki: baseline kemarin 360 dikurangi, pemakaian hari ini 30 tetap ada.');
 
 const tomorrow = new Date('2026-12-17T00:05:00.000Z'); // 07:05 WIB
 const tomorrowQuota = getDailyQuotaState(secondStore, tomorrow);
