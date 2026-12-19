@@ -9,7 +9,6 @@ const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/m
 function getBankPath(mapel: string, jumlah: number): string | null {
   const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   if (nama === 'ipas' && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-ipas-kelas4.html';
-  if (nama.startsWith('pabd') && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pabd-kelas4.html';
   if ((nama === 'pem literasi' || nama.includes('literasi')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pem-literasi-kelas4.html';
   if (nama.startsWith('pabd') && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pabd-kelas4.html';
   if (nama === 'b indonesia' || nama === 'bahasa indonesia' || nama.includes('bahasa indonesia')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;
