@@ -5,7 +5,6 @@ import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaState } from '../utils/dailyLedger';
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-const DAILY_REWARD_LIMIT = 420;
 const APP_BUILD_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
 const APP_BUILD_TIME = import.meta.env.VITE_BUILD_TIME || 'unknown';
 const readConfirmationAudit = () => {
@@ -86,8 +85,8 @@ export const SoalCountScreen: React.FC = () => {
   const diagnosticPendingAudit = readRawAuditKeys();
 const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const diagnosticBankUsed = diagnosticLedger?.days && typeof diagnosticLedger.days === 'object' ? diagnosticLedger.days[diagnosticDate] : (diagnosticLedger?.date === diagnosticDate ? diagnosticLedger.total : 0);
-  const diagnosticBankRemaining = Math.max(0, 420 - Math.min(420, Math.max(0, Number(diagnosticBankUsed) || 0)));
-  const diagnosticBankState = { date: diagnosticDate, used: 420 - diagnosticBankRemaining, remaining: diagnosticBankRemaining, maxQuestions: Math.floor(diagnosticBankRemaining / 6) };
+  const diagnosticBankRemaining = Math.max(0, dailyQuota.effectiveQuotaMinutes - Math.min(dailyQuota.effectiveQuotaMinutes, Math.max(0, Number(diagnosticBankUsed) || 0)));
+  const diagnosticBankState = { date: diagnosticDate, used: dailyQuota.effectiveQuotaMinutes - diagnosticBankRemaining, remaining: diagnosticBankRemaining, maxQuestions: Math.floor(diagnosticBankRemaining / 6), effectiveQuotaMinutes: dailyQuota.effectiveQuotaMinutes };
 
   const handleSelect = (soal: number, waktu: string) => {
     suaraKlik();
