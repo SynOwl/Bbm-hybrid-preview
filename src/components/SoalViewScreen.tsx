@@ -147,7 +147,7 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
     '• Rata-rata nilai seluruh sesi: ' + report.averageScore.toFixed(1) + '%',
     '• Total waktu belajar: ' + timeLabel(totalMinutes),
     '• Total hadiah cair: ' + formatMinutesForWhatsApp(report.totalHadiah),
-    '• Bonus tersisa: ' + report.bonusLeft + ' menit (hangus Minggu 00.00 WIB)',
+    '• Bonus tersisa: ' + report.bonusLeft + ' menit (hangus Senin 00.00 WIB)',
     '',
     '📚 DETAIL PER MAPEL',
     ...(report.entries.length ? report.entries.map((entry: any) =>
