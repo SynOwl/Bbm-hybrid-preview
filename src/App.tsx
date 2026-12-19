@@ -48,6 +48,7 @@ import { MonthlyReportReminder } from './components/MonthlyReportReminder';
 import { WeeklyReportAuto } from './components/WeeklyReportAuto';
 import { MonthlyFeedback } from './components/MonthlyFeedback';
 import { DailyStudyReminder } from './components/DailyStudyReminder';
+import { DAILY_QUOTA_CONFIG, formatQuotaHours, getDailyQuotaConfig } from './utils/holidayBonus';
 
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
@@ -138,6 +139,44 @@ const runOneTimeRecoverySeed = () => {
   }
 };
 
+
+const HolidayBonusNotice: React.FC = () => {
+  const [visible, setVisible] = useState(false);
+  const config = getDailyQuotaConfig();
+  useEffect(() => {
+    if (!config.isHolidayBonus) return;
+    try {
+      if (localStorage.getItem('bbm_bonus_notice_seen_v1') !== '1') setVisible(true);
+    } catch {
+      setVisible(true);
+    }
+  }, []);
+  const close = () => {
+    try { localStorage.setItem('bbm_bonus_notice_seen_v1', '1'); } catch {}
+    setVisible(false);
+  };
+  if (!visible) return null;
+  const dateLabel = (key: string) => new Date(key + 'T00:00:00+07:00').toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric'
+  });
+  const holidayRange = dateLabel(DAILY_QUOTA_CONFIG.holiday_start_wib) + ' – ' + dateLabel(DAILY_QUOTA_CONFIG.holiday_end_wib);
+  const bonusLabel = formatQuotaHours(config.bonusMinutes);
+  const effectiveLabel = formatQuotaHours(config.effectiveQuotaMinutes);
+  const baseLabel = formatQuotaHours(config.base_quota);
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="holiday-bonus-title" style={{ position: 'fixed', inset: 0, zIndex: 12000, background: 'rgba(8, 14, 35, .94)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', background: 'var(--card-bg, #fff)', color: 'var(--text, #202944)', borderRadius: 26, padding: 28, boxShadow: '0 24px 70px rgba(0,0,0,.45)', textAlign: 'center' }}>
+        <div style={{ fontSize: 56, lineHeight: 1.2 }} aria-hidden="true">🎁</div>
+        <h1 id="holiday-bonus-title" style={{ margin: '12px 0', fontSize: 28 }}>🎁 Bonus Libur!</h1>
+        <p style={{ fontSize: 17, lineHeight: 1.65, margin: '16px 0 24px' }}>
+          +{bonusLabel} setiap hari! Kuota harianmu jadi <strong>{effectiveLabel}</strong> selama libur ({holidayRange}). Menit main tetap harus didapat dari belajar dulu ya. Mulai 6 Jan 2027 kembali <strong>{baseLabel}</strong>.
+        </p>
+        <button type="button" className="btn-p" onClick={close} style={{ width: '100%', minHeight: 52, fontSize: 16, fontWeight: 900 }}>Mengerti, Mulai!</button>
+      </div>
+    </div>
+  );
+};
+
 export const App: React.FC = () => {
   const { screen, potongKuota, catatRekap, showToast } = useApp();
   useState(() => { runOneTimeRecoverySeed(); return true; });
@@ -215,6 +254,7 @@ export const App: React.FC = () => {
       <VideoReelsModal />
       <Toast />
       <UpdateNoticeModal />
+      <HolidayBonusNotice />
       <MonthlyReportReminder screen={screen} showToast={showToast} />
       <WeeklyReportAuto screen={screen} />
       <MonthlyFeedback screen={screen} />
