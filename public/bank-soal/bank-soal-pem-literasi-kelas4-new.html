@@ -215,6 +215,9 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 <script>
 "use strict";
 const MAPEL = "Pem. Literasi";
+const BBM_BANK_ID='literasi_dual_v1';
+var SEL='literasi', CNT=30;
+let BBM_MAPID='';
 const PG=[
 ["peml-p-001","mudah","Ide Pokok","Bacalah paragraf berikut!\n\nPadi adalah tanaman penghasil beras. Beras merupakan makanan pokok sebagian besar penduduk Indonesia. Padi tumbuh subur di daerah yang banyak air.\n\nIde pokok paragraf tersebut adalah...",["Padi adalah tanaman penghasil beras","Padi tumbuh di daerah berair","Beras adalah makanan pokok","Indonesia penghasil padi"],0,"Kalimat pertama biasanya ide pokok.","Ide pokok: Padi adalah tanaman penghasil beras."],
 ["peml-p-002","mudah","Informasi","Bacalah teks berikut!\n\nJeruk adalah buah yang kaya vitamin C. Vitamin C baik untuk daya tahan tubuh. Jeruk juga mengandung air yang banyak.\n\nInformasi yang sesuai dengan teks adalah...",["Jeruk mengandung vitamin C","Jeruk tidak mengandung air","Jeruk hanya untuk orang sakit","Jeruk tidak enak dimakan"],0,"Informasi eksplisit dari teks.","Jeruk mengandung vitamin C."],
@@ -418,6 +421,8 @@ function build(){
  const order=["p","b","i","m","u"];
  S.groups=order.map(t=>({type:t,label:TNAME[t],items:S.shuffle?shuf(pick.filter(b=>b.type===t)):pick.filter(b=>b.type===t)})).filter(g=>g.items.length);
  S.gi=0;S.qi=0;
+ const now=new Date(Date.now()+7*60*60*1000),stamp=now.getUTCFullYear()+String(now.getUTCMonth()+1).padStart(2,"0")+String(now.getUTCDate()).padStart(2,"0")+String(now.getUTCHours()).padStart(2,"0")+String(now.getUTCMinutes()).padStart(2,"0")+String(now.getUTCSeconds()).padStart(2,"0");
+ BBM_MAPID=`literasi-n${n}-m${S.mode}-${stamp}`;
 }
 function cur(){const g=S.groups[S.gi];if(!g)return null;const it=g.items[S.qi];return it?S.st.get(it.id):null}
 function advance(){
@@ -586,6 +591,10 @@ function finish(){
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
+ const elapsed=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
+ const w=new Date(Date.now()+7*60*60*1000),wd=(w.getUTCDay()+6)%7;w.setUTCDate(w.getUTCDate()-wd);
+ const week=w.getUTCFullYear()+"-"+String(w.getUTCMonth()+1).padStart(2,"0")+"-"+String(w.getUTCDate()).padStart(2,"0");
+ try{window.parent.postMessage({type:"bbm-result",mapel:SEL,mapid:BBM_MAPID,n,mode:S.mode,nilai:pct,bintang:stars,hint:h,waktuDetik:elapsed,selesai:true,ketuntasan:n?Math.round(sol/n*100):0,week,log:S.log.map((l,i)=>({no:i+1,round:l.round,ok:l.ok?1:0,q:l.q,topik:l.comp,jawab:"",kunci:""}))},"*")}catch(e){}
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
 function audit(){
@@ -621,7 +630,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();try{window.parent.postMessage({type:"bbm-start",mapel:SEL,mapid:BBM_MAPID,n:S.queue.length,mode:S.mode},"*")}catch(e){}S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -657,6 +666,13 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
+const bbmPause=document.createElement("div");bbmPause.id="bbmPauseOverlay";bbmPause.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:rgba(10,7,26,.86);color:#fff;align-items:center;justify-content:center;text-align:center;font:800 22px system-ui;backdrop-filter:blur(7px)";bbmPause.textContent="⏸ SESI DIJEDA · tekan Lanjutkan di aplikasi";document.body.appendChild(bbmPause);
+window.addEventListener("message",e=>{const d=e.data;if(!d||typeof d!=="object")return;
+ if(d.type==="bbm-config"&&String(d.mapel||"").toLowerCase()===SEL){const n=Number(d.n),m=Number(d.mode),valid=m===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];if(![1,2].includes(m)||!valid.includes(n))return;S.mode=m;S.count=n;CNT=n;save();renderSetup();return}
+ if(d.type==="bbm-pause-control"){S.paused=!!d.paused;bbmPause.style.display=S.paused?"flex":"none";if(S.paused){clearInterval(S.tick);S.tick=null}else if(S.screen==="quiz")renderQ();strip()}
+});
+addEventListener("keydown",e=>{if(S.paused){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.parent.postMessage({type:"bbm-ready",mapel:SEL,n:S.count,mode:S.mode},"*");
 renderSetup();
 </script>
 </body>
