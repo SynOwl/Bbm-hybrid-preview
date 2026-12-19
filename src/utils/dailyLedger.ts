@@ -39,37 +39,49 @@ export const ensureDailyLedgerUnified = (
   now: Date = new Date()
 ): boolean => {
   try {
-    if (storage.getItem(DAILY_LEDGER_MIGRATION_KEY)) return true;
+    const markerRaw = storage.getItem(DAILY_LEDGER_MIGRATION_KEY);
+    let marker: any = null;
+    try { marker = markerRaw ? JSON.parse(markerRaw) : null; } catch {}
+    if (Number(marker?.version) >= 2) return true;
+
     const raw = storage.getItem(DAILY_REWARD_KEY);
     if (storage.getItem(DAILY_LEDGER_BACKUP_KEY) === null) {
       storage.setItem(DAILY_LEDGER_BACKUP_KEY, raw === null ? '__MISSING__' : raw);
     }
     const parsed = parseLedger(raw);
     if (raw !== null && !parsed) return false;
+    const backupRaw = storage.getItem(DAILY_LEDGER_BACKUP_KEY);
+    const backup = backupRaw && backupRaw !== '__MISSING__' ? parseLedger(backupRaw) : null;
 
     const today = getTodayKeyWIB(now);
+    const yesterday = shiftDateKey(today, -1);
     const days = parsed?.days && typeof parsed.days === 'object' && !Array.isArray(parsed.days)
       ? { ...parsed.days }
       : {};
     const hasToday = Object.prototype.hasOwnProperty.call(days, today);
-    const legacyDate = String(parsed?.date || '');
-    const legacyCanSeedToday = legacyDate === today;
-    const usedToday = hasToday
+    let usedToday = hasToday
       ? clampMinutes(days[today])
-      : legacyCanSeedToday ? clampMinutes(parsed?.total) : 0;
+      : parsed?.date === today ? clampMinutes(parsed.total) : 0;
+
+    // Repair v1 migrations that copied yesterday's total into today's entry.
+    if (backup?.date === yesterday && hasToday) {
+      const baseline = backup.days && Object.prototype.hasOwnProperty.call(backup.days, today)
+        ? clampMinutes(backup.days[today])
+        : clampMinutes(backup.total);
+      usedToday = Math.max(0, usedToday - baseline);
+    }
 
     days[today] = usedToday;
     const migrated: Ledger = { ...(parsed || {}), date: today, total: usedToday, days };
     storage.setItem(DAILY_REWARD_KEY, JSON.stringify(migrated));
     storage.setItem(DAILY_LEDGER_MIGRATION_KEY, JSON.stringify({
-      version: 1, completedAt: now.toISOString(), date: today, backupKey: DAILY_LEDGER_BACKUP_KEY
+      version: 2, completedAt: now.toISOString(), date: today, backupKey: DAILY_LEDGER_BACKUP_KEY
     }));
     return true;
   } catch {
     return false;
   }
 };
-
 export const readDailyLedger = (storage: LedgerStorage = localStorage, now: Date = new Date()): Ledger | null => {
   ensureDailyLedgerUnified(storage, now);
   return parseLedger(storage.getItem(DAILY_REWARD_KEY));
