@@ -545,7 +545,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           showToast('⚠️ Jumlah soal yang dibuka tidak sesuai pilihan (' + selectedCountAtStart + '). Sesi dibatalkan, silakan ulangi.');
           return;
         }
-        if (!dualBingBank && !dualPpknBank) ensureDailyLedgerUnified();
         if (dualPpknBank) {
           const activePpkn = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
           if (activePpkn?.status !== 'TERKONFIRMASI' && activePpkn?.sesi_id && activePpkn.sesi_id !== data.mapid) {
@@ -563,6 +562,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           setSessionTimerActive(true);
           return;
         }
+        if (!dualBingBank) ensureDailyLedgerUnified();
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
         if (Number(weeklySubject?.sesi || 0) >= 3) {
