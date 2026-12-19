@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-17T14:13:04Z",
+  "updatedAt": "2026-12-19T06:39:02Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "9crdDF_kBXg",
+      "title": "we know ball #Hearts2Hearts #H2H #JIWOO #YUHA #JUUN",
+      "title_id": "we know ball  #Hearts2Hearts   #H2H   #JIWOO   #YUHA   #JUUN",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-19T04:30:07Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=9crdDF_kBXg",
+      "thumbnail": "https://img.youtube.com/vi/9crdDF_kBXg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "YvL3RPYn270",
       "title": "wild wild #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
@@ -5053,6 +5065,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "9crdDF_kBXg",
+      "title": "we know ball #Hearts2Hearts #H2H #JIWOO #YUHA #JUUN",
+      "title_id": "we know ball  #Hearts2Hearts   #H2H   #JIWOO   #YUHA   #JUUN",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-19T04:30:07Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=9crdDF_kBXg",
+      "thumbnail": "https://img.youtube.com/vi/9crdDF_kBXg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "YvL3RPYn270",
       "title": "wild wild #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
