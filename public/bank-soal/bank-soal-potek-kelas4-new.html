@@ -215,6 +215,13 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 <script>
 "use strict";
 const MAPEL = "POTEK";
+const BBM_BANK_ID = "potek_dual_v1";
+const SEL = "potek";
+let BBM_MAPID = "";
+let BBM_START_AT = 0;
+function bbmEmit(payload){try{if(window.parent&&window.parent!==window)window.parent.postMessage(payload,"*")}catch(e){}}
+function bbmWeekKeyWIB(){const d=new Date(Date.now()+7*60*60*1000);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+function bbmStampWIB(){const d=new Date(Date.now()+7*60*60*1000);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0")+String(d.getUTCHours()).padStart(2,"0")+String(d.getUTCMinutes()).padStart(2,"0")+String(d.getUTCSeconds()).padStart(2,"0")}
 const PG=[
 ["potek-p-001","mudah","Energi","Sumber energi yang dapat diperbarui dan tidak akan habis disebut energi...",["tak terbarukan","terbarukan","fosil","kimia"],1,"Pengertian energi terbarukan.","Energi terbarukan tidak akan habis."],
 ["potek-p-002","mudah","Energi","Berikut yang termasuk energi terbarukan adalah...",["minyak bumi","batu bara","matahari","gas alam"],2,"Contoh energi terbarukan.","Matahari adalah energi terbarukan."],
@@ -418,6 +425,8 @@ function build(){
  const order=["p","b","i","m","u"];
  S.groups=order.map(t=>({type:t,label:TNAME[t],items:S.shuffle?shuf(pick.filter(b=>b.type===t)):pick.filter(b=>b.type===t)})).filter(g=>g.items.length);
  S.gi=0;S.qi=0;
+ BBM_MAPID=`potek-n${n}-m${S.mode}-${bbmStampWIB()}`;
+ BBM_START_AT=Date.now();
 }
 function cur(){const g=S.groups[S.gi];if(!g)return null;const it=g.items[S.qi];return it?S.st.get(it.id):null}
 function advance(){
@@ -564,7 +573,7 @@ function finish(){
  const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const sessId=`potek-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+ const sessId=BBM_MAPID||`potek-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
  S.screen="result";$("scQuiz").classList.add("hide");$("scSetup").classList.add("hide");$("scRes").classList.remove("hide");
  $("rSc").textContent=pct+"%";$("rSt").innerHTML="★".repeat(stars)+`<span class="off">${"★".repeat(5-stars)}</span>`;
  $("rEy").textContent=`Mode ${S.mode} · ${MAPEL} · ${n} soal`;
@@ -587,6 +596,7 @@ function finish(){
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
+ bbmEmit({type:"bbm-result",mapel:SEL,mapid:sessId,n,mode:S.mode,selesai:closedN(S.queue)===n,ketuntasan:n?Math.round(sol/n*100):0,score:pct,durationSeconds:Math.max(0,Math.round((Date.now()-BBM_START_AT)/1000)),week:bbmWeekKeyWIB(),log:S.log});
 }
 function audit(){
  const ids=BANK.map(b=>b.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
@@ -621,7 +631,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();bbmEmit({type:"bbm-start",mapel:SEL,mapid:BBM_MAPID,n:S.queue.length,mode:S.mode});scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -656,8 +666,26 @@ addEventListener("keydown",e=>{
  if(k==="g"){const b=$("bG");if(b&&!b.disabled){hint(st,true);e.preventDefault()}return}
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
+addEventListener("message",event=>{
+ const data=event.data;if(!data||typeof data!=="object")return;
+ if(data.type==="bbm-config"&&String(data.mapel||"").toLowerCase()==="potek"){
+  const mode=Number(data.mode),count=Number(data.n);
+  if(![1,2].includes(mode))return;
+  const allowed=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];
+  if(!allowed.includes(count))return;
+  S.mode=mode;S.count=count;save();renderSetup();return;
+ }
+ if(data.type==="bbm-pause-control"){
+  let overlay=document.getElementById("bbmPauseOverlay");
+  if(data.paused){
+   if(!overlay){overlay=document.createElement("div");overlay.id="bbmPauseOverlay";overlay.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(21,16,51,.88);color:#fff;font:900 24px system-ui;text-align:center;padding:24px";overlay.textContent="⏸ LATIHAN DIJEDA";document.body.appendChild(overlay)}
+   overlay.hidden=false;
+  }else if(overlay){overlay.hidden=true}
+ }
+});
 addEventListener("beforeunload",save);
 renderSetup();
+bbmEmit({type:"bbm-ready",mapel:SEL,n:S.count,mode:S.mode,bankId:BBM_BANK_ID});
 </script>
 </body>
 </html>
