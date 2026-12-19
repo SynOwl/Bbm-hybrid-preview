@@ -219,6 +219,7 @@ const BBM_BANK_ID = "potek_dual_v1";
 const SEL = "potek";
 let BBM_MAPID = "";
 let BBM_START_AT = 0;
+let BBM_PAUSED = false;
 function bbmEmit(payload){try{if(window.parent&&window.parent!==window)window.parent.postMessage(payload,"*")}catch(e){}}
 function bbmWeekKeyWIB(){const d=new Date(Date.now()+7*60*60*1000);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
 function bbmStampWIB(){const d=new Date(Date.now()+7*60*60*1000);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0")+String(d.getUTCHours()).padStart(2,"0")+String(d.getUTCMinutes()).padStart(2,"0")+String(d.getUTCSeconds()).padStart(2,"0")}
@@ -596,7 +597,7 @@ function finish(){
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
- bbmEmit({type:"bbm-result",mapel:SEL,mapid:sessId,n,mode:S.mode,selesai:closedN(S.queue)===n,ketuntasan:n?Math.round(sol/n*100):0,score:pct,durationSeconds:Math.max(0,Math.round((Date.now()-BBM_START_AT)/1000)),week:bbmWeekKeyWIB(),log:S.log});
+ bbmEmit({type:"bbm-result",mapel:SEL,mapid:sessId,n,mode:S.mode,selesai:closedN(S.queue)===n,ketuntasan:n?Math.round(sol/n*100):0,score:pct,nilai:pct,bintang:stars,hint:h,waktuDetik:Math.max(0,Math.round((Date.now()-BBM_START_AT)/1000)),durationSeconds:Math.max(0,Math.round((Date.now()-BBM_START_AT)/1000)),week:bbmWeekKeyWIB(),log:S.log});
 }
 function audit(){
  const ids=BANK.map(b=>b.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
@@ -650,6 +651,7 @@ function closeA(){const was=$("drawer").classList.contains("on");$("drawer").cla
  if(was&&S.screen==="quiz"&&S.paused){S.paused=false;renderQ()}}
 $("btnX").onclick=closeA;$("scrim").onclick=closeA;
 addEventListener("keydown",e=>{
+ if(BBM_PAUSED){e.preventDefault();e.stopImmediatePropagation();return}
  if(e.key==="Escape"){closeA();return}
  if(S.screen!=="quiz"||$("drawer").classList.contains("on"))return;
  const st=cur();if(!st)return;const tag=(e.target&&e.target.tagName)||"";
@@ -676,6 +678,7 @@ addEventListener("message",event=>{
   S.mode=mode;S.count=count;save();renderSetup();return;
  }
  if(data.type==="bbm-pause-control"){
+  BBM_PAUSED=!!data.paused;
   let overlay=document.getElementById("bbmPauseOverlay");
   if(data.paused){
    if(!overlay){overlay=document.createElement("div");overlay.id="bbmPauseOverlay";overlay.style.cssText="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(21,16,51,.88);color:#fff;font:900 24px system-ui;text-align:center;padding:24px";overlay.textContent="⏸ LATIHAN DIJEDA";document.body.appendChild(overlay)}
