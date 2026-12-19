@@ -250,7 +250,7 @@ function ensureDailyLedgerUnified(){
     var days=old&&old.days&&typeof old.days==='object'&&!Array.isArray(old.days)?Object.assign({},old.days):{};
     var hasToday=Object.prototype.hasOwnProperty.call(days,today);
     var used=hasToday?Math.max(0,Number(days[today])||0):(old&&old.date===today?Math.max(0,Number(old.total)||0):0);
-    if(backupData&&backupData.date===yesterday&&hasToday){
+    if(markerData&&Number(markerData.version)===1&&markerData.date===today&&backupData&&backupData.date===yesterday&&hasToday){
       var baseline=backupData.days&&Object.prototype.hasOwnProperty.call(backupData.days,today)?Math.max(0,Number(backupData.days[today])||0):Math.max(0,Number(backupData.total)||0);
       used=Math.max(0,used-baseline);
     }
