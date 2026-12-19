@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { suaraKlik } from '../utils/audio';
-import { getDailyQuotaConfig } from '../utils/holidayBonus';
+import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 export const Header: React.FC = () => {
  const {fotoAvatar,setFotoAvatar,openLightbox,showToast}=useApp();
  const fileInputRef=useRef<HTMLInputElement>(null);
