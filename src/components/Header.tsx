@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { suaraKlik } from '../utils/audio';
+import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 export const Header: React.FC = () => {
  const {fotoAvatar,setFotoAvatar,openLightbox,showToast}=useApp();
  const fileInputRef=useRef<HTMLInputElement>(null);
@@ -9,5 +10,5 @@ export const Header: React.FC = () => {
  const handleAvatarClick=()=>{suaraKlik();if(fotoAvatar)openLightbox(fotoAvatar);else triggerUpload();};
  const triggerUpload=()=>{suaraKlik();fileInputRef.current?.click();};
  const handleFileChange=(e:React.ChangeEvent<HTMLInputElement>)=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=(ev)=>{const dataUrl=ev.target?.result as string;if(dataUrl){setFotoAvatar(dataUrl);showToast('✅ Foto profil tersimpan!');}};reader.readAsDataURL(file);e.target.value='';};
- return <div className="app-header"><div className="app-avatar" onClick={handleAvatarClick} title="Lihat atau ganti foto profil">{fotoAvatar?<img src={fotoAvatar} alt="Avatar Grace"/>:<span>💛</span>}<span className="cam" onClick={(e)=>{e.stopPropagation();triggerUpload();}} title="Ganti Foto">📸</span></div><div className="atitle"><h2>Belajar Bareng Mami</h2><p>Hai, Grace · Kelas 4 SD · Hearts2Hearts ✨</p></div><button type="button" className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} aria-label={darkMode?'Pakai mode terang':'Pakai mode gelap'} title={darkMode?'Pakai mode terang':'Pakai mode gelap'}><span aria-hidden="true">{darkMode?'☀️':'🌙'}</span><span>{darkMode?'Terang':'Gelap'}</span></button><input type="file" ref={fileInputRef} accept="image/*" style={{display:'none'}} onChange={handleFileChange}/></div>;
+ return <div className="app-header"><div className="app-avatar" onClick={handleAvatarClick} title="Lihat atau ganti foto profil">{fotoAvatar?<img src={fotoAvatar} alt="Avatar Grace"/>:<span>💛</span>}<span className="cam" onClick={(e)=>{e.stopPropagation();triggerUpload();}} title="Ganti Foto">📸</span></div><div className="atitle"><h2>Belajar Bareng Mami</h2><p>Hai, Grace · Kelas 4 SD · Hearts2Hearts ✨</p>{getDailyQuotaConfig().isHolidayBonus && <span style={{ display: 'inline-block', marginTop: 4, padding: '3px 8px', borderRadius: 999, background: '#fff0c2', color: '#805600', fontSize: 11, fontWeight: 800 }}>🎁 +1 bonus libur</span>}</div><button type="button" className="theme-toggle" onClick={()=>setDarkMode(v=>!v)} aria-label={darkMode?'Pakai mode terang':'Pakai mode gelap'} title={darkMode?'Pakai mode terang':'Pakai mode gelap'}><span aria-hidden="true">{darkMode?'☀️':'🌙'}</span><span>{darkMode?'Terang':'Gelap'}</span></button><input type="file" ref={fileInputRef} accept="image/*" style={{display:'none'}} onChange={handleFileChange}/></div>;
 };

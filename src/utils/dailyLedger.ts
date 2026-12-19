@@ -1,5 +1,8 @@
 export const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-export const DAILY_REWARD_LIMIT = 420;
+import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig } from './holidayBonus.js';
+
+// Backward-compatible alias for consumers that still need the base quota.
+export const DAILY_REWARD_LIMIT = DAILY_QUOTA_CONFIG.base_quota;
 export const DAILY_LEDGER_MIGRATION_KEY = 'bbm_ledger_unify_v1';
 export const DAILY_LEDGER_BACKUP_KEY = 'bbm_daily_reward_ledger_backup_v1';
 
@@ -97,8 +100,9 @@ export const getDailyUsedMinutes = (storage: LedgerStorage = localStorage, now: 
 
 export const getDailyQuotaState = (storage: LedgerStorage = localStorage, now: Date = new Date()) => {
   const used = getDailyUsedMinutes(storage, now);
-  const remaining = Math.max(0, DAILY_REWARD_LIMIT - used);
-  return { date: getTodayKeyWIB(now), used, remaining, maxQuestions: Math.floor(remaining / 6) };
+  const quota = getDailyQuotaConfig(now);
+  const remaining = Math.max(0, quota.effectiveQuotaMinutes - used);
+  return { ...quota, used, remaining, maxQuestions: Math.floor(remaining / 6) };
 };
 
 export const writeDailyLedgerDay = (
