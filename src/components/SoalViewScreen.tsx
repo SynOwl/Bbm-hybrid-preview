@@ -545,24 +545,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           showToast('⚠️ Jumlah soal yang dibuka tidak sesuai pilihan (' + selectedCountAtStart + '). Sesi dibatalkan, silakan ulangi.');
           return;
         }
-        if (dualPpknBank) {
-          const activePpkn = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-          if (activePpkn?.status !== 'TERKONFIRMASI' && activePpkn?.sesi_id && activePpkn.sesi_id !== data.mapid) {
-            showToast('⏳ Ada sesi lain yang belum selesai. Sesi baru tidak menggantikannya.');
-            return;
-          }
-          localStorage.setItem('bbm_active_session_v1', JSON.stringify({
-            sesi_id: data.mapid, mapel: mapelNama, mapel_kode: subject,
-            jumlah_soal: count, status: 'BERJALAN', mode: sessionMode, dibuat_pada: new Date().toISOString()
-          }));
-          sessionTimerIdRef.current = String(data.mapid);
-          setSessionTimerSeconds(count * 120);
-          setSessionTimerPaused(false);
-          setSessionTimerVisible(true);
-          setSessionTimerActive(true);
-          return;
-        }
-        if (!dualBingBank) ensureDailyLedgerUnified();
+        if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
         if (Number(weeklySubject?.sesi || 0) >= 3) {
@@ -609,15 +592,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
       }
-      if (dualPpknBank) {
-        const completed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: new Date().toISOString(), konfirmasi_via: 'BBM_RESULT', hasil: data };
-        localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(completed));
-        localStorage.setItem('bbm_active_session_v1', JSON.stringify(completed));
-        localStorage.removeItem('bbm_session_ready_confirmation_v1');
-        showToast('✅ Hasil PPKn diterima. Timer sesi selesai.');
-        return;
-      }
-      if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok') && resultMode === 1) {
+      if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn') && resultMode === 1) {
         const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
         if (localStorage.getItem(claimKey) === '1') return;
         const completedAt = new Date().toISOString();

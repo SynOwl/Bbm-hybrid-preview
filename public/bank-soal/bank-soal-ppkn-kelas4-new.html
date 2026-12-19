@@ -596,7 +596,7 @@ function finish(){
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();
- bbmPost({type:'bbm-result',mapel:'ppkn',mapid:sessId,n,mode:S.mode,selesai:S.mode===1,ketuntasan:S.mode===2?(sol===n?100:0):undefined,week:getWeekKeyWIB(),nilai:pct,bintang:stars,hint:h,waktuDetik:Math.max(0,Math.round((Date.now()-S.t0)/1000)),rondePerbaikan:Math.max(0,S.round-1),lulus:S.mode===2?sol===n:undefined,log:S.log});
+ bbmPost({type:'bbm-result',mapel:'ppkn',mode:S.mode,mapid:sessId,sesi_id:sessId,n,jumlah:n,benar:fo,salah:Math.max(0,n-fo),selesai:true,ketuntasan:S.mode===2?(sol===n?100:0):undefined,nilai:pct,bintang:stars,hint:h,waktuDetik:Math.max(0,Math.round((Date.now()-S.t0)/1000)),week:getWeekKeyWIB(),rondePerbaikan:Math.max(0,S.round-1),lulus:S.mode===2?sol===n:undefined,log:S.log.map(l=>({id:l.id,topik:l.q,ok:l.ok?1:0,hint:l.hints,round:l.round}))});
  if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
 function audit(){
