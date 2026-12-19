@@ -9,6 +9,7 @@ const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/m
 function getBankPath(mapel: string, jumlah: number): string | null {
   const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   if (nama === 'ipas' && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-ipas-kelas4.html';
+  if (nama.startsWith('pabd') && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pabd-kelas4.html';
   if ((nama === 'pem literasi' || nama.includes('literasi')) && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pem-literasi-kelas4.html';
   if (nama.startsWith('pabd') && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-pabd-kelas4.html';
   if (nama === 'b indonesia' || nama === 'bahasa indonesia' || nama.includes('bahasa indonesia')) return [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah) ? 'bank-soal-bindo-kelas4.html' : null;
@@ -121,8 +122,10 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
     const todayWIBKey = nowWIB.getUTCFullYear() + '-' + String(nowWIB.getUTCMonth() + 1).padStart(2, '0') + '-' + String(nowWIB.getUTCDate()).padStart(2, '0');
     const isBindoMapel = mapelNormalized === 'b indonesia' || mapelNormalized === 'bahasa indonesia' || mapelNormalized.includes('bahasa indonesia');
     const isIpasMapel = mapelNormalized === 'ipas' || mapelNormalized.includes('ilmu pengetahuan alam dan sosial');
+    const isPabdMapel = mapelNormalized.startsWith('pabd');
     const isPpknMapel = ['ppkn', 'pkn'].includes(mapelNormalized) || mapelNormalized.includes('kewarganegaraan');
     const ppknAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
+    const pabdAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
     const bindoAllowedCounts = currentMode === 1 && todayWIBKey >= '2026-12-21'
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
@@ -130,7 +133,9 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
     const pjokAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
-    const path = isPpknMapel
+    const path = isPabdMapel
+      ? (todayWIBKey >= '2026-12-21' ? (pabdAllowedCounts.includes(currentJumlah) ? 'bank-soal-pabd-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-pabd-kelas4.html' : null))
+      : isPpknMapel
       ? (todayWIBKey >= '2026-12-21'
         ? (ppknAllowedCounts.includes(currentJumlah) ? 'bank-soal-ppkn-kelas4-new.html' : null)
         : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-ppkn-kelas4.html' : null))
@@ -199,8 +204,10 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         const pjokDualBank = path === 'bank-soal-pjok-kelas4-new.html' && content.includes("BBM_BANK_ID='pjok_dual_v1'") && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const ppknDualBank = path === 'bank-soal-ppkn-kelas4-new.html' && content.includes("BBM_BANK_ID='ppkn_dual_v1'") && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const ipasDualBank = path === 'bank-soal-ipas-kelas4-new.html' && content.includes("BBM_BANK_ID='ipas_dual_v1'") && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
+        const pabdDualBank = path === 'bank-soal-pabd-kelas4-new.html' && content.includes("BBM_BANK_ID='pabd_dual_v1'") && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm_active_sbdp_20261214') && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
-        if (ipasDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
+        if (pabdDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
+          : ipasDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : ppknDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : bindoDualBank ? !(currentMode === 1
             ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah)
@@ -255,7 +262,8 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       const selectedSubject = html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || '';
       const isPpknDual = html.includes("BBM_BANK_ID='ppkn_dual_v1'");
       const isIpasDual = html.includes("BBM_BANK_ID='ipas_dual_v1'");
-      const validSelectedCounts = selectedSubject === 'bing' || selectedSubject === 'bindo' || selectedSubject === 'pjok' || ((selectedSubject === 'ppkn' && isPpknDual) || (selectedSubject === 'ipas' && isIpasDual))
+      const isPabdDual = html.includes("BBM_BANK_ID='pabd_dual_v1'");
+      const validSelectedCounts = selectedSubject === 'bing' || selectedSubject === 'bindo' || selectedSubject === 'pjok' || ((selectedSubject === 'ppkn' && isPpknDual) || (selectedSubject === 'ipas' && isIpasDual) || (selectedSubject === 'pabd' && isPabdDual))
         ? (currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40])
         : [5, 10, 15, 20, 25, 30, 35, 40];
       if (!selectedSubject || !validSelectedCounts.includes(Number(currentJumlah))) {
@@ -273,6 +281,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       if (html.includes("BBM_BANK_ID='pjok_dual_v1'")) localStorage.setItem('bbm_pjok_selection_v1', JSON.stringify({ mapel: 'pjok', n: currentJumlah, mode: currentMode }));
       if (isPpknDual) localStorage.setItem('bbm_ppkn_selection_v1', JSON.stringify({ mapel: 'ppkn', n: currentJumlah, mode: currentMode }));
       if (isIpasDual) localStorage.setItem('bbm_ipas_selection_v1', JSON.stringify({ mapel: 'ipas', n: currentJumlah, mode: currentMode }));
+      if (isPabdDual) localStorage.setItem('bbm_pabd_selection_v1', JSON.stringify({ mapel: 'pabd', n: currentJumlah, mode: currentMode }));
       if (html.includes("BBM_BANK_ID='bing_dual_v1'")) {
         const bingSelection = { mapel: 'bing', n: currentJumlah, mode: currentMode };
         console.log('[BBM][BING][BankSoalScreen] menyimpan pilihan sesi:', bingSelection);
