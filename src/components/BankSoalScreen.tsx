@@ -136,9 +136,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
     const pjokAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
-    const path = isLiterasiMapel
-      ? (todayWIBKey >= '2026-12-21' ? (literasiAllowedCounts.includes(currentJumlah) ? 'bank-soal-pem-literasi-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-pem-literasi-kelas4.html' : null))
-      : isPpknMapel
+    const path = isPpknMapel
       ? (todayWIBKey >= '2026-12-21'
         ? (ppknAllowedCounts.includes(currentJumlah) ? 'bank-soal-ppkn-kelas4-new.html' : null)
         : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-ppkn-kelas4.html' : null))
@@ -146,6 +144,8 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       ? (todayWIBKey >= '2026-12-21'
         ? (pjokAllowedCounts.includes(currentJumlah) ? 'bank-soal-pjok-kelas4-new.html' : null)
         : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'pjok_14_20des.html' : null))
+      : isLiterasiMapel
+        ? (todayWIBKey >= '2026-12-21' ? (literasiAllowedCounts.includes(currentJumlah) ? 'bank-soal-pem-literasi-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-pem-literasi-kelas4.html' : null))
       : isBingMapel
       ? (todayWIBKey >= '2026-12-21' && bingAllowedCounts.includes(currentJumlah) ? 'bank-soal-bing-kelas4-new.html' : null)
       : isBindoMapel
