@@ -592,14 +592,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
       }
-      if (dualPpknBank) {
-        const completed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: new Date().toISOString(), konfirmasi_via: 'BBM_RESULT', hasil: data };
-        localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(completed));
-        localStorage.setItem('bbm_active_session_v1', JSON.stringify(completed));
-        localStorage.removeItem('bbm_session_ready_confirmation_v1');
-        showToast('✅ Hasil PPKn diterima. Timer sesi selesai.');
-        return;
-      }
       if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn') && resultMode === 1) {
         const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
         if (localStorage.getItem(claimKey) === '1') return;
