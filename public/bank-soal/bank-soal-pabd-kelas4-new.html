@@ -216,7 +216,7 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 "use strict";
 const MAPEL = "PABD Kristen";
 const SEL = "pabd";
-const BBM_BANK_ID = "pabd_dual_v1";
+const BBM_BANK_ID='pabd_dual_v1';
 const bbmPost = (payload) => { try { parent.postMessage(payload, "*"); } catch (e) {} };
 const bbmWeekKey = () => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); };
 const PG=[
