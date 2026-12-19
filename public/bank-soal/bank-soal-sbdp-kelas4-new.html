@@ -215,6 +215,9 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 <script>
 "use strict";
 const MAPEL = "SBdP";
+const BBM_BANK_ID='sbdp_dual_v1';
+var SEL='sbdp';
+let BBM_MAPID='';
 const PG=[
 ["sbdp-p-001","mudah","Seni Rupa","Alat yang digunakan untuk menggambar garis lurus adalah...",["kuas","pensil","gunting","lem"],1,"Alat menggambar.","Pensil untuk menggambar garis."],
 ["sbdp-p-002","mudah","Seni Rupa","Warna dasar yang tidak dapat dibuat dari campuran warna lain disebut warna...",["sekunder","tersier","primer","komplementer"],2,"Warna dasar.","Warna primer: merah, kuning, biru."],
@@ -418,6 +421,8 @@ function build(){
  const order=["p","b","i","m","u"];
  S.groups=order.map(t=>({type:t,label:TNAME[t],items:S.shuffle?shuf(pick.filter(b=>b.type===t)):pick.filter(b=>b.type===t)})).filter(g=>g.items.length);
  S.gi=0;S.qi=0;
+ const wibNow=new Date(Date.now()+7*60*60*1000),stamp=wibNow.getUTCFullYear()+String(wibNow.getUTCMonth()+1).padStart(2,"0")+String(wibNow.getUTCDate()).padStart(2,"0")+String(wibNow.getUTCHours()).padStart(2,"0")+String(wibNow.getUTCMinutes()).padStart(2,"0")+String(wibNow.getUTCSeconds()).padStart(2,"0");
+ BBM_MAPID=`sbdp-n${n}-m${S.mode}-${stamp}`;
 }
 function cur(){const g=S.groups[S.gi];if(!g)return null;const it=g.items[S.qi];return it?S.st.get(it.id):null}
 function advance(){
@@ -586,6 +591,10 @@ function finish(){
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
+ const elapsed=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
+ const wibWeek=new Date(Date.now()+7*60*60*1000),weekDay=(wibWeek.getUTCDay()+6)%7;wibWeek.setUTCDate(wibWeek.getUTCDate()-weekDay);
+ const week=wibWeek.getUTCFullYear()+"-"+String(wibWeek.getUTCMonth()+1).padStart(2,"0")+"-"+String(wibWeek.getUTCDate()).padStart(2,"0");
+ try{window.parent.postMessage({type:"bbm-result",mapel:SEL,mapid:BBM_MAPID,n,mode:S.mode,nilai:pct,bintang:stars,hint:h,waktuDetik:elapsed,selesai:true,ketuntasan:n?Math.round(sol/n*100):0,week,log:S.log.map((l,i)=>({no:i+1,id:l.id,round:l.round,ok:l.ok?1:0,q:l.q,topik:l.comp,hint:l.hints}))},"*")}catch(e){}
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
 function audit(){
@@ -621,7 +630,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();if(S.queue.length!==S.count){toast("Jumlah soal tidak sesuai pilihan. Sesi dibatalkan.");return}try{window.parent.postMessage({type:"bbm-start",mapel:SEL,mapid:BBM_MAPID,n:S.queue.length,mode:S.mode},"*")}catch(e){}S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -640,6 +649,7 @@ function closeA(){const was=$("drawer").classList.contains("on");$("drawer").cla
  if(was&&S.screen==="quiz"&&S.paused){S.paused=false;renderQ()}}
 $("btnX").onclick=closeA;$("scrim").onclick=closeA;
 addEventListener("keydown",e=>{
+ if(S.paused){e.preventDefault();return}
  if(e.key==="Escape"){closeA();return}
  if(S.screen!=="quiz"||$("drawer").classList.contains("on"))return;
  const st=cur();if(!st)return;const tag=(e.target&&e.target.tagName)||"";
@@ -657,6 +667,12 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
+const bbmPauseOverlay=document.createElement("div");bbmPauseOverlay.id="bbmPauseOverlay";bbmPauseOverlay.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:rgba(21,16,51,.92);color:#fff;align-items:center;justify-content:center;text-align:center;padding:24px;font:800 22px system-ui;backdrop-filter:blur(8px)";bbmPauseOverlay.textContent="⏸ SESI DIJEDA · tekan Lanjutkan di aplikasi";document.body.appendChild(bbmPauseOverlay);
+window.addEventListener("message",e=>{const d=e.data;if(!d||typeof d!=="object")return;
+ if(d.type==="bbm-config"&&String(d.mapel||"").toLowerCase()===SEL){const n=Number(d.n),m=Number(d.mode),valid=m===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];if(![1,2].includes(m)||!valid.includes(n)||n>BANK.length)return;S.mode=m;S.count=n;save();renderSetup();return}
+ if(d.type==="bbm-pause-control"){S.paused=!!d.paused;bbmPauseOverlay.style.display=S.paused?"flex":"none";if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else if(S.screen==="quiz")renderQ()}
+});
+window.parent.postMessage({type:"bbm-ready",mapel:SEL,n:S.count,mode:S.mode},"*");
 renderSetup();
 </script>
 </body>
