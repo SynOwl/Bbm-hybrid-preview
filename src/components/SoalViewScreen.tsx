@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { ensureDailyLedgerUnified, getDailyUsedMinutes, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
+import { getDailyQuotaConfig } from '../utils/holidayBonus';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -174,7 +175,6 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
 };
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-const DAILY_REWARD_LIMIT = 420;
 const getTodayKeyWIB = (now: Date = new Date()) => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -232,7 +232,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
   ensureDailyLedgerUnified();
   const usedToday = getDailyUsedMinutes();
-  const ledgerRemaining = Math.max(0, DAILY_REWARD_LIMIT - usedToday);
+  const ledgerRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - usedToday);
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
   const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
@@ -699,7 +699,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         // Satu penulisan menjaga days, date, total, dan sessions tetap konsisten.
         writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, { sessions: dailyLedger.sessions });
-        const dailyRemaining = Math.max(0, DAILY_REWARD_LIMIT - Number(dailyLedger.total || 0));
+        const dailyRemaining = Math.max(0, getDailyQuotaConfig(dailyNow).effectiveQuotaMinutes - Number(dailyLedger.total || 0));
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
