@@ -111,6 +111,7 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 #fx{position:fixed;inset:0;z-index:100;pointer-events:none}.hide{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:620px){:root{--hh:58px}.bt span{display:none}.brow{grid-template-columns:84px 1fr 40px}.dot{width:18px;height:18px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#bbmTotalTimer{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:8px;z-index:80;margin:0 0 12px;padding:10px 14px;border:1px solid rgba(255,176,32,.45);border-radius:14px;background:#211943;box-shadow:0 8px 24px #0006}#bbmTotalTimer b{font-variant-numeric:tabular-nums;font-size:18px;color:var(--asam)}#bbmTotalTimer button{border:1px solid var(--garis);border-radius:10px;padding:8px 13px;background:var(--t3);color:var(--kapur);font-weight:800}
 </style>
 </head>
 <body>
@@ -169,6 +170,7 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
  </div>
 </section>
 <section id="scQuiz" class="hide">
+ <div id="bbmTotalTimer"><span>⏱ Waktu total <b id="bbmTotalTime">—</b></span><button type="button" id="bbmPauseBtn">⏸ Jeda</button></div>
  <div class="strip" id="strip"></div>
  <div class="rail" id="rail"></div>
  <div class="qmap" id="qmap"></div>
@@ -369,6 +371,15 @@ function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r
 const raw=load();
 const P={mastery:raw.mastery||{},repeat:Array.isArray(raw.repeat)?raw.repeat.filter(id=>BYID.has(id)):[],cfg:raw.cfg||{}};
 const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:true,muted:false,screen:"setup",groups:[],gi:0,qi:0,round:1,queue:[],st:new Map(),log:[],t0:0,tick:null,left:0,viewKey:"",paused:false,streak:0,best:0,passNew:0,focus:null};
+const BBM_BANK_ID='ipas_dual_v1';
+const bbmPost=payload=>{try{window.parent.postMessage(payload,'*')}catch(e){}};
+const bbmWeekKey=()=>{const d=new Date(Date.now()+7*60*60*1000),day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
+let bbmTotalRemaining=0,bbmTotalTick=null,bbmSessionId='';
+function bbmFormat(sec){const v=Math.max(0,sec|0);return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function bbmPaintTimer(){const el=$('bbmTotalTime');if(el)el.textContent=bbmFormat(bbmTotalRemaining);const b=$('bbmPauseBtn');if(b)b.textContent=S.paused?'▶ Lanjut':'⏸ Jeda'}
+function bbmStopTimer(){clearInterval(bbmTotalTick);bbmTotalTick=null}
+function bbmStartTimer(){bbmStopTimer();bbmTotalRemaining=S.queue.length*120;bbmPaintTimer();bbmTotalTick=setInterval(()=>{if(S.screen!=='quiz'||S.paused)return;bbmTotalRemaining=Math.max(0,bbmTotalRemaining-1);bbmPaintTimer();if(bbmTotalRemaining<=0){bbmStopTimer();toast('Waktu total sesi habis.');finish()}},1000)}
+function bbmSetPaused(paused){if(S.screen!=='quiz')return;S.paused=!!paused;if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else renderQ();bbmPaintTimer()}
 ["mode","count","shuffle","showMeta","timer","tsec","prio","muted"].forEach(k=>{if(k in P.cfg)S[k]=P.cfg[k]});
 if(S.mode!==1&&S.mode!==2)S.mode=2;
 const $=id=>document.getElementById(id);
@@ -559,7 +570,7 @@ function lock(st,to){
  renderQ();
 }
 function finish(){
- clearInterval(S.tick);S.tick=null;S.paused=false;
+ bbmStopTimer();clearInterval(S.tick);S.tick=null;S.paused=false;
  const n=S.queue.length,fo=S.queue.filter(clean).length,sol=S.queue.filter(s=>s.solved).length,
   h=S.queue.reduce((a,s)=>a+s.hints,0),pct=n?Math.round(fo/n*100):0,stars=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1,
   rep=S.queue.filter(s=>s.hints>0).map(s=>s.item.id);
@@ -590,7 +601,7 @@ function finish(){
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
- prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
+ prune();save();renderSetup();bbmPost({type:"bbm-result",mapel:"ipas",mode:S.mode,mapid:bbmSessionId,sesi_id:bbmSessionId,n,jumlah:n,benar:fo,salah:Math.max(0,n-fo),selesai:true,ketuntasan:S.mode===2?(sol===n?100:Math.round(sol/n*100)):undefined,nilai:pct,bintang:stars,hint:h,waktuDetik:Math.max(0,Math.round((Date.now()-S.t0)/1000)),week:bbmWeekKey(),rondePerbaikan:Math.max(0,S.round-1),lulus:S.mode===2?sol===n:undefined,log:S.log.map(l=>({id:l.id,topik:l.q,ok:l.ok?1:0,hint:l.hints,round:l.round}))});if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
 function audit(){
  const ids=BANK.map(b=>b.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
@@ -625,7 +636,9 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";bbmSessionId="ipas-n"+S.queue.length+"-m"+S.mode+"-"+new Date().toISOString().replace(/[-:TZ.]/g,"").slice(0,14);$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");bbmStartTimer();renderQ();bbmPost({type:"bbm-start",mapel:"ipas",mapid:bbmSessionId,n:S.queue.length,mode:S.mode});scrollTo({top:0,behavior:"smooth"})};
+$("bbmPauseBtn").onclick=()=>{sfx.tap();bbmSetPaused(!S.paused)};
+addEventListener("message",e=>{const d=e.data||{};if(d.type==="bbm-config"&&d.mapel==="ipas"){const mode=Number(d.mode),n=Number(d.n),valid=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:mode===2?[5,10,15,20,25,30,35,40]:[];if(!valid.includes(n))return;S.mode=mode;S.count=n;save();renderSetup()}if(d.type==="bbm-pause-control")bbmSetPaused(!!d.paused)});
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -662,6 +675,7 @@ addEventListener("keydown",e=>{
 });
 addEventListener("beforeunload",save);
 renderSetup();
+bbmPost({type:"bbm-ready",mapel:"ipas",n:S.count,mode:S.mode});
 </script>
 </body>
 </html>
