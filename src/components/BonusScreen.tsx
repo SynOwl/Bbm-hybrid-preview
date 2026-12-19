@@ -9,11 +9,10 @@ type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
 const bonusWeekWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const day = d.getUTCDay();
-  if (day === 0) d.setUTCDate(d.getUTCDate() + 1);
-  else d.setUTCDate(d.getUTCDate() - ((day + 6) % 7));
+  // Bonus aktif Senin–Minggu; pekan berakhir tepat saat Senin 00.00 WIB.
+  d.setUTCDate(d.getUTCDate() - ((day + 6) % 7));
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
-const isSundayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCDay() === 0;
 const readLedger = (): BonusLedger => {
   try {
     const value = JSON.parse(localStorage.getItem('bbm_weekly_bonus_v1') || 'null');
@@ -45,10 +44,6 @@ export const BonusScreen: React.FC = () => {
   }, []);
 
   const claim = (id: number) => {
-    if (isSundayWIB()) {
-      setNotice('Bonus pekan sebelumnya sudah hangus sejak Minggu 00.00 WIB.');
-      return;
-    }
     const current = readLedger();
     const item = current.bonuses.find(x => x.id === id && !x.diambil);
     if (!item) { setLedger(current); return; }
@@ -75,12 +70,12 @@ export const BonusScreen: React.FC = () => {
       <div className="greet">
         <span className="icons">💰🎁💰</span>
         <h1>💰 Bonus Tersimpan</h1>
-        <p>Bonus +30 menit dari sesi pertama setiap mapel, Senin–Sabtu. Pengaturan waktu dilakukan Mami secara manual di Family Link.</p>
+        <p>Bonus +30 menit dari sesi pertama setiap mapel, Senin–Minggu. Pengaturan waktu dilakukan Mami secara manual di Family Link.</p>
       </div>
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <b>Total bonus tersimpan</b>
         <div style={{ fontSize: 30, fontWeight: 900, margin: '6px 0' }}>{total} menit</div>
-        <div style={{ fontSize: 13, opacity: .75 }}>Maksimal 300 menit per minggu · Bonus hangus Minggu 00.00 WIB.</div>
+        <div style={{ fontSize: 13, opacity: .75 }}>Maksimal 300 menit per minggu · Bonus hangus Senin 00.00 WIB.</div>
       </div>
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <b>Kuota harian tetap</b>
@@ -88,7 +83,6 @@ export const BonusScreen: React.FC = () => {
         <div style={{ fontSize: 13, opacity: .75 }}>Terpakai {formatMinutes(quota.used)} · Sisa {formatMinutes(quota.remaining)}. Bonus tidak mengubah kuota harian.</div>
       </div>
       {notice && <div role="status" className="card" style={{ padding: 12, marginBottom: 12 }}>{notice}</div>}
-      {isSundayWIB() && <div className="card" style={{ padding: 12, marginBottom: 12 }}>Bonus tidak dapat diklaim pada hari Minggu. Bonus pekan sebelumnya sudah hangus.</div>}
       {lastClaim && <div className="card" style={{ padding: 14, marginBottom: 12 }}>
         <div style={{ fontWeight: 800, marginBottom: 10 }}>✅ Bonus {lastClaim.id} ({lastClaim.mapel}) ditandai diambil.</div>
         <button type="button" className="btn-p" style={{ width: '100%', minHeight: 48 }} onClick={() => {
@@ -100,7 +94,7 @@ export const BonusScreen: React.FC = () => {
         {available.length ? available.map(item => (
           <div key={item.id} className="card" style={{ padding: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
             <div><b>{item.id}. {item.mapel}</b><div style={{ fontSize: 13, opacity: .75 }}>+{item.menit} menit</div></div>
-            <button type="button" className="btn-p" disabled={isSundayWIB()} onClick={() => claim(item.id)}>AMBIL {item.id}</button>
+            <button type="button" className="btn-p" onClick={() => claim(item.id)}>AMBIL {item.id}</button>
           </div>
         )) : <div className="card" style={{ padding: 16, textAlign: 'center' }}>Belum ada bonus tersimpan untuk periode ini.</div>}
       </div>
