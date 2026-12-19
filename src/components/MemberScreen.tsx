@@ -271,7 +271,8 @@ export const MemberScreen: React.FC = () => {
           <div className="empty" style={{ minHeight: 190, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 18, background: 'linear-gradient(135deg, rgba(255,105,180,.22), rgba(137,120,255,.24), rgba(75,190,220,.20))', border: '1px solid rgba(255,255,255,.24)', color: 'inherit', textAlign: 'center', padding: 20 }}>
             <span aria-hidden="true" style={{ fontSize: 42 }}>💖</span>
             <strong>Hearts2Hearts OT8</strong>
-            <small>{groupPhotoFailed ? 'Foto belum dapat dimuat.' : 'Belum ada foto grup.'} Tap Ganti untuk pilih dari Galeri HP.</small>
+            <small>{groupPhotoFailed ? 'Foto belum dapat dimuat.' : 'Belum ada foto grup.'}</small>
+            <button type="button" className="edit-badge" onClick={(e) => { e.stopPropagation(); groupFileInputRef.current?.click(); }}>🔄 Ganti dari Galeri</button>
           </div>
         )}
       </div>
