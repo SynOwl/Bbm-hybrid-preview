@@ -1,12 +1,24 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-19T06:39:02Z",
+  "updatedAt": "2026-12-19T12:44:15Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "onGpL_2ix7w",
+      "title": "저는 공부를 아주 잘합니다 2 더하기 2는… 4! ദ്ദി(˵ •̀ ᴗ - ˵ ) | Hearts2Hearts 하츠투하츠 2026 KGMA BH2ND",
+      "title_id": "Saya sangat pandai belajar. 2 ditambah 2 adalah... 4! (˵ •̀ ᴗ - ˵ ) | Hati2Hati Hati ke Hati 2026 KGMA BH2ND",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-19T11:00:28Z",
+      "url": "https://www.youtube.com/watch?v=onGpL_2ix7w",
+      "thumbnail": "https://img.youtube.com/vi/onGpL_2ix7w/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "9crdDF_kBXg",
       "title": "we know ball #Hearts2Hearts #H2H #JIWOO #YUHA #JUUN",
@@ -1061,66 +1073,6 @@
       "published": "2026-11-20T13:03:25Z",
       "url": "https://www.youtube.com/watch?v=zfky3wm_K5A",
       "thumbnail": "https://img.youtube.com/vi/zfky3wm_K5A/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "yRwImzwPuuA",
-      "title": "이 영상 10번 넘게 보시면? 꿈에서 이 사람(?)이 나올 거예요ʚɞ | Hearts2Hearts 하츠투하츠 'Next Chapter’ MV BH2ND",
-      "title_id": "Bagaimana jika Anda menonton video ini lebih dari 10 kali? Orang ini(?) akan muncul dalam mimpimuʚɞ | Hearts2Hearts Hearts to Hearts 'Bab Berikutnya' MV BH2ND",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-19T11:00:00Z",
-      "url": "https://www.youtube.com/watch?v=yRwImzwPuuA",
-      "thumbnail": "https://img.youtube.com/vi/yRwImzwPuuA/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "_gOTUebsnUg",
-      "title": "자작곡 #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
-      "title_id": "Lagu ciptaan sendiri #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-19T10:30:31Z",
-      "url": "https://www.youtube.com/watch?v=_gOTUebsnUg",
-      "thumbnail": "https://img.youtube.com/vi/_gOTUebsnUg/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "_gOTUebsnUg",
-      "title": "자작곡 #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
-      "title_id": "Lagu ciptaan sendiri #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-19T10:30:31Z",
-      "url": "https://www.youtube.com/watch?v=_gOTUebsnUg",
-      "thumbnail": "https://img.youtube.com/vi/_gOTUebsnUg/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "iW26ZSbEG5c",
-      "title": "did you understand desuka? #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #STELLA",
-      "title_id": "did you understand desuka?  #Hearts2Hearts  #하츠투하츠  #H2H   #CARMEN   #STELLA",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-19T09:30:05Z",
-      "url": "https://www.youtube.com/watch?v=iW26ZSbEG5c",
-      "thumbnail": "https://img.youtube.com/vi/iW26ZSbEG5c/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "iW26ZSbEG5c",
-      "title": "did you understand desuka? #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #STELLA",
-      "title_id": "did you understand desuka?  #Hearts2Hearts  #하츠투하츠  #H2H   #CARMEN   #STELLA",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-19T09:30:05Z",
-      "url": "https://www.youtube.com/watch?v=iW26ZSbEG5c",
-      "thumbnail": "https://img.youtube.com/vi/iW26ZSbEG5c/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]
