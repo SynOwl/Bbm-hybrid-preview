@@ -11,6 +11,7 @@ import {
 import { archiveActiveSession, expireStaleActiveSession, expireStalePendingSessions, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY, PENDING_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../src/utils/bbmResultDiagnostics.ts';
 import { getWeeklyQuotaUsage } from '../src/utils/weeklyQuota.ts';
+import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig, isHolidayBonusWindow } from '../src/utils/holidayBonus.ts';
 
 class MemoryStorage {
   data = new Map();
@@ -19,6 +20,20 @@ class MemoryStorage {
   setItem(key, value) { this.data.set(key, String(value)); }
   removeItem(key) { this.data.delete(key); }
 }
+
+
+const beforeHoliday = new Date('2026-12-20T16:59:59.000Z'); // 23:59:59 WIB, 20 Des
+const holidayStart = new Date('2026-12-20T17:00:00.000Z'); // 00:00 WIB, 21 Des
+const holidayEnd = new Date('2027-01-05T16:59:59.000Z'); // 23:59:59 WIB, 5 Jan
+const afterHoliday = new Date('2027-01-05T17:00:00.000Z'); // 00:00 WIB, 6 Jan
+assert.equal(isHolidayBonusWindow(beforeHoliday), false);
+assert.equal(getDailyQuotaConfig(beforeHoliday).effectiveQuotaMinutes, DAILY_QUOTA_CONFIG.base_quota);
+assert.equal(isHolidayBonusWindow(holidayStart), true);
+assert.equal(getDailyQuotaConfig(holidayStart).effectiveQuotaMinutes, DAILY_QUOTA_CONFIG.base_quota + DAILY_QUOTA_CONFIG.holiday_bonus);
+assert.equal(getDailyQuotaConfig(holidayEnd).isHolidayBonus, true);
+assert.equal(isHolidayBonusWindow(afterHoliday), false);
+assert.equal(getDailyQuotaConfig(afterHoliday).effectiveQuotaMinutes, DAILY_QUOTA_CONFIG.base_quota);
+console.log('UJI BONUS LIBUR HIJAU — entitlement WIB aktif 21 Des–5 Jan dan otomatis kembali ke base pada 6 Jan.');
 
 const migrationDay = new Date('2026-12-16T06:00:00.000Z'); // 13:00 WIB
 const firstRaw = JSON.stringify({
