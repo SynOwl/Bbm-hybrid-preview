@@ -1,8 +1,8 @@
 export const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-import { getDailyQuotaConfig } from './holidayBonus';
+import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig } from './holidayBonus';
 
-// Backward-compatible alias for the ordinary-day placeholder base quota.
-export const DAILY_REWARD_LIMIT = 7 * 60;
+// Backward-compatible alias for consumers that still need the base quota.
+export const DAILY_REWARD_LIMIT = DAILY_QUOTA_CONFIG.base_quota;
 export const DAILY_LEDGER_MIGRATION_KEY = 'bbm_ledger_unify_v1';
 export const DAILY_LEDGER_BACKUP_KEY = 'bbm_daily_reward_ledger_backup_v1';
 
