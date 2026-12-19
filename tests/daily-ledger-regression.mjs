@@ -198,7 +198,7 @@ assert.ok(bingWrapper.includes("type: 'bbm-pause-control'"));
 assert.ok(bingWrapper.includes("resultMode === 1 ? data.selesai === true"));
 assert.ok(bingWrapper.includes("resultMode === 2 && Number(data.ketuntasan) === 100"));
 const bingStartBranch = bingWrapper.slice(bingWrapper.indexOf("if (data.type === 'bbm-start')"), bingWrapper.indexOf("const validCompletion ="));
-assert.ok(bingStartBranch.includes("if (!dualBingBank) ensureDailyLedgerUnified();"));
+assert.ok(bingStartBranch.includes("if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }"));
 const bingResultBranch = bingWrapper.slice(bingWrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)"), bingWrapper.indexOf("// Simpan payload mentah segera saat bbm-result diterima"));
 assert.ok(!bingResultBranch.includes('ensureDailyLedgerUnified'));
 assert.ok(!bingResultBranch.includes('writeDailyLedgerDay'));
