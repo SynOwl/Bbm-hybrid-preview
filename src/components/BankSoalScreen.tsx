@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { getDailyQuotaConfig } from '../utils/holidayBonus';
+import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { bukaWA } from '../utils/whatsapp';
 import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaState } from '../utils/dailyLedger';
