@@ -259,6 +259,13 @@ assert.ok(bingDualCountHtml.includes('S.queue.length!==S.count'), 'B. Inggris du
 
 const pjokBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
 assert.ok(pjokBankSource.includes("'bank-soal-pjok-kelas4-new.html'"));
+assert.ok(pjokBankSource.includes("todayWIBKey >= '2026-12-21'"), 'PJOK new bank is gated until 21 Dec 2026 WIB');
+assert.ok(pjokBankSource.includes("'pjok_14_20des.html'"), 'PJOK keeps the legacy bank before the new-bank date');
+const ppknGateStart = pjokBankSource.indexOf('const path = isPpknMapel');
+const ppknGateEnd = pjokBankSource.indexOf(': isPjokMapel', ppknGateStart);
+const ppknGate = pjokBankSource.slice(ppknGateStart, ppknGateEnd);
+assert.ok(ppknGate.includes("todayWIBKey >= '2026-12-21'"), 'PPKn new bank is gated until 21 Dec 2026 WIB');
+assert.ok(ppknGate.includes("'bank-soal-ppkn-kelas4.html'"), 'PPKn keeps the legacy bank before the new-bank date');
 const pjokWrapperSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
 assert.ok(pjokWrapperSource.includes('htmlContent.includes("BBM_BANK_ID=\'pjok_dual_v1\'")'));
 assert.ok(pjokWrapperSource.includes("setSessionTimerSeconds(count * 120)"));
