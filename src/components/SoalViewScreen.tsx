@@ -300,7 +300,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const dualPabdBank = htmlContent.includes("BBM_BANK_ID='pabd_dual_v1'");
   const dualPotekBank = htmlContent.includes('BBM_BANK_ID = "potek_dual_v1"');
   const dualLiterasiBank = htmlContent.includes("BBM_BANK_ID='literasi_dual_v1'");
-  const dualModeBank = dualBindoBank || dualBingBank || dualPjokBank || dualPpknBank || dualIpasBank || dualPabdBank || dualPotekBank || dualLiterasiBank;
+  const dualSbdpBank = htmlContent.includes("BBM_BANK_ID='sbdp_dual_v1'");
+  const dualModeBank = dualBindoBank || dualBingBank || dualPjokBank || dualPpknBank || dualIpasBank || dualPabdBank || dualPotekBank || dualLiterasiBank || dualSbdpBank;
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
@@ -464,7 +465,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelAllowed = allowed.includes(subject);
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
-      const idPattern = dualLiterasiBank
+      const idPattern = dualSbdpBank
+        ? /^sbdp-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m[12]-\d{14}$/
+        : dualLiterasiBank
         ? /^literasi-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m[12]-\d{14}$/
         : dualPotekBank
         ? /^potek-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m[12]-\d{14}$/
@@ -574,7 +577,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           jumlah_soal: count, status: 'BERJALAN', mode: sessionMode,
           dibuat_pada: new Date().toISOString()
         }));
-        if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi')) {
+        if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi' || subject === 'sbdp')) {
           sessionTimerIdRef.current = String(data.mapid);
           setSessionTimerSeconds(count * 120);
           setSessionTimerPaused(false);
@@ -590,7 +593,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const resultMode = Number(data.mode);
       const validCompletion = dualPpknBank
         ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
-        : dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi')
+        : dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi' || subject === 'sbdp')
           ? (resultMode === 1 ? data.selesai === true : resultMode === 2 && Number(data.ketuntasan) === 100)
           : resultMode === 2 && Number(data.ketuntasan) === 100;
       if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
@@ -602,7 +605,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
       }
-      if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi') && resultMode === 1) {
+      if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi' || subject === 'sbdp') && resultMode === 1) {
         const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
         if (localStorage.getItem(claimKey) === '1') return;
         const completedAt = new Date().toISOString();
