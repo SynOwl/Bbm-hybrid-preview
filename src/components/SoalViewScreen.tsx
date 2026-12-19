@@ -545,7 +545,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           showToast('⚠️ Jumlah soal yang dibuka tidak sesuai pilihan (' + selectedCountAtStart + '). Sesi dibatalkan, silakan ulangi.');
           return;
         }
-        if (subject !== 'bing' && !dualPpknBank) ensureDailyLedgerUnified();
+        if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
         if (Number(weeklySubject?.sesi || 0) >= 3) {
