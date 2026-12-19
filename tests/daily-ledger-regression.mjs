@@ -160,6 +160,8 @@ for (const file of htmlFiles) {
   assert.ok(html.includes('function dailyQuotaState(){' + String.fromCharCode(10) + '  ensureDailyLedgerUnified();'), file + ' days-first reader');
   assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
   assert.ok(html.includes('used+Math.max(0,Number(menit)||0)'), file + ' uncapped full reward writer');
+  assert.ok(html.includes('markerData&&Number(markerData.version)>=2'), file + ' upgrades old migration marker');
+  assert.ok(html.includes('markerData&&Number(markerData.version)===1&&markerData.date===today&&backupData&&backupData.date===yesterday&&hasToday'), file + ' repairs only same-day v1 carryover');
   if (file === 'bank-soal-potek-kelas4.html') assert.ok(html.includes('CO=hadiahFull'), file + ' full question reward');
   else assert.ok(html.includes('hadiah=hadiahFull'), file + ' full question reward');
   assert.ok(!html.includes('Math.min(CO,qDaily.remaining)') && !html.includes('Math.min(hadiahFull,q.remaining)') && !html.includes('Math.min(N*6,q.remaining)') && !html.includes('Math.min(n*6,q.remaining)'), file + ' no capped award');
