@@ -134,7 +134,9 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
         ? (ppknAllowedCounts.includes(currentJumlah) ? 'bank-soal-ppkn-kelas4-new.html' : null)
         : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-ppkn-kelas4.html' : null))
       : isPjokMapel
-      ? (pjokAllowedCounts.includes(currentJumlah) ? 'bank-soal-pjok-kelas4-new.html' : null)
+      ? (todayWIBKey >= '2026-12-21'
+        ? (pjokAllowedCounts.includes(currentJumlah) ? 'bank-soal-pjok-kelas4-new.html' : null)
+        : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'pjok_14_20des.html' : null))
       : isBingMapel
       ? (todayWIBKey >= '2026-12-21' && bingAllowedCounts.includes(currentJumlah) ? 'bank-soal-bing-kelas4-new.html' : null)
       : isBindoMapel
