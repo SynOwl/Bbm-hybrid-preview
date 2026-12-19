@@ -1,5 +1,5 @@
 export const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
-import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig } from './holidayBonus';
+import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig } from './holidayBonus.js';
 
 // Backward-compatible alias for consumers that still need the base quota.
 export const DAILY_REWARD_LIMIT = DAILY_QUOTA_CONFIG.base_quota;
