@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { getDailyQuotaConfig } from '../utils/holidayBonus';
 import { bukaWA } from '../utils/whatsapp';
 import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaState } from '../utils/dailyLedger';
@@ -105,8 +106,9 @@ export const BankSoalScreen: React.FC = () => {
   const diagnosticPendingAudit = readRawAuditKeys();
 const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); })();
   const bingNotAvailableYet = String(mapel).toLowerCase().includes('inggris') && diagnosticDate < '2026-12-21';
-  const diagnosticCountUsed = diagnosticLedger?.date === diagnosticDate ? Math.min(420, Math.max(0, Number(diagnosticLedger.total) || 0)) : 0;
-  const diagnosticCountState = { date: diagnosticDate, used: diagnosticCountUsed, remaining: Math.max(0, 420 - diagnosticCountUsed), maxQuestions: Math.floor(Math.max(0, 420 - diagnosticCountUsed) / 6) };
+  const diagnosticQuota = getDailyQuotaConfig();
+  const diagnosticCountUsed = diagnosticLedger?.date === diagnosticDate ? Math.min(diagnosticQuota.effectiveQuotaMinutes, Math.max(0, Number(diagnosticLedger.total) || 0)) : 0;
+  const diagnosticCountState = { date: diagnosticDate, used: diagnosticCountUsed, remaining: Math.max(0, diagnosticQuota.effectiveQuotaMinutes - diagnosticCountUsed), maxQuestions: Math.floor(Math.max(0, diagnosticQuota.effectiveQuotaMinutes - diagnosticCountUsed) / 6), effectiveQuotaMinutes: diagnosticQuota.effectiveQuotaMinutes };
 
   useEffect(() => {
     let aktif = true;
