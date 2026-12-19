@@ -162,11 +162,11 @@ const getWeekKeyWIB = () => {
 const getBonusWeekKeyWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
   const weekday = d.getUTCDay();
-  if (weekday === 0) d.setUTCDate(d.getUTCDate() + 1);
-  else d.setUTCDate(d.getUTCDate() - ((weekday + 6) % 7));
+  // Gunakan Senin pekan berjalan sebagai kunci sampai Minggu 23.59 WIB.
+  // Pada Senin 00.00 WIB, kunci otomatis berganti ke pekan yang baru.
+  d.setUTCDate(d.getUTCDate() - ((weekday + 6) % 7));
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
-const isBonusDayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCDay() !== 0;
 const bonusMapelName = (name: string) => {
   const key = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
   const names: Record<string, string> = {
@@ -180,7 +180,6 @@ const bonusMapelName = (name: string) => {
   return names[key] || String(name || '').trim();
 };
 const saveFirstMapelBonus = (namaMapel: string) => {
-  if (!isBonusDayWIB()) return false;
   const week = getBonusWeekKeyWIB();
   const mapel = bonusMapelName(namaMapel);
   if (!mapel) return false;
@@ -1015,7 +1014,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRiwayatMapelMingguIni(riwayat);
     try { localStorage.setItem('riwayatMapelMingguIni', JSON.stringify(riwayat)); } catch {}
     if (pakai === 1 && saveFirstMapelBonus(namaMapel)) showToast('🎁 Bonus mapel pertama +30 menit tersimpan!');
-    // Bonus mapel disimpan terpisah dari tabunganGame dan berlaku Senin–Sabtu dan hangus Minggu 00.00 WIB.
+    // Bonus mapel disimpan terpisah dari tabunganGame, berlaku Senin–Minggu, dan hangus Senin 00.00 WIB pekan berikutnya.
     // Bank soal terintegrasi (bonusMingguan=true) mencatat bonusnya sendiri agar tidak terhitung dua kali.
     if (pakai === 1 && !bonusMingguan) {
       const namesToKeys: Record<string, string> = {
