@@ -48,7 +48,7 @@ import { MonthlyReportReminder } from './components/MonthlyReportReminder';
 import { WeeklyReportAuto } from './components/WeeklyReportAuto';
 import { MonthlyFeedback } from './components/MonthlyFeedback';
 import { DailyStudyReminder } from './components/DailyStudyReminder';
-import { DAILY_QUOTA_CONFIG, formatQuotaHours, getDailyQuotaConfig } from './utils/holidayBonus';
+import { DAILY_QUOTA_CONFIG, formatQuotaHours, getDailyQuotaConfig } from './utils/holidayBonus.js';
 
 
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
