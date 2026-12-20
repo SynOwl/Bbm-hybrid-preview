@@ -719,6 +719,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       } catch {}
                       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
                       localStorage.removeItem('bbm_session_ready_confirmation_v1');
+                      const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
+                      if (localStorage.getItem(claimKey) !== '1') {
+                        const pendingClaim = { data, mapelNama, mapelKode: subject, count, mapid: String(data.mapid), completedAt };
+                        localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pendingClaim));
+                        setPendingMode1Claim(pendingClaim);
+                      }
                       showToast('✅ Mode 1 selesai. Progres tercatat setelah laporan dikirim; kuota mingguan tidak dipotong.');
                       return true;
                     }
