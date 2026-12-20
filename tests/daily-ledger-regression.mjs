@@ -346,3 +346,14 @@ const repeatedAnswer = repeatedKey.join(' ').toLowerCase().trim().replace(/\\s+/
 assert.equal(repeatedAnswer, 'what do you do on sundays');
 assert.equal(repeatedKey.filter(word => word === 'do').length, 2, 'regression answer contains two do tokens');
 console.log('UJI KATA BERULANG B. INGGRIS HIJAU — bing-u-014 mempertahankan dua token do dan kedua kemunculannya dapat dipilih.');
+
+const dailyWaHelper=readFileSync(new URL('../public/bank-soal/bank-wa-daily.js',import.meta.url),'utf8');
+assert.ok(dailyWaHelper.includes('📅 HARI INI:'),'shared bank builder includes HARI INI');
+assert.ok(dailyWaHelper.includes('💰 HADIAH:'),'shared bank builder includes HADIAH');
+assert.ok(dailyWaHelper.includes('MOHON BUKA FAMILY LINK'),'shared bank builder always includes Family Link request');
+assert.ok(dailyWaHelper.includes('ibadahQuotaAwardedDate===today'),'daily report reads the existing Ibadah marker');
+for(const file of ["bank-soal-bindo-kelas4-new.html","bank-soal-bing-kelas4-new.html","bank-soal-ppkn-kelas4-new.html","bank-soal-pjok-kelas4-new.html","bank-soal-ipas-kelas4-new.html","bank-soal-mtk-kelas4-new.html","bank-soal-pabd-kelas4-new.html","bank-soal-potek-kelas4-new.html","bank-soal-sbdp-kelas4-new.html","bank-soal-pem-literasi-kelas4-new.html"]){const html=readFileSync(new URL('../public/bank-soal/'+file,import.meta.url),'utf8');assert.ok(html.includes('bank-wa-daily.js'),file+' loads shared report builder');assert.ok(html.includes('BBM_BUILD_DAILY_REPORT_LINES'),file+' includes HARI INI');assert.ok(html.includes('BBM_BUILD_FAMILY_LINK_LINE')||html.includes('BBM_BUILD_REWARD_REPORT_LINES'),file+' includes Family Link request');}
+const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen.tsx',import.meta.url),'utf8');
+assert.ok(wrapperReportSource.includes('resultMode === 1 ? 5 : 6'),'wrapper uses mode-specific reward formula');
+assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
+console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');

@@ -243,8 +243,20 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   ensureDailyLedgerUnified();
   const usedToday = getDailyUsedMinutes();
   const ledgerRemaining = getDailyQuotaState().remaining;
+  const resultMode = Number(data.mode) === 1 ? 1 : 2;
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
-  const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
+  const formulaMinutes = Math.max(0, Number(count) || 0) * (resultMode === 1 ? 5 : 6);
+  const mode1Correct = [...firstAttempts.values()].filter((entry: any) => Number(entry?.ok) === 1).length;
+  const mode1Wrong = Math.max(0, Number(count) - mode1Correct);
+  const mode1Net = (mode1Correct - mode1Wrong) * 5;
+  const formatSignedMinutes = (value: number) => {
+    const total = Math.abs(Math.round(Number(value) || 0));
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    const label = hours ? hours + ' jam' + (minutes ? ' ' + minutes + ' menit' : '') : minutes + ' menit';
+    return (value < 0 ? '−' : value > 0 ? '+' : '') + label + ' (' + (value < 0 ? '−' : '') + total + ' menit)';
+  };
+  const familyLinkMinutes = resultMode === 1 ? mode1Net : awardedMinutes;
   const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
     : reportDayNote?.status === 'Hari Libur' ? '🎈 Hari Libur'
     : reportDayNote?.status === 'Libur Sekolah' ? '📚 Libur Sekolah: ' + (reportDayNote?.reason || '—')
@@ -259,11 +271,11 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   ];
   const rewardLines = [
     '',
-    '💰 HADIAH BUKA KUNCI:',
-    '• Perolehan: ' + count + ' × 6 menit = ' + formatMinutesForWhatsApp(formulaMinutes),
-    '• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes),
+    '💰 HADIAH:',
+    '• Perolehan: ' + count + ' × ' + (resultMode === 1 ? 5 : 6) + ' menit = ' + formatMinutesForWhatsApp(formulaMinutes),
+    ...(resultMode === 1 ? ['• Rekomendasi bonus time bersih: ' + formatSignedMinutes(mode1Net)] : ['• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes)]),
     '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(ledgerRemaining),
-    '👉 MOHON BUKA FAMILY LINK ' + formatMinutesForWhatsApp(awardedMinutes) + ' YA MI.',
+    '👉 MOHON BUKA FAMILY LINK ' + (resultMode === 1 ? formatSignedMinutes(familyLinkMinutes) : formatMinutesForWhatsApp(familyLinkMinutes)) + ' YA MI.',
   ];
   const message = [
     '🎉 LAPORAN BELAJAR GRACE 🎉',

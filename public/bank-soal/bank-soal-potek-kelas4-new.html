@@ -212,6 +212,7 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <div class="sr" id="live" aria-live="polite"></div>
+<script src="./bank-wa-daily.js"></script>
 <script>
 "use strict";
 const MAPEL = "POTEK";
@@ -591,11 +592,12 @@ function finish(){
   ...mode1Report,
   "🎉 LAPORAN BELAJAR GRACE 🎉","Mapel: "+MAPEL,
   "Tanggal: "+now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),
+  ...window.BBM_BUILD_DAILY_REPORT_LINES(),
   "ID: "+sessId,"","📊 NILAI:","• Jumlah soal: "+n,"• Benar percobaan pertama: "+fo+"/"+n+" ("+pct+"%)",
   "• "+(S.mode===2?"Ketuntasan: "+sol+"/"+n:"Dijawab: "+closedN(S.queue)+"/"+n),
   "• Bintang: "+stars+"/5","• Bantuan dipakai: "+h,"• Ronde: "+S.round,"• Pass baru: "+S.passNew,"• Wajib ulang: "+rep.length,
   "• Waktu pengerjaan: "+mins+" menit","","💰 HADIAH:","• Perolehan: "+hadiahStr+" ("+hadiahMenit+" menit)",
-  "","👉 MOHON BUKA FAMILY LINK "+hadiahStr+" YA MI.","","— LOG —",
+  "",window.BBM_BUILD_FAMILY_LINK_LINE(S.mode,hadiahStr,mode1Net),"","— LOG —",
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
