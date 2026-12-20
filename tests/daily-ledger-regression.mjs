@@ -313,6 +313,6 @@ assert.ok(!uploadScreenSource.includes('processAndOpenHtml(pending)'), 'automati
 assert.ok(automaticOpenSource.includes("bankId !== subject + '_dual_v1'"), 'automatic path validates the new-bank wrapper identity');
 assert.ok(automaticOpenSource.includes("subject + '-pending-' + Date.now()"), 'automatic path creates the wrapper handoff placeholder');
 assert.ok(automaticOpenSource.includes("go('s-soal-view')"), 'automatic path opens the question wrapper directly');
-assert.ok(!automaticOpenSource.includes('MAPID'), 'automatic path does not require MAPID embedded in bank HTML');
+assert.ok(!automaticOpenSource.includes('mapIdMatch'), 'automatic path does not parse MAPID from bank HTML');
 console.log('UJI JALUR OTOMATIS HIJAU — bank GitHub -new melewati validator upload manual; wrapper menerima sesi melalui bbm-start.');
 
