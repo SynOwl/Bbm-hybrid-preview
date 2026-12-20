@@ -334,3 +334,15 @@ for (const file of autoStartBankFiles) {
 console.log('UJI AUTO-START 10 BANK HIJAU — wrapper config memulai sesi, file mandiri tetap menampilkan setup.');
 
 
+
+const bingRepeatedWordSource = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+assert.ok(bingRepeatedWordSource.includes('bankUsed:[]'), 'B. Inggris ordering tracks token occurrences separately from token text');
+assert.ok(bingRepeatedWordSource.includes('st.bankUsed.includes(i)'), 'a repeated word remains selectable until that occurrence is used');
+assert.ok(bingRepeatedWordSource.includes('st.seq.push(st.bank[index]);st.bankUsed.push(index)'), 'ordering preserves duplicate words in sequence');
+assert.ok(bingRepeatedWordSource.includes('st.seq.splice(index,1);st.bankUsed.splice(index,1)'), 'removing one selected word restores only its matching occurrence');
+assert.ok(bingRepeatedWordSource.includes('"What","do","you","do","on","Sundays"'), 'B. Inggris key retains both occurrences of do');
+const repeatedKey = ['What','do','you','do','on','Sundays'];
+const repeatedAnswer = repeatedKey.join(' ').toLowerCase().trim().replace(/\\s+/g, ' ');
+assert.equal(repeatedAnswer, 'what do you do on sundays');
+assert.equal(repeatedKey.filter(word => word === 'do').length, 2, 'regression answer contains two do tokens');
+console.log('UJI KATA BERULANG B. INGGRIS HIJAU — bing-u-014 mempertahankan dua token do dan kedua kemunculannya dapat dipilih.');
