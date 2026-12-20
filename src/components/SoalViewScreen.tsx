@@ -388,7 +388,21 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (!anchor?.href) return;
       if (dualModeBank) {
         const commit = pendingResultCommitRef.current;
-        if (!commit) return; // A completed result is committed only by this explicit WA action.
+        if (!commit) {
+          let active: any = null;
+          let confirmed: any = null;
+          try {
+            active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+            confirmed = active?.sesi_id
+              ? JSON.parse(localStorage.getItem('bbm_confirmed_session_' + active.sesi_id) || 'null')
+              : null;
+          } catch {}
+          if (confirmed?.status === 'TERKONFIRMASI') return; // A second tap may resend the already-committed report.
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showToast('⚠️ Hasil sesi belum diterima aplikasi. Sesi belum dicatat; muat ulang hasil lalu coba lagi.');
+          return;
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
         try {
