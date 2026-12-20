@@ -215,6 +215,14 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 <script>
 "use strict";
 const MAPEL = "Matematika";
+const BBM_BANK_ID='mtk_dual_v1';
+const SEL = "mtk";
+let BBM_MAPID="";
+let BBM_START_AT=0;
+let BBM_PAUSED=false;
+function bbmEmit(payload){try{if(window.parent&&window.parent!==window)window.parent.postMessage(payload,"*")}catch(e){}}
+function bbmWeekKeyWIB(){const d=new Date(Date.now()+7*60*60*1000);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")}
+function bbmStampWIB(){const d=new Date(Date.now()+7*60*60*1000);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0")+String(d.getUTCHours()).padStart(2,"0")+String(d.getUTCMinutes()).padStart(2,"0")+String(d.getUTCSeconds()).padStart(2,"0")}
 const PG=[
 ["mtk-p-001","mudah","Nilai Tempat","Angka 7 pada bilangan 3.742 menempati nilai tempat...",["ribuan","ratusan","puluhan","satuan"],1,"Baca dari kiri: ribu-ratus-puluh-satu.","7 menempati ratusan."],
 ["mtk-p-002","mudah","Bilangan Cacah","Bilangan 2.450 dibaca...",["dua ribu empat ratus lima","dua puluh ribu empat ratus lima puluh","dua ribu empat ratus lima puluh","dua ratus empat puluh lima"],2,"2 ribu 4 ratus 5 puluh.","Dua ribu empat ratus lima puluh."],
@@ -561,7 +569,7 @@ function finish(){
  const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const sessId=`mtk-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+ const sessId=BBM_MAPID||`mtk-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
  S.screen="result";$("scQuiz").classList.add("hide");$("scSetup").classList.add("hide");$("scRes").classList.remove("hide");
  $("rSc").textContent=pct+"%";$("rSt").innerHTML="★".repeat(stars)+`<span class="off">${"★".repeat(5-stars)}</span>`;
  $("rEy").textContent=`Mode ${S.mode} · ${MAPEL} · ${n} soal`;
@@ -584,6 +592,8 @@ function finish(){
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
+ const elapsed=Math.max(0,Math.floor((Date.now()-BBM_START_AT)/1000));
+ bbmEmit({type:"bbm-result",mapel:SEL,mapid:sessId,n,mode:S.mode,selesai:closedN(S.queue)===n,ketuntasan:n?Math.round(sol/n*100):0,score:pct,nilai:pct,bintang:stars,hint:h,waktuDetik:elapsed,durationSeconds:elapsed,week:bbmWeekKeyWIB(),log:S.log.map((l,i)=>({no:i+1,id:l.id,round:l.round,ok:l.ok?1:0,q:l.q,topik:l.comp,hint:l.hints}))});
 }
 function audit(){
  const ids=BANK.map(b=>b.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
@@ -620,7 +630,7 @@ function audit(){
 }
 function goSetup(){clearInterval(S.tick);S.tick=null;S.paused=false;S.screen="setup";
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
-$("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();scrollTo({top:0,behavior:"smooth"})};
+$("btnStart").onclick=()=>{sfx.tap();build();if(S.queue.length!==S.count){toast("Jumlah soal tidak sesuai pilihan. Sesi dibatalkan.");return}BBM_MAPID="mtk-n"+S.queue.length+"-m"+S.mode+"-"+bbmStampWIB();BBM_START_AT=Date.now();S.screen="quiz";$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");renderQ();bbmEmit({type:"bbm-start",mapel:SEL,mapid:BBM_MAPID,n:S.queue.length,mode:S.mode});scrollTo({top:0,behavior:"smooth"})};
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
@@ -639,7 +649,8 @@ function closeA(){const was=$("drawer").classList.contains("on");$("drawer").cla
  if(was&&S.screen==="quiz"&&S.paused){S.paused=false;renderQ()}}
 $("btnX").onclick=closeA;$("scrim").onclick=closeA;
 addEventListener("keydown",e=>{
- if(e.key==="Escape"){closeA();return}
+ if(BBM_PAUSED){e.preventDefault();e.stopImmediatePropagation();return}
+  if(e.key==="Escape"){closeA();return}
  if(S.screen!=="quiz"||$("drawer").classList.contains("on"))return;
  const st=cur();if(!st)return;const tag=(e.target&&e.target.tagName)||"";
  const inter=tag==="BUTTON"||tag==="INPUT"||tag==="TEXTAREA";
@@ -656,7 +667,13 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
+const bbmPauseOverlay=document.createElement("div");bbmPauseOverlay.id="bbmPauseOverlay";bbmPauseOverlay.style.cssText="display:none;position:fixed;inset:0;z-index:99999;place-items:center;background:rgba(21,16,51,.92);color:#fff;font:900 24px system-ui;text-align:center;padding:24px;backdrop-filter:blur(8px)";bbmPauseOverlay.textContent="⏸ LATIHAN DIJEDA · tekan Lanjutkan di aplikasi";document.body.appendChild(bbmPauseOverlay);
+window.addEventListener("message",event=>{const data=event.data;if(!data||typeof data!=="object")return;
+ if(data.type==="bbm-config"&&String(data.mapel||"").toLowerCase()===SEL){const mode=Number(data.mode),count=Number(data.n),allowed=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];if(![1,2].includes(mode)||!allowed.includes(count)||count>BANK.length)return;S.mode=mode;S.count=count;save();renderSetup();return}
+ if(data.type==="bbm-pause-control"){BBM_PAUSED=!!data.paused;S.paused=BBM_PAUSED;bbmPauseOverlay.style.display=BBM_PAUSED?"grid":"none";if(BBM_PAUSED){clearInterval(S.tick);S.tick=null;strip()}else if(S.screen==="quiz")renderQ()}
+});
 renderSetup();
+bbmEmit({type:"bbm-ready",mapel:SEL,n:S.count,mode:S.mode,bankId:BBM_BANK_ID});
 </script>
 </body>
 </html>
