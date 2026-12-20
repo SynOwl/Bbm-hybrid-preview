@@ -40,6 +40,69 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Bank GitHub -new adalah pratinjau mandiri. MAPID dibuat oleh bank saat
+  // mengirim bbm-start; jangan lewatkan HTML otomatis ke validator upload manual.
+  const openAutomaticGitHubHtml = (html: string) => {
+    const bankId = html.match(/\bBBM_BANK_ID\s*=\s*['"]([a-z0-9_]+_dual_v1)['"]/i)?.[1] || '';
+    const subject = (html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || bankId.replace(/_dual_v1$/i, ''));
+    const labels: Record<string, string> = {
+      bindo: 'B. Indonesia', bing: 'B. Inggris', ppkn: 'PPKn', pjok: 'PJOK',
+      ipas: 'IPAS', pabd: 'PABD Kristen', potek: 'POTEK', literasi: 'Pem. Literasi',
+      sbdp: 'SBdP', mtk: 'Matematika'
+    };
+    if (!labels[subject] || bankId !== subject + '_dual_v1' ||
+      !['bbm-ready', 'bbm-start', 'bbm-result'].every((eventName) => html.includes(eventName))) {
+      showToast('⚠️ Bank GitHub tidak memiliki identitas wrapper yang valid.');
+      return;
+    }
+
+    let savedSelection: any = null;
+    try { savedSelection = JSON.parse(localStorage.getItem('bbm_session_selection_v1') || 'null'); } catch {}
+    const jumlah = savedSelection?.mapel === subject ? Number(savedSelection.n) : Number(currentJumlah);
+    const mode = savedSelection?.mapel === subject ? Number(savedSelection.mode) : Number(currentMode);
+    const allowedCounts = mode === 1
+      ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+      : [5, 10, 15, 20, 25, 30, 35, 40];
+    if (![1, 2].includes(mode) || !allowedCounts.includes(jumlah)) {
+      showToast('⚠️ Pilihan sesi otomatis tidak valid. Kembali dan pilih jumlah soal lagi.');
+      return;
+    }
+
+    let previous: any = null;
+    try { previous = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null'); } catch {}
+    if (previous && previous.status !== 'TERKONFIRMASI' && previous.sesi_id &&
+      !String(previous.sesi_id).startsWith(subject + '-pending-')) {
+      try {
+        const previousHtml = localStorage.getItem('soalHTMLTerakhir') || '';
+        const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+        if (previousHtml && Array.isArray(pending) &&
+          !pending.some((item: any) => item?.session?.sesi_id === previous.sesi_id)) {
+          pending.push({ session: previous, html: previousHtml, disimpan_pada: new Date().toISOString() });
+          localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending));
+        }
+      } catch {
+        showToast('⚠️ Sesi sebelumnya belum bisa disimpan ke daftar tertunda.');
+        return;
+      }
+    }
+
+    // Placeholder ini hanya menjembatani sesi yang belum dimulai. SoalViewScreen
+    // menggantinya dengan MAPID resmi dari pesan bbm-start milik bank.
+    const pendingSessionId = subject + '-pending-' + Date.now();
+    localStorage.setItem('bbm_active_session_v1', JSON.stringify({
+      sesi_id: pendingSessionId, mapel: labels[subject], mapel_kode: subject,
+      jumlah_soal: jumlah, mode, status: 'BERJALAN', dibuat_pada: new Date().toISOString()
+    }));
+    localStorage.removeItem('bbm_session_ready_confirmation_v1');
+    localStorage.removeItem('menungguSoal');
+    localStorage.removeItem('waktuBatasTunggu');
+    localStorage.removeItem('cobaKirimUlang');
+    try { localStorage.setItem('soalHTMLTerakhir', html); } catch {}
+    onLoadHtml(html);
+    go('s-soal-view');
+    showToast('📖 Bank GitHub dimuat. ID sesi resmi akan diterima dari wrapper saat soal dimulai.');
+  };
+
   const processAndOpenHtml = (html: string) => {
     const bindoBank = html.includes('bbm_active_bindo_v3');
     const bingBank = html.includes('bbm_active_bing_v3') && /\bSEL\s*=\s*['"]bing['"]/i.test(html);
@@ -177,7 +240,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     const pending = localStorage.getItem('bbm_pending_github_html_v1');
     if (!pending) return;
     localStorage.removeItem('bbm_pending_github_html_v1');
-    processAndOpenHtml(pending);
+    openAutomaticGitHubHtml(pending);
   }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {

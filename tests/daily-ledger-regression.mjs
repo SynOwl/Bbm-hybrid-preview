@@ -302,3 +302,18 @@ assert.ok(weeklyReportSource.includes('Saya sudah mengirim rapor ke Mami'));
 assert.ok(weeklyReportSource.includes('window.dispatchEvent(new Event(REPORT_STATUS_EVENT))'));
 assert.ok(weeklyReportSource.includes('pengiriman WhatsApp; status ini berdasarkan konfirmasi Grace'));
 console.log('UJI NOTIF BATAS HARIAN HIJAU — 7 jam hanya referensi, status rapor perlu konfirmasi eksplisit, dan tampilan tidak menulis kuota/ledger.');
+
+const uploadScreenSource = readFileSync(new URL('../src/components/UploadSoalScreen.tsx', import.meta.url), 'utf8');
+const automaticOpenSource = uploadScreenSource.slice(
+  uploadScreenSource.indexOf('const openAutomaticGitHubHtml'),
+  uploadScreenSource.indexOf('const processAndOpenHtml')
+);
+assert.ok(uploadScreenSource.includes('openAutomaticGitHubHtml(pending)'), 'automatic GitHub HTML uses the dedicated wrapper path');
+assert.ok(!uploadScreenSource.includes('processAndOpenHtml(pending)'), 'automatic GitHub HTML never enters manual upload validation');
+assert.ok(automaticOpenSource.includes("bankId !== subject + '_dual_v1'"), 'automatic path validates the new-bank wrapper identity');
+assert.ok(automaticOpenSource.includes("bankId.replace(/_dual_v1$/i, '')"), 'automatic path can identify banks whose SEL declaration is not a simple literal');
+assert.ok(automaticOpenSource.includes("subject + '-pending-' + Date.now()"), 'automatic path creates the wrapper handoff placeholder');
+assert.ok(automaticOpenSource.includes("go('s-soal-view')"), 'automatic path opens the question wrapper directly');
+assert.ok(!automaticOpenSource.includes('mapIdMatch'), 'automatic path does not parse MAPID from bank HTML');
+console.log('UJI JALUR OTOMATIS HIJAU — bank GitHub -new melewati validator upload manual; wrapper menerima sesi melalui bbm-start.');
+
