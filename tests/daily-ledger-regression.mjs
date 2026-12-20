@@ -402,7 +402,7 @@ const discoveredRepeatedWordIds = [];
 for (const [subject, file, expectedCount] of wordOrderAuditBanks) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
   assert.ok(html.includes('bankUsed:[]'), subject + ' tracks used token occurrences by index');
-  assert.ok(html.includes('st.bank.map((x,i)=>') && html.includes('data-u="\${i}"') && html.includes('st.bankUsed.includes(i)'), subject + ' renders the original token index');
+  assert.ok(html.includes('st.bank.map((x,i)=>') && html.includes('data-u="' + '${i}' + '"') && html.includes('st.bankUsed.includes(i)'), subject + ' renders the original token index');
   assert.ok(html.includes('st.seq.push(st.bank[index]);st.bankUsed.push(index)'), subject + ' appends the selected token occurrence');
   assert.ok(html.includes('st.seq.splice(index,1);st.bankUsed.splice(index,1)'), subject + ' restores only the removed occurrence');
   assert.ok(html.includes('s.seq=[];s.bankUsed=[];s.pairs={}'), subject + ' resets token identities when a repair round reshuffles the bank');
