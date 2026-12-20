@@ -595,8 +595,9 @@ function finish(){
   "ID: "+sessId,"","📊 NILAI:","• Jumlah soal: "+n,"• Benar percobaan pertama: "+fo+"/"+n+" ("+pct+"%)",
   "• "+(S.mode===2?"Ketuntasan: "+sol+"/"+n:"Dijawab: "+closedN(S.queue)+"/"+n),
   "• Bintang: "+stars+"/5","• Bantuan dipakai: "+h,"• Ronde: "+S.round,"• Pass baru: "+S.passNew,"• Wajib ulang: "+rep.length,
-  "• Waktu pengerjaan: "+mins+" menit","","💰 HADIAH:","• Perolehan: "+hadiahStr+" ("+hadiahMenit+" menit)",
-  "",window.BBM_BUILD_FAMILY_LINK_LINE(S.mode,hadiahStr,mode1Net),"","— LOG —",
+  "• Waktu pengerjaan: "+mins+" menit",
+  ...window.BBM_BUILD_REWARD_REPORT_LINES(S.mode,n,mode1Correct,mode1Wrong),
+  "","— LOG —",
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
  $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
