@@ -332,6 +332,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const [showWeeklyFeedback, setShowWeeklyFeedback] = useState<boolean>(false);
   const [pendingWhatsAppReport, setPendingWhatsAppReport] = useState<any>(null);
   const [miniReportProgress, setMiniReportProgress] = useState<any>(null);
+  const pendingResultCommitRef = useRef<(() => boolean) | null>(null);
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackMood, setFeedbackMood] = useState<string>('😊');
   const [feedbackComfortRating, setFeedbackComfortRating] = useState<number>(5);
@@ -383,7 +384,46 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
     const onFrameClick = (event: Event) => {
       const target = event.target as Element | null;
-      const anchor = target?.closest?.('#wa') as HTMLAnchorElement | null;
+      const anchor = target?.closest?.('#btnWa, #wa') as HTMLAnchorElement | null;
+      if (!anchor?.href) return;
+      if (dualModeBank) {
+        const commit = pendingResultCommitRef.current;
+        if (!commit) {
+          let active: any = null;
+          let confirmed: any = null;
+          try {
+            active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+            confirmed = active?.sesi_id
+              ? JSON.parse(localStorage.getItem('bbm_confirmed_session_' + active.sesi_id) || 'null')
+              : null;
+          } catch {}
+          if (confirmed?.status === 'TERKONFIRMASI') return; // A second tap may resend the already-committed report.
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showToast('⚠️ Hasil sesi belum diterima aplikasi. Sesi belum dicatat; muat ulang hasil lalu coba lagi.');
+          return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        try {
+          const committed = commit();
+          if (!committed) return;
+          pendingResultCommitRef.current = null;
+          const reportBox = iframe.contentDocument?.getElementById('waBox') as HTMLElement | null;
+          const reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '').trim();
+          const weekly = readWeeklyProgressFromStorage() || getWeeklyProgress();
+          const message = reportText ? generateWhatsAppMessage(reportText, weekly) : '';
+          const waUrl = message
+            ? 'https://wa.me/6285778843327?text=' + encodeURIComponent(message)
+            : anchor.href;
+          try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        } catch {
+          showToast('⚠️ Sesi belum tercatat. Silakan tekan tombol WA sekali lagi.');
+        }
+        return;
+      }
+      if (!anchor?.href) return;
       if (!anchor?.href) return;
 
       try {
@@ -568,6 +608,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       }
 
       if (data.type === 'bbm-start') {
+        pendingResultCommitRef.current = null;
         const sessionMode = Number(data.mode);
         if ((dualModeBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
@@ -630,6 +671,245 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         setSessionTimerPaused(false);
         setSessionTimerVisible(false);
         sessionTimerIdRef.current = '';
+      }
+      if (dualModeBank) {
+        try {
+          localStorage.setItem('last-session-result', JSON.stringify({
+            data, mapelNama, count, rewardMinutes: 0, dailyRemaining: 0,
+            dayNote: getDailyActivityNote(), isHoliday: false
+          }));
+          localStorage.removeItem('last-session-wa-url');
+        } catch {}
+        let committed = false;
+        pendingResultCommitRef.current = () => {
+          if (committed) return true;
+          try {
+            const ok = (() => {
+                    if (resultMode === 1) {
+                      const completedAt = new Date().toISOString();
+                      const progressKey = 'bbm_mode1_progress_recorded_' + String(data.mapid);
+                      if (localStorage.getItem(progressKey) !== '1') {
+                        catatRekap({
+                          id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
+                          skor: Number(data.nilai) || 0, waktu: completedAt,
+                          menit: Math.round((Number(data.waktuDetik) || 0) / 60)
+                        });
+                        const weekly = getWeeklyProgress();
+                        weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
+                        if (!weekly.results.some((row: any) => String(row?.mapid || '') === String(data.mapid))) {
+                          weekly.results.push({
+                            mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                            bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: 0,
+                            waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
+                            rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: Boolean(data.lulus),
+                            tanggal: data.tanggal || completedAt
+                          });
+                        }
+                        saveWeeklyProgress(weekly);
+                        localStorage.setItem(progressKey, '1');
+                      }
+                      try { localStorage.setItem('bbm_study_done_' + getTodayKeyWIB() , '1'); } catch {}
+                      const confirmed = {
+                        ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
+                        konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data
+                      };
+                      localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                      try {
+                        const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+                        if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
+                      } catch {}
+                      localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+                      localStorage.removeItem('bbm_session_ready_confirmation_v1');
+                      const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
+                      if (localStorage.getItem(claimKey) !== '1') {
+                        const pendingClaim = { data, mapelNama, mapelKode: subject, count, mapid: String(data.mapid), completedAt };
+                        localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pendingClaim));
+                        setPendingMode1Claim(pendingClaim);
+                      }
+                      showToast('✅ Mode 1 selesai. Progres tercatat setelah laporan dikirim; kuota mingguan tidak dipotong.');
+                      return true;
+                    }
+                    if (dualBingBank && subject === 'bing' && resultMode === 2) {
+                      const completedAt = new Date().toISOString();
+                      const bingQuotaKey = 'bbm_bing_quota_counted_' + String(data.mapid);
+                      const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
+                      const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
+                      if (counted) localStorage.setItem(bingQuotaKey, '1');
+                      const rewardMinutes = Math.max(0, count) * 6;
+                      if (counted) {
+                        addSaving(rewardMinutes);
+                        addTodayReward('belajar', rewardMinutes);
+                        catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
+                          skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
+                        const weekly = getWeeklyProgress();
+                        weekly.mapel = weekly.mapel || {};
+                        const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+                        const firstSession = Number(previous.sesi || 0) === 0;
+                        weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
+                          nilai: Number(data.nilai) || 0, bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
+                          mapid: data.mapid, tanggal: completedAt };
+                        weekly.bonusMapel = weekly.bonusMapel || {};
+                        const bingDayNote = getDailyActivityNote();
+                        const bingHoliday = bingDayNote?.status === 'Hari Libur' || bingDayNote?.status === 'Libur Sekolah';
+                        if (firstSession && !bingHoliday) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
+                        weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
+                        weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
+                        weekly.results.push({ mapel: 'bing', mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                          bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: rewardMinutes,
+                          waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
+                          rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: true, tanggal: completedAt });
+                        saveWeeklyProgress(weekly);
+                      }
+                      const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
+                        konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data, hadiah_menit: counted ? rewardMinutes : 0 };
+                      localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                      localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+                      localStorage.removeItem('bbm_session_ready_confirmation_v1');
+                      showToast(counted ? '✅ B. Inggris Mode 2 tuntas 100%. Kuota dan reward diproses aplikasi.' : '✅ Hasil B. Inggris sudah pernah tercatat; tidak dihitung ulang.');
+                      return true;
+                    }
+                    // Simpan payload mentah segera saat bbm-result diterima; metadata hadiah dilengkapi di bawah.
+                    try {
+                      localStorage.setItem('last-session-result', JSON.stringify({
+                        data, mapelNama, count, rewardMinutes: 0, dailyRemaining: 0,
+                        dayNote: getDailyActivityNote(), isHoliday: false
+                      }));
+                      localStorage.removeItem('last-session-wa-url');
+                    } catch {}
+              
+                    const completedAt = new Date().toISOString();
+                    const todayLocal = new Date();
+                    const todayStudyKey = todayLocal.getFullYear() + '-' + String(todayLocal.getMonth() + 1).padStart(2, '0') + '-' + String(todayLocal.getDate()).padStart(2, '0');
+                    try { localStorage.setItem('bbm_study_done_' + todayStudyKey, '1'); } catch {}
+                    const counted = potongKuota(mapelNama, data.mapid, true);
+                    let rewardWasCapped = false;
+                    if (counted) {
+                      const dayNote = getDailyActivityNote();
+                      // Daily quota trigger is the saved activity choice, never the weekday.
+                      const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
+                      const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
+                      const dailyNow = new Date();
+                      const dailyKey = getTodayKeyWIB(dailyNow);
+                      ensureDailyLedgerUnified();
+                      const storedLedger = readDailyLedger();
+                      const previousDays = storedLedger?.days && typeof storedLedger.days === 'object' ? storedLedger.days : {};
+                      const hasTodayEntry = Object.prototype.hasOwnProperty.call(previousDays, dailyKey);
+                      const dailyUsedBefore = Math.max(0, Number(hasTodayEntry
+                        ? previousDays[dailyKey]
+                        : storedLedger?.date === dailyKey ? storedLedger.total : 0) || 0);
+                      const sameLedgerDay = storedLedger?.date === dailyKey;
+                      const dailyLedger: any = {
+                        ...(storedLedger || {}),
+                        date: dailyKey,
+                        total: dailyUsedBefore,
+                        days: { ...previousDays },
+                        sessions: sameLedgerDay && Array.isArray(storedLedger?.sessions) ? [...storedLedger.sessions] : []
+                      };
+                      const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
+                      const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
+                      const rewardMinutes = count * 6;
+                      rewardWasCapped = false;
+                      if (priorAwardIndex >= 0) {
+                        dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
+                      } else {
+                        dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
+                      }
+                      const ibadahQuotaAlreadyAwarded = dailyLedger.ibadahQuotaAwardedDate === dailyKey;
+                      if (isWorshipDay || ibadahQuotaAlreadyAwarded) {
+                        // One completed subject session unlocks the full daily allowance, regardless of question count.
+                        dailyLedger.total = 7 * 60;
+                        dailyLedger.ibadahQuotaAwardedDate = dailyKey;
+                      } else if (priorAwardIndex >= 0) {
+                        const previousReward = Math.max(0, Number(priorAward.reward) || 0);
+                        dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward;
+                      } else {
+                        dailyLedger.total = dailyUsedBefore + rewardMinutes;
+                      }
+                      writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, {
+                        sessions: dailyLedger.sessions,
+                        ...(dailyLedger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: dailyLedger.ibadahQuotaAwardedDate } : {})
+                      });
+                      const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
+                      const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
+                      try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
+                      // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
+                      catatRekap({
+                        id: data.mapid, jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
+                        skor: Number(data.nilai) || 0, waktu: completedAt,
+                        menit: Math.round((Number(data.waktuDetik) || 0) / 60)
+                      });
+              
+                      const weekly = getWeeklyProgress();
+                      const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+                      const firstSession = Number(previous.sesi || 0) === 0;
+                      weekly.mapel[subject] = {
+                        ...previous,
+                        sesi: Number(previous.sesi || 0) + 1,
+                        kuota: 3,
+                        lulus: Boolean(data.lulus),
+                        lastPair: Array.isArray(data.nextPair) ? data.nextPair : (previous.lastPair || []),
+                        nilai: Number(data.nilai) || 0,
+                        bintang: Number(data.bintang) || 0,
+                        hint: Number(data.hint) || 0,
+                        mapid: data.mapid,
+                        tanggal: data.tanggal || completedAt
+                      };
+                      weekly.bonusMapel = weekly.bonusMapel || {};
+                      if (firstSession && !isHoliday) weekly.bonusMapel[subject] = Number(weekly.bonusMapel[subject] || 0) + 30;
+                      weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
+                      weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
+                      weekly.results.push({
+                        mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                        bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
+                        hadiah: rewardMinutes, waktuDetik: Number(data.waktuDetik) || 0,
+                        log: Array.isArray(data.log) ? data.log : [],
+                        rondePerbaikan: Number(data.rondePerbaikan ?? data.totalRondePerbaikan ?? data.perbaikan) || (Array.isArray(data.log) ? data.log.filter((item: any) => Number(item?.round || 1) > 1).length : 0),
+                        lulus: Boolean(data.lulus), nextPair: Array.isArray(data.nextPair) ? data.nextPair : [],
+                        tanggal: data.tanggal || completedAt
+                      });
+                      saveWeeklyProgress(weekly);
+                      setPendingWhatsAppReport({ data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday });
+                      setResultWaUrl('');
+                      setMiniReportProgress(null);
+                      setHasOpenedWhatsApp(false);
+                      setFeedbackRating(5);
+                      setFeedbackMood('😊');
+                      setFeedbackComfortRating(5);
+                      setFeedbackComfortMood('😊');
+                      setFeedbackFavoriteSubject(subject);
+                      setFeedbackDifficultSubject('');
+                      setFeedbackDifficultCustom('');
+                      setFeedbackComment('');
+                    }
+              
+                    const confirmed = {
+                      ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
+                      konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data
+                    };
+                    localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                    try {
+                      const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
+                      if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
+                    } catch {}
+                    localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+                    localStorage.removeItem('bbm_session_ready_confirmation_v1');
+                    showToast(counted
+                      ? (rewardWasCapped
+                        ? '🎁 Hadiah dibatasi sesuai sisa kuota harian. ' + mapelNama + ' tetap tercatat selesai.'
+                        : '✅ ' + mapelNama + ' tuntas. Hadiah sesi dicatat penuh dan bonus +30 menit tersimpan terpisah untuk diatur Mami di Family Link.')
+                      : '✅ Hasil ' + mapelNama + ' sudah pernah tercatat; tidak dihitung ulang.');
+              
+            })();
+            if (ok !== true) return false;
+            committed = true;
+            return true;
+          } catch {
+            showToast('⚠️ Sesi belum berhasil dicatat. Laporan tetap tersedia untuk dicoba kembali.');
+            return false;
+          }
+        };
+        showToast('📨 Hasil siap. Tekan “Kirim ke WA Mami” untuk menyelesaikan sesi dan mencatat kuota.');
+        return;
       }
       if (dualModeBank && (subject === 'bindo' || subject === 'bing' || subject === 'pjok' || subject === 'ppkn' || subject === 'ipas' || subject === 'pabd' || subject === 'potek' || subject === 'literasi' || subject === 'sbdp' || subject === 'mtk') && resultMode === 1) {
         const claimKey = 'bbm_mode1_claimed_' + String(data.mapid);
