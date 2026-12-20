@@ -411,7 +411,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           pendingResultCommitRef.current = null;
           const reportBox = iframe.contentDocument?.getElementById('waBox') as HTMLElement | null;
           const reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '').trim();
-          const weekly = readWeeklyProgressFromStorage();
+          const weekly = readWeeklyProgressFromStorage() || getWeeklyProgress();
           const message = reportText ? generateWhatsAppMessage(reportText, weekly) : '';
           const waUrl = message
             ? 'https://wa.me/6285778843327?text=' + encodeURIComponent(message)
@@ -608,6 +608,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       }
 
       if (data.type === 'bbm-start') {
+        pendingResultCommitRef.current = null;
         const sessionMode = Number(data.mode);
         if ((dualModeBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
