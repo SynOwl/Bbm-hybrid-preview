@@ -795,7 +795,7 @@ window.addEventListener("message",e=>{
   const previousCount=S.count;
   if([1,2].includes(Number(d.mode)))S.mode=Number(d.mode);
   const n=Number(d.n);if(counts().includes(n))S.count=n;
-  window.CNT=S.count;save();renderSetup();
+  window.CNT=S.count;save();renderSetup();if(window.parent!==window)document.getElementById("btnStart")?.click();
   console.log("[BBM][BING][bbm-config] jumlah sesi:", {
    previousCount, receivedCount:n, appliedCount:S.count, mode:S.mode
   });

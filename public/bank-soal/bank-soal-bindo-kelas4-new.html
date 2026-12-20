@@ -821,7 +821,7 @@ addEventListener("message",event=>{
   const mode=Number(data.mode),count=Number(data.n);
   if([1,2].includes(mode))S.mode=mode;
   if(counts().includes(count))S.count=count;
-  save();renderSetup();
+  save();renderSetup();if(window.parent!==window)document.getElementById("btnStart")?.click();
  }
  if(data.type==="bbm-pause-control"&&S.screen==="quiz"){
   const next=Boolean(data.paused);

@@ -735,7 +735,7 @@ const SEL='pjok';
  const send=data=>{try{parent.postMessage(data,'*')}catch(e){}};
  addEventListener('message',e=>{
   const d=e.data;if(!d||typeof d!=='object')return;
-  if(d.type==='bbm-config'&&d.mapel==='pjok'){const m=Number(d.mode),n=Number(d.n);if(!valid(m,n))return;S.mode=m;S.count=n;S.timer=false;save();renderSetup();}
+  if(d.type==='bbm-config'&&d.mapel==='pjok'){const m=Number(d.mode),n=Number(d.n);if(!valid(m,n))return;S.mode=m;S.count=n;S.timer=false;save();renderSetup();if(window.parent!==window)document.getElementById('btnStart')?.click();}
   if(d.type==='bbm-pause-control'&&S.screen==='quiz'){S.paused=!!d.paused;if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else renderQ()}
  });
  document.addEventListener('click',e=>{

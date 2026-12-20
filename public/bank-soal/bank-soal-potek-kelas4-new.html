@@ -679,7 +679,7 @@ addEventListener("message",event=>{
   if(![1,2].includes(mode))return;
   const allowed=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];
   if(!allowed.includes(count))return;
-  S.mode=mode;S.count=count;save();renderSetup();return;
+  S.mode=mode;S.count=count;save();renderSetup();if(window.parent!==window)document.getElementById("btnStart")?.click();return;
  }
  if(data.type==="bbm-pause-control"){
   BBM_PAUSED=!!data.paused;

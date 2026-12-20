@@ -675,7 +675,7 @@ addEventListener("keydown",e=>{
 addEventListener("beforeunload",save);
 const bbmPauseOverlay=document.createElement("div");bbmPauseOverlay.id="bbmPauseOverlay";bbmPauseOverlay.style.cssText="display:none;position:fixed;inset:0;z-index:99999;place-items:center;background:rgba(21,16,51,.92);color:#fff;font:900 24px system-ui;text-align:center;padding:24px;backdrop-filter:blur(8px)";bbmPauseOverlay.textContent="⏸ LATIHAN DIJEDA · tekan Lanjutkan di aplikasi";document.body.appendChild(bbmPauseOverlay);
 window.addEventListener("message",event=>{const data=event.data;if(!data||typeof data!=="object")return;
- if(data.type==="bbm-config"&&String(data.mapel||"").toLowerCase()===SEL){const mode=Number(data.mode),count=Number(data.n),allowed=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];if(![1,2].includes(mode)||!allowed.includes(count)||count>BANK.length)return;S.mode=mode;S.count=count;save();renderSetup();return}
+ if(data.type==="bbm-config"&&String(data.mapel||"").toLowerCase()===SEL){const mode=Number(data.mode),count=Number(data.n),allowed=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:[5,10,15,20,25,30,35,40];if(![1,2].includes(mode)||!allowed.includes(count)||count>BANK.length)return;S.mode=mode;S.count=count;save();renderSetup();if(window.parent!==window)document.getElementById("btnStart")?.click();return}
  if(data.type==="bbm-pause-control"){BBM_PAUSED=!!data.paused;S.paused=BBM_PAUSED;bbmPauseOverlay.style.display=BBM_PAUSED?"grid":"none";if(BBM_PAUSED){clearInterval(S.tick);S.tick=null;strip()}else if(S.screen==="quiz")renderQ()}
 });
 renderSetup();
