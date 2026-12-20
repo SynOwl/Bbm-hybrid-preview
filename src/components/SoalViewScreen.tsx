@@ -1,9 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ensureDailyLedgerUnified, getDailyUsedMinutes, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
+import { ensureDailyLedgerUnified, getDailyUsedMinutes, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
-import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -189,6 +188,17 @@ const formatMinutesForWhatsApp = (value: number) => {
   const readable = hours ? (hours + ' jam' + (minutes ? ' ' + minutes + ' menit' : '')) : (minutes + ' menit');
   return readable + ' (' + total + ' menit)';
 };
+const awardIbadahDailyQuota = (now: Date = new Date()) => {
+  const note = getDailyActivityNote();
+  if (!String(note?.ibadah || '').trim()) return false;
+  const date = getTodayKeyWIB(now);
+  ensureDailyLedgerUnified();
+  const ledger = readDailyLedger() || {};
+  if (ledger.ibadahQuotaAwardedDate === date) return true;
+  const sessions = ledger.date === date && Array.isArray(ledger.sessions) ? ledger.sessions : [];
+  writeDailyLedgerDay(7 * 60, undefined, now, { sessions, ibadahQuotaAwardedDate: date });
+  return true;
+};
 const getDailyActivityNote = () => {
   const today = getTodayKeyWIB();
   try {
@@ -232,7 +242,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
   ensureDailyLedgerUnified();
   const usedToday = getDailyUsedMinutes();
-  const ledgerRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - usedToday);
+  const ledgerRemaining = getDailyQuotaState().remaining;
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
   const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
@@ -678,13 +688,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       let rewardWasCapped = false;
       if (counted) {
         const dayNote = getDailyActivityNote();
-        const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
-        const dateParts = noteDate.split('-').map(Number);
-        const isSunday = dateParts.length === 3 && dateParts.every(Number.isFinite) &&
-          new Date(dateParts[0], dateParts[1] - 1, dateParts[2]).getDay() === 0;
-        const isWorshipDay = dayNote?.status === 'Ibadah Gereja' || isSunday;
-        const isHoliday = !isWorshipDay &&
-          (dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah');
+        // Daily quota trigger is the saved activity choice, never the weekday.
+        const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
+        const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
         const dailyNow = new Date();
         const dailyKey = getTodayKeyWIB(dailyNow);
         ensureDailyLedgerUnified();
@@ -707,16 +713,26 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const rewardMinutes = count * 6;
         rewardWasCapped = false;
         if (priorAwardIndex >= 0) {
-          const previousReward = Math.max(0, Number(priorAward.reward) || 0);
           dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
-          dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward;
         } else {
           dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
+        }
+        const ibadahQuotaAlreadyAwarded = dailyLedger.ibadahQuotaAwardedDate === dailyKey;
+        if (isWorshipDay || ibadahQuotaAlreadyAwarded) {
+          // One completed subject session unlocks the full daily allowance, regardless of question count.
+          dailyLedger.total = 7 * 60;
+          dailyLedger.ibadahQuotaAwardedDate = dailyKey;
+        } else if (priorAwardIndex >= 0) {
+          const previousReward = Math.max(0, Number(priorAward.reward) || 0);
+          dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward;
+        } else {
           dailyLedger.total = dailyUsedBefore + rewardMinutes;
         }
-        // Satu penulisan menjaga days, date, total, dan sessions tetap konsisten.
-        writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, { sessions: dailyLedger.sessions });
-        const dailyRemaining = Math.max(0, getDailyQuotaConfig(dailyNow).effectiveQuotaMinutes - Number(dailyLedger.total || 0));
+        writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, {
+          sessions: dailyLedger.sessions,
+          ...(dailyLedger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: dailyLedger.ibadahQuotaAwardedDate } : {})
+        });
+        const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
@@ -885,6 +901,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const completedAt = new Date().toISOString();
       addSaving(rewardMinutes);
       addTodayReward('belajar', rewardMinutes);
+      // Mode 1 claim is also a completed subject session for the Ibadah daily allowance.
+      awardIbadahDailyQuota();
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       const confirmed = {
         ...(active || {}),

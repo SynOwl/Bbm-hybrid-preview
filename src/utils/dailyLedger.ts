@@ -101,8 +101,13 @@ export const getDailyUsedMinutes = (storage: LedgerStorage = localStorage, now: 
 export const getDailyQuotaState = (storage: LedgerStorage = localStorage, now: Date = new Date()) => {
   const used = getDailyUsedMinutes(storage, now);
   const quota = getDailyQuotaConfig(now);
-  const remaining = Math.max(0, quota.effectiveQuotaMinutes - used);
-  return { ...quota, used, remaining, maxQuestions: Math.floor(remaining / 6) };
+  const ledger = readDailyLedger(storage, now);
+  // Once today's Ibadah allowance is awarded, the daily cap is exactly 7 hours,
+  // including during calendar holiday-bonus windows.
+  const ibadahAwarded = ledger?.ibadahQuotaAwardedDate === getTodayKeyWIB(now);
+  const effectiveQuotaMinutes = ibadahAwarded ? DAILY_QUOTA_CONFIG.base_quota : quota.effectiveQuotaMinutes;
+  const remaining = Math.max(0, effectiveQuotaMinutes - used);
+  return { ...quota, effectiveQuotaMinutes, ibadahAwarded, used, remaining, maxQuestions: Math.floor(remaining / 6) };
 };
 
 export const writeDailyLedgerDay = (
