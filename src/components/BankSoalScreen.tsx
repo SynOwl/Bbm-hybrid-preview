@@ -6,6 +6,17 @@ import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaState } from '../utils/dailyLedger';
 
 const BANK_BASE = 'https://raw.githubusercontent.com/SynOwl/Bbm-hybrid-preview/main/public/bank-soal/';
+const LEGACY_BANK_FALLBACK: Record<string, string> = {
+  'bank-soal-bindo-kelas4.html': 'bank-soal-bindo-kelas4-new.html',
+  'bank-soal-ipas-kelas4.html': 'bank-soal-ipas-kelas4-new.html',
+  'bank-soal-mtk-kelas4.html': 'bank-soal-mtk-kelas4-new.html',
+  'bank-soal-pabd-kelas4.html': 'bank-soal-pabd-kelas4-new.html',
+  'bank-soal-pem-literasi-kelas4.html': 'bank-soal-pem-literasi-kelas4-new.html',
+  'pjok_14_20des.html': 'bank-soal-pjok-kelas4-new.html',
+  'bank-soal-potek-kelas4.html': 'bank-soal-potek-kelas4-new.html',
+  'bank-soal-ppkn-kelas4.html': 'bank-soal-ppkn-kelas4-new.html',
+  'bank-soal-sbdp-kelas4.html': 'bank-soal-sbdp-kelas4-new.html',
+};
 function getBankPath(mapel: string, jumlah: number): string | null {
   const nama = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   if (nama === 'ipas' && [5, 10, 15, 20, 25, 30, 35, 40].includes(jumlah)) return 'bank-soal-ipas-kelas4.html';
@@ -139,7 +150,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
       : [5, 10, 15, 20, 25, 30, 35, 40];
     const pjokAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
-    const path = isPpknMapel
+    const requestedPath = isPpknMapel
       ? (todayWIBKey >= '2026-12-21'
         ? (ppknAllowedCounts.includes(currentJumlah) ? 'bank-soal-ppkn-kelas4-new.html' : null)
         : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-ppkn-kelas4.html' : null))
@@ -174,6 +185,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
               ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? 'bank-soal-mtk-kelas4.html' : null)
               : getBankPath(mapel, currentJumlah))
           : null;
+    const path = requestedPath ? (LEGACY_BANK_FALLBACK[requestedPath] || requestedPath) : null;
     if (!path) { setStatus('missing'); return () => { aktif = false; }; }
     setStatus('checking');
     // Read-only diagnostics: record exact request/response identity; no storage writes here.

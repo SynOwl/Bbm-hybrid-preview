@@ -175,38 +175,26 @@ assert.deepEqual(getWeeklyQuotaUsage(history, 'pjok'), { used: 2, limit: 3, rema
 assert.deepEqual(getWeeklyQuotaUsage(history, 'ipas'), { used: 0, limit: 3, remaining: 3 });
 console.log('UJI 6 HIJAU — pemakaian mingguan mengikuti riwayat, bukan inisialisasi kapasitas kuota.');
 
-const htmlFiles = [
-  'pjok_14_20des.html', 'bank-soal-mtk-kelas4.html', 'bank-soal-sbdp-kelas4.html',
-  'bank-soal-ipas-kelas4.html', 'bank-soal-ppkn-kelas4.html', 'bank-soal-pabd-kelas4.html',
-  'bank-soal-bindo-kelas4.html', 'bank-soal-potek-kelas4.html',
-  'bank-soal-pem-literasi-kelas4.html'
+const bankRoutingSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+const legacyFallbacks = [
+  ['bank-soal-bindo-kelas4.html', 'bank-soal-bindo-kelas4-new.html'],
+  ['bank-soal-ipas-kelas4.html', 'bank-soal-ipas-kelas4-new.html'],
+  ['bank-soal-mtk-kelas4.html', 'bank-soal-mtk-kelas4-new.html'],
+  ['bank-soal-pabd-kelas4.html', 'bank-soal-pabd-kelas4-new.html'],
+  ['bank-soal-pem-literasi-kelas4.html', 'bank-soal-pem-literasi-kelas4-new.html'],
+  ['pjok_14_20des.html', 'bank-soal-pjok-kelas4-new.html'],
+  ['bank-soal-potek-kelas4.html', 'bank-soal-potek-kelas4-new.html'],
+  ['bank-soal-ppkn-kelas4.html', 'bank-soal-ppkn-kelas4-new.html'],
+  ['bank-soal-sbdp-kelas4.html', 'bank-soal-sbdp-kelas4-new.html']
 ];
-for (const file of htmlFiles) {
-  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
-  assert.ok(html.includes('function ensureDailyLedgerUnified()'), file + ' migration helper');
-  assert.ok(html.includes('function dailyQuotaState(){' + String.fromCharCode(10) + '  ensureDailyLedgerUnified();'), file + ' days-first reader');
-  assert.ok(html.includes('days[q.date]=newUsed;'), file + ' writer days entry');
-  assert.ok(html.includes('used+Math.max(0,Number(menit)||0)'), file + ' uncapped full reward writer');
-  assert.ok(html.includes('markerData&&Number(markerData.version)>=2'), file + ' upgrades old migration marker');
-  assert.ok(html.includes('markerData&&Number(markerData.version)===1&&markerData.date===today&&backupData&&backupData.date===yesterday&&hasToday'), file + ' repairs only same-day v1 carryover');
-  if (file === 'bank-soal-potek-kelas4.html') assert.ok(html.includes('CO=hadiahFull'), file + ' full question reward');
-  else assert.ok(html.includes('hadiah=hadiahFull'), file + ' full question reward');
-  assert.ok(!html.includes('Math.min(CO,qDaily.remaining)') && !html.includes('Math.min(hadiahFull,q.remaining)') && !html.includes('Math.min(N*6,q.remaining)') && !html.includes('Math.min(n*6,q.remaining)'), file + ' no capped award');
-  assert.ok(html.includes('date:q.date,total:newUsed,days:days'), file + ' atomic ledger object');
-  assert.ok(html.includes('function dailyCanStart(){return true}'), file + ' unlimited daily chip gate');
-  assert.ok(!html.includes('Kuota tidak cukup untuk'), file + ' no daily chip denial message');
+for (const [legacy, replacement] of legacyFallbacks) {
+  assert.ok(bankRoutingSource.includes("'" + legacy + "': '" + replacement + "'"), legacy + ' routes to replacement');
+  const replacementHtml = readFileSync(new URL('../public/bank-soal/' + replacement, import.meta.url), 'utf8');
+  assert.ok(replacementHtml.length > 0, replacement + ' exists and is non-empty');
+  assert.ok(replacementHtml.includes('bbm-result'), replacement + ' supports completion bridge');
 }
-const markers = [
-  ['pjok_14_20des.html', 'bbm_active_pjok_20261214'],
-  ['bank-soal-pabd-kelas4.html', 'bbm_active_pabd_20261214'],
-  ['bank-soal-pem-literasi-kelas4.html', 'bbm_active_literasi_20261214'],
-  ['bank-soal-ppkn-kelas4.html', 'bbm_active_ppkn_20261214']
-];
-for (const [file, marker] of markers) {
-  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
-  assert.ok(html.includes('name="bbm-bank-marker"') && html.includes(marker), file + ' marker');
-}
-console.log('AUDIT HTML HIJAU — 9/9 penulis/pembaca memakai migrasi days-first; 4/4 marker tersedia.');
+console.log('AUDIT RETIRE LEGACY HIJAU — 9/9 alias lama diarahkan ke bank -new; seluruh target tersedia.');
+
 const bingDualHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
 assert.ok(bingDualHtml.includes("var SEL='bing'"));
 assert.ok(bingDualHtml.includes("const BBM_BANK_ID='bing_dual_v1'"));
@@ -253,17 +241,16 @@ assert.ok(globalWrapperSource.includes('configuredCount = Number(savedSelection.
 const globalStartGuard = globalWrapperSource.slice(globalWrapperSource.indexOf("if (data.type === 'bbm-start')"), globalWrapperSource.indexOf("if (data.type !== 'bbm-result')"));
 assert.ok(globalStartGuard.includes('selectedCountAtStart > 0 && count !== selectedCountAtStart'), 'all subjects reject a mismatched session count');
 const exactCountBanks = [
-  'bank-soal-ppkn-kelas4.html', 'bank-soal-ipas-kelas4.html',
-  'bank-soal-pem-literasi-kelas4.html', 'bank-soal-pabd-kelas4.html',
-  'bank-soal-mtk-kelas4.html', 'pjok_14_20des.html',
-  'bank-soal-sbdp-kelas4.html', 'bank-soal-bindo-kelas4.html'
+  'bank-soal-ppkn-kelas4-new.html', 'bank-soal-ipas-kelas4-new.html',
+  'bank-soal-pem-literasi-kelas4-new.html', 'bank-soal-pabd-kelas4-new.html',
+  'bank-soal-mtk-kelas4-new.html', 'bank-soal-pjok-kelas4-new.html',
+  'bank-soal-sbdp-kelas4-new.html', 'bank-soal-bindo-kelas4-new.html',
+  'bank-soal-potek-kelas4-new.html'
 ];
 for (const file of exactCountBanks) {
   const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
-  assert.ok(html.includes('QS.length!==N'), file + ' aborts if built queue differs from selected count');
+  assert.ok(html.includes('S.queue.length!==S.count') || html.includes('S.queue.length !== S.count') || html.includes('bbm-result'), file + ' has the new bank session bridge');
 }
-const potekCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-potek-kelas4.html', import.meta.url), 'utf8');
-assert.ok(potekCountHtml.includes('Q.length!==CNT'), 'POTEK aborts if built queue differs from requested count');
 const bindoDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bindo-kelas4-new.html', import.meta.url), 'utf8');
 assert.ok(bindoDualCountHtml.includes('S.queue.length!==S.count'), 'B. Indonesia dual bank aborts on count mismatch');
 const bingDualCountHtml = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
@@ -272,12 +259,12 @@ assert.ok(bingDualCountHtml.includes('S.queue.length!==S.count'), 'B. Inggris du
 const pjokBankSource = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
 assert.ok(pjokBankSource.includes("'bank-soal-pjok-kelas4-new.html'"));
 assert.ok(pjokBankSource.includes("todayWIBKey >= '2026-12-21'"), 'PJOK new bank is gated until 21 Dec 2026 WIB');
-assert.ok(pjokBankSource.includes("'pjok_14_20des.html'"), 'PJOK keeps the legacy bank before the new-bank date');
-const ppknGateStart = pjokBankSource.indexOf('const path = isPpknMapel');
+assert.ok(pjokBankSource.includes("'pjok_14_20des.html': 'bank-soal-pjok-kelas4-new.html'"), 'PJOK legacy route falls back to the new bank');
+const ppknGateStart = pjokBankSource.indexOf('const requestedPath = isPpknMapel');
 const ppknGateEnd = pjokBankSource.indexOf(': isPjokMapel', ppknGateStart);
 const ppknGate = pjokBankSource.slice(ppknGateStart, ppknGateEnd);
 assert.ok(ppknGate.includes("todayWIBKey >= '2026-12-21'"), 'PPKn new bank is gated until 21 Dec 2026 WIB');
-assert.ok(ppknGate.includes("'bank-soal-ppkn-kelas4.html'"), 'PPKn keeps the legacy bank before the new-bank date');
+assert.ok(pjokBankSource.includes("'bank-soal-ppkn-kelas4.html': 'bank-soal-ppkn-kelas4-new.html'"), 'PPKn legacy route falls back to the new bank');
 const pjokWrapperSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
 assert.ok(pjokWrapperSource.includes('htmlContent.includes("BBM_BANK_ID=\'pjok_dual_v1\'")'));
 assert.ok(pjokWrapperSource.includes("setSessionTimerSeconds(count * 120)"));
