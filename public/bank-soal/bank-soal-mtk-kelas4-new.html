@@ -555,7 +555,7 @@ function lock(st,to){
  if(st.hints>0){m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
  if(m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
  const answerText=it.type==="p"||it.type==="i"?String(st.pick??"-"):it.type==="b"?(st.pick===true?"Benar":st.pick===false?"Salah":"-"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+String(st.pairs[p[0]]??"-")).join("; "):st.seq.join(" → ");
- const keyText=it.type==="p"||it.type==="i"||it.type==="b"?String(it.correct):it.type==="m"?it.pairs.map(p=>p[0]+" = "+p[1]).join("; "):it.order.join(" → ");
+ const keyText=it.type==="p"||it.type==="i"?String(it.correct):it.type==="b"?(it.correct?"Benar":"Salah"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+p[1]).join("; "):it.order.join(" → ");
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round,jawab:answerText,kunci:keyText});
  save();
  if(to)toast("Waktu habis — kunci ditampilkan");else if(earned&&m.pass>=3)toast("Butir tuntas penguasaan — 3 pass 🎉");
