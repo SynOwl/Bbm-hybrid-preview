@@ -406,16 +406,25 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         event.preventDefault();
         event.stopImmediatePropagation();
         try {
+          const reportBox = (iframe.contentDocument?.getElementById('waBox') ||
+            iframe.contentDocument?.getElementById('wa')) as HTMLElement | null;
+          let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
+          if (!reportText.trim()) {
+            try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
+            if (reportBox && reportText) {
+              reportBox.textContent = reportText;
+              reportBox.dataset.raw = reportText;
+            }
+          }
+          if (!reportText.trim()) {
+            showToast('⚠️ Kotak laporan kosong. Sesi belum dicatat; silakan muat ulang hasil.');
+            return;
+          }
+          // Commit tetap hanya terjadi pada klik WA; semua kanal memakai teks laporan yang sama persis.
           const committed = commit();
           if (!committed) return;
           pendingResultCommitRef.current = null;
-          const reportBox = iframe.contentDocument?.getElementById('waBox') as HTMLElement | null;
-          const reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '').trim();
-          const weekly = readWeeklyProgressFromStorage() || getWeeklyProgress();
-          const message = reportText ? generateWhatsAppMessage(reportText, weekly) : '';
-          const waUrl = message
-            ? 'https://wa.me/6285778843327?text=' + encodeURIComponent(message)
-            : anchor.href;
+          const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
           window.open(waUrl, '_blank', 'noopener,noreferrer');
         } catch {
@@ -1288,7 +1297,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         flexDirection: 'column',
       }}
     >
-      {sessionTimerVisible && dualModeBank && (
+      {false && sessionTimerVisible && dualModeBank && (
         <div style={{ position: 'fixed', top: 8, left: 8, right: 8, zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '9px 12px', borderRadius: 14, background: 'rgba(12,20,52,.96)', color: '#fff', boxShadow: '0 4px 18px rgba(0,0,0,.28)' }}>
           <strong>⏱ Total sesi {formatSessionTimer(sessionTimerSeconds)}</strong>
           <button type="button" onClick={toggleSessionPause} disabled={!sessionTimerActive} style={{ border: 0, borderRadius: 10, padding: '8px 14px', fontWeight: 800, background: sessionTimerPaused ? '#2fd08a' : '#ffcf3d', color: '#10172f', opacity: sessionTimerActive ? 1 : .6 }}>
