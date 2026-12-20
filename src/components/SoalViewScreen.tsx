@@ -3,7 +3,6 @@ import { useApp } from '../context/AppContext';
 import { ensureDailyLedgerUnified, getDailyUsedMinutes, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
-import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 
 interface SoalViewScreenProps {
   htmlContent: string;
