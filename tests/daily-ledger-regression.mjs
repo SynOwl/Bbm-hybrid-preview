@@ -34,6 +34,18 @@ assert.equal(getDailyQuotaConfig(holidayEnd).isHolidayBonus, true);
 assert.equal(isHolidayBonusWindow(afterHoliday), false);
 assert.equal(getDailyQuotaConfig(afterHoliday).effectiveQuotaMinutes, DAILY_QUOTA_CONFIG.base_quota);
 console.log('UJI BONUS LIBUR HIJAU — entitlement WIB aktif 21 Des–5 Jan dan otomatis kembali ke base pada 6 Jan.');
+const ibadahDate = new Date('2026-12-22T05:00:00.000Z'); // 12:00 WIB, dalam jendela bonus kalender
+const ibadahStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.stringify({
+  date: '2026-12-22', total: 420, days: { '2026-12-22': 420 }, ibadahQuotaAwardedDate: '2026-12-22'
+}) });
+assert.equal(getDailyQuotaState(ibadahStore, ibadahDate).effectiveQuotaMinutes, 420);
+assert.equal(getDailyQuotaState(ibadahStore, ibadahDate).remaining, 0);
+const nonIbadahHolidayStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.stringify({
+  date: '2026-12-22', total: 0, days: { '2026-12-22': 0 }
+}) });
+assert.equal(getDailyQuotaState(nonIbadahHolidayStore, ibadahDate).effectiveQuotaMinutes, 480);
+console.log('UJI IBADAH HIJAU — penanda Ibadah mengunci plafon tepat 420 menit tanpa bergantung hari; hari libur tanpa Ibadah tetap memakai konfigurasi bonus.');
+
 
 const migrationDay = new Date('2026-12-16T06:00:00.000Z'); // 13:00 WIB
 const firstRaw = JSON.stringify({
@@ -277,3 +289,10 @@ assert.match(pjokDualHtml, /S\.queue\.length!==Number\(S\.count\)/);
 assert.ok(!/localStorage\.setItem\(['\"]bbm_(?:daily_reward_ledger_v1|sesi_terhitung_v1)/.test(pjokDualHtml), 'PJOK HTML must not write app ledger keys');
 
 console.log('AUDIT JUMLAH SOAL GLOBAL HIJAU — pilihan aplikasi mengalahkan default HTML dan seluruh bank memvalidasi jumlah antrean.');
+
+const soalViewSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(soalViewSource.includes("String(dayNote?.ibadah || '').trim()"), 'Ibadah activity field is the trigger');
+assert.ok(!soalViewSource.includes('|| isSunday'), 'weekday is not an Ibadah trigger');
+assert.ok(soalViewSource.includes('dailyLedger.total = 7 * 60'), 'Ibadah completion awards full seven-hour quota');
+assert.ok(soalViewSource.includes('ibadahQuotaAwardedDate'), 'Ibadah quota award is date-locked');
+assert.ok(soalViewSource.includes('awardIbadahDailyQuota();'), 'Mode 1 claim completion also checks Ibadah activity');
