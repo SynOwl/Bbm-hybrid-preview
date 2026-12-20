@@ -289,7 +289,8 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       const isPotekDual = html.includes('BBM_BANK_ID = "potek_dual_v1"');
       const isLiterasiDual = html.includes("BBM_BANK_ID='literasi_dual_v1'");
       const isSbdpDual = html.includes("BBM_BANK_ID='sbdp_dual_v1'");
-      const validSelectedCounts = selectedSubject === 'bing' || selectedSubject === 'bindo' || selectedSubject === 'pjok' || ((selectedSubject === 'ppkn' && isPpknDual) || (selectedSubject === 'ipas' && isIpasDual) || (selectedSubject === 'pabd' && isPabdDual) || (selectedSubject === 'potek' && isPotekDual) || (selectedSubject === 'literasi' && isLiterasiDual) || (selectedSubject === 'sbdp' && isSbdpDual))
+      const isMtkDual = html.includes("BBM_BANK_ID='mtk_dual_v1'");
+      const validSelectedCounts = selectedSubject === 'bing' || selectedSubject === 'bindo' || selectedSubject === 'pjok' || ((selectedSubject === 'ppkn' && isPpknDual) || (selectedSubject === 'ipas' && isIpasDual) || (selectedSubject === 'pabd' && isPabdDual) || (selectedSubject === 'potek' && isPotekDual) || (selectedSubject === 'literasi' && isLiterasiDual) || (selectedSubject === 'sbdp' && isSbdpDual) || (selectedSubject === 'mtk' && isMtkDual))
         ? (currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40])
         : [5, 10, 15, 20, 25, 30, 35, 40];
       if (!selectedSubject || !validSelectedCounts.includes(Number(currentJumlah))) {
@@ -320,7 +321,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
       if (/bbm_active_potek_v2/.test(html)) localStorage.setItem('bbm_potek_selection_v1', JSON.stringify({ mapel: 'potek', n: currentJumlah }));
       if (/bbm_active_ipas_v1/.test(html)) localStorage.setItem('bbm_ipas_selection_v1', JSON.stringify({ mapel: 'ipas', n: currentJumlah }));
       if (/bbm_active_literasi_v2/.test(html)) localStorage.setItem('bbm_literasi_selection_v1', JSON.stringify({ mapel: 'literasi', n: currentJumlah }));
-      if (/\bSEL\s*=\s*['"]mtk['"]/i.test(html)) localStorage.setItem('bbm_mtk_selection_v1', JSON.stringify({ mapel: 'mtk', n: currentJumlah }));
+      if (/\bSEL\s*=\s*['"]mtk['"]/i.test(html)) localStorage.setItem('bbm_mtk_selection_v1', JSON.stringify({ mapel: 'mtk', n: currentJumlah, mode: currentMode }));
       if (/\bSEL\s*=\s*['"]pjok['"]/i.test(html)) localStorage.setItem('bbm_pjok_selection_v1', JSON.stringify({ mapel: 'pjok', n: currentJumlah }));
       if (/\bSEL\s*=\s*['"]sbdp['"]/i.test(html)) localStorage.setItem('bbm_sbdp_selection_v1', JSON.stringify({ mapel: 'sbdp', n: currentJumlah }));
       localStorage.setItem('bbm_pending_github_html_v1', html);
