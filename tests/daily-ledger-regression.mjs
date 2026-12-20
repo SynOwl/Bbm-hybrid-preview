@@ -283,3 +283,22 @@ assert.ok(!soalViewSource.includes("dayNote?.status === 'Ibadah Gereja' || isSun
 assert.ok(soalViewSource.includes('dailyLedger.total = 7 * 60'), 'Ibadah completion awards full seven-hour quota');
 assert.ok(soalViewSource.includes('ibadahQuotaAwardedDate'), 'Ibadah quota award is date-locked');
 assert.ok(soalViewSource.includes('awardIbadahDailyQuota();'), 'Mode 1 claim completion also checks Ibadah activity');
+
+
+// READ-ONLY DAILY QUOTA + WEEKLY REPORT STATUS NOTICE REGRESSION
+const quotaNoticeSource = readFileSync(new URL('../src/components/DailyQuotaReportInfo.tsx', import.meta.url), 'utf8');
+const holidayNoticeSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const dailyReminderSource = readFileSync(new URL('../src/components/DailyStudyReminder.tsx', import.meta.url), 'utf8');
+const weeklyReportSource = readFileSync(new URL('../src/components/WeeklyReportAuto.tsx', import.meta.url), 'utf8');
+assert.ok(quotaNoticeSource.includes('Batas harian: 7 jam (420 menit)'));
+assert.ok(quotaNoticeSource.includes('Rapor belum dikirim → batas harian TIDAK diubah (tetap sebelumnya).'));
+assert.ok(quotaNoticeSource.includes('Rapor terkirim → Mami atur batas harian sesuai hasil rapor.'));
+assert.ok(quotaNoticeSource.includes('referensi/default tampilan'));
+assert.ok(quotaNoticeSource.includes('bbm_weekly_report_sent_confirmed_v2'));
+assert.ok(!/localStorage\.(?:setItem|removeItem)\s*\(/.test(quotaNoticeSource), 'quota notice must be read-only');
+assert.ok(holidayNoticeSource.includes('<DailyQuotaReportInfo />'), 'holiday full-screen notice includes quota/report info');
+assert.ok(dailyReminderSource.includes('<DailyQuotaReportInfo />'), 'daily full-screen reminder includes quota/report info');
+assert.ok(weeklyReportSource.includes('Saya sudah mengirim rapor ke Mami'));
+assert.ok(weeklyReportSource.includes('window.dispatchEvent(new Event(REPORT_STATUS_EVENT))'));
+assert.ok(weeklyReportSource.includes('pengiriman WhatsApp; status ini berdasarkan konfirmasi Grace'));
+console.log('UJI NOTIF BATAS HARIAN HIJAU — 7 jam hanya referensi, status rapor perlu konfirmasi eksplisit, dan tampilan tidak menulis kuota/ledger.');
