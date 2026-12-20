@@ -554,7 +554,9 @@ function lock(st,to){
  else{m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;sfx.no()}
  if(st.hints>0){m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
  if(m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
- S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round});
+ const answerText=it.type==="p"||it.type==="i"?String(st.pick??"-"):it.type==="b"?(st.pick===true?"Benar":st.pick===false?"Salah":"-"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+String(st.pairs[p[0]]??"-")).join("; "):st.seq.join(" → ");
+ const keyText=it.type==="p"||it.type==="i"||it.type==="b"?String(it.correct):it.type==="m"?it.pairs.map(p=>p[0]+" = "+p[1]).join("; "):it.order.join(" → ");
+ S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round,jawab:answerText,kunci:keyText});
  save();
  if(to)toast("Waktu habis — kunci ditampilkan");else if(earned&&m.pass>=3)toast("Butir tuntas penguasaan — 3 pass 🎉");
  renderQ();
@@ -593,7 +595,7 @@ function finish(){
  $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
  const elapsed=Math.max(0,Math.floor((Date.now()-BBM_START_AT)/1000));
- bbmEmit({type:"bbm-result",mapel:SEL,mapid:sessId,n,mode:S.mode,selesai:closedN(S.queue)===n,ketuntasan:n?Math.round(sol/n*100):0,score:pct,nilai:pct,bintang:stars,hint:h,waktuDetik:elapsed,durationSeconds:elapsed,week:bbmWeekKeyWIB(),log:S.log.map((l,i)=>({no:i+1,id:l.id,round:l.round,ok:l.ok?1:0,q:l.q,topik:l.comp,hint:l.hints}))});
+ bbmEmit({type:"bbm-result",mapel:SEL,mapid:sessId,n,mode:S.mode,selesai:closedN(S.queue)===n,ketuntasan:n?Math.round(sol/n*100):0,score:pct,nilai:pct,bintang:stars,hint:h,waktuDetik:elapsed,durationSeconds:elapsed,week:bbmWeekKeyWIB(),log:S.log.map((l,i)=>({no:i+1,id:l.id,round:l.round,ok:l.ok?1:0,q:l.q,topik:l.comp,hint:l.hints,jawab:l.jawab,kunci:l.kunci}))});
 }
 function audit(){
  const ids=BANK.map(b=>b.id),dup=ids.filter((x,i)=>ids.indexOf(x)!==i);
