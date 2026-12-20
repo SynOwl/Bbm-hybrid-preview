@@ -688,7 +688,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       let rewardWasCapped = false;
       if (counted) {
         const dayNote = getDailyActivityNote();
-        const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
         // Daily quota trigger is the saved activity choice, never the weekday.
         const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
         const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
