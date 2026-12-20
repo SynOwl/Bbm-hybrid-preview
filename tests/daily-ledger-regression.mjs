@@ -370,7 +370,8 @@ assert.ok(deferredStart >= 0 && deferredEnd > deferredStart, 'new-bank result ha
 const deferredResult = resultHandler.slice(deferredStart, deferredEnd);
 assert.ok(deferredResult.includes('pendingResultCommitRef.current = () =>'), 'commit callback is registered for the explicit WA action');
 assert.ok(deferredResult.includes('Hasil siap. Tekan “Kirim ke WA Mami”'), 'result arrival tells the learner to use the WA button');
-assert.ok(!/potongKuota\\s*\\(|catatRekap\\s*\\(|writeDailyLedgerDay\\s*\\(|status:\\s*'TERKONFIRMASI'/.test(deferredResult), 'bbm-result alone does not commit quota, ledger, progress or confirmed status');
+const resultArrivalOnly = deferredResult.slice(0, deferredResult.indexOf('pendingResultCommitRef.current = () =>'));
+assert.ok(!/potongKuota\\s*\\(|catatRekap\\s*\\(|writeDailyLedgerDay\\s*\\(|status:\\s*'TERKONFIRMASI'/.test(resultArrivalOnly), 'bbm-result alone does not commit quota, ledger, progress or confirmed status');
 assert.ok(!deferredResult.includes('setFeedbackResult('), 'new-bank feedback modal cannot cover the result report before WA send');
 const mode1CommitStart = deferredResult.indexOf('if (resultMode === 1)');
 const mode1CommitEnd = deferredResult.indexOf("if (dualBingBank && subject === 'bing'", mode1CommitStart);
