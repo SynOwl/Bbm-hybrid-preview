@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 
 const KEY='bbm_weekly_progress_v1';
 const getWeeklyKey=()=> 'progress-minggu-'+weekKey();
-const SENT='bbm_weekly_report_sent_v1';
+const SENT='bbm_weekly_report_sent_confirmed_v2';
+const REPORT_STATUS_EVENT='bbm-weekly-report-status-changed';
 const names:Record<string,string>={bing:'B. Inggris',bindo:'B. Indonesia',ppkn:'PPKn',pabd:'PABD Kristen',potek:'POTEK',ipas:'IPAS',mtk:'Matematika',literasi:'Pem. Literasi',pjok:'PJOK',sbdp:'SBdP'};
 const weekKey=()=>{const d=new Date(Date.now()+7*3600000);const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');};
 const getProgress=()=>{try{const wk=weekKey();const x=JSON.parse(localStorage.getItem(getWeeklyKey())||'null')||JSON.parse(localStorage.getItem(KEY)||'null');if(x?.week!==wk)return null;return {...x,bonusMapel:x.bonusMapel||x.bonus||{}};}catch{return null;}};
@@ -51,8 +52,8 @@ export const WeeklyReportAuto:React.FC<{screen:string}> = ({screen})=>{
    <p>Rapor muncul setelah semua 10 mapel selesai atau pada Minggu malam. Periksa lalu buka WhatsApp Mami.</p>
    <div style={{background:'#f2f5fb',padding:12,borderRadius:12,whiteSpace:'pre-wrap',fontSize:12,maxHeight:260,overflowY:'auto'}}>{progress?report(progress):''}</div>
    <a href={url} target="_blank" rel="noreferrer" onClick={()=>setPrepared(true)} style={{display:'block',textAlign:'center',marginTop:12,padding:13,borderRadius:12,background:'#168653',color:'#fff',fontWeight:800,textDecoration:'none'}}>📲 Buka WhatsApp Mami</a>
-   <button disabled={!prepared} onClick={()=>{try{localStorage.setItem(SENT,progress.week);}catch{}setOpen(false);}} style={{width:'100%',marginTop:8,padding:12,border:0,borderRadius:11,background:prepared?'#3157b7':'#aab2c2',color:'#fff',fontWeight:800}}>Sudah membuka WA, tutup rapor</button>
-   <small style={{display:'block',marginTop:10,opacity:.65}}>BBM dapat menyiapkan dan membuka WhatsApp, tetapi pengiriman akhir tetap perlu ditekan di aplikasi WhatsApp. Rapor dihitung dari data localStorage perangkat ini.</small>
+   <button disabled={!prepared} onClick={()=>{try{localStorage.setItem(SENT,progress.week);window.dispatchEvent(new Event(REPORT_STATUS_EVENT));}catch{}setOpen(false);}} style={{width:'100%',marginTop:8,padding:12,border:0,borderRadius:11,background:prepared?'#3157b7':'#aab2c2',color:'#fff',fontWeight:800}}>Saya sudah mengirim rapor ke Mami</button>
+   <small style={{display:'block',marginTop:10,opacity:.65}}>Setelah menekan Kirim di WhatsApp, konfirmasikan di sini. Aplikasi tidak dapat memverifikasi pengiriman WhatsApp; status ini berdasarkan konfirmasi Grace. Rapor dihitung dari data localStorage perangkat ini.</small>
   </div>
  </div>;
 };
