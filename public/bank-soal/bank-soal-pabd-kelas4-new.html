@@ -411,10 +411,10 @@ function renderSetup(){
 function fresh(it){return{item:it,tries:0,hints:0,gatau:false,firstOk:null,solved:false,locked:false,pick:null,lastOk:null,shown:[],elim:[],order:it.type==="p"||it.type==="i"?shuf(it.opts):null,seq:[],pairs:{},selL:null,bank:it.type==="u"?shuf(it.order):null,mleft:it.type==="m"?shuf(it.pairs.map(p=>p[0])):null,mright:it.type==="m"?shuf(it.pairs.map(p=>p[1])):null}}
 function build(){
  prune();const n=Math.min(S.count,BANK.length);
- let pool=BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3));
+ let pool=S.mode===1?BANK.slice():BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3));
  if(pool.length<n)pool=BANK.slice();
  let pick=[];
- if(S.prio&&P.repeat.length)pick=shuf(P.repeat.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
+ if(S.mode!==1&&S.prio&&P.repeat.length)pick=shuf(P.repeat.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
  if(S.focus&&S.focus.length)pick=shuf(S.focus.map(id=>BYID.get(id)).filter(Boolean)).slice(0,n);
  pick=pick.concat(shuf(pool.filter(b=>!pick.some(p=>p.id===b.id))).slice(0,Math.max(0,n-pick.length))).slice(0,n);
  S.focus=null;S.st=new Map();S.queue=[];S.log=[];S.round=1;S.t0=Date.now();S.viewKey="";S.streak=0;S.best=0;S.passNew=0;S.paused=false;S.left=0;S.mapid="pabd-n"+Math.min(S.count,BANK.length)+"-m"+S.mode+"-"+new Date().toISOString().replace(/[-:TZ.]/g,"").slice(0,14);
@@ -545,14 +545,14 @@ function lock(st,to){
  else if(it.type==="m")ok=it.pairs.every(p=>st.pairs[p[0]]===p[1]);
  else ok=st.seq.length===it.order.length&&st.seq.every((x,i)=>x===it.order[i]);
  st.lastOk=ok;st.locked=true;
- const m=mget(it.id);m.seen++;if(st.firstOk===null)st.firstOk=ok;
+ const m=S.mode===2?mget(it.id):{pass:0};if(S.mode===2)m.seen++;if(st.firstOk===null)st.firstOk=ok;
  let earned=false;
  if(ok){st.solved=true;
-  if(clean(st)){const b=m.pass;m.pass=Math.min(m.pass+1,3);if(m.pass>b){earned=true;S.passNew++}S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
+  if(S.mode===2&&clean(st)){const b=m.pass;m.pass=Math.min(m.pass+1,3);if(m.pass>b){earned=true;S.passNew++}S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
   if(S.streak>=3){sfx.st();burst(34)}else sfx.ok()}
- else{m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;sfx.no()}
- if(st.hints>0){m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
- if(m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
+ else{if(S.mode===2)m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;sfx.no()}
+ if(S.mode===2&&st.hints>0){m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
+ if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round});
  save();
  if(to)toast("Waktu habis — kunci ditampilkan");else if(earned&&m.pass>=3)toast("Butir tuntas penguasaan — 3 pass 🎉");
@@ -562,7 +562,7 @@ function finish(){
  clearInterval(S.tick);S.tick=null;S.paused=false;
  const n=S.queue.length,fo=S.queue.filter(clean).length,sol=S.queue.filter(s=>s.solved).length,
   h=S.queue.reduce((a,s)=>a+s.hints,0),pct=n?Math.round(fo/n*100):0,stars=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1,
-  rep=S.queue.filter(s=>s.hints>0).map(s=>s.item.id);
+  rep=S.mode===1?[]:S.queue.filter(s=>s.hints>0).map(s=>s.item.id);
  const mins=Math.max(1,Math.round((Date.now()-S.t0)/60000));
  const hadiahMenit=n*6,hadiahJam=Math.floor(hadiahMenit/60),sisaMenit=hadiahMenit%60;
  const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
@@ -578,7 +578,11 @@ function finish(){
  $("rvC").textContent=S.log.length+" percobaan";
  $("rev").innerHTML=S.log.map((l,i)=>`<div class="rv ${l.ok?"ok":"no"}"><span class="n">${i+1}</span><span class="m">${esc(l.q.slice(0,64))}${l.q.length>64?"…":""}<small>${esc(l.id)} · ${TNAME[l.type]} · ronde ${l.round} · bantuan ${l.hints}</small></span><span class="s">${l.ok?"BENAR":"SALAH"}</span></div>`).join("");
  $("repNote").innerHTML=rep.length?`<b>${rep.length} butir wajib ulang.</b> Didahulukan sesi berikutnya untuk mapel ini, lintas Mode 1 & 2; tidak menambah pass.`:`<b>Tidak ada butir wajib ulang.</b> Tidak ada bantuan dipakai.`;
- const wa=[
+ const mode1Correct=S.queue.filter(s=>s.firstOk===true).length,mode1Wrong=Math.max(0,n-mode1Correct),mode1Net=(mode1Correct-mode1Wrong)*5;
+  const mode1Format=value=>{const total=Math.abs(value),hours=Math.floor(total/60),minutes=total%60;return (value<0?"−":value>0?"+":"")+(hours?hours+" jam"+(minutes?" "+minutes+" menit":""):minutes+" menit")};
+  const mode1Report=S.mode===1?["","🎁 BONUS TIME — REKOMENDASI MANUAL","• Mode 1: "+mode1Correct+" benar, "+mode1Wrong+" salah, "+mins+" menit → rekomendasi "+mode1Format(mode1Net)+" bonus time",""]:[];
+  const wa=[
+  ...mode1Report,
   "🎉 LAPORAN BELAJAR GRACE 🎉","Mapel: "+MAPEL,
   "Tanggal: "+now.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),
   "ID: "+sessId,"","📊 NILAI:","• Jumlah soal: "+n,"• Benar percobaan pertama: "+fo+"/"+n+" ("+pct+"%)",
