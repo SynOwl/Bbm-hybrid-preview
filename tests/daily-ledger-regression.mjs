@@ -311,6 +311,7 @@ const automaticOpenSource = uploadScreenSource.slice(
 assert.ok(uploadScreenSource.includes('openAutomaticGitHubHtml(pending)'), 'automatic GitHub HTML uses the dedicated wrapper path');
 assert.ok(!uploadScreenSource.includes('processAndOpenHtml(pending)'), 'automatic GitHub HTML never enters manual upload validation');
 assert.ok(automaticOpenSource.includes("bankId !== subject + '_dual_v1'"), 'automatic path validates the new-bank wrapper identity');
+assert.ok(automaticOpenSource.includes("bankId.replace(/_dual_v1$/i, '')"), 'automatic path can identify banks whose SEL declaration is not a simple literal');
 assert.ok(automaticOpenSource.includes("subject + '-pending-' + Date.now()"), 'automatic path creates the wrapper handoff placeholder');
 assert.ok(automaticOpenSource.includes("go('s-soal-view')"), 'automatic path opens the question wrapper directly');
 assert.ok(!automaticOpenSource.includes('mapIdMatch'), 'automatic path does not parse MAPID from bank HTML');
