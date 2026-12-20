@@ -467,7 +467,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const mapelNama = WEEKLY_MAPELS[subject];
       const escapedSubject = subject.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&');
       const idPattern = dualMtkBank
-        ? /^mtk-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m[12]-\\d{14}$/
+        ? /^mtk-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m[12]-\d{14}$/
         : dualSbdpBank
         ? /^sbdp-n(?:5|10|15|20|25|30|35|40|45|50|55|60)-m[12]-\d{14}$/
         : dualLiterasiBank
