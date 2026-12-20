@@ -111,6 +111,8 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 #fx{position:fixed;inset:0;z-index:100;pointer-events:none}.hide{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:620px){:root{--hh:58px}.bt span{display:none}.brow{grid-template-columns:84px 1fr 40px}.dot{width:18px;height:18px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Timer tetap dihitung oleh JS; hanya elemen tampilannya yang disembunyikan. */
+.tm,#bbmTotalTimer{display:none!important}
 </style>
 </head>
 <body>
@@ -372,6 +374,10 @@ const S={mode:2,count:30,shuffle:true,showMeta:true,timer:false,tsec:120,prio:tr
 ["mode","count","shuffle","showMeta","timer","tsec","prio","muted"].forEach(k=>{if(k in P.cfg)S[k]=P.cfg[k]});
 if(S.mode!==1&&S.mode!==2)S.mode=2;
 const $=id=>document.getElementById(id);
+const reportBoxElement=()=>{const box=$("waBox");if(box)return box;const legacy=$("wa");return legacy&&legacy.tagName!=="A"?legacy:null};
+const readWaReport=()=>{const box=reportBoxElement();return String(box?.dataset?.raw||box?.textContent||"")};
+function writeWaReport(text){const box=reportBoxElement();if(!box)throw new Error("Elemen laporan #waBox tidak ditemukan");box.textContent=text;box.dataset.raw=text;const legacy=$("wa");const link=$("btnWa")||(legacy&&legacy.tagName==="A"?legacy:null);if(link)link.href="https://wa.me/6285778843327?text="+encodeURIComponent(text)}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2400);$("live").textContent=m}
@@ -596,8 +602,8 @@ function finish(){
   "","— LOG —",
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
- $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
- $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
+ writeWaReport(wa);
+
  const elapsed=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
  const wibWeek=new Date(Date.now()+7*60*60*1000),weekDay=(wibWeek.getUTCDay()+6)%7;wibWeek.setUTCDate(wibWeek.getUTCDate()-weekDay);
  const week=wibWeek.getUTCFullYear()+"-"+String(wibWeek.getUTCMonth()+1).padStart(2,"0")+"-"+String(wibWeek.getUTCDate()).padStart(2,"0");
@@ -648,8 +654,8 @@ $("chips").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;S.count
 $("tM").onclick=()=>{S.tsec=Math.max(30,S.tsec-15);sfx.tap();save();renderSetup()};
 $("tP").onclick=()=>{S.tsec=Math.min(300,S.tsec+15);sfx.tap();save();renderSetup()};
 $("btnSound").onclick=()=>{S.muted=!S.muted;if(!S.muted)sfx.tap();save();renderSetup();toast(S.muted?"Suara mati":"Suara nyala")};
-$("btnCopy").onclick=async()=>{const t=$("waBox").dataset.raw||"";if(!t)return;try{await navigator.clipboard.writeText(t);toast("Laporan disalin")}catch(e){toast("Salin manual dari kotak laporan")}};
-$("btnTxt").onclick=()=>{const t=$("waBox").dataset.raw||"";if(!t)return;const b=new Blob([t],{type:"text/plain"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="laporan-sbdp.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);toast("Berkas diunduh")};
+$("btnCopy").onclick=async()=>{const t=readWaReport();if(!t)return;try{await navigator.clipboard.writeText(t);toast("Laporan disalin")}catch(e){toast("Salin manual dari kotak laporan")}};
+$("btnTxt").onclick=()=>{const t=readWaReport();if(!t)return;const b=new Blob([t],{type:"text/plain"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="laporan-sbdp.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);toast("Berkas diunduh")};
 $("btnAudit").onclick=()=>{audit();$("drawer").classList.add("on");$("scrim").classList.add("on");
  if(S.screen==="quiz"){S.paused=true;clearInterval(S.tick);S.tick=null;strip()}};
 function closeA(){const was=$("drawer").classList.contains("on");$("drawer").classList.remove("on");$("scrim").classList.remove("on");

@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const banks = [
+  'bing', 'bindo', 'ppkn', 'pjok', 'ipas',
+  'mtk', 'pabd', 'potek', 'sbdp', 'pem-literasi'
+];
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+for (const bank of banks) {
+  const path = 'public/bank-soal/bank-soal-' + bank + '-kelas4-new.html';
+  const html = read(path);
+  const finishStart = html.indexOf('function finish(){');
+  const finishEnd = html.indexOf('\nfunction audit(){', finishStart);
+  assert.ok(finishStart >= 0 && finishEnd > finishStart, bank + ': finish() must be present');
+  const finish = html.slice(finishStart, finishEnd);
+
+  assert.equal((html.match(/id="waBox"/g) || []).length, 1, bank + ': one canonical report box');
+  assert.equal((html.match(/id="btnWa"/g) || []).length, 1, bank + ': one canonical WhatsApp button');
+  assert.ok(html.includes('const readWaReport=()=>'), bank + ': shared report reader');
+  assert.ok(html.includes('function writeWaReport(text)'), bank + ': shared report writer');
+  assert.ok(finish.includes('writeWaReport(wa);'), bank + ': finish() fills the visible report box');
+  assert.ok(finish.includes('BBM_BUILD_DAILY_REPORT_LINES()'), bank + ': HARI INI block');
+  assert.ok(finish.includes('"📊 NILAI:"'), bank + ': NILAI block');
+  assert.ok(finish.includes('BBM_BUILD_REWARD_REPORT_LINES('), bank + ': HADIAH and Family Link block');
+  assert.ok(finish.includes('"","— LOG —"') && finish.includes('S.log.map('), bank + ': per-question log block');
+  assert.ok((html.match(/const t=readWaReport\(\)/g) || []).length === 2, bank + ': Salin and .txt read the same report source');
+  assert.ok(html.includes('encodeURIComponent(text)'), bank + ': WA URL uses the exact report text');
+
+  assert.ok(html.includes('.tm,#bbmTotalTimer{display:none!important}'), bank + ': timer UI hidden');
+  assert.ok(html.includes('S.tick=setInterval('), bank + ': per-question timer still runs');
+  assert.ok(html.includes('S.left--'), bank + ': countdown still decrements');
+  assert.ok(html.includes('lock(st,true)'), bank + ': per-question auto-lock remains');
+  if (bank === 'ipas') {
+    assert.ok(html.includes('bbmTotalTick=setInterval('), 'IPAS: total timer still runs');
+    assert.ok(html.includes('if(bbmTotalRemaining<=0)'), 'IPAS: total-time auto-finish remains');
+  }
+}
+
+const wrapper = read('src/components/SoalViewScreen.tsx');
+assert.ok(wrapper.includes('false && sessionTimerVisible && dualModeBank'), 'wrapper total-session timer UI is hidden');
+assert.ok(wrapper.includes('sessionTimerIntervalRef.current = window.setInterval('), 'wrapper background session timer remains active');
+assert.ok(wrapper.includes('getElementById(\'waBox\')') && wrapper.includes('getElementById(\'wa\')'), 'wrapper accepts canonical and legacy report IDs');
+assert.ok(wrapper.includes('encodeURIComponent(reportText)'), 'wrapper WA sends exact report text');
+assert.ok(!wrapper.includes('generateWhatsAppMessage(reportText, weekly)'), 'wrapper does not append text that is absent from the report box');
+assert.ok(wrapper.includes('Kotak laporan kosong'), 'empty report is guarded before commit');
+
+console.log('UJI LAPORAN WA + TIMER HIJAU — 10 bank: kotak terisi, Salin/.txt/WA satu sumber teks, blok wajib tersedia; timer tersembunyi tetapi logika dan auto-selesai tetap aktif.');

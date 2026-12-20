@@ -217,6 +217,8 @@ background:linear-gradient(135deg,var(--kunyit),var(--delima));color:#fff;font-w
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:620px){:root{--hh:58px}.bt span{display:none}.brow{grid-template-columns:84px 1fr 40px}.dot{width:18px;height:18px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Timer tetap dihitung oleh JS; hanya elemen tampilannya yang disembunyikan. */
+.tm,#bbmTotalTimer{display:none!important}
 </style>
 </head>
 <body>
@@ -481,6 +483,10 @@ if(S.mode!==1&&S.mode!==2)S.mode=2;
 try{const appSelection=JSON.parse(localStorage.getItem("bbm_bing_selection_v1")||"null");if(appSelection?.mapel==="bing"){if([1,2].includes(Number(appSelection.mode)))S.mode=Number(appSelection.mode);const n=Number(appSelection.n);if(counts().includes(n))S.count=n}}catch(e){}
 window.SEL="bing";window.CNT=S.count;
 const $=id=>document.getElementById(id);
+const reportBoxElement=()=>{const box=$("waBox");if(box)return box;const legacy=$("wa");return legacy&&legacy.tagName!=="A"?legacy:null};
+const readWaReport=()=>{const box=reportBoxElement();return String(box?.dataset?.raw||box?.textContent||"")};
+function writeWaReport(text){const box=reportBoxElement();if(!box)throw new Error("Elemen laporan #waBox tidak ditemukan");box.textContent=text;box.dataset.raw=text;const legacy=$("wa");const link=$("btnWa")||(legacy&&legacy.tagName==="A"?legacy:null);if(link)link.href="https://wa.me/6285778843327?text="+encodeURIComponent(text)}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2400);$("live").textContent=m}
@@ -717,10 +723,10 @@ function finish(){
   "","— LOG —",
   ...S.log.map((l,i)=>`${i+1}. [${TNAME[l.type]}] ${l.ok?"✅":"❌"} ${l.id} · ronde ${l.round} · bantuan ${l.hints}`)
  ].join("\n");
- $("waBox").textContent=wa;$("waBox").dataset.raw=wa;
+ writeWaReport(wa);
  const benar=S.queue.filter(s=>s.lastOk===true).length,salah=Math.max(0,n-benar),ketuntasan=n?Math.round(closedN(S.queue)/n*100):0,waktuDetik=Math.max(0,Math.floor((Date.now()-S.t0)/1000));
  bbmPost({type:"bbm-result",mapel:"bing",mode:S.mode,mapid:sessId,sesi_id:sessId,n,jumlah:n,benar,salah,hint:h,waktu:waktuDetik,waktuDetik,ketuntasan,selesai:true,nilai:pct,bintang:stars,week:bbmWeekKey(),rondePerbaikan:Math.max(0,S.round-1),log:S.log.map(l=>({id:l.id,topik:l.q,ok:l.ok?1:0,hint:l.hints,round:l.round}))});
- $("btnWa").href="https://wa.me/6285778843327?text="+encodeURIComponent(wa);
+
  prune();save();renderSetup();if(pct>=75)burst(150);sfx.fin();scrollTo({top:0,behavior:"smooth"});
 }
 function audit(){
@@ -768,8 +774,8 @@ $("chips").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;S.count
 $("tM").onclick=()=>{S.tsec=Math.max(30,S.tsec-15);sfx.tap();save();renderSetup()};
 $("tP").onclick=()=>{S.tsec=Math.min(300,S.tsec+15);sfx.tap();save();renderSetup()};
 $("btnSound").onclick=()=>{S.muted=!S.muted;if(!S.muted)sfx.tap();save();renderSetup();toast(S.muted?"Suara mati":"Suara nyala")};
-$("btnCopy").onclick=async()=>{const t=$("waBox").dataset.raw||"";if(!t)return;try{await navigator.clipboard.writeText(t);toast("Laporan disalin")}catch(e){toast("Salin manual dari kotak laporan")}};
-$("btnTxt").onclick=()=>{const t=$("waBox").dataset.raw||"";if(!t)return;const b=new Blob([t],{type:"text/plain"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="laporan-bing.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);toast("Berkas diunduh")};
+$("btnCopy").onclick=async()=>{const t=readWaReport();if(!t)return;try{await navigator.clipboard.writeText(t);toast("Laporan disalin")}catch(e){toast("Salin manual dari kotak laporan")}};
+$("btnTxt").onclick=()=>{const t=readWaReport();if(!t)return;const b=new Blob([t],{type:"text/plain"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="laporan-bing.txt";a.click();setTimeout(()=>URL.revokeObjectURL(u),1200);toast("Berkas diunduh")};
 $("btnAudit").onclick=()=>{audit();$("drawer").classList.add("on");$("scrim").classList.add("on");
  if(S.screen==="quiz"){S.paused=true;clearInterval(S.tick);S.tick=null;strip()}};
 function closeA(){const was=$("drawer").classList.contains("on");$("drawer").classList.remove("on");$("scrim").classList.remove("on");
