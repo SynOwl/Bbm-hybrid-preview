@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ensureDailyLedgerUnified, getDailyUsedMinutes, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
+import { ensureDailyLedgerUnified, getDailyUsedMinutes, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
@@ -243,7 +243,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
   ensureDailyLedgerUnified();
   const usedToday = getDailyUsedMinutes();
-  const ledgerRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - usedToday);
+  const ledgerRemaining = getDailyQuotaState().remaining;
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * 6;
   const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
@@ -690,7 +690,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (counted) {
         const dayNote = getDailyActivityNote();
         const noteDate = String(dayNote?.date || getTodayKeyWIB()).slice(0, 10);
-        const dateParts = noteDate.split('-').map(Number);
         // Daily quota trigger is the saved activity choice, never the weekday.
         const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
         const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
@@ -735,7 +734,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           sessions: dailyLedger.sessions,
           ...(dailyLedger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: dailyLedger.ibadahQuotaAwardedDate } : {})
         });
-        const dailyRemaining = Math.max(0, getDailyQuotaConfig(dailyNow).effectiveQuotaMinutes - Number(dailyLedger.total || 0));
+        const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
