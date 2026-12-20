@@ -565,7 +565,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
-        if (sessionMode !== 1 && Number(weeklySubject?.sesi || 0) >= 3) {
+        if (sessionMode === 2 && Number(weeklySubject?.sesi || 0) >= 3) {
           showToast('⛔ Kuota minggu ini untuk ' + mapelNama + ' sudah mencapai 3 sesi.');
           return;
         }
