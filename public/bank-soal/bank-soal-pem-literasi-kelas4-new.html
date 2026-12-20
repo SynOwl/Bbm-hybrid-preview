@@ -408,7 +408,7 @@ function renderSetup(){
  $("tV").textContent=S.tsec;
  $("btnSound").textContent=S.muted?"🔇":"🔊";$("btnSound").classList.toggle("off",S.muted);
 }
-function fresh(it){return{item:it,tries:0,hints:0,gatau:false,firstOk:null,solved:false,locked:false,pick:null,lastOk:null,shown:[],elim:[],order:it.type==="p"||it.type==="i"?shuf(it.opts):null,seq:[],pairs:{},selL:null,bank:it.type==="u"?shuf(it.order):null,mleft:it.type==="m"?shuf(it.pairs.map(p=>p[0])):null,mright:it.type==="m"?shuf(it.pairs.map(p=>p[1])):null}}
+function fresh(it){return{item:it,tries:0,hints:0,gatau:false,firstOk:null,solved:false,locked:false,pick:null,lastOk:null,shown:[],elim:[],order:it.type==="p"||it.type==="i"?shuf(it.opts):null,seq:[],bankUsed:[],pairs:{},selL:null,bank:it.type==="u"?shuf(it.order):null,mleft:it.type==="m"?shuf(it.pairs.map(p=>p[0])):null,mright:it.type==="m"?shuf(it.pairs.map(p=>p[1])):null}}
 function build(){
  prune();const n=Math.min(S.count,BANK.length);
  let pool=S.mode===1?BANK.slice():BANK.filter(b=>!(P.mastery[b.id]&&P.mastery[b.id].pass>=3));
@@ -432,7 +432,7 @@ function advance(){
  if(S.gi<S.groups.length-1){S.gi++;S.qi=0;renderQ();return}
  const un=S.queue.filter(s=>!s.solved);
  if(S.mode===2&&un.length){
-  S.round++;un.forEach(s=>{s.locked=false;s.pick=null;s.lastOk=null;s.seq=[];s.pairs={};s.selL=null;s.elim=s.elim.filter(o=>o!==s.item.correct);
+  S.round++;un.forEach(s=>{s.locked=false;s.pick=null;s.lastOk=null;s.seq=[];s.bankUsed=[];s.pairs={};s.selL=null;s.elim=s.elim.filter(o=>o!==s.item.correct);
    if(s.item.type==="p"||s.item.type==="i")s.order=shuf(s.item.opts);if(s.item.type==="u")s.bank=shuf(s.item.order);
    if(s.item.type==="m"){s.mleft=shuf(s.item.pairs.map(p=>p[0]));s.mright=shuf(s.item.pairs.map(p=>p[1]))}});
   const order=["p","b","i","m","u"];
@@ -477,7 +477,7 @@ function renderQ(){
  else{
   body=`<div class="uzone"><div class="useq">${st.seq.map((x,i)=>{let c="us";if(st.locked)c+=x===it.order[i]?" ok":" no";
     return `<button class="${c}" data-ri="${i}"${st.locked?" disabled":""}><b>${i+1}.</b>${esc(x)}</button>`}).join("")||'<span class="mini">Ketuk langkah di bawah untuk menyusun urutan.</span>'}</div>
-   <div class="ubank">${st.bank.map(x=>`<button class="ub" data-u="${esc(x)}"${st.seq.includes(x)||st.locked?" disabled":""}>${esc(x)}</button>`).join("")}</div></div>`}
+   <div class="ubank">${st.bank.map((x,i)=>`<button class="ub" data-u="${i}"${st.bankUsed.includes(i)||st.locked?" disabled":""}>${esc(x)}</button>`).join("")}</div></div>`}
  const lad=(it.type!=="b")?`<div class="ladder">${[0,1,2,3].map(i=>`<div class="rung${i<st.hints?(st.gatau&&i===3?" g":" on"):""}"></div>`).join("")}</div>`:"";
  const stepOk=it.type!=="b"&&st.hints<3&&!st.locked;
  const gOk=st.hints<maxH&&!st.locked;
@@ -506,8 +506,8 @@ function renderQ(){
  $("qc").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.selL=b.dataset.l;sfx.tap();renderQ()});
  $("qc").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(st.locked||!st.selL)return;st.pairs[st.selL]=b.dataset.r;st.selL=null;sfx.tap();renderQ()});
  $("qc").querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>{if(st.locked)return;delete st.pairs[b.dataset.un];sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.seq.push(b.dataset.u);sfx.tap();renderQ()});
- $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked)return;st.seq.splice(+b.dataset.ri,1);sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked)return;const index=Number(b.dataset.u);if(!Number.isInteger(index)||st.bankUsed.includes(index))return;st.seq.push(st.bank[index]);st.bankUsed.push(index);sfx.tap();renderQ()});
+ $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked)return;const index=Number(b.dataset.ri);if(!Number.isInteger(index)||index<0||index>=st.seq.length)return;st.seq.splice(index,1);st.bankUsed.splice(index,1);sfx.tap();renderQ()});
  const bh=$("bH");if(bh)bh.onclick=()=>hint(st,false);
  $("bG").onclick=()=>hint(st,true);
  const bl=$("bL");if(bl)bl.onclick=()=>lock(st,false);

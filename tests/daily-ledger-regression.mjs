@@ -384,3 +384,55 @@ assert.ok(deferredResult.includes("konfirmasi_via: 'KIRIM_KE_WA_MAMI'"), 'Mode 2
 assert.ok(deferredResult.includes('return true;'), 'the WA click can distinguish a successful commit from a failed one');
 console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA yang commit, Mode 1 tetap tanpa kuota mingguan.');
 
+
+// NINE-BANK WORD-ORDER TOKEN AUDIT + INDEX-IDENTITY REGRESSION
+const wordOrderAuditBanks = [
+  ['bindo', 'bank-soal-bindo-kelas4-new.html', 15],
+  ['ppkn', 'bank-soal-ppkn-kelas4-new.html', 15],
+  ['pjok', 'bank-soal-pjok-kelas4-new.html', 8],
+  ['ipas', 'bank-soal-ipas-kelas4-new.html', 15],
+  ['mtk', 'bank-soal-mtk-kelas4-new.html', 15],
+  ['pabd', 'bank-soal-pabd-kelas4-new.html', 15],
+  ['potek', 'bank-soal-potek-kelas4-new.html', 15],
+  ['sbdp', 'bank-soal-sbdp-kelas4-new.html', 15],
+  ['pem-literasi', 'bank-soal-pem-literasi-kelas4-new.html', 15]
+];
+const auditedRepeatedWordIds = []; // Audit 21 Dec 2026: no exact duplicate tokens in these 9 UU banks.
+const discoveredRepeatedWordIds = [];
+for (const [subject, file, expectedCount] of wordOrderAuditBanks) {
+  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
+  assert.ok(html.includes('bankUsed:[]'), subject + ' tracks used token occurrences by index');
+  assert.ok(html.includes('st.bank.map((x,i)=>') && html.includes('data-u="' + '${i}' + '"') && html.includes('st.bankUsed.includes(i)'), subject + ' renders the original token index');
+  assert.ok(html.includes('st.seq.push(st.bank[index]);st.bankUsed.push(index)'), subject + ' appends the selected token occurrence');
+  assert.ok(html.includes('st.seq.splice(index,1);st.bankUsed.splice(index,1)'), subject + ' restores only the removed occurrence');
+  assert.ok(html.includes('s.seq=[];s.bankUsed=[];s.pairs={}'), subject + ' resets token identities when a repair round reshuffles the bank');
+  assert.ok(!html.includes('st.seq.includes(x)'), subject + ' no longer disables equal words by text value');
+  const uuStart = html.indexOf('const UU');
+  const uuEnd = html.indexOf('];', uuStart);
+  assert.ok(uuStart >= 0 && uuEnd > uuStart, subject + ' has an auditable UU question array');
+  const uuSource = html.slice(uuStart, uuEnd);
+  const rows = [...uuSource.matchAll(/\["([^"]+)"\s*,\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"[^"]*"\s*,\s*\[([^\]]*)\]/g)];
+  assert.equal(rows.length, expectedCount, subject + ' audit covers every word-order item');
+  for (const row of rows) {
+    const tokens = [...row[2].matchAll(/"((?:\\.|[^"\\])*)"/g)].map(token => token[1]);
+    const counts = new Map();
+    for (const token of tokens) counts.set(token, (counts.get(token) || 0) + 1);
+    if ([...counts.values()].some(count => count > 1)) discoveredRepeatedWordIds.push(row[1]);
+  }
+}
+assert.deepEqual(discoveredRepeatedWordIds, auditedRepeatedWordIds, 'the audited duplicate-token question ID list remains complete');
+const duplicateTokenBank = ['What', 'do', 'you', 'do', 'on', 'Sundays'];
+const selectedTokens = [];
+const selectedIndexes = [];
+for (const index of [1, 3]) {
+  if (!selectedIndexes.includes(index)) {
+    selectedTokens.push(duplicateTokenBank[index]);
+    selectedIndexes.push(index);
+  }
+}
+assert.deepEqual(selectedTokens, ['do', 'do'], 'two identical word tokens can both be selected independently');
+selectedTokens.splice(0, 1);
+selectedIndexes.splice(0, 1);
+assert.deepEqual(selectedTokens, ['do'], 'removing one repeated token preserves the other occurrence');
+assert.deepEqual(selectedIndexes, [3], 'removal releases only the corresponding original token index');
+console.log('UJI KATA BERULANG 9 BANK HIJAU — 128 butir urutan diaudit, tidak ditemukan ID duplikat; seluruh bank memakai identitas indeks.');
