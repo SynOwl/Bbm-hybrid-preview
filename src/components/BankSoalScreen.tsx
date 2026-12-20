@@ -115,6 +115,7 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
     const mapelNormalized = String(mapel || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const isBingMapel = mapelNormalized === 'b inggris' || mapelNormalized === 'bahasa inggris' || mapelNormalized.includes('bahasa inggris');
     const isMtkMapel = mapelNormalized === 'matematika' || mapelNormalized === 'mtk';
+    const mtkAllowedCounts = currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] : [5, 10, 15, 20, 25, 30, 35, 40];
     const isPjokMapel = mapelNormalized === 'pjok' || mapelNormalized.includes('pendidikan jasmani');
     const isWeekBankMapel = ['b indonesia', 'bahasa indonesia', 'ipas', 'ppkn', 'pkn', 'pem literasi', 'literasi'].includes(mapelNormalized) || mapelNormalized.startsWith('pabd');
     const nowWIB = new Date(Date.now() + 7 * 60 * 60 * 1000);
@@ -164,6 +165,8 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
             ? (todayWIBKey >= '2026-12-21' ? (potekAllowedCounts.includes(currentJumlah) ? 'bank-soal-potek-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-potek-kelas4.html' : null))
           : isSbdpMapel
             ? (todayWIBKey >= '2026-12-21' ? (sbdpAllowedCounts.includes(currentJumlah) ? 'bank-soal-sbdp-kelas4-new.html' : null) : (currentMode === 2 && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-sbdp-kelas4.html' : null))
+          : isMtkMapel
+            ? (todayWIBKey >= '2026-12-21' ? (mtkAllowedCounts.includes(currentJumlah) ? 'bank-soal-mtk-kelas4-new.html' : null) : (currentMode === 2 && todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' && [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah) ? 'bank-soal-mtk-kelas4.html' : null))
           : currentMode === 2
           ? (isWeekBankMapel
             ? (todayWIBKey >= '2026-12-14' && todayWIBKey <= '2026-12-20' ? getBankPath(mapel, currentJumlah) : null)
@@ -219,8 +222,10 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
         const potekDualBank = path === 'bank-soal-potek-kelas4-new.html' && content.includes('BBM_BANK_ID = "potek_dual_v1"') && /const SEL = "potek"/.test(content) && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const literasiDualBank = path === 'bank-soal-pem-literasi-kelas4-new.html' && content.includes("BBM_BANK_ID='literasi_dual_v1'") && /var SEL='literasi'/.test(content) && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const sbdpDualBank = path === 'bank-soal-sbdp-kelas4-new.html' && content.includes("BBM_BANK_ID='sbdp_dual_v1'") && /var SEL='sbdp'/.test(content) && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
+        const mtkDualBank = path === 'bank-soal-mtk-kelas4-new.html' && content.includes("BBM_BANK_ID='mtk_dual_v1'") && /const SEL = "mtk"/.test(content) && ['bbm-ready', 'bbm-start', 'bbm-result', 'bbm-pause-control'].every(eventName => content.includes(eventName));
         const sbdpBank = path === 'bank-soal-sbdp-kelas4.html' && /\bSEL\s*=\s*['"]sbdp['"]/i.test(content) && content.includes('bbm_active_sbdp_20261214') && content.includes('bbm-ready') && content.includes('bbm-start') && content.includes('bbm-result') && content.includes('BBM_DAILY_KEY') && content.includes('BBM_DAILY_LIMIT=420');
-        if (sbdpDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
+        if (mtkDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
+           : sbdpDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : literasiDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : potekDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
           : pabdDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
@@ -238,7 +243,8 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
           : ipasBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : literasiBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : pjokDualBank ? !(currentMode === 1 ? [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].includes(currentJumlah) : [5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah))
-          : mtkBank || pjokBank || sbdpBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
+          : mtkDualBank ? false
+           : mtkBank || pjokBank || sbdpBank ? ![5, 10, 15, 20, 25, 30, 35, 40].includes(currentJumlah)
           : (!mapIdMatch || !mapIdMatch[1].trim() || !countMatch || Number(countMatch[1]) !== currentJumlah)) {
           throw new Error('MAPID/jumlah tidak cocok');
         }
