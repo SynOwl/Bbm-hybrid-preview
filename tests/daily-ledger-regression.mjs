@@ -260,7 +260,7 @@ const pjokBankSource = readFileSync(new URL('../src/components/BankSoalScreen.ts
 assert.ok(pjokBankSource.includes("'bank-soal-pjok-kelas4-new.html'"));
 assert.ok(pjokBankSource.includes("todayWIBKey >= '2026-12-21'"), 'PJOK new bank is gated until 21 Dec 2026 WIB');
 assert.ok(pjokBankSource.includes("'pjok_14_20des.html': 'bank-soal-pjok-kelas4-new.html'"), 'PJOK legacy route falls back to the new bank');
-const ppknGateStart = pjokBankSource.indexOf('const path = isPpknMapel');
+const ppknGateStart = pjokBankSource.indexOf('const requestedPath = isPpknMapel');
 const ppknGateEnd = pjokBankSource.indexOf(': isPjokMapel', ppknGateStart);
 const ppknGate = pjokBankSource.slice(ppknGateStart, ppknGateEnd);
 assert.ok(ppknGate.includes("todayWIBKey >= '2026-12-21'"), 'PPKn new bank is gated until 21 Dec 2026 WIB');
