@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+// Status only becomes 'sent' after Grace explicitly confirms the WhatsApp send.
 const SENT_KEY = 'bbm_weekly_report_sent_confirmed_v2';
 const PROGRESS_KEY = 'bbm_weekly_progress_v1';
 const STATUS_EVENT = 'bbm-weekly-report-status-changed';
