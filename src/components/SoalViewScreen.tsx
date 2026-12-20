@@ -406,8 +406,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         event.preventDefault();
         event.stopImmediatePropagation();
         try {
-          const reportBox = (iframe.contentDocument?.getElementById('waBox') ||
-            iframe.contentDocument?.getElementById('wa')) as HTMLElement | null;
+          const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
+            iframe.contentDocument?.getElementById('wa');
+          const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
           let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
           if (!reportText.trim()) {
             try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
