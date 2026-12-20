@@ -44,7 +44,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
   // mengirim bbm-start; jangan lewatkan HTML otomatis ke validator upload manual.
   const openAutomaticGitHubHtml = (html: string) => {
     const bankId = html.match(/\bBBM_BANK_ID\s*=\s*['"]([a-z0-9_]+_dual_v1)['"]/i)?.[1] || '';
-    const subject = html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || '';
+    const subject = (html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || bankId.replace(/_dual_v1$/i, ''));
     const labels: Record<string, string> = {
       bindo: 'B. Indonesia', bing: 'B. Inggris', ppkn: 'PPKn', pjok: 'PJOK',
       ipas: 'IPAS', pabd: 'PABD Kristen', potek: 'POTEK', literasi: 'Pem. Literasi',
