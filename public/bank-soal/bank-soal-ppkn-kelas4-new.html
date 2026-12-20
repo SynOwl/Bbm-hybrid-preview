@@ -672,7 +672,7 @@ addEventListener("keydown",e=>{
  if(e.key==="Enter"&&canLock(st)){e.preventDefault();lock(st,false)}
 });
 addEventListener("beforeunload",save);
-addEventListener('message',e=>{const d=e.data||{};if(d.type==='bbm-config'&&d.mapel==='ppkn'){const mode=Number(d.mode),n=Number(d.n),valid=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:mode===2?[5,10,15,20,25,30,35,40]:[];if(!valid.includes(n))return;S.mode=mode;S.count=n;save();renderSetup()}if(d.type==='bbm-pause-control'){S.paused=!!d.paused;if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else if(S.screen==='quiz')renderQ()}});
+addEventListener('message',e=>{const d=e.data||{};if(d.type==='bbm-config'&&d.mapel==='ppkn'){const mode=Number(d.mode),n=Number(d.n),valid=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:mode===2?[5,10,15,20,25,30,35,40]:[];if(!valid.includes(n))return;S.mode=mode;S.count=n;save();renderSetup();if(window.parent!==window)document.getElementById('btnStart')?.click()}if(d.type==='bbm-pause-control'){S.paused=!!d.paused;if(S.paused){clearInterval(S.tick);S.tick=null;strip()}else if(S.screen==='quiz')renderQ()}});
 renderSetup();
 bbmPost({type:'bbm-ready',mapel:'ppkn',n:S.count,mode:S.mode});
 </script>

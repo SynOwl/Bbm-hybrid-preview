@@ -317,3 +317,20 @@ assert.ok(automaticOpenSource.includes("go('s-soal-view')"), 'automatic path ope
 assert.ok(!automaticOpenSource.includes('mapIdMatch'), 'automatic path does not parse MAPID from bank HTML');
 console.log('UJI JALUR OTOMATIS HIJAU — bank GitHub -new melewati validator upload manual; wrapper menerima sesi melalui bbm-start.');
 
+const autoStartBankFiles = [
+  'bank-soal-bindo-kelas4-new.html', 'bank-soal-bing-kelas4-new.html',
+  'bank-soal-ppkn-kelas4-new.html', 'bank-soal-pjok-kelas4-new.html',
+  'bank-soal-ipas-kelas4-new.html', 'bank-soal-mtk-kelas4-new.html',
+  'bank-soal-pabd-kelas4-new.html', 'bank-soal-potek-kelas4-new.html',
+  'bank-soal-sbdp-kelas4-new.html', 'bank-soal-pem-literasi-kelas4-new.html'
+];
+for (const file of autoStartBankFiles) {
+  const html = readFileSync(new URL('../public/bank-soal/' + file, import.meta.url), 'utf8');
+  assert.ok(html.includes('bbm-ready'), file + ' announces readiness');
+  assert.ok(html.includes('bbm-config'), file + ' accepts app configuration');
+  assert.ok(html.includes('window.parent!==window)document.getElementById'), file + ' auto-starts only when embedded');
+  assert.ok(html.includes('btnStart'), file + ' reuses its normal start handler');
+}
+console.log('UJI AUTO-START 10 BANK HIJAU — wrapper config memulai sesi, file mandiri tetap menampilkan setup.');
+
+

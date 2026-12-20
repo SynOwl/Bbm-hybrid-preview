@@ -643,7 +643,7 @@ function goSetup(){bbmStopTimer();clearInterval(S.tick);S.tick=null;S.paused=fal
  $("scQuiz").classList.add("hide");$("scRes").classList.add("hide");$("scSetup").classList.remove("hide");renderSetup();scrollTo({top:0,behavior:"smooth"})}
 $("btnStart").onclick=()=>{sfx.tap();build();S.screen="quiz";bbmSessionId="ipas-n"+S.queue.length+"-m"+S.mode+"-"+new Date().toISOString().replace(/[-:TZ.]/g,"").slice(0,14);$("scSetup").classList.add("hide");$("scRes").classList.add("hide");$("scQuiz").classList.remove("hide");bbmStartTimer();renderQ();bbmPost({type:"bbm-start",mapel:"ipas",mapid:bbmSessionId,n:S.queue.length,mode:S.mode});scrollTo({top:0,behavior:"smooth"})};
 $("bbmPauseBtn").onclick=()=>{sfx.tap();bbmSetPaused(!S.paused)};
-addEventListener("message",e=>{const d=e.data||{};if(d.type==="bbm-config"&&d.mapel==="ipas"){const mode=Number(d.mode),n=Number(d.n),valid=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:mode===2?[5,10,15,20,25,30,35,40]:[];if(!valid.includes(n))return;S.mode=mode;S.count=n;save();renderSetup()}if(d.type==="bbm-pause-control")bbmSetPaused(!!d.paused)});
+addEventListener("message",e=>{const d=e.data||{};if(d.type==="bbm-config"&&d.mapel==="ipas"){const mode=Number(d.mode),n=Number(d.n),valid=mode===1?[5,10,15,20,25,30,35,40,45,50,55,60]:mode===2?[5,10,15,20,25,30,35,40]:[];if(!valid.includes(n))return;S.mode=mode;S.count=n;save();renderSetup();if(window.parent!==window)document.getElementById("btnStart")?.click()}if(d.type==="bbm-pause-control")bbmSetPaused(!!d.paused)});
 $("btnQuit").onclick=()=>{const left=S.queue.length-closedN(S.queue);
  if(left&&!confirm("Masih ada "+left+" soal belum "+(S.mode===1?"dijawab":"tuntas")+". Keluar sekarang?"))return;
  save();goSetup();toast("Sesi dihentikan. Progres butir tersimpan.")};
