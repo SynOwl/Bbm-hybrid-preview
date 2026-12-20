@@ -1050,30 +1050,6 @@
       "url": "https://www.youtube.com/watch?v=cHgYaKdIAws",
       "thumbnail": "https://img.youtube.com/vi/cHgYaKdIAws/hqdefault.jpg",
       "source": "youtube-official"
-    },
-    {
-      "id": "zfky3wm_K5A",
-      "title": "돌격 하투하 at MAMA #Hearts2Hearts #하츠투하츠 #H2H",
-      "title_id": "Penyerangan HaToha di MAMA #Hearts2Hearts #HeartToHeats #H2H",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-20T13:03:25Z",
-      "url": "https://www.youtube.com/watch?v=zfky3wm_K5A",
-      "thumbnail": "https://img.youtube.com/vi/zfky3wm_K5A/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "zfky3wm_K5A",
-      "title": "돌격 하투하 at MAMA #Hearts2Hearts #하츠투하츠 #H2H",
-      "title_id": "Penyerangan HaToha di MAMA #Hearts2Hearts #HeartToHeats #H2H",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-20T13:03:25Z",
-      "url": "https://www.youtube.com/watch?v=zfky3wm_K5A",
-      "thumbnail": "https://img.youtube.com/vi/zfky3wm_K5A/hqdefault.jpg",
-      "source": "youtube-official"
     }
   ]
 }
