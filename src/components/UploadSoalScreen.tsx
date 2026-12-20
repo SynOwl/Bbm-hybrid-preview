@@ -7,7 +7,7 @@ import { suaraKlik } from '../utils/audio';
 interface UploadSoalScreenProps { onLoadHtml: (html: string) => void; }
 
 export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }) => {
-  const { go, currentMapel, currentJumlah, tutupMinggu, showToast } = useApp();
+  const { go, currentMode, currentMapel, currentJumlah, tutupMinggu, showToast } = useApp();
   const [linkInput, setLinkInput] = useState<string>('');
   const [pasteInput, setPasteInput] = useState<string>('');
   const [pendingSessions, setPendingSessions] = useState<any[]>([]);
@@ -73,7 +73,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     try { const cfg = JSON.parse(localStorage.getItem('bbm_sbdp_selection_v1') || 'null'); sbdpN = Number(cfg?.n || 0); } catch {}
     const mapelPakai = bindoBank ? 'B. Indonesia' : bingBank ? 'B. Inggris' : ppknBank ? 'PPKn' : potekBank ? 'POTEK' : ipasBank ? 'IPAS' : literasiBank ? 'Pem. Literasi' : pabdBank ? 'PABD Kristen' : mtkBank ? 'Matematika' : pjokBank ? 'PJOK' : sbdpBank ? 'SBdP' : (deteksiMapelDariHTML(html) || currentMapel);
     const mapelKode = bindoBank ? 'bindo' : bingBank ? 'bing' : ppknBank ? 'ppkn' : potekBank ? 'potek' : ipasBank ? 'ipas' : literasiBank ? 'literasi' : pabdBank ? 'pabd' : mtkBank ? 'mtk' : pjokBank ? 'pjok' : sbdpBank ? 'sbdp' : '';
-    if (mapelKode) {
+    if (Number(currentMode) === 2 && mapelKode) {
       const weekDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
       const weekDay = (weekDate.getUTCDay() + 6) % 7;
       weekDate.setUTCDate(weekDate.getUTCDate() - weekDay);
@@ -158,7 +158,7 @@ export const UploadSoalScreen: React.FC<UploadSoalScreenProps> = ({ onLoadHtml }
     localStorage.setItem('bbm_active_session_v1', JSON.stringify({
       sesi_id: sesiId, mapel: mapelPakai, jumlah_soal: bindoBank ? bindoN : bingBank ? bingN : ppknBank ? ppknN : potekBank ? potekN : ipasBank ? ipasN : literasiBank ? literasiN : pabdBank ? pabdN : mtkBank ? mtkN : pjokBank ? pjokN : sbdpBank ? sbdpN : (currentJumlah || 0),
       mapel_kode: bindoBank ? 'bindo' : bingBank ? 'bing' : ppknBank ? 'ppkn' : potekBank ? 'potek' : ipasBank ? 'ipas' : literasiBank ? 'literasi' : pabdBank ? 'pabd' : mtkBank ? 'mtk' : pjokBank ? 'pjok' : sbdpBank ? 'sbdp' : undefined,
-      mode: 2,
+      mode: Number(currentMode) === 1 ? 1 : 2,
       status: 'BERJALAN', dibuat_pada: new Date().toISOString()
     }));
     localStorage.removeItem('bbm_session_ready_confirmation_v1');
