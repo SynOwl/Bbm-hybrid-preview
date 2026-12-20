@@ -357,3 +357,29 @@ const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen
 assert.ok(wrapperReportSource.includes('resultMode === 1 ? 5 : 6'),'wrapper uses mode-specific reward formula');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');
+
+// CRITICAL WA COMMIT REGRESSION: a new-bank result is pending until #btnWa is tapped.
+const waCommitWrapper = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
+assert.ok(waCommitWrapper.includes("closest?.('#btnWa, #wa')"), 'wrapper listens to the new-bank WA button as well as the legacy button');
+const resultHandlerStart = waCommitWrapper.indexOf("if (data.type !== 'bbm-result') return;");
+const resultHandlerEnd = waCommitWrapper.indexOf("window.addEventListener('message', onMessage);", resultHandlerStart);
+const resultHandler = waCommitWrapper.slice(resultHandlerStart, resultHandlerEnd);
+const deferredStart = resultHandler.indexOf("if (dualModeBank) {");
+const deferredEnd = resultHandler.indexOf("if (dualModeBank && (subject ===", deferredStart);
+assert.ok(deferredStart >= 0 && deferredEnd > deferredStart, 'new-bank result has a dedicated deferred-commit branch');
+const deferredResult = resultHandler.slice(deferredStart, deferredEnd);
+assert.ok(deferredResult.includes('pendingResultCommitRef.current = () =>'), 'commit callback is registered for the explicit WA action');
+assert.ok(deferredResult.includes('Hasil siap. Tekan “Kirim ke WA Mami”'), 'result arrival tells the learner to use the WA button');
+assert.ok(!/potongKuota\\s*\\(|catatRekap\\s*\\(|writeDailyLedgerDay\\s*\\(|status:\\s*'TERKONFIRMASI'/.test(deferredResult), 'bbm-result alone does not commit quota, ledger, progress or confirmed status');
+assert.ok(!deferredResult.includes('setFeedbackResult('), 'new-bank feedback modal cannot cover the result report before WA send');
+const mode1CommitStart = deferredResult.indexOf('if (resultMode === 1)');
+const mode1CommitEnd = deferredResult.indexOf("if (dualBingBank && subject === 'bing'", mode1CommitStart);
+const mode1Commit = deferredResult.slice(mode1CommitStart, mode1CommitEnd);
+assert.ok(mode1Commit.includes('catatRekap('), 'Mode 1 records progress when WA is tapped');
+assert.ok(mode1Commit.includes('KIRIM_KE_WA_MAMI'), 'Mode 1 confirmation is tied to the WA action');
+assert.ok(!mode1Commit.includes('potongKuota('), 'Mode 1 does not consume weekly subject quota');
+assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 progress is included in the weekly report without incrementing quota counters');
+assert.ok(deferredResult.includes("konfirmasi_via: 'KIRIM_KE_WA_MAMI'"), 'Mode 2 confirmation is tied to the WA action');
+assert.ok(deferredResult.includes('return true;'), 'the WA click can distinguish a successful commit from a failed one');
+console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA yang commit, Mode 1 tetap tanpa kuota mingguan.');
+
