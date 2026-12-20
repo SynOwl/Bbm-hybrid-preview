@@ -391,7 +391,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const detikSaja = laporan.match(/TOTAL WAKTU:\s*(\d+)\s*detik/i);
         const menit = jamMenit ? Number(jamMenit[1] || 0) * 60 + Number(jamMenit[2] || 0) : detikSaja ? 0 : undefined;
         const completedAt = new Date().toISOString();
-        const counted = potongKuota(sesi.mapel, sesi.sesi_id);
+        const isMode1 = Number(sesi.mode) === 1;
+        const counted = isMode1 ? false : potongKuota(sesi.mapel, sesi.sesi_id);
         const hasil = {
           ...(sesi.hasil || {}),
           laporan_wa: laporan,
@@ -400,7 +401,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           fin: true,
         };
 
-        if (counted) {
+        if (counted || isMode1) {
           catatRekap({
             id: sesi.sesi_id,
             jenis: 'Belajar',
@@ -426,7 +427,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         } catch {}
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         localStorage.removeItem('bbm_session_ready_confirmation_v1');
-        showToast(counted ? '✅ Sesi selesai. Rekap tersimpan dan kuota dihitung satu kali.' : '✅ Sesi sudah tercatat selesai. Tidak ada pemotongan kuota ganda.');
+        showToast(isMode1 ? '✅ Laporan Mode 1 tersimpan. Tidak ada kuota mingguan yang dipotong.' : counted ? '✅ Sesi selesai. Rekap tersimpan dan kuota dihitung satu kali.' : '✅ Sesi sudah tercatat selesai. Tidak ada pemotongan kuota ganda.');
         // Jangan pindahkan layar setelah tautan WA ditekan; biarkan halaman hasil tetap terbuka.
       } catch {
         showToast('⚠️ Laporan WhatsApp terbuka, tetapi penyelesaian sesi belum dapat dicatat.');
@@ -564,7 +565,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }
         const weekly = getWeeklyProgress();
         const weeklySubject = weekly.mapel?.[subject];
-        if (Number(weeklySubject?.sesi || 0) >= 3) {
+        if (sessionMode !== 1 && Number(weeklySubject?.sesi || 0) >= 3) {
           showToast('⛔ Kuota minggu ini untuk ' + mapelNama + ' sudah mencapai 3 sesi.');
           return;
         }
