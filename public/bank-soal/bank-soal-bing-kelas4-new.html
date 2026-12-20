@@ -483,8 +483,9 @@ if(S.mode!==1&&S.mode!==2)S.mode=2;
 try{const appSelection=JSON.parse(localStorage.getItem("bbm_bing_selection_v1")||"null");if(appSelection?.mapel==="bing"){if([1,2].includes(Number(appSelection.mode)))S.mode=Number(appSelection.mode);const n=Number(appSelection.n);if(counts().includes(n))S.count=n}}catch(e){}
 window.SEL="bing";window.CNT=S.count;
 const $=id=>document.getElementById(id);
-const readWaReport=()=>{const box=$("waBox")||$("wa");return String(box?.dataset?.raw||box?.textContent||"")};
-function writeWaReport(text){const box=$("waBox")||$("wa");if(!box)throw new Error("Elemen laporan #waBox/#wa tidak ditemukan");box.textContent=text;box.dataset.raw=text;const link=$("btnWa")||$("wa");if(link&&"href" in link)link.href="https://wa.me/6285778843327?text="+encodeURIComponent(text)}
+const reportBoxElement=()=>{const box=$("waBox");if(box)return box;const legacy=$("wa");return legacy&&legacy.tagName!=="A"?legacy:null};
+const readWaReport=()=>{const box=reportBoxElement();return String(box?.dataset?.raw||box?.textContent||"")};
+function writeWaReport(text){const box=reportBoxElement();if(!box)throw new Error("Elemen laporan #waBox tidak ditemukan");box.textContent=text;box.dataset.raw=text;const legacy=$("wa");const link=$("btnWa")||(legacy&&legacy.tagName==="A"?legacy:null);if(link)link.href="https://wa.me/6285778843327?text="+encodeURIComponent(text)}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shuf(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
