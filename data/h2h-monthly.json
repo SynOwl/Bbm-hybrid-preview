@@ -966,30 +966,6 @@
       "url": "https://www.youtube.com/watch?v=sjWBG844WGU",
       "thumbnail": "https://img.youtube.com/vi/sjWBG844WGU/hqdefault.jpg",
       "source": "youtube-official"
-    },
-    {
-      "id": "H61xjsPAjLs",
-      "title": "how to pop pop poppin’ #Hearts2Hearts #하츠투하츠 #H2H#CandyBoxLover #Hearts2Hearts_CandyBoxLover",
-      "title_id": "how to pop pop poppin’  #Hearts2Hearts  #하츠투하츠  #H2H  #CandyBoxLover   #Hearts2Hearts_CandyBoxLover",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-21T03:30:33Z",
-      "url": "https://www.youtube.com/watch?v=H61xjsPAjLs",
-      "thumbnail": "https://img.youtube.com/vi/H61xjsPAjLs/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "H61xjsPAjLs",
-      "title": "how to pop pop poppin’ #Hearts2Hearts #하츠투하츠 #H2H#CandyBoxLover #Hearts2Hearts_CandyBoxLover",
-      "title_id": "how to pop pop poppin’  #Hearts2Hearts  #하츠투하츠  #H2H  #CandyBoxLover   #Hearts2Hearts_CandyBoxLover",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-21T03:30:33Z",
-      "url": "https://www.youtube.com/watch?v=H61xjsPAjLs",
-      "thumbnail": "https://img.youtube.com/vi/H61xjsPAjLs/hqdefault.jpg",
-      "source": "youtube-official"
     }
   ]
 }
