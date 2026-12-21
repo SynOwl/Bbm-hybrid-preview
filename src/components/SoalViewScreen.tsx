@@ -179,12 +179,32 @@ const getTodayKeyWIB = (now: Date = new Date()) => {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 const openWhatsAppUrl = (url: string) => {
+  let nativeUrl = url;
   try {
-    const popup = window.open(url, '_blank');
-    if (popup) { try { popup.opener = null; } catch {} }
-    else window.location.assign(url);
+    const parsed = new URL(url, window.location.href);
+    const text = parsed.searchParams.get('text') || '';
+    const phone = parsed.searchParams.get('phone') || '6285778843327';
+    nativeUrl = 'whatsapp://send?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(text);
+  } catch {}
+  // React Native WebView host handles this message with Linking.openURL(nativeUrl).
+  const nativeBridge = (window as any).ReactNativeWebView;
+  if (nativeBridge && typeof nativeBridge.postMessage === 'function') {
+    try {
+      nativeBridge.postMessage(JSON.stringify({
+        type: 'BBM_OPEN_EXTERNAL_URL',
+        url: nativeUrl,
+        fallbackUrl: url
+      }));
+      return true;
+    } catch {}
+  }
+  // On Android WebView, the host can intercept this top-level custom-scheme navigation.
+  try {
+    window.location.href = nativeUrl;
+    return true;
   } catch {
-    window.location.assign(url);
+    try { window.location.assign(url); } catch {}
+    return false;
   }
 };
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
@@ -404,66 +424,61 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             ? JSON.parse(localStorage.getItem('bbm_confirmed_session_' + active.sesi_id) || 'null')
             : null;
         } catch {}
-        if (confirmed?.status === 'TERKONFIRMASI') return; // A second tap may resend the already-committed report.
+        if (confirmed?.status === 'TERKONFIRMASI') {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          const savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
+          openWhatsAppUrl(savedUrl);
+          return;
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
-
-        // Hasil bank dirender sebelum event postMessage selesai diproses parent.
-        // Tahan klik sebentar dan tunggu callback commit; buka tab kosong secara sinkron
-        // agar navigasi WhatsApp tetap diizinkan browser.
         if (!beginWaSending()) return;
-        const waPopup = window.open('about:blank', '_blank');
+
+        // Commit is triggered by this explicit button click, never by WhatsApp success.
+        // Wait only for the already-posted bbm-result bridge callback; no popup is created.
         let attempts = 0;
         const finishWhenReady = () => {
           const commit = pendingResultCommitRef.current;
           if (!commit) {
-            if (attempts++ < 25) {
+            if (attempts++ < 150) {
               window.setTimeout(finishWhenReady, 80);
               return;
             }
-            try { waPopup?.close(); } catch {}
             finishWaSending();
-            showToast('⚠️ Hasil sesi belum diterima aplikasi. Sesi belum dicatat; coba tekan Kirim ke WA Mami sekali lagi.');
+            showToast('⚠️ Hasil sesi belum siap diproses. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.');
             return;
           }
+
+          let reportText = '';
           try {
             const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
               iframe.contentDocument?.getElementById('wa');
             const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
-            let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
+            reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
             if (!reportText.trim()) {
               try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
-              if (reportBox && reportText) {
-                reportBox.textContent = reportText;
-                reportBox.dataset.raw = reportText;
-              }
             }
-            if (!reportText.trim()) {
-              try { waPopup?.close(); } catch {}
-              finishWaSending();
-              showToast('⚠️ Kotak laporan kosong. Sesi belum dicatat; silakan muat ulang hasil.');
-              return;
-            }
-            // Commit hanya pada klik WA. ID sesi membuat pencatatan kuota idempoten.
-            if (!commit()) {
-              try { waPopup?.close(); } catch {}
-              finishWaSending();
-              return;
-            }
-            pendingResultCommitRef.current = null;
+          } catch {}
+
+          // The result is committed before attempting any external-app navigation.
+          if (!commit()) {
+            finishWaSending();
+            return;
+          }
+          pendingResultCommitRef.current = null;
+
+          if (reportText.trim()) {
             const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
             try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
-            if (waPopup) {
-              try { waPopup.location.replace(waUrl); } catch { window.location.assign(waUrl); }
-            } else {
-              window.location.assign(waUrl);
-            }
-            finishWaSending();
-          } catch {
-            try { waPopup?.close(); } catch {}
-            finishWaSending();
-            showToast('⚠️ Sesi belum tercatat. Silakan tekan tombol WA sekali lagi.');
+            const opened = openWhatsAppUrl(waUrl);
+            showToast(opened
+              ? '✅ Sesi sudah tercatat. Membuka WhatsApp… Jika tidak terbuka, salin atau simpan laporan .txt.'
+              : '✅ Sesi sudah tercatat. WhatsApp tidak terbuka; laporan tetap bisa disalin atau disimpan sebagai .txt.');
+          } else {
+            showToast('✅ Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.');
           }
+          finishWaSending();
         };
         finishWhenReady();
         return;
@@ -734,9 +749,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const completedAt = new Date().toISOString();
                       const progressKey = 'bbm_mode1_progress_recorded_' + String(data.mapid);
                       if (localStorage.getItem(progressKey) !== '1') {
-                        // Semua sesi yang dikirim ke WA Mami dihitung ke kuota mingguan mapel,
-                        // termasuk Mode 1. ID sesi mencegah pemotongan ganda saat klik ulang.
-                        potongKuota(mapelNama, String(data.mapid), true);
+                        // Mode 1 records learning progress but never consumes weekly subject quota.
                         catatRekap({
                           id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
                           skor: Number(data.nilai) || 0, waktu: completedAt,
@@ -782,7 +795,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pendingClaim));
                         setPendingMode1Claim(pendingClaim);
                       }
-                      showToast('✅ Mode 1 selesai. Sesi dan kuota mapel tercatat setelah laporan dikirim.');
+                      showToast('✅ Mode 1 selesai. Progres tercatat tanpa memotong kuota mingguan.');
                       return true;
                     }
                     if (dualBingBank && subject === 'bing' && resultMode === 2) {

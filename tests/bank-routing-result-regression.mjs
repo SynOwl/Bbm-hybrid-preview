@@ -44,14 +44,19 @@ for (const [fileName, expectedSubject] of banks) {
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.ok(wrapper.includes('const openWhatsAppUrl = (url: string) =>'), 'all report buttons share one WhatsApp opener');
-assert.ok(wrapper.includes("const popup = window.open(url, '_blank')"), 'WhatsApp opener attempts a new window');
-assert.ok(wrapper.includes('else window.location.assign(url)'), 'WhatsApp opener falls back when popup is blocked');
+assert.ok(wrapper.includes('ReactNativeWebView') && wrapper.includes('BBM_OPEN_EXTERNAL_URL'), 'WhatsApp requests native host opening through the WebView bridge');
+assert.ok(wrapper.includes('whatsapp://send?phone='), 'WhatsApp opener uses the native whatsapp scheme');
+assert.ok(!wrapper.includes('window.open('), 'WhatsApp flow never depends on a popup or iframe window.open');
 assert.ok(wrapper.includes('openWhatsAppUrl(savedUrl)'), 'weekly report button uses the shared WhatsApp opener');
 assert.ok(wrapper.includes('openWhatsAppUrl(resultWaUrl)'), 'session report button uses the shared WhatsApp opener');
-assert.ok(wrapper.includes('waPopup.location.replace(waUrl)'), 'bank iframe report button navigates the synchronously opened WhatsApp tab after commit');
-assert.ok(wrapper.includes('window.setTimeout(finishWhenReady, 80)'), 'WA click waits for the parent bbm-result bridge to arrive before failing');
-assert.ok(wrapper.includes("potongKuota(mapelNama, String(data.mapid), true)"), 'Mode 1 subject quota is counted when the WA report is committed');
-assert.ok(wrapper.includes("weekly.mapel[subject] = {"), 'Mode 1 updates the weekly subject session counter on WA commit');
+assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())') < wrapper.indexOf('openWhatsAppUrl(waUrl)'), 'session commit happens before attempting to open WhatsApp');
+assert.ok(wrapper.includes('window.setTimeout(finishWhenReady, 80)'), 'WA click waits for the parent bbm-result bridge without relying on popup success');
+assert.ok(!wrapper.includes('waPopup'), 'session commit does not depend on a popup handle');
+const mode1Commit = wrapper.slice(wrapper.indexOf('if (resultMode === 1) {'), wrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)", wrapper.indexOf('if (resultMode === 1) {')));
+assert.ok(mode1Commit.includes('bbm_mode1_progress_recorded_'), 'Mode 1 uses an idempotent progress marker');
+assert.ok(!mode1Commit.includes('potongKuota('), 'Mode 1 records progress without consuming weekly subject quota');
+assert.ok(mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 updates weekly learning progress');
+assert.ok(wrapper.includes('potongKuota(mapelNama, data.mapid, true)'), 'Mode 2 quota commit remains idempotent by session ID');
 
 const pjok = read('public/bank-soal/bank-soal-pjok-kelas4-new.html');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID=sessionId;'), 'PJOK shares the wrapper session ID with its report');
