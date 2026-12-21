@@ -389,7 +389,7 @@ console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA
 const wordOrderAuditBanks = [
   ['bindo', 'bank-soal-bindo-kelas4-new.html', 15],
   ['ppkn', 'bank-soal-ppkn-kelas4-new.html', 15],
-  ['pjok', 'bank-soal-pjok-kelas4-new.html', 8],
+  ['pjok', 'bank-soal-pjok-kelas4-new.html', 15],
   ['ipas', 'bank-soal-ipas-kelas4-new.html', 15],
   ['mtk', 'bank-soal-mtk-kelas4-new.html', 15],
   ['pabd', 'bank-soal-pabd-kelas4-new.html', 15],
