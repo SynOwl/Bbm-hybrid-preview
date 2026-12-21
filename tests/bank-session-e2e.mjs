@@ -122,11 +122,15 @@ try {
         await frame.locator('#qc [data-r]').nth(rightIndex).click();
       }
     } else if (type === 'UU') {
-      const order = forceWrong ? row[4].slice().reverse() : row[4];
+      const order = row[4].slice();
+      if (forceWrong) {
+        const other = order.findIndex((token, index) => index > 0 && token !== order[0]);
+        if (other > 0) [order[0], order[other]] = [order[other], order[0]];
+      }
       for (const token of order) {
-        const labels = await frame.locator('#qc [data-u]').evaluateAll((els) => els.map((el) => el.textContent.trim()));
-        const index = labels.indexOf(token);
-        assert.ok(index >= 0, id + ': token urutan tampil');
+        const choices = await frame.locator('#qc [data-u]').evaluateAll((els) => els.map((el) => ({ text: el.textContent.trim(), disabled: el.disabled })));
+        const index = choices.findIndex((choice) => choice.text === token && !choice.disabled);
+        assert.ok(index >= 0, id + ': kemunculan token urutan yang belum dipilih tampil');
         await frame.locator('#qc [data-u]').nth(index).click();
       }
     }
