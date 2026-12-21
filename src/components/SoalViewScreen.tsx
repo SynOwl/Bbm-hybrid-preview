@@ -468,9 +468,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           }
           pendingResultCommitRef.current = null;
 
-          if (!reportText.trim()) {
-            try { reportText = String(localStorage.getItem('last-session-result') || ''); } catch {}
-          }
           if (reportText.trim()) {
             const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
             try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
