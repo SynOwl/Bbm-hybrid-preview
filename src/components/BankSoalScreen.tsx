@@ -196,7 +196,26 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.text().then((content) => ({ content, responseUrl }));
       })
-      .then(({ content, responseUrl }) => {
+      .then(({ content, responseUrl }) =>
+        fetch(BANK_BASE + 'bank-wa-daily.js?v=' + Date.now(), { cache: 'no-store' })
+          .then((helperResponse) => {
+            if (!helperResponse.ok) throw new Error('HTTP ' + helperResponse.status + ' saat memuat helper laporan harian');
+            return helperResponse.text();
+          })
+          .then((helperSource) => ({ content, responseUrl, helperSource }))
+      )
+      .then(({ content, responseUrl, helperSource }) => {
+        // Bank HTML dijalankan melalui iframe srcDoc; URL relatif ./bank-wa-daily.js
+        // akan mengarah ke origin aplikasi, bukan folder raw GitHub bank. Inline helper
+        // agar fungsi HARI INI/HADIAH/Family Link pasti tersedia sebelum finish().
+        const safeHelperSource = helperSource.replace(/<\/script/gi, '<\\/script');
+        const inlineHelperTag = '<script>\n' + safeHelperSource + '\n</script>';
+        const withoutRelativeHelper = content.replace(/<script\s+src=["']\.\/bank-wa-daily\.js["'][^>]*>\s*<\/script>/i, '');
+        const contentWithDailyHelper = withoutRelativeHelper.replace(/<\/head>/i, inlineHelperTag + '\n</head>');
+        if (!contentWithDailyHelper.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') ||
+            !contentWithDailyHelper.includes('window.BBM_BUILD_REWARD_REPORT_LINES=')) {
+          throw new Error('Helper laporan harian tidak berhasil dipasang ke bank HTML');
+        }
         let djb2 = 5381;
         for (let i = 0; i < content.length; i++) djb2 = ((djb2 * 33) ^ content.charCodeAt(i)) >>> 0;
         const writerStart = content.indexOf('function saveDailyReward');
@@ -282,7 +301,7 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
             saveDailyRewardSourceLength: writerLength,
             writerVersion: writerVersion
           }));
-          setHtml(content); setStatus('ready');
+          setHtml(contentWithDailyHelper); setStatus('ready');
         }
       })
       .catch(() => { if (aktif) setStatus('missing'); });

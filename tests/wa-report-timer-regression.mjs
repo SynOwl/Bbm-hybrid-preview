@@ -21,6 +21,7 @@ for (const bank of banks) {
   assert.ok(html.includes('function writeWaReport(text)'), bank + ': shared report writer');
   assert.ok(finish.includes('writeWaReport(wa);'), bank + ': finish() fills the visible report box');
   assert.ok(finish.includes('BBM_BUILD_DAILY_REPORT_LINES()'), bank + ': HARI INI block');
+  assert.ok(html.includes('<script src="./bank-wa-daily.js">'), bank + ': daily report helper dependency is declared');
   assert.ok(finish.includes('"📊 NILAI:"'), bank + ': NILAI block');
   assert.ok(finish.includes('BBM_BUILD_REWARD_REPORT_LINES('), bank + ': HADIAH and Family Link block');
   assert.ok(finish.includes('"","— LOG —"') && finish.includes('S.log.map('), bank + ': per-question log block');
@@ -36,6 +37,13 @@ for (const bank of banks) {
     assert.ok(html.includes('if(bbmTotalRemaining<=0)'), 'IPAS: total-time auto-finish remains');
   }
 }
+
+const loader = read('src/components/BankSoalScreen.tsx');
+const dailyHelper = read('public/bank-soal/bank-wa-daily.js');
+assert.ok(loader.includes("fetch(BANK_BASE + 'bank-wa-daily.js?v=' + Date.now()"), 'wrapper fetches the report helper from the bank folder');
+assert.ok(loader.includes("const inlineHelperTag = '<script>\\n' + safeHelperSource + '\\n</script>'"), 'wrapper inlines helper for iframe srcDoc instead of relying on a relative URL');
+assert.ok(loader.includes('setHtml(contentWithDailyHelper)'), 'iframe receives HTML with the report helper installed');
+assert.ok(dailyHelper.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') && dailyHelper.includes('window.BBM_BUILD_REWARD_REPORT_LINES='), 'daily helper defines HARI INI, HADIAH and Family Link builders');
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.ok(wrapper.includes('false && sessionTimerVisible && dualModeBank'), 'wrapper total-session timer UI is hidden');
