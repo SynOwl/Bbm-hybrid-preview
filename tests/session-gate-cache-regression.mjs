@@ -5,6 +5,7 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 const app = read('src/App.tsx');
 const soal = read('src/components/SoalViewScreen.tsx');
 const loader = read('src/components/BankSoalScreen.tsx');
+const daily = read('public/bank-soal/bank-wa-daily.js');
 const main = read('src/main.tsx');
 const vite = read('vite.config.ts');
 const html = read('index.html');
@@ -28,6 +29,9 @@ assert.ok(soal.includes('package=com.whatsapp'), 'intent targets WhatsApp packag
 assert.ok(soal.includes('S.browser_fallback_url='), 'intent includes browser fallback');
 assert.ok(soal.includes("window.open(url, '_blank'"), 'web fallback opens wa.me in a new tab');
 assert.ok(soal.includes('if (!commit())'), 'WA click commits before attempting external navigation');
+assert.ok(!soal.includes('attempts++ < 150'), 'WA click no longer waits through a 12-second commit gate');
+assert.ok(daily.includes('⚠️ SESI BELUM TERKIRIM:'), 'daily report shows sessions declined for commit');
+assert.ok(daily.includes('belum tercommit'), 'daily report labels declined sessions as not committed');
 
 assert.ok(loader.includes("fetch(BANK_BASE + 'bank-wa-daily.js?v=' + Date.now(), { cache: 'no-store' })"), 'daily report helper bypasses cache');
 assert.ok(loader.includes("fetch(rawFetchUrl, { cache: 'no-store' })"), 'bank HTML bypasses cache');
