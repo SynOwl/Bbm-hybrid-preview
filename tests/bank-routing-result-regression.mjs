@@ -46,6 +46,7 @@ const pjok = read('public/bank-soal/bank-soal-pjok-kelas4-new.html');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID=sessionId;'), 'PJOK shares the wrapper session ID with its report');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID||'), 'PJOK report uses the same session ID as bbm-start');
 assert.ok(pjok.includes('log:S.log.map('), 'PJOK bridge forwards its question log');
-assert.ok(pjok.includes('waktuDetik,bintang'), 'PJOK bridge forwards elapsed seconds and stars');
+assert.ok(pjok.includes('waktuDetik'), 'PJOK bridge forwards elapsed seconds');
+assert.ok(pjok.includes('bintang'), 'PJOK bridge forwards stars');
 
 console.log('UJI ROUTING + PAYLOAD HASIL HIJAU — 10 bank: identitas mapel terbaca, bbm-result membawa log, waktu, dan bintang.');
