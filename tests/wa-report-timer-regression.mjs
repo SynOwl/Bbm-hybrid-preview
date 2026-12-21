@@ -51,7 +51,7 @@ assert.ok(wrapper.includes('sessionTimerIntervalRef.current = window.setInterval
 assert.ok(wrapper.includes('sessionStartedAtRef.current = Date.now()'), 'wrapper starts a real elapsed-time stopwatch on every session');
 assert.ok(wrapper.includes('measuredElapsedSeconds'), 'result duration is measured from wrapper start and pause intervals');
 assert.ok(wrapper.includes('Math.ceil(Math.max(0, Number(seconds) || 0) / 60)'), 'Terpakai is calculated from only the latest session duration');
-assert.ok(wrapper.includes('getDailyQuotaConfig(now).effectiveQuotaMinutes - usedMinutes'), 'remaining quota subtracts only the latest session duration');
+assert.ok(wrapper.includes('remaining = Math.max(0, quota - usedMinutes)'), 'remaining quota subtracts only the latest session duration');
 assert.ok(wrapper.includes('const sessionUsedMinutes = Math.ceil(seconds / 60)'), 'WhatsApp report uses latest session minutes');
 assert.ok(wrapper.includes('const sessionRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - sessionUsedMinutes)'), 'WhatsApp remaining quota subtracts only latest session');
 assert.ok(wrapper.includes('data.waktuDetik = sessionStartedAtRef.current ? measuredElapsedSeconds : bankElapsedSeconds'), 'wrapper stopwatch overrides bank duration when available');
