@@ -427,7 +427,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           pendingResultCommitRef.current = null;
           const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
+          try {
+            const waWindow = window.open(waUrl, '_blank');
+            if (waWindow) { try { waWindow.opener = null; } catch {} }
+            else window.location.assign(waUrl);
+          } catch { window.location.assign(waUrl); }
         } catch {
           showToast('⚠️ Sesi belum tercatat. Silakan tekan tombol WA sekali lagi.');
         }
