@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ensureDailyLedgerUnified, getDailyUsedMinutes, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
+import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 
@@ -174,6 +175,25 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
 };
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
+const formatStudyMinutes = (minutes: number) => {
+  const total = Math.max(0, Math.ceil(Number(minutes) || 0)), hours = Math.floor(total / 60), rest = total % 60;
+  return hours ? hours + ' jam' + (rest ? ' ' + rest + ' menit' : '') : rest + ' menit';
+};
+const formatStudyDuration = (seconds: number) => {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0)), hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60), rest = total % 60;
+  return hours ? hours + ' jam ' + minutes + ' menit ' + rest + ' detik'
+    : minutes ? minutes + ' menit ' + rest + ' detik' : rest + ' detik';
+};
+// Session report values are scoped strictly to the session that just finished.
+const patchSessionTimeInReport = (report: string, seconds: number, now: Date = new Date()) => {
+  const usedMinutes = Math.ceil(Math.max(0, Number(seconds) || 0) / 60);
+  const quota = getDailyQuotaConfig(now).effectiveQuotaMinutes, remaining = Math.max(0, quota - usedMinutes);
+  return String(report || '')
+    .replace(/^([•-]\s*Terpakai:\s*).*$/mi, '$1' + formatStudyMinutes(usedMinutes) + ' (' + usedMinutes + ' menit)')
+    .replace(/^([•-]\s*Sisa kuota(?: hari ini)?:\s*).*$/mi, '$1' + formatStudyMinutes(remaining) + ' (' + remaining + ' menit)')
+    .replace(/^([•-]\s*Waktu(?: pengerjaan)?:\s*).*$/mi, '$1' + formatStudyDuration(seconds));
+};
 const getTodayKeyWIB = (now: Date = new Date()) => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
@@ -269,8 +289,8 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     : (dayNote || currentDayNote || {});
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
   ensureDailyLedgerUnified();
-  const usedToday = getDailyUsedMinutes();
-  const ledgerRemaining = getDailyQuotaState().remaining;
+  const sessionUsedMinutes = Math.ceil(seconds / 60);
+  const sessionRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - sessionUsedMinutes);
   const resultMode = Number(data.mode) === 1 ? 1 : 2;
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * (resultMode === 1 ? 5 : 6);
@@ -294,15 +314,15 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '• Status: ' + statusLine,
     '• Ibadah: ' + (reportDayNote?.ibadah ? '✅ Ada — "' + reportDayNote.ibadah + '"' : '—'),
     '• Kegiatan Gereja: ' + (reportDayNote?.kegiatan ? '✅ Ada — "' + reportDayNote.kegiatan + '"' : '—'),
-    '• Terpakai: ' + formatMinutesForWhatsApp(usedToday),
-    '• Sisa kuota: ' + formatMinutesForWhatsApp(ledgerRemaining),
+    '• Terpakai: ' + formatMinutesForWhatsApp(sessionUsedMinutes),
+    '• Sisa kuota: ' + formatMinutesForWhatsApp(sessionRemaining),
   ];
   const rewardLines = [
     '',
     '💰 HADIAH:',
     '• Perolehan: ' + count + ' × ' + (resultMode === 1 ? 5 : 6) + ' menit = ' + formatMinutesForWhatsApp(formulaMinutes),
     ...(resultMode === 1 ? ['• Rekomendasi bonus time bersih: ' + formatSignedMinutes(mode1Net)] : ['• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes)]),
-    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(ledgerRemaining),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(sessionRemaining),
     '👉 MOHON BUKA FAMILY LINK ' + (resultMode === 1 ? formatSignedMinutes(familyLinkMinutes) : formatMinutesForWhatsApp(familyLinkMinutes)) + ' YA MI.',
   ];
   const message = [
@@ -341,6 +361,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   });
   const mode1ClaimInProgressRef = useRef<boolean>(false);
   const sessionTimerIntervalRef = useRef<number | null>(null);
+  const sessionStartedAtRef = useRef<number>(0);
+  const sessionPausedAtRef = useRef<number>(0);
+  const sessionPausedTotalMsRef = useRef<number>(0);
   const sessionTimerIdRef = useRef<string>('');
   const dualBindoBank = htmlContent.includes("BBM_BANK_ID='bindo_dual_v1'");
   const dualBingBank = htmlContent.includes("BBM_BANK_ID='bing_dual_v1'");
@@ -676,6 +699,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
       if (data.type === 'bbm-start') {
         pendingResultCommitRef.current = null;
+        sessionStartedAtRef.current = Date.now();
+        sessionPausedAtRef.current = 0;
+        sessionPausedTotalMsRef.current = 0;
         const sessionMode = Number(data.mode);
         if ((dualModeBank ? ![1, 2].includes(sessionMode) : sessionMode !== 2) || !idPattern.test(String(data.mapid || ''))) return;
         const count = Number(String(data.mapid).match(countPattern)?.[1] || 0);
@@ -733,6 +759,32 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      const resultNow = Date.now();
+      const measuredElapsedSeconds = sessionStartedAtRef.current
+        ? Math.max(0, Math.floor((resultNow - sessionStartedAtRef.current - sessionPausedTotalMsRef.current -
+          (sessionPausedAtRef.current ? resultNow - sessionPausedAtRef.current : 0)) / 1000)) : 0;
+      const bankElapsedSeconds = Math.max(0, Math.floor(Number(data.waktuDetik) || 0));
+      // The wrapper stopwatch is authoritative whenever this session was observed from start to finish.
+      data.waktuDetik = sessionStartedAtRef.current ? measuredElapsedSeconds : bankElapsedSeconds;
+      sessionStartedAtRef.current = 0;
+      sessionPausedAtRef.current = 0;
+      sessionPausedTotalMsRef.current = 0;
+      // Refresh the existing bank report so WA, copy and TXT share the corrected values.
+      try {
+        const doc = iframe.contentDocument;
+        const box = doc?.getElementById('waBox') || doc?.getElementById('wa');
+        if (box && box.tagName !== 'A') {
+          const raw = String((box as HTMLElement).dataset.raw || box.textContent || '');
+          const corrected = patchSessionTimeInReport(raw, data.waktuDetik, new Date(resultNow));
+          (box as HTMLElement).dataset.raw = corrected;
+          box.textContent = corrected;
+          const wa = doc?.getElementById('btnWa') as HTMLAnchorElement | null;
+          if (wa?.href) {
+            const url = new URL(wa.href);
+            if (url.searchParams.has('text')) { url.searchParams.set('text', corrected); wa.href = url.toString(); }
+          }
+        }
+      } catch {}
       if (dualModeBank && sessionTimerIdRef.current === String(data.mapid)) {
         setSessionTimerActive(false);
         setSessionTimerPaused(false);
@@ -1240,6 +1292,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const toggleSessionPause = () => {
     if (!sessionTimerActive) return;
     const nextPaused = !sessionTimerPaused;
+    const now = Date.now();
+    if (nextPaused) sessionPausedAtRef.current = now;
+    else if (sessionPausedAtRef.current) {
+      sessionPausedTotalMsRef.current += Math.max(0, now - sessionPausedAtRef.current);
+      sessionPausedAtRef.current = 0;
+    }
     iframeRef.current?.contentWindow?.postMessage({ type: 'bbm-pause-control', paused: nextPaused }, '*');
     setSessionTimerPaused(nextPaused);
   };

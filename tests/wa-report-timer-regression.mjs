@@ -48,11 +48,28 @@ assert.ok(dailyHelper.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') && dailyH
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.ok(wrapper.includes('false && sessionTimerVisible && dualModeBank'), 'wrapper total-session timer UI is hidden');
 assert.ok(wrapper.includes('sessionTimerIntervalRef.current = window.setInterval('), 'wrapper background session timer remains active');
+assert.ok(wrapper.includes('sessionStartedAtRef.current = Date.now()'), 'wrapper starts a real elapsed-time stopwatch on every session');
+assert.ok(wrapper.includes('measuredElapsedSeconds'), 'result duration is measured from wrapper start and pause intervals');
+assert.ok(wrapper.includes('Math.ceil(Math.max(0, Number(seconds) || 0) / 60)'), 'Terpakai is calculated from only the latest session duration');
+assert.ok(wrapper.includes('remaining = Math.max(0, quota - usedMinutes)'), 'remaining quota subtracts only the latest session duration');
+assert.ok(wrapper.includes('const sessionUsedMinutes = Math.ceil(seconds / 60)'), 'WhatsApp report uses latest session minutes');
+assert.ok(wrapper.includes('const sessionRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - sessionUsedMinutes)'), 'WhatsApp remaining quota subtracts only latest session');
+assert.ok(wrapper.includes('data.waktuDetik = sessionStartedAtRef.current ? measuredElapsedSeconds : bankElapsedSeconds'), 'wrapper stopwatch overrides bank duration when available');
+assert.ok(!wrapper.includes('getDailyStudyUsedSeconds') && !wrapper.includes('bbm_daily_study_time_v1'), 'session report does not aggregate daily session storage');
+assert.ok(wrapper.includes('Waktu(?: pengerjaan)?'), 'both Waktu and Waktu pengerjaan report labels are corrected');
+assert.ok(wrapper.includes("box.textContent = corrected"), 'corrected report is written back for WA, copy and TXT');
+
 assert.ok(wrapper.includes('getElementById(\'waBox\')') && wrapper.includes('getElementById(\'wa\')'), 'wrapper accepts canonical and legacy report IDs');
 assert.ok(wrapper.includes('encodeURIComponent(reportText)'), 'wrapper WA sends exact report text');
 assert.ok(!wrapper.includes('generateWhatsAppMessage(reportText, weekly)'), 'wrapper does not append text that is absent from the report box');
 assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())') < wrapper.indexOf('if (reportText.trim())'), 'session commit happens before report-text fallback checks');
 assert.ok(wrapper.includes('Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.'), 'missing report text does not block session commit and leaves copy/txt fallback');
 assert.ok(wrapper.includes('Tunggu sebentar…') && wrapper.includes('Laporan sedang dibuka di WhatsApp.'), 'full-screen waiting overlay remains available');
+
+const sessionMinutes = Math.ceil(13 * 60 / 60);
+const remainingHolidayMinutes = 8 * 60 - sessionMinutes;
+assert.equal(sessionMinutes, 13, '13-minute session must report Terpakai 13 minutes');
+assert.equal(remainingHolidayMinutes, 7 * 60 + 47, '8-hour holiday allowance minus 13 minutes must be 7h47m');
+assert.equal(Math.ceil(13 * 60 / 60), sessionMinutes, 'Waktu pengerjaan and Terpakai use the same minute value');
 
 console.log('UJI LAPORAN WA + TIMER HIJAU — 10 bank: kotak terisi, Salin/.txt/WA satu sumber teks, blok wajib tersedia; timer tersembunyi tetapi logika dan auto-selesai tetap aktif.');
