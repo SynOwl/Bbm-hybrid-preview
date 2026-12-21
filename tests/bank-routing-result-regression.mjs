@@ -48,7 +48,7 @@ assert.ok(wrapper.includes("const popup = window.open(url, '_blank')"), 'WhatsAp
 assert.ok(wrapper.includes('else window.location.assign(url)'), 'WhatsApp opener falls back when popup is blocked');
 assert.ok(wrapper.includes('openWhatsAppUrl(savedUrl)'), 'weekly report button uses the shared WhatsApp opener');
 assert.ok(wrapper.includes('openWhatsAppUrl(resultWaUrl)'), 'session report button uses the shared WhatsApp opener');
-assert.ok(wrapper.includes('openWhatsAppUrl(waUrl)'), 'bank iframe report button uses the shared WhatsApp opener');
+assert.ok(wrapper.includes('waPopup.location.replace(waUrl)'), 'bank iframe report button navigates the synchronously opened WhatsApp tab after commit');
 assert.ok(wrapper.includes('window.setTimeout(finishWhenReady, 80)'), 'WA click waits for the parent bbm-result bridge to arrive before failing');
 assert.ok(wrapper.includes("potongKuota(mapelNama, String(data.mapid), true)"), 'Mode 1 subject quota is counted when the WA report is committed');
 assert.ok(wrapper.includes("weekly.mapel[subject] = {"), 'Mode 1 updates the weekly subject session counter on WA commit');
