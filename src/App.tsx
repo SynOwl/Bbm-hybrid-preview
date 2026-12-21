@@ -107,7 +107,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
             localStorage.setItem(progressKey, '1');
           }
         } else {
-          const counted = potongKuota(session.mapel, id);
+          const counted = potongKuota(session.mapel, id, true);
           if (counted) catatRekap({ id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0,
             skor: Number(session.hasil?.nilai) || 0, waktu: now,
             menit: Math.round((Number(session.hasil?.waktuDetik) || 0) / 60) });
