@@ -158,10 +158,11 @@ try {
     assert.ok((report.match(/\n\d+\. \[/g) || []).length >= 60, bank + ': laporan memuat log minimal 60 percobaan');
     const waHref = await frame.locator('#btnWa').getAttribute('href');
     assert.ok(waHref && waHref.startsWith('https://wa.me/'), bank + ': tombol WA memiliki tautan laporan');
+    await page.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 }).catch(() => {});
     const messages = await page.evaluate(() => window.__bbmMessages);
     assert.ok(messages.some((m) => m.type === 'bbm-start'), bank + ': bridge menerima bbm-start');
     const result = messages.find((m) => m.type === 'bbm-result');
-    assert.ok(result, bank + ': bridge menerima bbm-result');
+    assert.ok(result, bank + ': bridge menerima bbm-result; pesan diterima=' + JSON.stringify(messages));
     assert.equal(result.n, 60, bank + ': payload hasil berisi jumlah soal');
     assert.ok(Array.isArray(result.log) && result.log.length === 60, bank + ': payload hasil membawa log per soal');
     const waRequest = context.waitForEvent('request', (request) => request.url().startsWith('https://wa.me/'), { timeout: 8000 });
