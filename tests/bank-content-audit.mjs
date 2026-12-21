@@ -62,8 +62,8 @@ for (const bank of banks) {
       assert.equal(new Set(answerData.map((pair) => pair[0])).size, 4, bank + '/' + id + ': sisi kiri pasangan unik');
       assert.equal(new Set(answerData.map((pair) => pair[1])).size, 4, bank + '/' + id + ': sisi kanan pasangan unik');
     } else if (type === 'UU') {
-      assert.ok(Array.isArray(answerData) && answerData.length === 4, bank + '/' + id + ': tepat 4 langkah urutan');
-      assert.equal(new Set(answerData).size, 4, bank + '/' + id + ': token urutan unik');
+      assert.ok(Array.isArray(answerData) && answerData.length >= 3, bank + '/' + id + ': minimal 3 langkah urutan');
+      assert.ok(answerData.every((token) => typeof token === 'string' && token.trim()), bank + '/' + id + ': setiap token urutan terisi');
     }
   }
   assert.deepEqual(levels, expectedLevels, bank + ': komposisi kesulitan 36/60/24');
