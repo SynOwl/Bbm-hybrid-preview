@@ -22,6 +22,7 @@ assert.ok(app.includes('aria-modal="true"') && app.includes('role="dialog"'), 'b
 assert.ok(soal.includes("closest?.('#btnCopy, #btnTxt')"), 'Copy and TXT clicks are intercepted');
 assert.ok(soal.includes("status: 'PENDING'"), 'Copy/TXT stores pending state only');
 assert.ok(soal.includes('bbm_pending_commit_sessions_v1'), 'Copy/TXT writes persistent queue');
+assert.ok(soal.includes("active?.status !== 'BELUM TERKIRIM'"), 'declined sessions do not block a later new session');
 assert.ok(soal.includes('intent://send?phone='), 'WhatsApp uses Android intent URL');
 assert.ok(soal.includes('package=com.whatsapp'), 'intent targets WhatsApp package');
 assert.ok(soal.includes('S.browser_fallback_url='), 'intent includes browser fallback');
