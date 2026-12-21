@@ -6,7 +6,8 @@ const expectedTypes = { PG: 40, BS: 30, IS: 20, MM: 15, UU: 15 };
 const expectedLevels = { mudah: 36, sedang: 60, menantang: 24 };
 
 function readArray(source, name, bank) {
-  const match = new RegExp('const\\\\s+' + name + '\\\\s*=\\\\s*\\\\[').exec(source);
+  const matchIndex = source.indexOf('const ' + name + '=[' );
+  const match = matchIndex >= 0 ? { index: matchIndex } : null;
   assert.ok(match, bank + ': array ' + name + ' ditemukan');
   const start = source.indexOf('[', match.index);
   let depth = 0, quote = '', escaped = false, end = -1;
@@ -14,7 +15,7 @@ function readArray(source, name, bank) {
     const char = source[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (char === '\\\\') escaped = true;
+      else if (char === '\\') escaped = true;
       else if (char === quote) quote = '';
       continue;
     }
