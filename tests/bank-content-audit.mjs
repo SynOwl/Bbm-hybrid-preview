@@ -30,6 +30,8 @@ function readArray(source, name, bank) {
 for (const bank of banks) {
   const source = readFileSync(new URL('../public/bank-soal/bank-soal-' + bank + '-kelas4-new.html', import.meta.url), 'utf8');
   const arrays = Object.fromEntries(Object.keys(expectedTypes).map((name) => [name, readArray(source, name, bank)]));
+  assert.ok(source.includes('it.pairs.every(p=>st.pairs[p[0]]===p[1])'), bank + ': validasi menjodohkan membaca kunci dari data soal');
+  assert.ok(!source.includes('st.pairs.every('), bank + ': state pasangan tidak diperlakukan sebagai array');
   const counts = Object.fromEntries(Object.entries(arrays).map(([name, values]) => [name, values.length]));
   assert.deepEqual(counts, expectedTypes, bank + ': komposisi lima tipe soal');
   const rows = Object.entries(arrays).flatMap(([type, values]) => values.map((row) => ({ type, row })));
