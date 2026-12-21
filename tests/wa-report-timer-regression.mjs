@@ -48,6 +48,15 @@ assert.ok(dailyHelper.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') && dailyH
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.ok(wrapper.includes('false && sessionTimerVisible && dualModeBank'), 'wrapper total-session timer UI is hidden');
 assert.ok(wrapper.includes('sessionTimerIntervalRef.current = window.setInterval('), 'wrapper background session timer remains active');
+assert.ok(wrapper.includes("const DAILY_STUDY_TIME_KEY = 'bbm_daily_study_time_v1'"), 'study duration uses a separate report-only store');
+assert.ok(wrapper.includes('sessionStartedAtRef.current = Date.now()'), 'wrapper starts a real elapsed-time stopwatch on every session');
+assert.ok(wrapper.includes('measuredElapsedSeconds'), 'result duration is measured from wrapper start and pause intervals');
+assert.ok(wrapper.includes('recordDailyStudyDuration(String(data.mapid), data.waktuDetik'), 'duration is recorded idempotently by session ID');
+assert.ok(wrapper.includes('getDailyStudyUsedSeconds()'), 'Terpakai aggregates actual daily study time, not reward ledger credits');
+assert.ok(wrapper.includes('getDailyQuotaConfig().effectiveQuotaMinutes - usedToday'), 'remaining report quota is daily allowance minus actual study time');
+assert.ok(wrapper.includes('Waktu(?: pengerjaan)?'), 'both Waktu and Waktu pengerjaan report labels are corrected');
+assert.ok(wrapper.includes("box.textContent = corrected"), 'corrected report is written back for WA, copy and TXT');
+
 assert.ok(wrapper.includes('getElementById(\'waBox\')') && wrapper.includes('getElementById(\'wa\')'), 'wrapper accepts canonical and legacy report IDs');
 assert.ok(wrapper.includes('encodeURIComponent(reportText)'), 'wrapper WA sends exact report text');
 assert.ok(!wrapper.includes('generateWhatsAppMessage(reportText, weekly)'), 'wrapper does not append text that is absent from the report box');
