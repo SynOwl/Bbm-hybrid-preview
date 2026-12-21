@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -24,6 +24,10 @@ export default defineConfig({
         const h2hAssetsTarget = resolve(process.cwd(), 'dist/assets/h2h');
         mkdirSync(h2hAssetsTarget, { recursive: true });
         cpSync(h2hAssetsSource, h2hAssetsTarget, { recursive: true });
+        const version = process.env.VITE_BUILD_COMMIT || process.env.GITHUB_SHA || 'local';
+        writeFileSync(resolve(process.cwd(), 'dist/version.json'), JSON.stringify({
+          version, builtAt: process.env.VITE_BUILD_TIME || new Date().toISOString()
+        }) + '\\n', 'utf8');
       },
     },
   ],
