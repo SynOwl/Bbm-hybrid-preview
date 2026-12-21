@@ -14,7 +14,7 @@ assert.ok(app.includes("status === 'PENDING'"), 'overlay reads only pending sess
 assert.ok(app.includes('Sesi tersisa: {queue.length}'), 'multiple pending sessions are processed sequentially');
 assert.ok(app.includes('KONFIRMASI_PENDING'), 'Yes path persists confirmation source');
 assert.ok(app.includes('BELUM TERKIRIM'), 'No path is persisted as not sent');
-assert.ok(app.includes('potongKuota(session.mapel, id)'), 'Mode 2 uses session ID for idempotent subject quota');
+assert.ok(app.includes('potongKuota(session.mapel, id, true)'), 'Mode 2 uses session ID for idempotent subject quota');
 assert.ok(app.includes('bbm_mode1_progress_recorded_'), 'Mode 1 has a session-ID idempotency guard');
 assert.ok(app.includes('kuota: 3'), 'Mode 1 preserves weekly quota and records progress');
 assert.ok(app.includes('aria-modal="true"') && app.includes('role="dialog"'), 'blocking full-screen confirmation dialog is accessible');
