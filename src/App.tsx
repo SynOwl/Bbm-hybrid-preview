@@ -59,7 +59,6 @@ const readPendingCommitSessions = (): any[] => {
 const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string, bonusMingguan?: boolean) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
   const [queue, setQueue] = useState<any[]>([]);
   useEffect(() => {
-    if (screen !== 's-dash') return;
     setQueue(readPendingCommitSessions().filter((item) => item?.status === 'PENDING'));
   }, [screen]);
   const decide = (yes: boolean) => {
@@ -120,6 +119,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
       } else {
         const uncommitted = { ...session, status: 'BELUM TERKIRIM', waktu_keputusan: now, konfirmasi_via: 'KONFIRMASI_TIDAK' };
         localStorage.setItem('bbm_uncommitted_session_' + id, JSON.stringify(uncommitted));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify(uncommitted));
         showToast('Sesi ditandai BELUM TERKIRIM. Tidak ada kuota atau progres yang dicatat.');
       }
       const rest = readPendingCommitSessions().filter((x) => x?.session?.sesi_id !== id);
@@ -127,7 +127,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
       setQueue(rest.filter((x) => x?.status === 'PENDING'));
     } catch { showToast('⚠️ Keputusan sesi belum tersimpan. Coba lagi.'); }
   };
-  if (!queue.length || screen !== 's-dash') return null;
+  if (!queue.length) return null;
   const current = queue[0];
   const session = current.session || {};
   const time = new Date(session.dibuat_pada || current.createdAt || Date.now()).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false });
