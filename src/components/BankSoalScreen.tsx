@@ -45,7 +45,7 @@ const readConfirmationAudit = () => {
           continue;
         }
         const automatic = item.konfirmasi_otomatis === true || item.konfirmasi_via === 'AUTO_CONFIRM';
-        const manual = item.konfirmasi_via === 'KIRIM_KE_WA_MAMI';
+        const manual = item.konfirmasi_via === 'KIRIM_KE_WA_MAMI' || item.konfirmasi_via === 'KONFIRMASI_PENDING';
         const source = automatic ? 'AUTO' : manual ? 'MANUAL' : item.konfirmasi_via === 'BBM_RESULT' ? 'BBM_RESULT / bukan bukti klik manual' : 'TIDAK DIKETAHUI';
         rows.push({
           sesi_id: item.sesi_id || item.id || key.replace('bbm_confirmed_session_', ''),
@@ -57,6 +57,16 @@ const readConfirmationAudit = () => {
       } catch {
         rows.push({ key, timestamp: 'tidak terbaca', source: 'TIDAK DIKETAHUI', raw });
       }
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i) || '';
+      if (!key.startsWith('bbm_uncommitted_session_')) continue;
+      try {
+        const item = JSON.parse(localStorage.getItem(key) || 'null');
+        rows.push({ sesi_id: item?.sesi_id || key.replace('bbm_uncommitted_session_', ''),
+          mapel: item?.mapel || '', timestamp: item?.waktu_keputusan || 'timestamp tidak tercatat',
+          source: 'BELUM TERKIRIM / TIDAK DIKOMIT', raw: JSON.stringify(item) });
+      } catch {}
     }
   } catch {}
   return rows.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
@@ -70,6 +80,7 @@ const readRawAuditKeys = () => {
     'bbm_weekly_progress_v1',
     'bbm_session_ready_confirmation_v1',
     'bbm_pending_sessions_v1',
+    'bbm_pending_commit_sessions_v1',
     'bbm_active_session_v1',
     'menungguSoal',
     'menungguMapel',
