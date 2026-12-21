@@ -31,6 +31,10 @@ jobs:
         run: npm install
       - name: Build production app
         run: VITE_BUILD_COMMIT="$GITHUB_SHA" VITE_BUILD_TIME="$(date -u +'%Y-%m-%dT%H:%M:%SZ')" npm run build
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run real bank sessions in headless browser
+        run: npm run test:e2e
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
