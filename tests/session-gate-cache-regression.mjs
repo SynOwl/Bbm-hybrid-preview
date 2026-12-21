@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+const app = read('src/App.tsx');
+const soal = read('src/components/SoalViewScreen.tsx');
+const loader = read('src/components/BankSoalScreen.tsx');
+const main = read('src/main.tsx');
+const vite = read('vite.config.ts');
+const html = read('index.html');
+
+assert.ok(app.includes("bbm_pending_commit_sessions_v1"), 'persistent pending queue key exists');
+assert.ok(app.includes("status === 'PENDING'"), 'overlay reads only pending sessions');
+assert.ok(app.includes('Sesi tersisa: {queue.length}'), 'multiple pending sessions are processed sequentially');
+assert.ok(app.includes('KONFIRMASI_PENDING'), 'Yes path persists confirmation source');
+assert.ok(app.includes('BELUM TERKIRIM'), 'No path is persisted as not sent');
+assert.ok(app.includes('potongKuota(session.mapel, id)'), 'Mode 2 uses session ID for idempotent subject quota');
+assert.ok(app.includes('bbm_mode1_progress_recorded_'), 'Mode 1 has a session-ID idempotency guard');
+assert.ok(app.includes('kuota: 3'), 'Mode 1 preserves weekly quota and records progress');
+assert.ok(app.includes('aria-modal="true"') && app.includes('role="dialog"'), 'blocking full-screen confirmation dialog is accessible');
+
+assert.ok(soal.includes("closest?.('#btnCopy, #btnTxt')"), 'Copy and TXT clicks are intercepted');
+assert.ok(soal.includes("status: 'PENDING'"), 'Copy/TXT stores pending state only');
+assert.ok(soal.includes('bbm_pending_commit_sessions_v1'), 'Copy/TXT writes persistent queue');
+assert.ok(soal.includes('intent://send?phone='), 'WhatsApp uses Android intent URL');
+assert.ok(soal.includes('package=com.whatsapp'), 'intent targets WhatsApp package');
+assert.ok(soal.includes('S.browser_fallback_url='), 'intent includes browser fallback');
+assert.ok(soal.includes("window.open(url, '_blank'"), 'web fallback opens wa.me in a new tab');
+assert.ok(soal.includes('if (!commit())'), 'WA click commits before attempting external navigation');
+
+assert.ok(loader.includes("fetch(BANK_BASE + 'bank-wa-daily.js?v=' + Date.now(), { cache: 'no-store' })"), 'daily report helper bypasses cache');
+assert.ok(loader.includes("fetch(rawFetchUrl, { cache: 'no-store' })"), 'bank HTML bypasses cache');
+assert.ok(main.includes("fetch('./version.json?probe=' + Date.now(), { cache: 'no-store' })"), 'app probes deployed version without cache');
+assert.ok(main.includes("window.location.reload()"), 'stale app reloads once');
+assert.ok(vite.includes("dist/version.json"), 'build emits version manifest');
+assert.ok(html.includes('no-cache, no-store, must-revalidate'), 'index document requests revalidation');
+
+console.log('SESSION GATE + CACHE + WA INTENT regression checks passed.');
