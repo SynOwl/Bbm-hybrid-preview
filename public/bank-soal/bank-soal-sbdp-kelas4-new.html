@@ -550,7 +550,7 @@ function lock(st,to){
  const it=st.item;st.tries++;let ok=false;
  if(it.type==="p"||it.type==="i")ok=st.pick===it.correct;
  else if(it.type==="b")ok=st.pick===it.correct;
- else if(it.type==="m")ok=st.pairs.every(p=>st.pairs[p[0]]===p[1]);
+ else if(it.type==="m")ok=it.pairs.every(p=>st.pairs[p[0]]===p[1]);
  else ok=st.seq.length===it.order.length&&st.seq.every((x,i)=>x===it.order[i]);
  st.lastOk=ok;st.locked=true;
  const m=S.mode===2?mget(it.id):{pass:0};if(S.mode===2)m.seen++;if(st.firstOk===null)st.firstOk=ok;
