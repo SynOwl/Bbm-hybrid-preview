@@ -208,10 +208,10 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
         // Bank HTML dijalankan melalui iframe srcDoc; URL relatif ./bank-wa-daily.js
         // akan mengarah ke origin aplikasi, bukan folder raw GitHub bank. Inline helper
         // agar fungsi HARI INI/HADIAH/Family Link pasti tersedia sebelum finish().
-        const safeHelperSource = helperSource.replace(/<\\/script/gi, '<\\\\/script');
-        const inlineHelperTag = '<script>\\n' + safeHelperSource + '\\n</script>';
-        const withoutRelativeHelper = content.replace(/<script\\s+src=["']\\.\\/bank-wa-daily\\.js["'][^>]*>\\s*<\\/script>/i, '');
-        const contentWithDailyHelper = withoutRelativeHelper.replace(/<\\/head>/i, inlineHelperTag + '\\n</head>');
+        const safeHelperSource = helperSource.replace(/<\/script/gi, '<\\/script');
+        const inlineHelperTag = '<script>\n' + safeHelperSource + '\n</script>';
+        const withoutRelativeHelper = content.replace(/<script\s+src=["']\.\/bank-wa-daily\.js["'][^>]*>\s*<\/script>/i, '');
+        const contentWithDailyHelper = withoutRelativeHelper.replace(/<\/head>/i, inlineHelperTag + '\n</head>');
         if (!contentWithDailyHelper.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') ||
             !contentWithDailyHelper.includes('window.BBM_BUILD_REWARD_REPORT_LINES=')) {
           throw new Error('Helper laporan harian tidak berhasil dipasang ke bank HTML');
