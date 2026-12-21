@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-19T12:44:15Z",
+  "updatedAt": "2026-12-21T11:41:56Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "ZMolm9SQmNo",
+      "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
+      "title_id": "tetesan air mata berkata.. #Hearts2Hearts #HeartsToHearts #H2H #CARMEN #Carmen",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-21T08:30:33Z",
+      "url": "https://www.youtube.com/watch?v=ZMolm9SQmNo",
+      "thumbnail": "https://img.youtube.com/vi/ZMolm9SQmNo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "ZMolm9SQmNo",
+      "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
+      "title_id": "tetesan air mata berkata.. #Hearts2Hearts #HeartsToHearts #H2H #CARMEN #Carmen",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-21T08:30:33Z",
+      "url": "https://www.youtube.com/watch?v=ZMolm9SQmNo",
+      "thumbnail": "https://img.youtube.com/vi/ZMolm9SQmNo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "onGpL_2ix7w",
       "title": "저는 공부를 아주 잘합니다 2 더하기 2는… 4! ദ്ദി(˵ •̀ ᴗ - ˵ ) | Hearts2Hearts 하츠투하츠 2026 KGMA BH2ND",
@@ -929,42 +953,6 @@
       "published": "2026-11-21T12:00:37Z",
       "url": "https://www.youtube.com/watch?v=8L63OqeO_M8",
       "thumbnail": "https://img.youtube.com/vi/8L63OqeO_M8/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "QkglQRtsXCE",
-      "title": "[vlog] 제주부터 강원도까지 먹방 브이로그🍴 (With 에이나, 예온)ㅣ제주도 여행・수영장 달리기・흑돼지 먹방・속초에서 물회 한 그릇・행복해지는 소원빌기ㅣ어느 주은 날",
-      "title_id": "[vlog] Vlog mukbang dari Jeju ke Gangwon-do🍴 (Bersama Eina, Yeon)ㅣWisata Pulau Jeju・Berlari di kolam renang・Mukbang babi hitam・Semangkuk ikan mentah mentah di Sokcho・Membuat harapan untuk bahagiaㅣSuatu hari EP.2",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-21T11:00:30Z",
-      "url": "https://www.youtube.com/watch?v=QkglQRtsXCE",
-      "thumbnail": "https://img.youtube.com/vi/QkglQRtsXCE/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "sjWBG844WGU",
-      "title": "not exactly but.. #Hearts2Hearts #하츠투하츠 #H2H#CandyBoxLover #Hearts2Hearts_CandyBoxLover",
-      "title_id": "not exactly but..  #Hearts2Hearts  #하츠투하츠  #H2H  #CandyBoxLover   #Hearts2Hearts_CandyBoxLover",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-21T04:30:01Z",
-      "url": "https://www.youtube.com/watch?v=sjWBG844WGU",
-      "thumbnail": "https://img.youtube.com/vi/sjWBG844WGU/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "sjWBG844WGU",
-      "title": "not exactly but.. #Hearts2Hearts #하츠투하츠 #H2H#CandyBoxLover #Hearts2Hearts_CandyBoxLover",
-      "title_id": "not exactly but..  #Hearts2Hearts  #하츠투하츠  #H2H  #CandyBoxLover   #Hearts2Hearts_CandyBoxLover",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-21T04:30:01Z",
-      "url": "https://www.youtube.com/watch?v=sjWBG844WGU",
-      "thumbnail": "https://img.youtube.com/vi/sjWBG844WGU/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

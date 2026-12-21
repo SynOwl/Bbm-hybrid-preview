@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-19T12:44:15Z",
+  "updatedAt": "2026-12-21T11:41:56Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "ZMolm9SQmNo",
+      "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
+      "title_id": "tetesan air mata berkata.. #Hearts2Hearts #HeartsToHearts #H2H #CARMEN #Carmen",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-21T08:30:33Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=ZMolm9SQmNo",
+      "thumbnail": "https://img.youtube.com/vi/ZMolm9SQmNo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "onGpL_2ix7w",
       "title": "저는 공부를 아주 잘합니다 2 더하기 2는… 4! ദ്ദി(˵ •̀ ᴗ - ˵ ) | Hearts2Hearts 하츠투하츠 2026 KGMA BH2ND",
@@ -5077,6 +5089,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "ZMolm9SQmNo",
+      "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
+      "title_id": "tetesan air mata berkata.. #Hearts2Hearts #HeartsToHearts #H2H #CARMEN #Carmen",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-21T08:30:33Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=ZMolm9SQmNo",
+      "thumbnail": "https://img.youtube.com/vi/ZMolm9SQmNo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "9crdDF_kBXg",
       "title": "we know ball #Hearts2Hearts #H2H #JIWOO #YUHA #JUUN",
