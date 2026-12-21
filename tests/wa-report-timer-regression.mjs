@@ -51,6 +51,8 @@ assert.ok(wrapper.includes('sessionTimerIntervalRef.current = window.setInterval
 assert.ok(wrapper.includes('getElementById(\'waBox\')') && wrapper.includes('getElementById(\'wa\')'), 'wrapper accepts canonical and legacy report IDs');
 assert.ok(wrapper.includes('encodeURIComponent(reportText)'), 'wrapper WA sends exact report text');
 assert.ok(!wrapper.includes('generateWhatsAppMessage(reportText, weekly)'), 'wrapper does not append text that is absent from the report box');
-assert.ok(wrapper.includes('Kotak laporan kosong'), 'empty report is guarded before commit');
+assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())') < wrapper.indexOf('if (!reportText.trim())'), 'session commit happens before report-text fallback checks');
+assert.ok(wrapper.includes('Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.'), 'missing report text does not block session commit and leaves copy/txt fallback');
+assert.ok(wrapper.includes('Tunggu sebentar…') && wrapper.includes('Laporan sedang dibuka di WhatsApp.'), 'full-screen waiting overlay remains available');
 
 console.log('UJI LAPORAN WA + TIMER HIJAU — 10 bank: kotak terisi, Salin/.txt/WA satu sumber teks, blok wajib tersedia; timer tersembunyi tetapi logika dan auto-selesai tetap aktif.');
