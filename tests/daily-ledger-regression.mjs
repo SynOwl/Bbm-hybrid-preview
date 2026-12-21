@@ -378,11 +378,12 @@ const mode1CommitEnd = deferredResult.indexOf("if (dualBingBank && subject === '
 const mode1Commit = deferredResult.slice(mode1CommitStart, mode1CommitEnd);
 assert.ok(mode1Commit.includes('catatRekap('), 'Mode 1 records progress when WA is tapped');
 assert.ok(mode1Commit.includes('KIRIM_KE_WA_MAMI'), 'Mode 1 confirmation is tied to the WA action');
-assert.ok(!mode1Commit.includes('potongKuota('), 'Mode 1 does not consume weekly subject quota');
-assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 progress is included in the weekly report without incrementing quota counters');
+assert.ok(mode1Commit.includes('potongKuota(mapelNama, String(data.mapid), true)'), 'Mode 1 consumes the selected subject weekly quota only when WA is tapped');
+assert.ok(mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 increments the weekly subject session counter');
+assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 progress is included in the weekly report');
 assert.ok(deferredResult.includes("konfirmasi_via: 'KIRIM_KE_WA_MAMI'"), 'Mode 2 confirmation is tied to the WA action');
 assert.ok(deferredResult.includes('return true;'), 'the WA click can distinguish a successful commit from a failed one');
-console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA yang commit, Mode 1 tetap tanpa kuota mingguan.');
+console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA yang commit dan menambah kuota mapel.');
 
 
 // NINE-BANK WORD-ORDER TOKEN AUDIT + INDEX-IDENTITY REGRESSION

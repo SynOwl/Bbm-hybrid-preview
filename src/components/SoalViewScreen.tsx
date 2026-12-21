@@ -396,50 +396,76 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const anchor = target?.closest?.('#btnWa, #wa') as HTMLAnchorElement | null;
       if (!anchor?.href) return;
       if (dualModeBank) {
-        const commit = pendingResultCommitRef.current;
-        if (!commit) {
-          let active: any = null;
-          let confirmed: any = null;
-          try {
-            active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
-            confirmed = active?.sesi_id
-              ? JSON.parse(localStorage.getItem('bbm_confirmed_session_' + active.sesi_id) || 'null')
-              : null;
-          } catch {}
-          if (confirmed?.status === 'TERKONFIRMASI') return; // A second tap may resend the already-committed report.
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          showToast('⚠️ Hasil sesi belum diterima aplikasi. Sesi belum dicatat; muat ulang hasil lalu coba lagi.');
-          return;
-        }
+        let active: any = null;
+        let confirmed: any = null;
+        try {
+          active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+          confirmed = active?.sesi_id
+            ? JSON.parse(localStorage.getItem('bbm_confirmed_session_' + active.sesi_id) || 'null')
+            : null;
+        } catch {}
+        if (confirmed?.status === 'TERKONFIRMASI') return; // A second tap may resend the already-committed report.
         event.preventDefault();
         event.stopImmediatePropagation();
-        try {
-          const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
-            iframe.contentDocument?.getElementById('wa');
-          const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
-          let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
-          if (!reportText.trim()) {
-            try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
-            if (reportBox && reportText) {
-              reportBox.textContent = reportText;
-              reportBox.dataset.raw = reportText;
+
+        // Hasil bank dirender sebelum event postMessage selesai diproses parent.
+        // Tahan klik sebentar dan tunggu callback commit; buka tab kosong secara sinkron
+        // agar navigasi WhatsApp tetap diizinkan browser.
+        if (!beginWaSending()) return;
+        const waPopup = window.open('about:blank', '_blank');
+        let attempts = 0;
+        const finishWhenReady = () => {
+          const commit = pendingResultCommitRef.current;
+          if (!commit) {
+            if (attempts++ < 25) {
+              window.setTimeout(finishWhenReady, 80);
+              return;
             }
-          }
-          if (!reportText.trim()) {
-            showToast('⚠️ Kotak laporan kosong. Sesi belum dicatat; silakan muat ulang hasil.');
+            try { waPopup?.close(); } catch {}
+            finishWaSending();
+            showToast('⚠️ Hasil sesi belum diterima aplikasi. Sesi belum dicatat; coba tekan Kirim ke WA Mami sekali lagi.');
             return;
           }
-          // Commit tetap hanya terjadi pada klik WA; semua kanal memakai teks laporan yang sama persis.
-          const committed = commit();
-          if (!committed) return;
-          pendingResultCommitRef.current = null;
-          const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
-          try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
-          openWhatsAppUrl(waUrl);
-        } catch {
-          showToast('⚠️ Sesi belum tercatat. Silakan tekan tombol WA sekali lagi.');
-        }
+          try {
+            const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
+              iframe.contentDocument?.getElementById('wa');
+            const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
+            let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
+            if (!reportText.trim()) {
+              try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
+              if (reportBox && reportText) {
+                reportBox.textContent = reportText;
+                reportBox.dataset.raw = reportText;
+              }
+            }
+            if (!reportText.trim()) {
+              try { waPopup?.close(); } catch {}
+              finishWaSending();
+              showToast('⚠️ Kotak laporan kosong. Sesi belum dicatat; silakan muat ulang hasil.');
+              return;
+            }
+            // Commit hanya pada klik WA. ID sesi membuat pencatatan kuota idempoten.
+            if (!commit()) {
+              try { waPopup?.close(); } catch {}
+              finishWaSending();
+              return;
+            }
+            pendingResultCommitRef.current = null;
+            const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
+            try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
+            if (waPopup) {
+              try { waPopup.location.replace(waUrl); } catch { window.location.assign(waUrl); }
+            } else {
+              window.location.assign(waUrl);
+            }
+            finishWaSending();
+          } catch {
+            try { waPopup?.close(); } catch {}
+            finishWaSending();
+            showToast('⚠️ Sesi belum tercatat. Silakan tekan tombol WA sekali lagi.');
+          }
+        };
+        finishWhenReady();
         return;
       }
       if (!anchor?.href) return;
@@ -708,12 +734,23 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const completedAt = new Date().toISOString();
                       const progressKey = 'bbm_mode1_progress_recorded_' + String(data.mapid);
                       if (localStorage.getItem(progressKey) !== '1') {
+                        // Semua sesi yang dikirim ke WA Mami dihitung ke kuota mingguan mapel,
+                        // termasuk Mode 1. ID sesi mencegah pemotongan ganda saat klik ulang.
+                        potongKuota(mapelNama, String(data.mapid), true);
                         catatRekap({
                           id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
                           skor: Number(data.nilai) || 0, waktu: completedAt,
                           menit: Math.round((Number(data.waktuDetik) || 0) / 60)
                         });
                         const weekly = getWeeklyProgress();
+                        weekly.mapel = weekly.mapel || {};
+                        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+                        weekly.mapel[subject] = {
+                          ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3,
+                          lulus: Boolean(data.lulus), nilai: Number(data.nilai) || 0,
+                          bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
+                          mapid: data.mapid, tanggal: data.tanggal || completedAt
+                        };
                         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
                         if (!weekly.results.some((row: any) => String(row?.mapid || '') === String(data.mapid))) {
                           weekly.results.push({
@@ -745,7 +782,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         localStorage.setItem('bbm_mode1_pending_claim_v1', JSON.stringify(pendingClaim));
                         setPendingMode1Claim(pendingClaim);
                       }
-                      showToast('✅ Mode 1 selesai. Progres tercatat setelah laporan dikirim; kuota mingguan tidak dipotong.');
+                      showToast('✅ Mode 1 selesai. Sesi dan kuota mapel tercatat setelah laporan dikirim.');
                       return true;
                     }
                     if (dualBingBank && subject === 'bing' && resultMode === 2) {
