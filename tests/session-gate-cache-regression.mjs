@@ -9,6 +9,18 @@ const daily = read('public/bank-soal/bank-wa-daily.js');
 const main = read('src/main.tsx');
 const vite = read('vite.config.ts');
 const html = read('index.html');
+const dailyPolicy = read('src/utils/holidayBonus.js');
+const readme = read('README.md');
+
+assert.match(dailyPolicy, /base_quota:\s*7\s*\*\s*60/, 'daily base remains fixed at 420 minutes');
+assert.match(dailyPolicy, /holiday_bonus:\s*60/, 'holiday period is a separate 60-minute bonus');
+assert.match(dailyPolicy, /holiday_start_wib:\s*'2026-12-21'/, 'holiday bonus starts on 21 December 2026 WIB');
+assert.match(dailyPolicy, /holiday_end_wib:\s*'2027-01-05'/, 'holiday bonus ends on 5 January 2027 WIB');
+assert.match(dailyPolicy, /Object\.freeze\(/, 'daily quota policy config is immutable at runtime');
+assert.match(dailyPolicy, /manual by\s*\n?\s*\* Mami in Family Link/i, 'Family Link changes require Mami manual approval');
+assert.match(readme, /base harian tetap 7 jam \(420 menit\)/i, 'README records the final 7-hour base');
+assert.match(readme, /bukan base baru/i, 'README distinguishes holiday bonus from base');
+assert.match(readme, /manual oleh Mami/i, 'README documents manual Family Link approval');
 
 assert.ok(app.includes("bbm_pending_commit_sessions_v1"), 'persistent pending queue key exists');
 assert.ok(app.includes("status === 'PENDING'"), 'overlay reads only pending sessions');
@@ -40,4 +52,4 @@ assert.ok(main.includes("window.location.reload()"), 'stale app reloads once');
 assert.ok(vite.includes("dist/version.json"), 'build emits version manifest');
 assert.ok(html.includes('no-cache, no-store, must-revalidate'), 'index document requests revalidation');
 
-console.log('SESSION GATE + CACHE + WA INTENT regression checks passed.');
+console.log('DAILY BASE POLICY + SESSION GATE + CACHE + WA INTENT regression checks passed.');

@@ -43,8 +43,23 @@ Aplikasi ini telah direwrite sepenuhnya menjadi aplikasi modern berbasis **React
    - Katalog video YouTube & Shorts, serta Reels player interaktif vertikal.
 
 6. **Integrasi WhatsApp & Keamanan Anak**
-   - Pengiriman otomatis format pesan WA terstruktur ke Mami (`6285778843327`) untuk verifikasi belajar, klaim bonus, dan pelaporan harian.
-   - **AI Aman**: Pembuat prompt belajar AI ramah anak dengan filter kata terlarang (konten dewasa, kekerasan, kata kasar, dll.) untuk memastikan anak belajar dengan aman.
+   - Pengiriman format pesan WA terstruktur ke Mami untuk verifikasi belajar, klaim bonus, dan pelaporan harian.
+   - **AI Aman**: Pembuat prompt belajar AI ramah anak dengan filter kata terlarang untuk memastikan anak belajar dengan aman.
+
+---
+
+## ⏱️ Kebijakan Batas Harian Grace — FINAL
+
+Keputusan Mami berdasarkan rapor SAS Ganjil: **base harian tetap 7 jam (420 menit)**. Angka ini adalah batas dasar tetap, bukan angka yang dapat dinaikkan aplikasi.
+
+- **Base harian:** 7 jam / 420 menit setiap hari.
+- **Bonus libur:** khusus 21 Desember 2026 sampai 5 Januari 2027, tambahan 1 jam. Total tampilan/entitlement periode itu adalah 8 jam (7 jam base + 1 jam bonus), bukan base baru.
+- **Setelah libur:** bonus berakhir otomatis berdasarkan tanggal WIB; base tetap 7 jam.
+- **Reward sesi/rapor:** terpisah dari base dan hanya boleh diberikan setelah Mami menyetujui secara manual di Family Link.
+- **Peran aplikasi:** Mode 1 hanya memberi rekomendasi bonus time; Mode 2 hanya mencatat hadiah sesi sesuai alur yang sudah ada; aplikasi membuat log untuk Mami. Aplikasi tidak mengubah setelan batas harian Family Link.
+- **Persetujuan:** setiap perubahan batas/waktu di Family Link selalu dilakukan manual oleh Mami. Tidak ada kenaikan base otomatis dari aplikasi, reward, hasil rapor, atau bonus libur.
+
+**Perlindungan perubahan di masa depan:** jangan mengubah `base_quota` dari 420 menit atau menambahkan jalur otomatis untuk mengubah batas Family Link tanpa persetujuan eksplisit Mami. Perubahan kebijakan hanya boleh dilakukan melalui keputusan Mami yang terdokumentasi. Konfigurasi kebijakan berada di `src/utils/holidayBonus.js`; regression test kebijakan berada di `tests/session-gate-cache-regression.mjs`.
 
 ---
 
@@ -52,7 +67,7 @@ Aplikasi ini telah direwrite sepenuhnya menjadi aplikasi modern berbasis **React
 
 - **Frontend**: React 18, TypeScript, Vite
 - **Styling**: Tailwind CSS & CSS kustom dengan variabel tema CSS (`--bg1`, `--bg2`, `--acc1`, `--acc2`)
-- **Audio**: Web Audio API Synthesizer (suara klik, koin, menang, kalah, level up, joran lempar, roda putar) & Web Speech Synthesis
+- **Audio**: Web Audio API Synthesizer & Web Speech Synthesis
 - **Penyimpanan Lokal**:
   - `localStorage`: Tabungan waktu, XP, level, streak, badges, kuota mingguan, riwayat belajar.
   - `IndexedDB`: Foto member kustom offline.
@@ -62,9 +77,6 @@ Aplikasi ini telah direwrite sepenuhnya menjadi aplikasi modern berbasis **React
 ## 📦 Menjalankan Aplikasi
 
 ```bash
-# Menjalankan dev server
 npm run dev
-
-# Kompilasi aplikasi untuk produksi
 npm run build
 ```
