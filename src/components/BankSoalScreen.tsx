@@ -313,7 +313,10 @@ const literasiBank = path === 'bank-soal-pem-literasi-kelas4.html' && content.in
     suaraKlik();
     if (!html) { showToast('⚠️ Bank soal belum siap dibuka.'); return; }
     try {
-      const selectedSubject = html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || '';
+      const declaredSubject = html.match(/\b(?:var|let|const)\s+SEL\s*=\s*['"]([a-z0-9_]+)['"]/i)?.[1]?.toLowerCase() || '';
+      // Bindo dan PPKn dual bank tidak mendeklarasikan SEL; identitasnya ada di BBM_BANK_ID.
+      const bankIdSubject = html.match(/\bBBM_BANK_ID\s*=\s*['"]([a-z0-9_]+)_dual_v1['"]/i)?.[1]?.toLowerCase() || '';
+      const selectedSubject = declaredSubject || bankIdSubject;
       const isPpknDual = html.includes("BBM_BANK_ID='ppkn_dual_v1'");
       const isIpasDual = html.includes("BBM_BANK_ID='ipas_dual_v1'");
       const isPabdDual = html.includes("BBM_BANK_ID='pabd_dual_v1'");
