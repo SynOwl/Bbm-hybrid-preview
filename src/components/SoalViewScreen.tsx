@@ -712,7 +712,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         const pendingPrefix = subject + '-pending-';
-        if (active?.status !== 'TERKONFIRMASI' && active?.sesi_id &&
+        if (active?.status !== 'TERKONFIRMASI' && active?.status !== 'BELUM TERKIRIM' && active?.sesi_id &&
           !String(active.sesi_id).startsWith(pendingPrefix) && active.sesi_id !== data.mapid) {
           showToast('⏳ Ada sesi lain yang belum selesai. Sesi baru tidak menggantikannya.');
           return;
