@@ -418,7 +418,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
           const saved = JSON.parse(localStorage.getItem('last-session-result') || 'null');
           const data = saved?.data;
-          if (active?.sesi_id && data?.mapid === active.sesi_id && active.status !== 'TERKONFIRMASI') {
+          if (active?.sesi_id && data?.mapid === active.sesi_id && active.status !== 'TERKONFIRMASI' && active.status !== 'BELUM TERKIRIM') {
             const rows = JSON.parse(localStorage.getItem('bbm_pending_commit_sessions_v1') || '[]');
             const queue = Array.isArray(rows) ? rows : [];
             if (!queue.some((item: any) => item?.session?.sesi_id === active.sesi_id)) {
