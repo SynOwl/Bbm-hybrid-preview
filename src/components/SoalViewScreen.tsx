@@ -190,9 +190,9 @@ const patchSessionTimeInReport = (report: string, seconds: number, now: Date = n
   const usedMinutes = Math.ceil(Math.max(0, Number(seconds) || 0) / 60);
   const quota = getDailyQuotaConfig(now).effectiveQuotaMinutes, remaining = Math.max(0, quota - usedMinutes);
   return String(report || '')
-    .replace(/^([•-]\\s*Terpakai:\\s*).*$/mi, '$1' + formatStudyMinutes(usedMinutes) + ' (' + usedMinutes + ' menit)')
-    .replace(/^([•-]\\s*Sisa kuota(?: hari ini)?:\\s*).*$/mi, '$1' + formatStudyMinutes(remaining) + ' (' + remaining + ' menit)')
-    .replace(/^([•-]\\s*Waktu(?: pengerjaan)?:\\s*).*$/mi, '$1' + formatStudyDuration(seconds));
+    .replace(/^([•-]\s*Terpakai:\s*).*$/mi, '$1' + formatStudyMinutes(usedMinutes) + ' (' + usedMinutes + ' menit)')
+    .replace(/^([•-]\s*Sisa kuota(?: hari ini)?:\s*).*$/mi, '$1' + formatStudyMinutes(remaining) + ' (' + remaining + ' menit)')
+    .replace(/^([•-]\s*Waktu(?: pengerjaan)?:\s*).*$/mi, '$1' + formatStudyDuration(seconds));
 };
 const getTodayKeyWIB = (now: Date = new Date()) => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
