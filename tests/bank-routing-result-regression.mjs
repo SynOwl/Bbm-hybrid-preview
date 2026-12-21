@@ -43,11 +43,6 @@ for (const [fileName, expectedSubject] of banks) {
 }
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
-assert.ok(wrapper.includes("window.open(waUrl, '_blank')"), 'WA click attempts a new window from the user gesture');
-assert.ok(wrapper.includes('window.location.assign(waUrl)'), 'WA click falls back to same-window navigation when popup is blocked');
-assert.ok(!wrapper.includes("window.open(waUrl, '_blank', 'noopener,noreferrer')"), 'WA popup return value remains available for fallback detection');
-
-const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.ok(wrapper.includes('const openWhatsAppUrl = (url: string) =>'), 'all report buttons share one WhatsApp opener');
 assert.ok(wrapper.includes("const popup = window.open(url, '_blank')"), 'WhatsApp opener attempts a new window');
 assert.ok(wrapper.includes('else window.location.assign(url)'), 'WhatsApp opener falls back when popup is blocked');
