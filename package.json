@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0 --port 3000",
     "test:ledger": "node --experimental-strip-types tests/daily-ledger-regression.mjs",
     "test:wa-timer": "node tests/wa-report-timer-regression.mjs",
-    "build": "npm run test:ledger && npm run test:wa-timer && tsc && vite build",
+    "test:bank-routing": "node tests/bank-routing-result-regression.mjs",
+    "build": "npm run test:ledger && npm run test:wa-timer && npm run test:bank-routing && tsc && vite build",
     "lint": "tsc --noEmit",
     "preview": "vite preview --port 3000"
   },

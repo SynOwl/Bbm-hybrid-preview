@@ -631,7 +631,7 @@ function finish(){
  const hadiahStr=hadiahJam>0?(sisaMenit>0?`${hadiahJam} jam ${sisaMenit} menit`:`${hadiahJam} jam`):`${sisaMenit} menit`;
  const now=new Date(),y=now.getFullYear(),mo=String(now.getMonth()+1).padStart(2,"0"),d=String(now.getDate()).padStart(2,"0"),
   hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),ss=String(now.getSeconds()).padStart(2,"0");
- const sessId=`pjok-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
+ const sessId=window.BBM_PJOK_SESSION_ID||`pjok-n${n}-m${S.mode}-${y}${mo}${d}-${hh}${mm}${ss}`;
  S.screen="result";$("scQuiz").classList.add("hide");$("scSetup").classList.add("hide");$("scRes").classList.remove("hide");
  $("rSc").textContent=pct+"%";$("rSt").innerHTML="★".repeat(stars)+`<span class="off">${"★".repeat(5-stars)}</span>`;
  $("rEy").textContent=`Mode ${S.mode} · ${MAPEL} · ${n} soal`;
@@ -755,6 +755,7 @@ const SEL='pjok';
    if(S.queue.length!==Number(S.count)){clearInterval(S.tick);S.tick=null;goSetup();toast('Jumlah antrean tidak sesuai pilihan.');return}
    const d=new Date(),stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
    sessionId='pjok-n'+S.count+'-m'+S.mode+'-'+stamp+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0');
+   window.BBM_PJOK_SESSION_ID=sessionId;
    started=true;send({type:'bbm-start',mapel:'pjok',mode:S.mode,n:S.count,mapid:sessionId});
   },0);
  },true);
@@ -763,10 +764,14 @@ const SEL='pjok';
   if(!started||S.queue.length!==Number(S.count))return;
   const n=S.queue.length,benar=S.queue.filter(clean).length,solved=S.queue.filter(x=>x.solved).length;
   const hint=S.queue.reduce((a,x)=>a+x.hints,0),salah=Math.max(0,n-benar),waktu=Math.max(1,Math.round((Date.now()-S.t0)/60000));
+  const waktuDetik=Math.max(0,Math.round((Date.now()-S.t0)/1000));
+  const nilai=n?Math.round(benar/n*100):0,ketuntasan=n?Math.round(solved/n*100):0;
+  const bintang=nilai>=90?5:nilai>=75?4:nilai>=60?3:nilai>=40?2:1;
+  const log=S.log.map((l,i)=>({no:i+1,id:l.id,type:l.type,topik:l.comp,q:l.q,ok:l.ok?1:0,hint:l.hints,hints:l.hints,round:l.round}));
   originalFinish();
-  send({type:'bbm-result',mapel:'pjok',mode:S.mode,n,mapid:sessionId,selesai:true,benar,salah,hint,waktu,
-   ketuntasan:n?Math.round(solved/n*100):0,nilai:n?Math.round(benar/n*100):0,week:weekWIB()});
-  started=false;sessionId='';
+  send({type:'bbm-result',mapel:'pjok',mode:S.mode,n,mapid:sessionId,sesi_id:sessionId,selesai:true,benar,salah,hint,waktu,waktuDetik,
+   ketuntasan,nilai,bintang,week:weekWIB(),rondePerbaikan:Math.max(0,S.round-1),lulus:S.mode===2?solved===n:undefined,log});
+  started=false;sessionId='';window.BBM_PJOK_SESSION_ID='';
  };
  send({type:'bbm-ready',mapel:'pjok',n:S.count,mode:S.mode});
 })();
