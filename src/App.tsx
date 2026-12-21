@@ -52,14 +52,96 @@ import { DAILY_QUOTA_CONFIG, formatQuotaHours, getDailyQuotaConfig } from './uti
 import { DailyQuotaReportInfo } from './components/DailyQuotaReportInfo';
 
 
-const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
+const PENDING_SESSION_KEY = 'bbm_pending_commit_sessions_v1';
+const readPendingCommitSessions = (): any[] => {
+  try { const rows = JSON.parse(localStorage.getItem(PENDING_SESSION_KEY) || '[]'); return Array.isArray(rows) ? rows : []; } catch { return []; }
+};
+const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel: string, sesiId?: string, bonusMingguan?: boolean) => boolean; catatRekap: (item: any) => void; showToast: (message: string) => void }> = ({ screen, potongKuota, catatRekap, showToast }) => {
+  const [queue, setQueue] = useState<any[]>([]);
   useEffect(() => {
-    // Konfirmasi sesi hanya boleh dilakukan lewat tindakan eksplisit Grace.
-    // Jangan mengubah/menghapus bbm_session_ready_confirmation_v1 saat mount.
-    void screen; void potongKuota; void catatRekap; void showToast;
-  }, [screen, potongKuota, catatRekap, showToast]);
-
-  return null;
+    if (screen !== 's-dash') return;
+    setQueue(readPendingCommitSessions().filter((item) => item?.status === 'PENDING'));
+  }, [screen]);
+  const decide = (yes: boolean) => {
+    const item = queue[0];
+    if (!item?.session?.sesi_id) return;
+    const session = item.session;
+    const id = String(session.sesi_id);
+    const confirmedKey = 'bbm_confirmed_session_' + id;
+    try {
+      const already = JSON.parse(localStorage.getItem(confirmedKey) || 'null');
+      if (already?.status === 'TERKONFIRMASI') {
+        const rest = readPendingCommitSessions().filter((x) => x?.session?.sesi_id !== id);
+        localStorage.setItem(PENDING_SESSION_KEY, JSON.stringify(rest));
+        setQueue(rest.filter((x) => x?.status === 'PENDING'));
+        return;
+      }
+      const now = new Date().toISOString();
+      if (yes) {
+        if (Number(session.mode) === 1) {
+          const progressKey = 'bbm_mode1_progress_recorded_' + id;
+          if (localStorage.getItem(progressKey) !== '1') {
+            catatRekap({ id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0,
+              skor: Number(session.hasil?.nilai) || 0, waktu: now,
+              menit: Math.round((Number(session.hasil?.waktuDetik) || 0) / 60) });
+            const weekDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
+            const day = (weekDate.getUTCDay() + 6) % 7;
+            weekDate.setUTCDate(weekDate.getUTCDate() - day);
+            const week = weekDate.getUTCFullYear() + '-' + String(weekDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekDate.getUTCDate()).padStart(2, '0');
+            const key = 'progress-minggu-' + week;
+            const prior = JSON.parse(localStorage.getItem(key) || 'null') || JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null') || { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
+            const code = String(session.mapel_kode || '').toLowerCase();
+            prior.mapel = prior.mapel || {};
+            const prev = prior.mapel[code] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+            prior.mapel[code] = { ...prev, sesi: Number(prev.sesi || 0) + 1, kuota: 3,
+              nilai: Number(session.hasil?.nilai) || 0, bintang: Number(session.hasil?.bintang) || 0,
+              hint: Number(session.hasil?.hint) || 0, mapid: id, tanggal: now };
+            prior.results = Array.isArray(prior.results) ? prior.results : [];
+            if (!prior.results.some((row: any) => String(row?.mapid || '') === id)) prior.results.push({
+              mapel: code, mapid: id, n: session.jumlah_soal, nilai: Number(session.hasil?.nilai) || 0,
+              bintang: Number(session.hasil?.bintang) || 0, hint: Number(session.hasil?.hint) || 0,
+              hadiah: 0, waktuDetik: Number(session.hasil?.waktuDetik) || 0,
+              log: Array.isArray(session.hasil?.log) ? session.hasil.log : [], tanggal: now
+            });
+            const serialized = JSON.stringify(prior);
+            localStorage.setItem(key, serialized); localStorage.setItem('bbm_weekly_progress_v1', serialized);
+            localStorage.setItem(progressKey, '1');
+          }
+        } else {
+          const counted = potongKuota(session.mapel, id);
+          if (counted) catatRekap({ id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0,
+            skor: Number(session.hasil?.nilai) || 0, waktu: now,
+            menit: Math.round((Number(session.hasil?.waktuDetik) || 0) / 60) });
+        }
+        const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: now, konfirmasi_via: 'KONFIRMASI_PENDING', hasil: session.hasil || {} };
+        localStorage.setItem(confirmedKey, JSON.stringify(confirmed));
+        localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+        showToast(Number(session.mode) === 1 ? '✅ Progres Mode 1 tercatat tanpa memotong kuota mingguan.' : '✅ Sesi Mode 2 dikonfirmasi; kuota mapel diproses satu kali.');
+      } else {
+        const uncommitted = { ...session, status: 'BELUM TERKIRIM', waktu_keputusan: now, konfirmasi_via: 'KONFIRMASI_TIDAK' };
+        localStorage.setItem('bbm_uncommitted_session_' + id, JSON.stringify(uncommitted));
+        showToast('Sesi ditandai BELUM TERKIRIM. Tidak ada kuota atau progres yang dicatat.');
+      }
+      const rest = readPendingCommitSessions().filter((x) => x?.session?.sesi_id !== id);
+      localStorage.setItem(PENDING_SESSION_KEY, JSON.stringify(rest));
+      setQueue(rest.filter((x) => x?.status === 'PENDING'));
+    } catch { showToast('⚠️ Keputusan sesi belum tersimpan. Coba lagi.'); }
+  };
+  if (!queue.length || screen !== 's-dash') return null;
+  const current = queue[0];
+  const session = current.session || {};
+  const time = new Date(session.dibuat_pada || current.createdAt || Date.now()).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false });
+  return <div role="dialog" aria-modal="true" aria-label="Konfirmasi pengiriman sesi" style={{ position: 'fixed', inset: 0, zIndex: 50000, background: 'rgba(3,8,25,.97)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 22 }}>
+    <div style={{ width: '100%', maxWidth: 460, background: '#fff', color: '#18213b', borderRadius: 24, padding: 26, textAlign: 'center', boxShadow: '0 24px 80px rgba(0,0,0,.5)' }}>
+      <div style={{ fontSize: 42 }}>📨</div><h2 style={{ margin: '8px 0 12px' }}>Konfirmasi laporan</h2>
+      <p style={{ fontSize: 18, lineHeight: 1.55 }}>Sesi <strong>{session.mapel || 'Mapel'}</strong> jam <strong>{time}</strong> dengan <strong>{session.jumlah_soal || 0} soal</strong> sudah kirim ke Mami?</p>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 22 }}>
+        <button type="button" onClick={() => decide(true)} style={{ minHeight: 52, border: 0, borderRadius: 14, background: '#20b978', color: '#062719', fontWeight: 900, fontSize: 17 }}>Ya</button>
+        <button type="button" onClick={() => decide(false)} style={{ minHeight: 52, border: 0, borderRadius: 14, background: '#e8edf5', color: '#25304a', fontWeight: 900, fontSize: 17 }}>Tidak</button>
+      </div>
+      <p style={{ fontSize: 12, opacity: .65, marginBottom: 0 }}>Sesi tersisa: {queue.length}</p>
+    </div>
+  </div>;
 };
 
 const UpdateNoticeModal: React.FC = () => {
