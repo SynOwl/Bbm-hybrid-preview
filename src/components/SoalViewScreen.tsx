@@ -179,33 +179,32 @@ const getTodayKeyWIB = (now: Date = new Date()) => {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 const openWhatsAppUrl = (url: string) => {
-  let nativeUrl = url;
+  let intentUrl = url;
   try {
     const parsed = new URL(url, window.location.href);
     const text = parsed.searchParams.get('text') || '';
     const phone = parsed.searchParams.get('phone') || '6285778843327';
-    nativeUrl = 'whatsapp://send?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(text);
+    const fallback = 'https://wa.me/' + encodeURIComponent(phone) + '?text=' + encodeURIComponent(text);
+    intentUrl = 'intent://send?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(text) +
+      '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
   } catch {}
-  // React Native WebView host handles this message with Linking.openURL(nativeUrl).
   const nativeBridge = (window as any).ReactNativeWebView;
   if (nativeBridge && typeof nativeBridge.postMessage === 'function') {
     try {
-      nativeBridge.postMessage(JSON.stringify({
-        type: 'BBM_OPEN_EXTERNAL_URL',
-        url: nativeUrl,
-        fallbackUrl: url
-      }));
+      nativeBridge.postMessage(JSON.stringify({ type: 'BBM_OPEN_EXTERNAL_URL', url: intentUrl, fallbackUrl: url }));
       return true;
     } catch {}
   }
-  // On Android WebView, the host can intercept this top-level custom-scheme navigation.
+  // Browser/WebView fallback: try Android intent in a new tab, then open wa.me explicitly.
   try {
-    window.location.href = nativeUrl;
-    return true;
-  } catch {
-    try { window.location.assign(url); } catch {}
-    return false;
-  }
+    const opened = window.open(intentUrl, '_blank', 'noopener,noreferrer');
+    if (opened) return true;
+  } catch {}
+  try {
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (opened) return true;
+  } catch {}
+  try { window.location.assign(url); return true; } catch { return false; }
 };
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
@@ -413,6 +412,25 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
     const onFrameClick = (event: Event) => {
       const target = event.target as Element | null;
+      const copyOrTxt = target?.closest?.('#btnCopy, #btnTxt') as HTMLElement | null;
+      if (dualModeBank && copyOrTxt) {
+        try {
+          const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
+          const saved = JSON.parse(localStorage.getItem('last-session-result') || 'null');
+          const data = saved?.data;
+          if (active?.sesi_id && data?.mapid === active.sesi_id && active.status !== 'TERKONFIRMASI') {
+            const rows = JSON.parse(localStorage.getItem('bbm_pending_commit_sessions_v1') || '[]');
+            const queue = Array.isArray(rows) ? rows : [];
+            if (!queue.some((item: any) => item?.session?.sesi_id === active.sesi_id)) {
+              queue.push({ status: 'PENDING', createdAt: new Date().toISOString(), source: copyOrTxt.id === 'btnTxt' ? 'TXT' : 'SALIN',
+                session: { ...active, hasil: data } });
+              localStorage.setItem('bbm_pending_commit_sessions_v1', JSON.stringify(queue));
+              showToast('📨 Laporan disiapkan. Konfirmasi akan muncul saat aplikasi dibuka kembali.');
+            }
+          }
+        } catch { showToast('⚠️ Status PENDING belum dapat disimpan.'); }
+        return;
+      }
       const anchor = target?.closest?.('#btnWa, #wa') as HTMLAnchorElement | null;
       if (!anchor?.href) return;
       if (dualModeBank) {
