@@ -42,6 +42,14 @@ for (const [fileName, expectedSubject] of banks) {
   assert.match(resultBlock, /\bbintang\b/, fileName + ': result payload includes stars');
 }
 
+const wrapper = read('src/components/SoalViewScreen.tsx');
+assert.ok(wrapper.includes('const openWhatsAppUrl = (url: string) =>'), 'all report buttons share one WhatsApp opener');
+assert.ok(wrapper.includes("const popup = window.open(url, '_blank')"), 'WhatsApp opener attempts a new window');
+assert.ok(wrapper.includes('else window.location.assign(url)'), 'WhatsApp opener falls back when popup is blocked');
+assert.ok(wrapper.includes('openWhatsAppUrl(savedUrl)'), 'weekly report button uses the shared WhatsApp opener');
+assert.ok(wrapper.includes('openWhatsAppUrl(resultWaUrl)'), 'session report button uses the shared WhatsApp opener');
+assert.ok(wrapper.includes('openWhatsAppUrl(waUrl)'), 'bank iframe report button uses the shared WhatsApp opener');
+
 const pjok = read('public/bank-soal/bank-soal-pjok-kelas4-new.html');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID=sessionId;'), 'PJOK shares the wrapper session ID with its report');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID||'), 'PJOK report uses the same session ID as bbm-start');
