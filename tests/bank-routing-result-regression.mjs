@@ -52,7 +52,7 @@ assert.ok(wrapper.includes("window.open(url, '_blank'"), 'web fallback opens wa.
 assert.ok(wrapper.includes('openWhatsAppUrl(savedUrl)'), 'weekly report button uses the shared WhatsApp opener');
 assert.ok(wrapper.includes('openWhatsAppUrl(resultWaUrl)'), 'session report button uses the shared WhatsApp opener');
 assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())') < wrapper.indexOf('openWhatsAppUrl(waUrl)'), 'session commit happens before attempting to open WhatsApp');
-assert.ok(wrapper.includes('window.setTimeout(finishWhenReady, 80)'), 'WA click waits for the parent bbm-result bridge without relying on popup success');
+assert.ok(wrapper.includes('const commit = pendingResultCommitRef.current;') && !wrapper.includes('window.setTimeout(finishWhenReady, 80)'), 'WA click commits synchronously from the prepared bbm-result callback without a delayed gate');
 assert.ok(!wrapper.includes('waPopup'), 'session commit does not depend on a popup handle');
 const mode1Commit = wrapper.slice(wrapper.indexOf('if (resultMode === 1) {'), wrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)", wrapper.indexOf('if (resultMode === 1) {')));
 assert.ok(mode1Commit.includes('bbm_mode1_progress_recorded_'), 'Mode 1 uses an idempotent progress marker');
