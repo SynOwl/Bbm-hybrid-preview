@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-21T11:41:56Z",
+  "updatedAt": "2026-12-21T20:27:34Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "jKuWCa2qSq8",
+      "title": "is this giving deja vu? #Hearts2Hearts #하츠투하츠 #H2H #STELLA #JUUN",
+      "title_id": "is this giving deja vu?  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #JUUN",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-21T12:30:08Z",
+      "url": "https://www.youtube.com/watch?v=jKuWCa2qSq8",
+      "thumbnail": "https://img.youtube.com/vi/jKuWCa2qSq8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "jKuWCa2qSq8",
+      "title": "is this giving deja vu? #Hearts2Hearts #하츠투하츠 #H2H #STELLA #JUUN",
+      "title_id": "is this giving deja vu?  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #JUUN",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-21T12:30:08Z",
+      "url": "https://www.youtube.com/watch?v=jKuWCa2qSq8",
+      "thumbnail": "https://img.youtube.com/vi/jKuWCa2qSq8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "ZMolm9SQmNo",
       "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
@@ -929,30 +953,6 @@
       "published": "2026-11-22T03:30:24Z",
       "url": "https://www.youtube.com/watch?v=cmSqOpYuFHg",
       "thumbnail": "https://img.youtube.com/vi/cmSqOpYuFHg/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "8L63OqeO_M8",
-      "title": "잘 놀았다 #whatsinmydrafts",
-      "title_id": "Selamat bersenang-senang #whatsinmydrafts",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-21T12:00:37Z",
-      "url": "https://www.youtube.com/watch?v=8L63OqeO_M8",
-      "thumbnail": "https://img.youtube.com/vi/8L63OqeO_M8/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "8L63OqeO_M8",
-      "title": "잘 놀았다 #whatsinmydrafts",
-      "title_id": "Selamat bersenang-senang #whatsinmydrafts",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-21T12:00:37Z",
-      "url": "https://www.youtube.com/watch?v=8L63OqeO_M8",
-      "thumbnail": "https://img.youtube.com/vi/8L63OqeO_M8/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

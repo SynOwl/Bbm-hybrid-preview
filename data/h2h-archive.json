@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-21T11:41:56Z",
+  "updatedAt": "2026-12-21T20:27:34Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "jKuWCa2qSq8",
+      "title": "is this giving deja vu? #Hearts2Hearts #하츠투하츠 #H2H #STELLA #JUUN",
+      "title_id": "is this giving deja vu?  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #JUUN",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-21T12:30:08Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=jKuWCa2qSq8",
+      "thumbnail": "https://img.youtube.com/vi/jKuWCa2qSq8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "ZMolm9SQmNo",
       "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
@@ -5089,6 +5101,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "jKuWCa2qSq8",
+      "title": "is this giving deja vu? #Hearts2Hearts #하츠투하츠 #H2H #STELLA #JUUN",
+      "title_id": "is this giving deja vu?  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #JUUN",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-21T12:30:08Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=jKuWCa2qSq8",
+      "thumbnail": "https://img.youtube.com/vi/jKuWCa2qSq8/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "ZMolm9SQmNo",
       "title": "tear drop says.. #Hearts2Hearts #하츠투하츠 #H2H #CARMEN #카르멘",
