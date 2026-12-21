@@ -45,7 +45,7 @@ const readConfirmationAudit = () => {
           continue;
         }
         const automatic = item.konfirmasi_otomatis === true || item.konfirmasi_via === 'AUTO_CONFIRM';
-        const manual = item.konfirmasi_via === 'KIRIM_KE_WA_MAMI';
+        const manual = item.konfirmasi_via === 'KIRIM_KE_WA_MAMI' || item.konfirmasi_via === 'KONFIRMASI_PENDING';
         const source = automatic ? 'AUTO' : manual ? 'MANUAL' : item.konfirmasi_via === 'BBM_RESULT' ? 'BBM_RESULT / bukan bukti klik manual' : 'TIDAK DIKETAHUI';
         rows.push({
           sesi_id: item.sesi_id || item.id || key.replace('bbm_confirmed_session_', ''),
