@@ -111,7 +111,7 @@ try {
       for (let i = 0; i < pairs.length; i += 1) {
         const left = pairs[i][0];
         let right = pairs[i][1];
-        if (forceWrong && i === 0) right = pairs[1][1];
+        if (forceWrong) right = pairs[(i + 1) % pairs.length][1];
         const leftValues = await frame.locator('#qc [data-l]').evaluateAll((els) => els.map((el) => el.getAttribute('data-l')));
         const leftIndex = leftValues.indexOf(left);
         assert.ok(leftIndex >= 0, id + ': pasangan kiri tampil');
@@ -151,7 +151,7 @@ try {
     assert.ok(report.includes('PERMINTAAN FAMILY LINK'), bank + ': laporan memuat Family Link');
     assert.ok(report.includes('HADIAH: E2E TEST'), bank + ': laporan memuat hadiah');
     assert.ok(report.includes('— LOG —'), bank + ': laporan memuat log soal');
-    assert.ok((report.match(/\\n\\d+\\. \\[/g) || []).length >= 60, bank + ': laporan memuat log minimal 60 percobaan');
+    assert.ok((report.match(/\n\d+\. \[/g) || []).length >= 60, bank + ': laporan memuat log minimal 60 percobaan');
     const waHref = await frame.locator('#btnWa').getAttribute('href');
     assert.ok(waHref && waHref.startsWith('https://wa.me/'), bank + ': tombol WA memiliki tautan laporan');
     const messages = await page.evaluate(() => window.__bbmMessages);
