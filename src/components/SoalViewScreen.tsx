@@ -453,52 +453,41 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         event.stopImmediatePropagation();
         if (!beginWaSending()) return;
 
-        // Commit is triggered by this explicit button click, never by WhatsApp success.
-        // Wait only for the already-posted bbm-result bridge callback; no popup is created.
-        let attempts = 0;
-        const finishWhenReady = () => {
-          const commit = pendingResultCommitRef.current;
-          if (!commit) {
-            if (attempts++ < 150) {
-              window.setTimeout(finishWhenReady, 80);
-              return;
-            }
-            finishWaSending();
-            showToast('⚠️ Hasil sesi belum siap diproses. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.');
-            return;
-          }
-
-          let reportText = '';
-          try {
-            const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
-              iframe.contentDocument?.getElementById('wa');
-            const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
-            reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
-            if (!reportText.trim()) {
-              try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
-            }
-          } catch {}
-
-          // The result is committed before attempting any external-app navigation.
-          if (!commit()) {
-            finishWaSending();
-            return;
-          }
-          pendingResultCommitRef.current = null;
-
-          if (reportText.trim()) {
-            const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
-            try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
-            const opened = openWhatsAppUrl(waUrl);
-            showToast(opened
-              ? '✅ Sesi sudah tercatat. Membuka WhatsApp… Jika tidak terbuka, salin atau simpan laporan .txt.'
-              : '✅ Sesi sudah tercatat. WhatsApp tidak terbuka; laporan tetap bisa disalin atau disimpan sebagai .txt.');
-          } else {
-            showToast('✅ Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.');
-          }
+        // Explicit WA click is the commit gate. Finish/result generation only prepares this callback.
+        // Commit synchronously before attempting to open any external application.
+        const commit = pendingResultCommitRef.current;
+        if (!commit) {
           finishWaSending();
-        };
-        finishWhenReady();
+          showToast('⚠️ Data hasil sesi belum siap. Belum ada sesi yang dicatat; coba lagi.');
+          return;
+        }
+        let reportText = '';
+        try {
+          const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
+            iframe.contentDocument?.getElementById('wa');
+          const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
+          reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
+          if (!reportText.trim()) {
+            try { reportText = new URL(anchor.href).searchParams.get('text') || ''; } catch {}
+          }
+        } catch {}
+
+        if (!commit()) {
+          finishWaSending();
+          return;
+        }
+        pendingResultCommitRef.current = null;
+        if (reportText.trim()) {
+          const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
+          try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
+          const opened = openWhatsAppUrl(waUrl);
+          showToast(opened
+            ? '✅ Sesi sudah tercatat. Mencoba membuka WhatsApp… Jika tidak terbuka, salin atau simpan laporan .txt.'
+            : '✅ Sesi sudah tercatat. WhatsApp tidak terbuka; laporan tetap bisa disalin atau disimpan sebagai .txt.');
+        } else {
+          showToast('✅ Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.');
+        }
+        finishWaSending();
         return;
       }
       if (!anchor?.href) return;
