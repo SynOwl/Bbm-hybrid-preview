@@ -42,6 +42,11 @@ for (const [fileName, expectedSubject] of banks) {
   assert.match(resultBlock, /\bbintang\b/, fileName + ': result payload includes stars');
 }
 
+const wrapper = read('src/components/SoalViewScreen.tsx');
+assert.ok(wrapper.includes("window.open(waUrl, '_blank')"), 'WA click attempts a new window from the user gesture');
+assert.ok(wrapper.includes('window.location.assign(waUrl)'), 'WA click falls back to same-window navigation when popup is blocked');
+assert.ok(!wrapper.includes("window.open(waUrl, '_blank', 'noopener,noreferrer')"), 'WA popup return value remains available for fallback detection');
+
 const pjok = read('public/bank-soal/bank-soal-pjok-kelas4-new.html');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID=sessionId;'), 'PJOK shares the wrapper session ID with its report');
 assert.ok(pjok.includes('window.BBM_PJOK_SESSION_ID||'), 'PJOK report uses the same session ID as bbm-start');
