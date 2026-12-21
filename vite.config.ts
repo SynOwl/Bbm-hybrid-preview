@@ -27,7 +27,7 @@ export default defineConfig({
         const version = process.env.VITE_BUILD_COMMIT || process.env.GITHUB_SHA || 'local';
         writeFileSync(resolve(process.cwd(), 'dist/version.json'), JSON.stringify({
           version, builtAt: process.env.VITE_BUILD_TIME || new Date().toISOString()
-        }) + '\\n', 'utf8');
+        }) + '\n', 'utf8');
       },
     },
   ],
