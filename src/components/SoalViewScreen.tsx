@@ -178,6 +178,15 @@ const getTodayKeyWIB = (now: Date = new Date()) => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
+const openWhatsAppUrl = (url: string) => {
+  try {
+    const popup = window.open(url, '_blank');
+    if (popup) { try { popup.opener = null; } catch {} }
+    else window.location.assign(url);
+  } catch {
+    window.location.assign(url);
+  }
+};
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
 });
@@ -427,11 +436,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           pendingResultCommitRef.current = null;
           const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
-          try {
-            const waWindow = window.open(waUrl, '_blank');
-            if (waWindow) { try { waWindow.opener = null; } catch {} }
-            else window.location.assign(waUrl);
-          } catch { window.location.assign(waUrl); }
+          openWhatsAppUrl(waUrl);
         } catch {
           showToast('⚠️ Sesi belum tercatat. Silakan tekan tombol WA sekali lagi.');
         }
@@ -1467,16 +1472,18 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 savedUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('', latestProgress));
               }
               setHasOpenedWhatsApp(true);
-              window.open(savedUrl, '_blank', 'noopener,noreferrer');
+              openWhatsAppUrl(savedUrl);
             }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
             <button type="button" disabled={!hasOpenedWhatsApp} onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: hasOpenedWhatsApp ? '#3157b7' : '#9aa6bf', color: '#fff', fontWeight: 900, opacity: hasOpenedWhatsApp ? 1 : .65, cursor: hasOpenedWhatsApp ? 'pointer' : 'not-allowed' }}>Kembali ke Beranda</button>
           </div>
         </div>
       )}
       {resultWaUrl && !miniReportProgress && (
-        <a href={resultWaUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => {
-          if (!beginWaSending()) event.preventDefault();
-          else setHasOpenedWhatsApp(true);
+        <a href={resultWaUrl} onClick={(event) => {
+          event.preventDefault();
+          if (!beginWaSending()) return;
+          setHasOpenedWhatsApp(true);
+          openWhatsAppUrl(resultWaUrl);
         }} style={{
           position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10000,
           display: 'block', padding: '15px 18px', borderRadius: '14px',
