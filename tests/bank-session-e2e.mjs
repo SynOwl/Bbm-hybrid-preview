@@ -181,9 +181,10 @@ try {
     const retryTypes = new Set();
     for (let i = 0; i < 6; i += 1) retryTypes.add(await answer(retryFrame, questions, i === 0));
     await retryFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
+    await retryPage.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 }).catch(() => {});
     const retryMessages = await retryPage.evaluate(() => window.__bbmMessages);
     const retryResult = retryMessages.find((m) => m.type === 'bbm-result');
-    assert.ok(retryResult, bank + ': Mode 2 mengirim hasil');
+    assert.ok(retryResult, bank + ': Mode 2 mengirim hasil; pesan diterima=' + JSON.stringify(retryMessages));
     assert.ok(Array.isArray(retryResult.log) && retryResult.log.length === 6, bank + ': Mode 2 mengulang satu soal yang salah');
     const retryReport = await retryFrame.locator('#waBox').textContent();
     assert.ok(retryReport.includes('— LOG —'), bank + ': laporan Mode 2 tetap memiliki log');
