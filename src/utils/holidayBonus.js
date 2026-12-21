@@ -1,14 +1,26 @@
 /**
- * Holiday entitlement configuration. Values are minutes; base_quota is a
- * placeholder until Mami supplies the SAS report-based quota in a later PR.
- * This module is policy/UI only: it never reads or writes reward ledgers.
+ * FINAL POLICY — DAILY TIME LIMIT (approved by Mami, 2026-12-21).
+ *
+ * The daily BASE is fixed at 420 minutes (7 hours). It is not a mutable
+ * reward balance and this app must never change Family Link limits.
+ * 2026-12-21 through 2027-01-05 WIB: add a separate 60-minute holiday bonus
+ * (8 hours total = 7-hour base + 1-hour bonus). After that window, bonus = 0
+ * and the base remains 420 minutes.
+ *
+ * Mode 1 may recommend bonus time; Mode 2 may record a session reward; the app
+ * only logs/recommends. Any actual time-limit/reward approval is manual by
+ * Mami in Family Link. Never raise base_quota or automate Family Link changes
+ * without Mami's explicit, documented approval.
+ *
+ * This module is policy/UI calculation only: it never reads or writes reward
+ * ledgers, weekly quotas, claimMode, or the result protocol.
  */
-export const DAILY_QUOTA_CONFIG = {
+export const DAILY_QUOTA_CONFIG = Object.freeze({
   base_quota: 7 * 60,
   holiday_bonus: 60,
   holiday_start_wib: '2026-12-21',
   holiday_end_wib: '2027-01-05',
-};
+});
 
 export const getWIBDateKey = (now = new Date()) => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
