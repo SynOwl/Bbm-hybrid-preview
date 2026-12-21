@@ -37,7 +37,7 @@ for (const [fileName, expectedSubject] of banks) {
   const resultMarker = html.search(/type\s*:\s*['"]bbm-result['"]/);
   assert.ok(resultMarker >= 0, fileName + ': emits bbm-result');
   const resultBlock = html.slice(resultMarker, resultMarker + 2600);
-  assert.match(resultBlock, /\blog\s*:/, fileName + ': result payload includes per-question log');
+  assert.match(resultBlock, /\blog\s*(?::|[,}])/, fileName + ': result payload includes per-question log');
   assert.match(resultBlock, /\bwaktuDetik\b/, fileName + ': result payload includes elapsed seconds');
   assert.match(resultBlock, /\bbintang\b/, fileName + ': result payload includes stars');
 }
