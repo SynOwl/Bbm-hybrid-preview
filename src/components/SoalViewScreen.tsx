@@ -799,7 +799,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const box = doc?.getElementById('waBox') || doc?.getElementById('wa');
         if (box && box.tagName !== 'A') {
           const raw = String((box as HTMLElement).dataset.raw || box.textContent || '');
-          const corrected = patchSessionTimeInReport(raw, data.waktuDetik, new Date(resultNow));
+          const corrected = patchSessionTimeInReport(raw, data.waktuDetik);
           (box as HTMLElement).dataset.raw = corrected;
           box.textContent = corrected;
           const wa = doc?.getElementById('btnWa') as HTMLAnchorElement | null;
