@@ -50,10 +50,16 @@ assert.ok(wrapper.includes('false && sessionTimerVisible && dualModeBank'), 'wra
 assert.ok(wrapper.includes('sessionTimerIntervalRef.current = window.setInterval('), 'wrapper background session timer remains active');
 assert.ok(wrapper.includes('sessionStartedAtRef.current = Date.now()'), 'wrapper starts a real elapsed-time stopwatch on every session');
 assert.ok(wrapper.includes('measuredElapsedSeconds'), 'result duration is measured from wrapper start and pause intervals');
-assert.ok(wrapper.includes('Math.ceil(Math.max(0, Number(seconds) || 0) / 60)'), 'Terpakai is calculated from only the latest session duration');
-assert.ok(wrapper.includes('remaining = Math.max(0, quota - usedMinutes)'), 'remaining quota subtracts only the latest session duration');
-assert.ok(wrapper.includes('const sessionUsedMinutes = Math.ceil(seconds / 60)'), 'WhatsApp report uses latest session minutes');
-assert.ok(wrapper.includes('const sessionRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - sessionUsedMinutes)'), 'WhatsApp remaining quota subtracts only latest session');
+assert.ok(wrapper.includes('formatStudyDuration(seconds)'), 'Waktu pengerjaan is patched from actual session duration');
+assert.ok(wrapper.includes('const patchDailyClaimInReport ='), 'Terpakai and Sisa kuota are patched from the daily claim ledger');
+assert.ok(wrapper.includes('const usedMinutes = Math.max(0, Number(quotaState.used) || 0)'), 'Terpakai uses total claims redeemed today');
+assert.ok(wrapper.includes('const remaining = Math.max(0, Number(quotaState.remaining) || 0)'), 'remaining quota subtracts redeemed claims from the daily cap');
+assert.ok(wrapper.includes('const dailyUsedMinutes = Math.max(0, Number(dailyQuotaState.used) || 0)'), 'WhatsApp report uses daily claim total');
+assert.ok(wrapper.includes('const dailyRemainingMinutes = Math.max(0, Number(dailyQuotaState.remaining) || 0)'), 'WhatsApp remaining quota uses the claim ledger');
+assert.ok(wrapper.includes('dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid)'), 'claim ledger remains idempotent per session ID');
+assert.ok(wrapper.includes('dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward'), 'repeated session IDs replace prior claim value instead of double-counting');
+assert.ok(wrapper.includes('reportText = patchDailyClaimInReport(reportText)'), 'WA report refreshes claim totals after commit');
+assert.ok(!wrapper.includes('sessionUsedMinutes') && !wrapper.includes('sessionRemaining'), 'session duration is not used as claimed quota');
 assert.ok(wrapper.includes('data.waktuDetik = sessionStartedAtRef.current ? measuredElapsedSeconds : bankElapsedSeconds'), 'wrapper stopwatch overrides bank duration when available');
 assert.ok(!wrapper.includes('getDailyStudyUsedSeconds') && !wrapper.includes('bbm_daily_study_time_v1'), 'session report does not aggregate daily session storage');
 assert.ok(wrapper.includes('Waktu(?: pengerjaan)?'), 'both Waktu and Waktu pengerjaan report labels are corrected');
@@ -66,10 +72,15 @@ assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())'
 assert.ok(wrapper.includes('Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.'), 'missing report text does not block session commit and leaves copy/txt fallback');
 assert.ok(wrapper.includes('Tunggu sebentar…') && wrapper.includes('Laporan sedang dibuka di WhatsApp.'), 'full-screen waiting overlay remains available');
 
-const sessionMinutes = Math.ceil(13 * 60 / 60);
-const remainingHolidayMinutes = 8 * 60 - sessionMinutes;
-assert.equal(sessionMinutes, 13, '13-minute session must report Terpakai 13 minutes');
-assert.equal(remainingHolidayMinutes, 7 * 60 + 47, '8-hour holiday allowance minus 13 minutes must be 7h47m');
-assert.equal(Math.ceil(13 * 60 / 60), sessionMinutes, 'Waktu pengerjaan and Terpakai use the same minute value');
+const holidayQuotaMinutes = 8 * 60;
+const firstClaimMinutes = 30 * 6;
+const secondClaimMinutes = 10 * 6;
+assert.equal(firstClaimMinutes, 180, '30 questions at 6 reward minutes each must redeem 180 minutes');
+assert.equal(holidayQuotaMinutes - firstClaimMinutes, 300, '8-hour holiday cap minus 180 claimed minutes must leave 5 hours');
+assert.equal(firstClaimMinutes + secondClaimMinutes, 240, 'a second 60-minute claim accumulates to 240 minutes used');
+assert.equal(holidayQuotaMinutes - firstClaimMinutes - secondClaimMinutes, 240, '8-hour holiday cap minus two claims must leave 4 hours');
+const actualSessionSeconds = 13 * 60;
+assert.equal(Math.floor(actualSessionSeconds / 60), 13, 'Waktu pengerjaan remains the actual 13-minute session duration');
+assert.equal(Math.ceil(actualSessionSeconds / 60), 13, 'session duration is independent from 180-minute claimed reward');
 
 console.log('UJI LAPORAN WA + TIMER HIJAU — 10 bank: kotak terisi, Salin/.txt/WA satu sumber teks, blok wajib tersedia; timer tersembunyi tetapi logika dan auto-selesai tetap aktif.');

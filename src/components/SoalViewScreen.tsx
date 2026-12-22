@@ -185,14 +185,21 @@ const formatStudyDuration = (seconds: number) => {
   return hours ? hours + ' jam ' + minutes + ' menit ' + rest + ' detik'
     : minutes ? minutes + ' menit ' + rest + ' detik' : rest + ' detik';
 };
-// Session report values are scoped strictly to the session that just finished.
-const patchSessionTimeInReport = (report: string, seconds: number, now: Date = new Date()) => {
-  const usedMinutes = Math.ceil(Math.max(0, Number(seconds) || 0) / 60);
-  const quota = getDailyQuotaConfig(now).effectiveQuotaMinutes, remaining = Math.max(0, quota - usedMinutes);
+// Waktu pengerjaan is the actual duration of this session only.
+const patchSessionTimeInReport = (report: string, seconds: number) =>
+  String(report || '').replace(
+    /^([•-]\s*Waktu(?: pengerjaan)?:\s*).*$/mi,
+    '$1' + formatStudyDuration(seconds)
+  );
+
+// Terpakai and Sisa kuota are based on today's redeemed claims in the daily reward ledger.
+const patchDailyClaimInReport = (report: string, now: Date = new Date()) => {
+  const quotaState = getDailyQuotaState(undefined, now);
+  const usedMinutes = Math.max(0, Number(quotaState.used) || 0);
+  const remaining = Math.max(0, Number(quotaState.remaining) || 0);
   return String(report || '')
     .replace(/^([•-]\s*Terpakai:\s*).*$/mi, '$1' + formatStudyMinutes(usedMinutes) + ' (' + usedMinutes + ' menit)')
-    .replace(/^([•-]\s*Sisa kuota(?: hari ini)?:\s*).*$/mi, '$1' + formatStudyMinutes(remaining) + ' (' + remaining + ' menit)')
-    .replace(/^([•-]\s*Waktu(?: pengerjaan)?:\s*).*$/mi, '$1' + formatStudyDuration(seconds));
+    .replace(/^([•-]\s*Sisa kuota(?: hari ini)?:\s*).*$/mi, '$1' + formatStudyMinutes(remaining) + ' (' + remaining + ' menit)');
 };
 const getTodayKeyWIB = (now: Date = new Date()) => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
@@ -289,8 +296,9 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     : (dayNote || currentDayNote || {});
   const noteDate = String(reportDayNote?.date || getTodayKeyWIB()).slice(0, 10);
   ensureDailyLedgerUnified();
-  const sessionUsedMinutes = Math.ceil(seconds / 60);
-  const sessionRemaining = Math.max(0, getDailyQuotaConfig().effectiveQuotaMinutes - sessionUsedMinutes);
+  const dailyQuotaState = getDailyQuotaState();
+  const dailyUsedMinutes = Math.max(0, Number(dailyQuotaState.used) || 0);
+  const dailyRemainingMinutes = Math.max(0, Number(dailyQuotaState.remaining) || 0);
   const resultMode = Number(data.mode) === 1 ? 1 : 2;
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
   const formulaMinutes = Math.max(0, Number(count) || 0) * (resultMode === 1 ? 5 : 6);
@@ -314,15 +322,15 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '• Status: ' + statusLine,
     '• Ibadah: ' + (reportDayNote?.ibadah ? '✅ Ada — "' + reportDayNote.ibadah + '"' : '—'),
     '• Kegiatan Gereja: ' + (reportDayNote?.kegiatan ? '✅ Ada — "' + reportDayNote.kegiatan + '"' : '—'),
-    '• Terpakai: ' + formatMinutesForWhatsApp(sessionUsedMinutes),
-    '• Sisa kuota: ' + formatMinutesForWhatsApp(sessionRemaining),
+    '• Terpakai: ' + formatMinutesForWhatsApp(dailyUsedMinutes),
+    '• Sisa kuota: ' + formatMinutesForWhatsApp(dailyRemainingMinutes),
   ];
   const rewardLines = [
     '',
     '💰 HADIAH:',
     '• Perolehan: ' + count + ' × ' + (resultMode === 1 ? 5 : 6) + ' menit = ' + formatMinutesForWhatsApp(formulaMinutes),
     ...(resultMode === 1 ? ['• Rekomendasi bonus time bersih: ' + formatSignedMinutes(mode1Net)] : ['• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes)]),
-    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(sessionRemaining),
+    '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemainingMinutes),
     '👉 MOHON BUKA FAMILY LINK ' + (resultMode === 1 ? formatSignedMinutes(familyLinkMinutes) : formatMinutesForWhatsApp(familyLinkMinutes)) + ' YA MI.',
   ];
   const message = [
@@ -500,6 +508,22 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
         pendingResultCommitRef.current = null;
+        // Commit first, then refresh the report from the ledger. The claim ID is already idempotent.
+        try {
+          if (reportText.trim()) reportText = patchDailyClaimInReport(reportText);
+          const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
+            iframe.contentDocument?.getElementById('wa');
+          const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
+          if (reportBox && reportText.trim()) {
+            reportBox.dataset.raw = reportText;
+            reportBox.textContent = reportText;
+            const wa = iframe.contentDocument?.getElementById('btnWa') as HTMLAnchorElement | null;
+            if (wa?.href) {
+              const url = new URL(wa.href);
+              if (url.searchParams.has('text')) { url.searchParams.set('text', reportText); wa.href = url.toString(); }
+            }
+          }
+        } catch {}
         if (reportText.trim()) {
           const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
@@ -775,7 +799,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const box = doc?.getElementById('waBox') || doc?.getElementById('wa');
         if (box && box.tagName !== 'A') {
           const raw = String((box as HTMLElement).dataset.raw || box.textContent || '');
-          const corrected = patchSessionTimeInReport(raw, data.waktuDetik, new Date(resultNow));
+          const corrected = patchSessionTimeInReport(raw, data.waktuDetik);
           (box as HTMLElement).dataset.raw = corrected;
           box.textContent = corrected;
           const wa = doc?.getElementById('btnWa') as HTMLAnchorElement | null;
