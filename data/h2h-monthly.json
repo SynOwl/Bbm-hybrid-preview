@@ -1,12 +1,48 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-21T20:27:34Z",
+  "updatedAt": "2026-12-22T16:27:57Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "469iHrAp5_I",
+      "title": "저희랑 뉴욕 투어를 한 번 해보실래요? ｡.•*¨✈ | Hearts2Hearts 하츠투하츠 in New York BH2ND #1",
+      "title_id": "Apakah Anda ingin ikut tur ke New York bersama kami? ｡.•*¨✈ | Hearts2Hearts Hati ke Hati di New York BH2ND #1",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-22T11:00:09Z",
+      "url": "https://www.youtube.com/watch?v=469iHrAp5_I",
+      "thumbnail": "https://img.youtube.com/vi/469iHrAp5_I/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "GIPZWG_CU4o",
+      "title": "뀨웅? #Hearts2Hearts #H2H #YUHA #A_NA #YE_ON",
+      "title_id": "뀨웅?  #Hearts2Hearts   #H2H   #YUHA   #A_NA   #YE_ON",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-22T09:00:00Z",
+      "url": "https://www.youtube.com/watch?v=GIPZWG_CU4o",
+      "thumbnail": "https://img.youtube.com/vi/GIPZWG_CU4o/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "GIPZWG_CU4o",
+      "title": "뀨웅? #Hearts2Hearts #H2H #YUHA #A_NA #YE_ON",
+      "title_id": "뀨웅?  #Hearts2Hearts   #H2H   #YUHA   #A_NA   #YE_ON",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-22T09:00:00Z",
+      "url": "https://www.youtube.com/watch?v=GIPZWG_CU4o",
+      "thumbnail": "https://img.youtube.com/vi/GIPZWG_CU4o/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "jKuWCa2qSq8",
       "title": "is this giving deja vu? #Hearts2Hearts #하츠투하츠 #H2H #STELLA #JUUN",
@@ -881,30 +917,6 @@
       "published": "2026-11-23T11:00:07Z",
       "url": "https://www.youtube.com/watch?v=Dl23K3PGiI4",
       "thumbnail": "https://img.youtube.com/vi/Dl23K3PGiI4/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "wZQ1TlU2YT4",
-      "title": "tooooooo good to be RUDE! #Hearts2Hearts #하츠투하츠 #H2H#RUDE! #Hearts2Hearts_RUDE!",
-      "title_id": "terlalu bagus untuk menjadi KASAR!  #Hearts2Hearts #HatiUntukHati #H2H #RUDE !  #Hearts2Hearts_RUDE!",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-22T12:51:09Z",
-      "url": "https://www.youtube.com/watch?v=wZQ1TlU2YT4",
-      "thumbnail": "https://img.youtube.com/vi/wZQ1TlU2YT4/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "wZQ1TlU2YT4",
-      "title": "tooooooo good to be RUDE! #Hearts2Hearts #하츠투하츠 #H2H#RUDE! #Hearts2Hearts_RUDE!",
-      "title_id": "terlalu bagus untuk menjadi KASAR!  #Hearts2Hearts #HatiUntukHati #H2H #RUDE !  #Hearts2Hearts_RUDE!",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-22T12:51:09Z",
-      "url": "https://www.youtube.com/watch?v=wZQ1TlU2YT4",
-      "thumbnail": "https://img.youtube.com/vi/wZQ1TlU2YT4/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]
