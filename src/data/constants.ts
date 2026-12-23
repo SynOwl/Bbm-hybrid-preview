@@ -1,4 +1,4 @@
-import {
+import type {
   MapelItem,
   SoalOption,
   TemaItem,
@@ -24,6 +24,20 @@ export const MAPEL: MapelItem[] = [
   { nama: 'PPKn', icon: '🇮🇩' },
   { nama: 'SBdP', icon: '🎨' },
 ];
+
+// Nomor permanen khusus Builder. Jangan memakai atau menyamakan nomor ini dengan ID bonus mingguan.
+export const BUILDER_MAPEL_NUMBER: Record<string, number> = {
+  'B. Indonesia': 1,
+  'B. Inggris': 2,
+  IPAS: 3,
+  Matematika: 4,
+  PABD: 5,
+  'Pem. Literasi': 6,
+  PJOK: 7,
+  POTEK: 8,
+  PPKn: 9,
+  SBdP: 10,
+};
 
 export const MAPEL_DEFAULT = [
   'B. Indonesia',
