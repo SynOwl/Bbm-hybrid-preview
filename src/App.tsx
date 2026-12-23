@@ -50,6 +50,8 @@ import { MonthlyFeedback } from './components/MonthlyFeedback';
 import { DailyStudyReminder } from './components/DailyStudyReminder';
 import { DAILY_QUOTA_CONFIG, formatQuotaHours, getDailyQuotaConfig } from './utils/holidayBonus.js';
 import { DailyQuotaReportInfo } from './components/DailyQuotaReportInfo';
+import { getDailyQuotaState } from './utils/dailyLedger';
+import { getWibDateKey, MODE1_QUOTA_NOTICE_SEEN_KEY } from './utils/mode1BonusRequest';
 
 
 const PENDING_SESSION_KEY = 'bbm_pending_commit_sessions_v1';
@@ -262,6 +264,57 @@ const HolidayBonusNotice: React.FC = () => {
   );
 };
 
+
+const Mode1QuotaExhaustedNotice: React.FC = () => {
+  const { go, setCurrentMode } = useAppContext();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const checkQuota = () => {
+      const quota = getDailyQuotaState();
+      if (Number(quota.remaining) > 0) return;
+      const today = getWibDateKey();
+      try {
+        if (localStorage.getItem(MODE1_QUOTA_NOTICE_SEEN_KEY) !== today) setVisible(true);
+      } catch {
+        setVisible(true);
+      }
+    };
+    checkQuota();
+    const interval = window.setInterval(checkQuota, 1500);
+    window.addEventListener('focus', checkQuota);
+    window.addEventListener('storage', checkQuota);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', checkQuota);
+      window.removeEventListener('storage', checkQuota);
+    };
+  }, []);
+
+  const dismiss = () => {
+    try { localStorage.setItem(MODE1_QUOTA_NOTICE_SEEN_KEY, getWibDateKey()); } catch {}
+    setVisible(false);
+  };
+  const openMode1Builder = () => {
+    dismiss();
+    setCurrentMode(1);
+    go('s-bonus');
+  };
+  if (!visible) return null;
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="mode1-quota-title" style={{ position: 'fixed', inset: 0, zIndex: 14000, background: 'rgba(5, 10, 28, .96)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div style={{ width: '100%', maxWidth: 460, background: 'var(--card-bg, #fff)', color: 'var(--text, #202944)', borderRadius: 26, padding: 25, textAlign: 'center', boxShadow: '0 24px 70px rgba(0,0,0,.5)' }}>
+        <div style={{ fontSize: 54 }} aria-hidden="true">⏰🎁</div>
+        <h1 id="mode1-quota-title" style={{ fontSize: 25, margin: '10px 0' }}>Kuota Harian Habis</h1>
+        <p style={{ lineHeight: 1.6, margin: '12px 0 18px' }}>Kuota harian Grace sudah mencapai batas. Grace bisa beralih ke <b>Mode 1 (Bonus Time)</b> untuk latihan bebas tanpa kuota mingguan, atau menyusun rekomendasi bonus beberapa mapel untuk ditinjau Mami.</p>
+        <button type="button" className="btn-p" onClick={openMode1Builder} style={{ width: '100%', minHeight: 52, fontSize: 16, fontWeight: 900 }}>Buka Mode 1</button>
+        <button type="button" className="btn-s" onClick={dismiss} style={{ width: '100%', minHeight: 48, marginTop: 10 }}>Nanti saja</button>
+        <div style={{ fontSize: 11, opacity: .68, marginTop: 12 }}>Permintaan bonus hanya rekomendasi. Mami tetap menyetujui dan mengatur Family Link secara manual.</div>
+      </div>
+    </div>
+  );
+};
+
 export const App: React.FC = () => {
   const { screen, potongKuota, catatRekap, showToast } = useApp();
   useState(() => { runOneTimeRecoverySeed(); return true; });
@@ -340,6 +393,7 @@ export const App: React.FC = () => {
       <Toast />
       <UpdateNoticeModal />
       <HolidayBonusNotice />
+      <Mode1QuotaExhaustedNotice />
       <MonthlyReportReminder screen={screen} showToast={showToast} />
       <WeeklyReportAuto screen={screen} />
       <MonthlyFeedback screen={screen} />
