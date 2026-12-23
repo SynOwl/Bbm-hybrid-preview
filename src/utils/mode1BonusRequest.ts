@@ -1,4 +1,16 @@
-import { BUILDER_MAPEL_NUMBER } from '../data/constants';
+// Nomor permanen khusus Builder. Jangan memakai atau menyamakan nomor ini dengan ID bonus mingguan.
+export const BUILDER_MAPEL_NUMBER: Record<string, number> = {
+  'B. Indonesia': 1,
+  'B. Inggris': 2,
+  IPAS: 3,
+  Matematika: 4,
+  PABD: 5,
+  'Pem. Literasi': 6,
+  PJOK: 7,
+  POTEK: 8,
+  PPKn: 9,
+  SBdP: 10,
+};
 
 export const MODE1_BONUS_REQUEST_KEY = 'bbm_mode1_bonus_request_v1';
 export const MODE1_QUOTA_NOTICE_SEEN_KEY = 'bbm_mode1_quota_notice_seen_v1';

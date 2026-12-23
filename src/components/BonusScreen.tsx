@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
 import { getDailyUsedMinutes } from '../utils/dailyLedger';
-import { BUILDER_MAPEL_NUMBER, MAPEL } from '../data/constants';
+import { MAPEL } from '../data/constants';
 import {
+  BUILDER_MAPEL_NUMBER,
   buildMode1BonusRequestLines,
   formatBonusMinutes,
   readMode1BonusRequest,

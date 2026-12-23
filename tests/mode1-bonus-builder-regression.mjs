@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUILDER_MAPEL_NUMBER } from '../src/data/constants.ts';
 import {
+  BUILDER_MAPEL_NUMBER,
   MODE1_BONUS_REQUEST_KEY,
   buildMode1BonusRequest,
   buildMode1BonusRequestLines,
