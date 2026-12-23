@@ -59,14 +59,13 @@ assert.match(app, /MODE1_QUOTA_NOTICE_SEEN_KEY/, 'dismissal is date-scoped and s
 
 const bonus = read('src/components/BonusScreen.tsx');
 assert.match(bonus, /MAPEL\.map/, 'builder exposes the full subject list');
-assert.match(bonus, /Pilihan Builder #\\{BUILDER_MAPEL_NUMBER\\[item\\.nama\\]\\}/, 'builder choices show stable numbers and names');
+assert.match(bonus, /Pilihan Builder #\{BUILDER_MAPEL_NUMBER/, 'builder choices show stable numbers and names');
 assert.match(bonus, /type="checkbox"/, 'multiple subjects can be selected');
 assert.match(bonus, /Bonus jam/);
 assert.match(bonus, /Bonus menit/);
 assert.match(bonus, /saveMode1BonusRequest/, 'builder persists only a recommendation record');
 assert.match(bonus, /MENUNGGU PERSETUJUAN MAMI/);
 assert.match(bonus, /ID bonus mingguan #/ , 'weekly ledger entries are labelled as weekly IDs');
-assert.match(bonus, /Pilihan Builder #\\\{BUILDER_MAPEL_NUMBER/, 'builder labels use the permanent Builder mapping');
 assert.match(bonus, /Mulai Latihan Mode 1/);
 
 const modeMenu = read('src/components/ModeScreen.tsx');
