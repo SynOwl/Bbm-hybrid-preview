@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { BUILDER_MAPEL_NUMBER } from '../src/data/constants.ts';
 import {
   MODE1_BONUS_REQUEST_KEY,
   buildMode1BonusRequest,
@@ -25,6 +26,9 @@ assert.deepEqual(built.items.map(item => [item.mapel, item.totalMenit]), [
 ]);
 assert.equal(built.totalMenit, 120);
 assert.equal(formatBonusMinutes(120), '2 jam');
+assert.deepEqual(Object.values(BUILDER_MAPEL_NUMBER), [1,2,3,4,5,6,7,8,9,10]);
+assert.equal(BUILDER_MAPEL_NUMBER.PJOK, 7, 'PJOK keeps permanent Builder number 7');
+assert.equal(BUILDER_MAPEL_NUMBER['B. Inggris'], 2, 'B. Inggris keeps permanent Builder number 2');
 assert.equal(buildMode1BonusRequest([]).totalMenit, 0);
 assert.equal(buildMode1BonusRequest([{ mapel: 'PPKn', jam: 0, menit: 60 }]).totalMenit, 59);
 
@@ -40,7 +44,7 @@ assert.deepEqual([...memory.keys()], [MODE1_BONUS_REQUEST_KEY], 'recommendation 
 
 const lines = buildMode1BonusRequestLines(request).join('\n');
 assert.match(lines, /B\. Inggris: 1 jam 15 menit/);
-assert.match(lines, /Matematika: 45 menit/);
+assert.match(lines, /Pilihan Builder #4 — Matematika — 45 menit/);
 assert.match(lines, /TOTAL DIMINTA: 2 jam \(120 menit\)/);
 assert.match(lines, /tidak diterapkan otomatis ke Family Link atau ledger/i);
 
@@ -70,4 +74,5 @@ assert.match(wrapper, /buildMode1BonusRequestLines\(readMode1BonusRequest\(\)\)/
 assert.match(wrapper, /Number\(active\?\.mode\) === 1/, 'recommendation is appended only for Mode 1 results');
 assert.match(wrapper, /REKOMENDASI BONUS TIME MODE 1/, 'WA/result report identifies the request as recommendation only');
 
-console.log('UJI MODE 1 BONUS MULTI-MAPEL HIJAU — pilihan mapel, nominal per mapel, total, rekomendasi WA/hasil, trigger kuota habis, dan tidak ada auto-apply.');
+assert.match(lines, /Pilihan Builder #2 — B\\. Inggris — 1 jam 15 menit/);
+console.log('UJI MODE 1 BONUS MULTI-MAPEL + NOMOR BUILDER PERMANEN HIJAU — nomor stabil, label pilihan dan WA, trigger kuota, tanpa auto-apply.');

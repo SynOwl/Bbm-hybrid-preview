@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
 import { getDailyUsedMinutes } from '../utils/dailyLedger';
-import { MAPEL } from '../data/constants';
+import { BUILDER_MAPEL_NUMBER, MAPEL } from '../data/constants';
 import {
   buildMode1BonusRequestLines,
   formatBonusMinutes,
@@ -130,9 +130,9 @@ export const BonusScreen: React.FC = () => {
             return <div key={item.nama} style={{ border: '1px solid var(--border, #d8deea)', borderRadius: 12, padding: 10 }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 800 }}>
                 <input type="checkbox" checked={selected} onChange={() => toggleMapel(item.nama)} />
-                <span>{item.icon} {item.nama}</span>
+                <span>{item.icon} Pilihan Builder #{BUILDER_MAPEL_NUMBER[item.nama]} — {item.nama}</span>
               </label>
-              {selected && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginTop: 10 }}>
+              {selected && <><div style={{ fontSize: 12, fontWeight: 800, marginTop: 8 }}>Pilihan Builder #{BUILDER_MAPEL_NUMBER[item.nama]} — {item.nama} — {formatBonusMinutes(Math.max(0, Math.floor(Number(amount.jam) || 0)) * 60 + Math.max(0, Math.min(59, Math.floor(Number(amount.menit) || 0))) )}</div><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginTop: 10 }}>
                 <label style={{ fontSize: 12 }}>Jam
                   <input aria-label={'Bonus jam ' + item.nama} type="number" min="0" step="1" inputMode="numeric" value={amount.jam} onChange={event => updateAmount(item.nama, 'jam', event.target.value)} style={{ display: 'block', width: '100%', padding: 9, borderRadius: 8, border: '1px solid #b9c3d4', marginTop: 4 }} />
                 </label>
@@ -156,7 +156,7 @@ export const BonusScreen: React.FC = () => {
         <b>📋 Rincian rekomendasi tersimpan</b>
         <div style={{ fontSize: 12, opacity: .72, margin: '4px 0 10px' }}>Status: MENUNGGU PERSETUJUAN MAMI · bukan bonus yang sudah diberikan</div>
         {request.items.map((item, index) => <div key={item.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '7px 0', borderBottom: '1px solid #e5e9f0' }}>
-          <span>{index + 1}. {item.mapel}</span><b>{formatBonusMinutes(item.totalMenit)}</b>
+          <span>Pilihan Builder #{item.builderNumber} — {item.mapel}</span><b>{formatBonusMinutes(item.totalMenit)}</b>
         </div>)}
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '12px 0', fontWeight: 900 }}>
           <span>TOTAL</span><span>{formatBonusMinutes(request.totalMenit)} ({request.totalMenit} menit)</span>
