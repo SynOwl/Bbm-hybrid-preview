@@ -43,7 +43,7 @@ assert.equal(readMode1BonusRequest(storage).totalMenit, 120);
 assert.deepEqual([...memory.keys()], [MODE1_BONUS_REQUEST_KEY], 'recommendation storage must not touch daily or reward ledgers');
 
 const lines = buildMode1BonusRequestLines(request).join('\n');
-assert.match(lines, /B\. Inggris: 1 jam 15 menit/);
+assert.match(lines, /Pilihan Builder #2 — B\. Inggris — 1 jam 15 menit/);
 assert.match(lines, /Pilihan Builder #4 — Matematika — 45 menit/);
 assert.match(lines, /TOTAL DIMINTA: 2 jam \(120 menit\)/);
 assert.match(lines, /tidak diterapkan otomatis ke Family Link atau ledger/i);
@@ -59,6 +59,7 @@ assert.match(app, /MODE1_QUOTA_NOTICE_SEEN_KEY/, 'dismissal is date-scoped and s
 
 const bonus = read('src/components/BonusScreen.tsx');
 assert.match(bonus, /MAPEL\.map/, 'builder exposes the full subject list');
+assert.match(bonus, /Pilihan Builder #\\{BUILDER_MAPEL_NUMBER\\[item\\.nama\\]\\}/, 'builder choices show stable numbers and names');
 assert.match(bonus, /type="checkbox"/, 'multiple subjects can be selected');
 assert.match(bonus, /Bonus jam/);
 assert.match(bonus, /Bonus menit/);

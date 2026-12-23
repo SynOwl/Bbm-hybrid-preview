@@ -139,7 +139,7 @@ export const BonusScreen: React.FC = () => {
                 <label style={{ fontSize: 12 }}>Menit (0–59)
                   <input aria-label={'Bonus menit ' + item.nama} type="number" min="0" max="59" step="1" inputMode="numeric" value={amount.menit} onChange={event => updateAmount(item.nama, 'menit', event.target.value)} style={{ display: 'block', width: '100%', padding: 9, borderRadius: 8, border: '1px solid #b9c3d4', marginTop: 4 }} />
                 </label>
-              </div>}
+              </div></>}
             </div>;
           })}
         </div>
