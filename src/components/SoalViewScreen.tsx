@@ -4,6 +4,7 @@ import { ensureDailyLedgerUnified, getDailyUsedMinutes, getDailyQuotaState, read
 import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
+import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mode1BonusRequest';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -325,6 +326,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '• Terpakai: ' + formatMinutesForWhatsApp(dailyUsedMinutes),
     '• Sisa kuota: ' + formatMinutesForWhatsApp(dailyRemainingMinutes),
   ];
+  const bonusRecommendationLines = resultMode === 1 ? buildMode1BonusRequestLines(readMode1BonusRequest()) : [];
   const rewardLines = [
     '',
     '💰 HADIAH:',
@@ -340,6 +342,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     '',
     ...activityLines,
     ...rewardLines,
+    ...bonusRecommendationLines,
     '',
     '📊 NILAI:',
     '• Benar: ' + correct + '/' + count + ' (' + percent + '%)',
@@ -511,6 +514,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         // Commit first, then refresh the report from the ledger. The claim ID is already idempotent.
         try {
           if (reportText.trim()) reportText = patchDailyClaimInReport(reportText);
+          if (Number(active?.mode) === 1 && reportText.trim()) {
+            const recommendationLines = buildMode1BonusRequestLines(readMode1BonusRequest());
+            if (recommendationLines.length && !/REKOMENDASI BONUS TIME MODE 1/i.test(reportText)) {
+              reportText += '\\n' + recommendationLines.join('\\n');
+            }
+          }
           const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
             iframe.contentDocument?.getElementById('wa');
           const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;

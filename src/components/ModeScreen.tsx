@@ -47,6 +47,10 @@ export const ModeScreen: React.FC = () => {
         </div>
       </div>
 
+      <button type="button" className="btn-s" onClick={() => { suaraKlik(); setCurrentMode(1); go('s-bonus'); }} style={{ width: '100%', margin: '8px 0 14px', minHeight: 44 }}>
+        📝 Ajukan Bonus Time Mode 1 (pilih beberapa mapel)
+      </button>
+
       <div className="opt-item" onClick={() => handleSelect(2)} >
         <div className="o-icon">🔒</div>
         <div>
