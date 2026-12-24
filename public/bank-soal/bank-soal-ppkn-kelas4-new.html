@@ -519,7 +519,7 @@ function renderQ(){
  $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked)return;const index=Number(b.dataset.u);if(!Number.isInteger(index)||st.bankUsed.includes(index))return;st.seq.push(st.bank[index]);st.bankUsed.push(index);sfx.tap();renderQ()});
  $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked)return;const index=Number(b.dataset.ri);if(!Number.isInteger(index)||index<0||index>=st.seq.length)return;st.seq.splice(index,1);st.bankUsed.splice(index,1);sfx.tap();renderQ()});
  const bh=$("bH");if(bh)bh.onclick=()=>hint(st,false);
- $("bG").onclick=()=>hint(st,true);
+ const bg=$("bG");if(bg)bg.onclick=()=>hint(st,true);
  const bl=$("bL");if(bl)bl.onclick=()=>lock(st,false);
  const bn=$("bN");if(bn)bn.onclick=()=>{sfx.tap();advance()};
  if(S.timer&&!st.locked&&!S.paused){if(isNew||!S.tick){clearInterval(S.tick);if(isNew||S.left<=0)S.left=S.tsec;
