@@ -549,7 +549,7 @@ function autoHint(st){
  const it=st.item,next=st.hints+1;
  let x="";
  if(next===1)x=it.h1||"Baca kembali kata kunci pada soal.";
- else if(next===2)x=it.h2||it.h1||"Hubungkan informasi pada soal dengan petunjuk pertama.";
+ else if(next===2)x=it.h2||"Hubungkan informasi pada soal dengan petunjuk pertama.";
  else if(next===3){
   if(it.type==="p"||it.type==="i"){
    const wrong=it.opts.filter(o=>o!==it.correct).slice(0,2);
