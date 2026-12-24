@@ -11,6 +11,7 @@ for (const bank of banks) {
   assert.ok(source.includes('if(S.mode===2&&it.type!=="b"&&g){'), bank + ': GATAU non-B/S khusus Mode 2');
   assert.ok(source.includes('if(st.hints<4)autoHint(st);else{st.solved=true;st.revealedAfterHints=true}'), bank + ': 4 hint lintas ronde lalu reveal');
   assert.ok(source.includes('st.tries===0&&st.hints===0'), bank + ': GATAU hanya saat awal soal');
+  assert.ok(source.includes('const bg=$("bG");if(bg)bg.onclick=()=>hint(st,true);'), bank + ': tombol GATAU yang disembunyikan tidak menyebabkan render crash');
   assert.ok(source.includes('const showAnswer=S.mode!==2||it.type==="b"||st.lastOk||st.revealedAfterHints||st.gatau;'), bank + ': jawaban tidak bocor sebelum waktunya');
   assert.ok(source.includes('const lad=(it.type!=="b"&&(S.mode!==2||st.hints>0))?'), bank + ': ladder disembunyikan sebelum hint pertama dan untuk B/S');
   assert.ok(source.includes('S.mode!==2&&it.type!=="b"?'), bank + ': tombol hint manual tidak tampil di Mode 2 non-B/S');
