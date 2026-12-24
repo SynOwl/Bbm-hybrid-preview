@@ -5,6 +5,7 @@ import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mode1BonusRequest';
+import { repairWeeklyQuotaProgress } from '../utils/weeklyQuotaRepair';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -875,6 +876,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data
                       };
                       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                    if (resultMode === 2) repairWeeklyQuotaProgress(localStorage);
                       try {
                         const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
                         if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
@@ -924,6 +926,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
                         konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data, hadiah_menit: counted ? rewardMinutes : 0 };
                       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                    if (resultMode === 2) repairWeeklyQuotaProgress(localStorage);
                       localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
                       localStorage.removeItem('bbm_session_ready_confirmation_v1');
                       showToast(counted ? '✅ B. Inggris Mode 2 tuntas 100%. Kuota dan reward diproses aplikasi.' : '✅ Hasil B. Inggris sudah pernah tercatat; tidak dihitung ulang.');
@@ -1048,6 +1051,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data
                     };
                     localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                    if (resultMode === 2) repairWeeklyQuotaProgress(localStorage);
                     try {
                       const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
                       if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
@@ -1119,6 +1123,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
           konfirmasi_via: 'BBM_RESULT', hasil: data, hadiah_menit: counted ? rewardMinutes : 0 };
         localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                    if (resultMode === 2) repairWeeklyQuotaProgress(localStorage);
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         localStorage.removeItem('bbm_session_ready_confirmation_v1');
         showToast(counted ? '✅ B. Inggris Mode 2 tuntas 100%. Kuota dan reward diproses aplikasi.' : '✅ Hasil B. Inggris sudah pernah tercatat; tidak dihitung ulang.');
@@ -1244,6 +1249,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         konfirmasi_via: 'BBM_RESULT', hasil: data
       };
       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
+                    if (resultMode === 2) repairWeeklyQuotaProgress(localStorage);
       try {
         const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
         if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
