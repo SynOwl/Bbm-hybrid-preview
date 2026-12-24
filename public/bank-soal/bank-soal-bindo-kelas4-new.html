@@ -701,7 +701,7 @@ function hint(st,g){
   st.elim=st.elim.filter(o=>o!==it.correct);if(st.elim.includes(st.pick))st.pick=null}
  else{const t=st.hints+1;
   if(t===1)st.shown.push({t:"Petunjuk 1",x:it.h1});
-  else if(t===2)st.shown.push({t:"Petunjuk 2",x:it.h2||it.exp});
+  else if(t===2)st.shown.push({t:"Petunjuk 2",x:it.h2||it.h1});
   else{let x="";
    if(it.type==="p"||it.type==="i"){const w=it.opts.filter(o=>o!==it.correct).slice(0,2);st.elim=w;if(w.includes(st.pick))st.pick=null;x="Bukan pilihan: "+w.join(" dan ")+"."}
    else if(it.type==="m"){const p=it.pairs[0];x="Satu pasangan pasti: "+p[0]+" = "+p[1]+"."}
