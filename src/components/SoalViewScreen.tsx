@@ -876,7 +876,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         konfirmasi_via: 'KIRIM_KE_WA_MAMI', hasil: data
                       };
                       localStorage.setItem('bbm_confirmed_session_' + data.mapid, JSON.stringify(confirmed));
-                    if (resultMode === 2) repairWeeklyQuotaProgress(localStorage);
                       try {
                         const pending = JSON.parse(localStorage.getItem('bbm_pending_sessions_v1') || '[]');
                         if (Array.isArray(pending)) localStorage.setItem('bbm_pending_sessions_v1', JSON.stringify(pending.filter((item: any) => item?.session?.sesi_id !== data.mapid)));
