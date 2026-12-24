@@ -593,12 +593,12 @@ function renderQ(){
   body=`<div class="uzone"><div class="useq">${st.seq.map((x,i)=>{let c="us";if(st.locked)c+=x===it.order[i]?" ok":" no";
     return `<button class="${c}" data-ri="${i}"${st.locked?" disabled":""}><b>${i+1}.</b>${esc(x)}</button>`}).join("")||'<span class="mini">Ketuk langkah di bawah untuk menyusun urutan.</span>'}</div>
    <div class="ubank">${st.bank.map((x,i)=>`<button class="ub" data-u="${i}"${st.bankUsed.includes(i)||st.locked?" disabled":""}>${esc(x)}</button>`).join("")}</div></div>`}
- const lad=(it.type!=="b")?`<div class="ladder">${[0,1,2,3].map(i=>`<div class="rung${i<st.hints?(st.gatau&&i===3?" g":" on"):""}"></div>`).join("")}</div>`:"";
- const stepOk=it.type!=="b"&&st.hints<3&&!st.locked;
+ const lad=(it.type!=="b"&&(S.mode!==2||st.hints>0))?`<div class="ladder">${[0,1,2,3].map(i=>`<div class="rung${i<st.hints?" on":""}"></div>`).join("")}</div>`:"";
+ const stepOk=S.mode!==2&&it.type!=="b"&&st.hints<3&&!st.locked;
  const gOk=st.hints<maxH&&!st.locked;
+ const showAnswer=S.mode!==2||it.type==="b"||st.lastOk||st.revealedAfterHints||st.gatau;
  const fb=st.locked?`<div class="fb ${st.lastOk?"ok":"no"}"><b>${st.lastOk?"Tepat sekali!":"Belum tepat."}</b>
-  <div class="key">Kunci: ${it.type==="b"?(it.correct?"BENAR":"SALAH"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+p[1]).join("; "):it.type==="u"?it.order.join(" → "):esc(it.correct)}</div>
-  <div>${esc(it.exp)}</div>
+  ${showAnswer?`<div class="key">Kunci: ${it.type==="b"?(it.correct?"BENAR":"SALAH"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+p[1]).join("; "):it.type==="u"?it.order.join(" → "):esc(it.correct)}</div><div>${esc(it.exp)}</div>`:"<div>Petunjuk berikutnya akan muncul otomatis setelah jawaban salah.</div>"}
   ${st.lastOk&&clean(st)?'<div style="margin-top:6px;font-weight:800">+1 pass — benar percobaan pertama tanpa hint.</div>':""}
   ${st.hints>0?'<div style="margin-top:6px;font-weight:800">Hint dipakai → tidak menambah pass; butir masuk daftar ulang.</div>':""}
   ${!st.lastOk&&S.mode===2?'<div style="margin-top:6px;font-weight:800">Diulang pada ronde perbaikan.</div>':""}
@@ -610,9 +610,9 @@ function renderQ(){
   ${S.showMeta?`<span class="badge id">${esc(it.id)}</span><span class="qcomp">Kompetensi: ${esc(it.comp)}</span>`:""}</div>
   <p class="qt" id="qt" tabindex="-1">${esc(it.q)}</p>${body}
   <div class="hz">${lad}<div class="hb">
-   ${it.type!=="b"?`<button class="bh" id="bH"${stepOk?"":" disabled"}>💡 Petunjuk ${Math.min(st.hints+1,3)}</button>`:""}
-   <button class="bg2" id="bG"${gOk?"":" disabled"}>🙋 GATAU</button>
-   <span class="hc">Bantuan ${st.hints}/${maxH}${st.gatau?" · GATAU":""}</span></div>
+   ${S.mode!==2&&it.type!=="b"?`<button class="bh" id="bH"${stepOk?"":" disabled"}>💡 Petunjuk ${Math.min(st.hints+1,3)}</button>`:""}
+   ${S.mode===2?(st.tries===0&&st.hints===0?`<button class="bg2" id="bG"${gOk?"":" disabled"}>🙋 GATAU</button>`:""):`<button class="bg2" id="bG"${gOk?"":" disabled"}>🙋 GATAU</button>`}
+   ${(S.mode!==2||it.type==="b"||st.hints>0)?`<span class="hc">Bantuan ${st.hints}/${maxH}${st.gatau?" · GATAU":""}</span>`:""}</div>
    ${st.shown.map(h=>`<div class="hbox${h.g?" g":""}"><b>${esc(h.t)}:</b> ${esc(h.x)}</div>`).join("")}</div>
   ${fb}<div class="qa">${st.locked?'<button class="btn btn-d btn-sm" id="bN">Lanjut →</button>':`<button class="btn btn-d btn-sm" id="bL"${canLock(st)?"":" disabled"}>Kunci jawaban</button>`}
   ${S.timer&&!st.locked?`<span class="tm${S.left<=15?" low":""}" id="tm">${S.paused?"⏸":"⏱ "+S.left+"s"}</span>`:""}</div>`;
@@ -624,7 +624,7 @@ function renderQ(){
  $("qc").querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{if(st.locked)return;const index=Number(b.dataset.u);if(!Number.isInteger(index)||st.bankUsed.includes(index))return;st.seq.push(st.bank[index]);st.bankUsed.push(index);sfx.tap();renderQ()});
  $("qc").querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>{if(st.locked)return;const index=Number(b.dataset.ri);if(!Number.isInteger(index)||index<0||index>=st.seq.length)return;st.seq.splice(index,1);st.bankUsed.splice(index,1);sfx.tap();renderQ()});
  const bh=$("bH");if(bh)bh.onclick=()=>hint(st,false);
- $("bG").onclick=()=>hint(st,true);
+ const bg=$("bG");if(bg)bg.onclick=()=>hint(st,true);
  const bl=$("bL");if(bl)bl.onclick=()=>lock(st,false);
  const bn=$("bN");if(bn)bn.onclick=()=>{sfx.tap();advance()};
  if(S.timer&&!st.locked&&!S.paused){if(isNew||!S.tick){clearInterval(S.tick);if(isNew||S.left<=0)S.left=S.tsec;
@@ -637,9 +637,45 @@ function canLock(st){const it=st.item;
  if(it.type==="b")return st.pick!==null&&st.pick!==undefined;
  if(it.type==="m")return Object.keys(st.pairs).length===it.pairs.length;
  return st.seq.length===it.order.length}
+function answerForHint(it){
+ if(it.type==="p"||it.type==="i")return String(it.correct);
+ if(it.type==="b")return it.correct?"BENAR":"SALAH";
+ if(it.type==="m")return it.pairs.map(p=>p[0]+" = "+p[1]).join("; ");
+ return it.order.join(" → ");
+}
+function autoHint(st){
+ const it=st.item,next=st.hints+1;
+ let x="";
+ if(next===1)x=it.h1||"Baca kembali kata kunci pada soal.";
+ else if(next===2)x=it.h2||"Hubungkan informasi pada soal dengan petunjuk pertama.";
+ else if(next===3){
+  if(it.type==="p"||it.type==="i"){
+   const wrong=it.opts.filter(o=>o!==it.correct).slice(0,2);
+   st.elim=wrong;if(wrong.includes(st.pick))st.pick=null;
+   x="Bukan pilihan: "+wrong.join(" dan ")+".";
+  }else if(it.type==="m"){
+   const p=it.pairs[0];x=p?"Satu pasangan yang benar: "+p[0]+" = "+p[1]+".":"Periksa hubungan setiap pasangan.";
+  }else{
+   x="Langkah pertama yang benar: "+it.order[0]+".";
+  }
+ }else{
+  if(it.type==="m"&&it.pairs.length>1){const p=it.pairs[1];x="Petunjuk pasangan berikutnya: "+p[0]+" berhubungan dengan salah satu pilihan di kolom kanan."}
+  else if(it.type==="u"&&it.order.length>1)x="Setelah langkah pertama, perhatikan langkah berikutnya: "+it.order[1]+".";
+  else x="Gabungkan petunjuk sebelumnya dan periksa kembali kata kunci pada soal.";
+ }
+ st.hints=next;mget(it.id).hint++;st.shown.push({t:"Petunjuk "+next,x});
+}
 function hint(st,g){
  const it=st.item,maxH=it.type==="b"?1:4;
  if(st.locked||st.hints>=maxH)return;
+ if(S.mode===2&&it.type!=="b"&&g){
+  const m=mget(it.id),answer=answerForHint(it);
+  st.shown.push({t:"GATAU — jawaban dan penjelasan",x:"Jawaban benar: "+answer+". "+it.exp,g:true});
+  st.hints=1;st.gatau=true;st.solved=true;st.locked=true;st.lastOk=false;st.firstOk=false;st.tries++;
+  m.seen++;m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id);
+  S.streak=0;S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok:false,hints:st.hints,tries:st.tries,round:S.round,gatau:true});
+  save();sfx.hint();renderQ();return;
+ }
  if(it.type==="b"){st.shown.push({t:"GATAU",x:it.h1,g:true});st.hints=1;st.gatau=true}
  else if(g){st.shown.push({t:"GATAU (bantuan terakhir)",x:it.exp,g:true});st.hints=4;st.gatau=true;
   st.elim=st.elim.filter(o=>o!==it.correct);if(st.elim.includes(st.pick))st.pick=null}
@@ -667,8 +703,8 @@ function lock(st,to){
  if(ok){st.solved=true;
   if(S.mode===2&&clean(st)){const b=m.pass;m.pass=Math.min(m.pass+1,3);if(m.pass>b){earned=true;S.passNew++}S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
   if(S.streak>=3){sfx.st();burst(34)}else sfx.ok()}
- else{if(S.mode===2)m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;sfx.no()}
- if(S.mode===2&&st.hints>0){m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
+ else{if(S.mode===2)m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;else if(S.mode===2&&it.type!=="b"){if(st.hints<4)autoHint(st);else{st.solved=true;st.revealedAfterHints=true}}sfx.no()}
+ if(S.mode===2&&st.hints>0){if(it.type==="b")m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
  if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round});
  save();

@@ -79,6 +79,7 @@ try {
 
   async function openBank(bank) {
     const page = await context.newPage();
+    page.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ': ' + error.stack));
     await page.goto(baseUrl + '/harness?bank=' + bank);
     const frame = page.frameLocator('#bank');
     await frame.locator('#scSetup').waitFor({ state: 'visible' });
@@ -90,6 +91,7 @@ try {
   }
 
   async function answer(frame, questions, forceWrong) {
+    await frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 });
     const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     const entry = questions.get(id);
     assert.ok(entry, 'ID soal aktif ditemukan di bank: ' + id);
@@ -139,7 +141,22 @@ try {
     assert.equal(await frame.locator('#bL').isEnabled(), true, id + ': jawaban dapat dikunci');
     await frame.locator('#bL').click();
     await frame.locator('#bN').waitFor({ state: 'visible' });
+    if (forceWrong) {
+      const progress = await frame.locator('#strip').textContent();
+      assert.match(progress, /Tuntas/, 'Mode 2 jawaban salah tetap belum tuntas dan harus masuk ronde perbaikan');
+      const counter = await frame.locator('#qc .hc').textContent();
+      if (type === 'BS') {
+        assert.match(counter, /0\/1/, 'B/S tidak memakai ladder otomatis');
+      } else {
+        assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
+        assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
+      }
+    }
     await frame.locator('#bN').click();
+    await Promise.race([
+      frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 }),
+      frame.locator('#scRes').waitFor({ state: 'visible', timeout: 10000 })
+    ]);
     return type;
   }
 
@@ -172,15 +189,21 @@ try {
     await page.close();
 
     const retryPage = await context.newPage();
+    retryPage.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ': ' + error.stack));
     await retryPage.goto(baseUrl + '/harness?bank=' + bank);
     const retryFrame = retryPage.frameLocator('#bank');
     await retryFrame.locator('#scSetup').waitFor({ state: 'visible' });
     await retryFrame.locator('[data-mode="2"]').click();
+    assert.equal((await retryFrame.locator('#hdrMode').textContent()).trim(), 'Mode 2', bank + ': Mode 2 benar-benar terpilih sebelum sesi');
     await retryFrame.locator('[data-n="5"]').click();
     await retryFrame.locator('#btnStart').click();
     await retryFrame.locator('#scQuiz').waitFor({ state: 'visible' });
+    assert.equal((await retryFrame.locator('#hdrMode').textContent()).trim(), 'Mode 2', bank + ': sesi dimulai dalam Mode 2');
     const retryTypes = new Set();
-    for (let i = 0; i < 6; i += 1) retryTypes.add(await answer(retryFrame, questions, i === 0));
+    for (let i = 0; i < 6; i += 1) {
+      if (await retryFrame.locator('#scRes').isVisible()) break;
+      retryTypes.add(await answer(retryFrame, questions, i === 0));
+    }
     await retryFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
     await retryPage.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 }).catch(() => {});
     const retryMessages = await retryPage.evaluate(() => window.__bbmMessages);
