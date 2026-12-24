@@ -90,10 +90,16 @@ export const repairWeeklyQuotaProgress = (storage: WeeklyQuotaStorage, now = new
     idsByMapel[subject].add(id);
   };
 
-  // Confirmed Mode 2 IDs are authoritative. The counted-ID list is unioned by ID,
-  // but only IDs with Mode 2 confirmation metadata can be assigned to a subject/week.
-  metadataById.forEach((entry, id) => {
-    if (countedIds.has(id) || entry.session.status === 'TERKONFIRMASI') add(id, entry.subject);
+  // Union committed confirmation IDs with the existing counted-ID list.
+  // The counted-ID list is Mode 2-only (Mode 1 never calls potongKuota); its
+  // subject/week metadata is recovered from the existing weekly.results rows.
+  metadataById.forEach((entry, id) => add(id, entry.subject));
+  countedIds.forEach(id => {
+    if (metadataById.has(id)) return;
+    const row = weekly.results.find((item: any) => String(item?.mapid || '') === id);
+    if (!row || Number(row?.mode) === 1) return;
+    const subject = mapelKey(row?.mapel);
+    if (subject && isInWeekWIB(row?.tanggal || row?.timestamp, week)) add(id, subject);
   });
 
   // Preserve existing result rows and add a missing row for each confirmed Mode 2 ID.
@@ -102,7 +108,6 @@ export const repairWeeklyQuotaProgress = (storage: WeeklyQuotaStorage, now = new
     weekly.results.push(resultFromSession(entry.session, id, entry.subject, entry.timestamp));
   });
 
-  Object.keys(MAPEL_ALIASES).forEach(() => undefined);
   const subjects = ['bing', 'bindo', 'ppkn', 'pjok', 'ipas', 'mtk', 'pabd', 'potek', 'sbdp', 'literasi'];
   subjects.forEach(subject => {
     const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
