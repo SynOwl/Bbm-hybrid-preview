@@ -52,6 +52,7 @@ import { DAILY_QUOTA_CONFIG, formatQuotaHours, getDailyQuotaConfig } from './uti
 import { DailyQuotaReportInfo } from './components/DailyQuotaReportInfo';
 import { getDailyQuotaState } from './utils/dailyLedger';
 import { getWibDateKey, MODE1_QUOTA_NOTICE_SEEN_KEY } from './utils/mode1BonusRequest';
+import { repairWeeklyQuotaProgress } from './utils/weeklyQuotaRepair';
 
 
 const PENDING_SESSION_KEY = 'bbm_pending_commit_sessions_v1';
@@ -116,6 +117,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
         }
         const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: now, konfirmasi_via: 'KONFIRMASI_PENDING', hasil: session.hasil || {} };
         localStorage.setItem(confirmedKey, JSON.stringify(confirmed));
+        repairWeeklyQuotaProgress(localStorage);
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         showToast(Number(session.mode) === 1 ? '✅ Progres Mode 1 tercatat tanpa memotong kuota mingguan.' : '✅ Sesi Mode 2 dikonfirmasi; kuota mapel diproses satu kali.');
       } else {

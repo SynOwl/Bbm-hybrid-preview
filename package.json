@@ -8,13 +8,14 @@
     "test:ledger": "node --experimental-strip-types tests/daily-ledger-regression.mjs",
     "test:wa-timer": "node tests/wa-report-timer-regression.mjs",
     "test:bank-routing": "node tests/bank-routing-result-regression.mjs",
-    "build": "npm run test:ledger && npm run test:wa-timer && npm run test:bank-routing && npm run test:bank-content && npm run test:session-gate && npm run test:mode1-bonus && tsc && vite build",
+    "build": "npm run test:ledger && npm run test:wa-timer && npm run test:bank-routing && npm run test:bank-content && npm run test:session-gate && npm run test:mode1-bonus && npm run test:weekly-quota-repair && tsc && vite build",
     "lint": "tsc --noEmit",
     "preview": "vite preview --port 3000",
     "test:bank-content": "node tests/bank-content-audit.mjs",
     "test:e2e": "node tests/bank-session-e2e.mjs",
     "test:session-gate": "node tests/session-gate-cache-regression.mjs",
-    "test:mode1-bonus": "node --experimental-strip-types tests/mode1-bonus-builder-regression.mjs"
+    "test:mode1-bonus": "node --experimental-strip-types tests/mode1-bonus-builder-regression.mjs",
+    "test:weekly-quota-repair": "node --experimental-strip-types tests/weekly-quota-repair-regression.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.16.0",

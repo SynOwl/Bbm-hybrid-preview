@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { expireStaleActiveSession, expireStalePendingSessions } from '../utils/activeSession';
 import { ensureDailyLedgerUnified } from '../utils/dailyLedger';
+import { repairWeeklyQuotaProgress } from '../utils/weeklyQuotaRepair';
 import { ScreenId, H2HEvent, RekapItem, H2HMember, SheetsSyncStatus, GraceStatusPayload, YouTubeArchiveItem, H2HProfile } from '../types';
 import {
   MAX_SAVING,
@@ -200,6 +201,12 @@ const saveFirstMapelBonus = (namaMapel: string) => {
 const AppContext = createContext<AppContextType | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Recompute the current WIB week's Mode 2 quota synchronously before child screens render.
+  const weeklyQuotaRepairRef = useRef(false);
+  if (!weeklyQuotaRepairRef.current) {
+    try { repairWeeklyQuotaProgress(localStorage); } catch {}
+    weeklyQuotaRepairRef.current = true;
+  }
   const [screen, setScreen] = useState<ScreenId>('s-hari');
   const [selectedDay, setSelectedDay] = useState<string>('');
   const [saving, setSaving] = useState<number>(0);
