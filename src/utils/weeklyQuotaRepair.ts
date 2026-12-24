@@ -20,7 +20,7 @@ export const weeklyQuotaWeekKeyWIB = (date = new Date()): string => {
 };
 
 const mapelKey = (value: unknown): string => {
-  const raw = String(value || '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  const raw = String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
   return MAPEL_ALIASES[raw] || '';
 };
 
