@@ -110,8 +110,12 @@ export const repairWeeklyQuotaProgress = (storage: WeeklyQuotaStorage, now = new
 
   const subjects = ['bing', 'bindo', 'ppkn', 'pjok', 'ipas', 'mtk', 'pabd', 'potek', 'sbdp', 'literasi'];
   subjects.forEach(subject => {
-    const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-    weekly.mapel[subject] = { ...previous, sesi: idsByMapel[subject]?.size || 0, kuota: 3 };
+    const count = idsByMapel[subject]?.size || 0;
+    const previous = weekly.mapel[subject];
+    // Do not create empty subject records merely by opening the app.
+    if (!previous && count === 0) return;
+    const base = previous || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+    weekly.mapel[subject] = { ...base, sesi: count, kuota: 3 };
   });
 
   const serialized = JSON.stringify({ ...weekly, week });
