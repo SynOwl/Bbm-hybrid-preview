@@ -117,7 +117,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
         }
         const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: now, konfirmasi_via: 'KONFIRMASI_PENDING', hasil: session.hasil || {} };
         localStorage.setItem(confirmedKey, JSON.stringify(confirmed));
-        if (Number(session.mode) === 2) repairWeeklyQuotaProgress(localStorage);
+        repairWeeklyQuotaProgress(localStorage);
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         showToast(Number(session.mode) === 1 ? '✅ Progres Mode 1 tercatat tanpa memotong kuota mingguan.' : '✅ Sesi Mode 2 dikonfirmasi; kuota mapel diproses satu kali.');
       } else {
