@@ -69,12 +69,15 @@ export const repairWeeklyQuotaProgress = (storage: WeeklyQuotaStorage, now = new
   weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
 
   const metadataById = new Map<string, { id: string; subject: string; session: any; timestamp: string }>();
+  const mode1Ids = new Set<string>();
   for (let index = 0; index < storage.length; index++) {
     const key = storage.key(index) || '';
     if (!key.startsWith('bbm_confirmed_session_')) continue;
     const session = parse(storage.getItem(key));
-    if (!session || session.status !== 'TERKONFIRMASI' || Number(session.mode) !== 2) continue;
+    if (!session || session.status !== 'TERKONFIRMASI') continue;
     const id = String(session.sesi_id || session.id || key.slice('bbm_confirmed_session_'.length));
+    if (Number(session.mode) === 1) { if (id) mode1Ids.add(id); continue; }
+    if (Number(session.mode) !== 2) continue;
     const timestamp = String(session.waktu_konfirmasi || session.tanggal || session.createdAt || session.dibuat_pada || '');
     if (!id || !isInWeekWIB(timestamp, week)) continue;
     const subject = mapelKey(session.mapel_kode || session.mapel || session.mapelNama);
@@ -95,7 +98,7 @@ export const repairWeeklyQuotaProgress = (storage: WeeklyQuotaStorage, now = new
   // subject/week metadata is recovered from the existing weekly.results rows.
   metadataById.forEach((entry, id) => add(id, entry.subject));
   countedIds.forEach(id => {
-    if (metadataById.has(id)) return;
+    if (metadataById.has(id) || mode1Ids.has(id)) return;
     const row = weekly.results.find((item: any) => String(item?.mapid || '') === id);
     if (!row || Number(row?.mode) === 1) return;
     const subject = mapelKey(row?.mapel);
