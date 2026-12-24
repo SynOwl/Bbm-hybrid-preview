@@ -42,12 +42,17 @@ const make = () => {
 // (b) Already-correct totals and result rows remain unchanged.
 {
   const s = make();
+  const progress = JSON.parse(s.getItem(key));
+  progress.mapel.pabd.sesi = 1;
+  progress.results.push({ mapel: 'pabd', mapid: 'pabd-1', tanggal: '2026-12-23T09:00:00.000Z' });
+  s.setItem(key, JSON.stringify(progress));
+  s.setItem('bbm_weekly_progress_v1', JSON.stringify(progress));
   s.setItem('bbm_confirmed_session_pabd-1', JSON.stringify(session('pabd-1', 'PABD')));
   s.setItem('bbm_sesi_terhitung_v1', JSON.stringify(['pabd-1']));
-  const first = repairWeeklyQuotaProgress(s, now);
   const before = s.getItem(key);
   const second = repairWeeklyQuotaProgress(s, now);
-  assert.equal(JSON.parse(before).mapel.pabd.sesi, 1);
+  assert.equal(second.changed, false);
+  assert.equal(s.getItem(key), before);
   assert.equal(JSON.parse(s.getItem(key)).mapel.pabd.sesi, 1);
   assert.equal(second.counts.pabd, 1);
   assert.equal(JSON.parse(s.getItem(key)).results.length, 1);
