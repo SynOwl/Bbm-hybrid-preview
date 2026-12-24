@@ -43,7 +43,7 @@ const make = () => {
 {
   const s = make();
   const progress = JSON.parse(s.getItem(key));
-  progress.mapel.pabd.sesi = 1;
+  progress.mapel.pabd = { sesi: 1, kuota: 3, lulus: false, lastPair: [] };
   progress.results.push({ mapel: 'pabd', mapid: 'pabd-1', tanggal: '2026-12-23T09:00:00.000Z' });
   s.setItem(key, JSON.stringify(progress));
   s.setItem('bbm_weekly_progress_v1', JSON.stringify(progress));
