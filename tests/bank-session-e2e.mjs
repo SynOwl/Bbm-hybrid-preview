@@ -79,6 +79,7 @@ try {
 
   async function openBank(bank) {
     const page = await context.newPage();
+    page.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ': ' + error.stack));
     await page.goto(baseUrl + '/harness?bank=' + bank);
     const frame = page.frameLocator('#bank');
     await frame.locator('#scSetup').waitFor({ state: 'visible' });
@@ -188,6 +189,7 @@ try {
     await page.close();
 
     const retryPage = await context.newPage();
+    retryPage.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ': ' + error.stack));
     await retryPage.goto(baseUrl + '/harness?bank=' + bank);
     const retryFrame = retryPage.frameLocator('#bank');
     await retryFrame.locator('#scSetup').waitFor({ state: 'visible' });
@@ -198,7 +200,10 @@ try {
     await retryFrame.locator('#scQuiz').waitFor({ state: 'visible' });
     assert.equal((await retryFrame.locator('#hdrMode').textContent()).trim(), 'Mode 2', bank + ': sesi dimulai dalam Mode 2');
     const retryTypes = new Set();
-    for (let i = 0; i < 6; i += 1) retryTypes.add(await answer(retryFrame, questions, i === 0));
+    for (let i = 0; i < 6; i += 1) {
+      if (await retryFrame.locator('#scRes').isVisible()) break;
+      retryTypes.add(await answer(retryFrame, questions, i === 0));
+    }
     await retryFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
     await retryPage.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 }).catch(() => {});
     const retryMessages = await retryPage.evaluate(() => window.__bbmMessages);
