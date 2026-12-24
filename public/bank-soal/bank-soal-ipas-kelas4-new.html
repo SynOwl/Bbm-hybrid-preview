@@ -565,7 +565,7 @@ function autoHint(st){
   else if(it.type==="u"&&it.order.length>1)x="Setelah langkah pertama, perhatikan langkah berikutnya: "+it.order[1]+".";
   else x="Gabungkan petunjuk sebelumnya dan periksa kembali kata kunci pada soal.";
  }
- st.hints=next;st.shown.push({t:"Petunjuk "+next,x});
+ st.hints=next;mget(it.id).hint++;st.shown.push({t:"Petunjuk "+next,x});
 }
 function hint(st,g){
  const it=st.item,maxH=it.type==="b"?1:4;
@@ -606,7 +606,7 @@ function lock(st,to){
   if(S.mode===2&&clean(st)){const b=m.pass;m.pass=Math.min(m.pass+1,3);if(m.pass>b){earned=true;S.passNew++}S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
   if(S.streak>=3){sfx.st();burst(34)}else sfx.ok()}
  else{if(S.mode===2)m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;else if(S.mode===2&&it.type!=="b"){if(st.hints<4)autoHint(st);else{st.solved=true;st.revealedAfterHints=true}}sfx.no()}
- if(S.mode===2&&st.hints>0){m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
+ if(S.mode===2&&st.hints>0){if(it.type==="b")m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
  if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round});
  save();
