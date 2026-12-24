@@ -6,6 +6,8 @@ const banks = ['bing', 'bindo', 'ppkn', 'pjok', 'ipas', 'mtk', 'pabd', 'potek', 
 for (const bank of banks) {
   const source = readFileSync(new URL('../public/bank-soal/bank-soal-' + bank + '-kelas4-new.html', import.meta.url), 'utf8');
   assert.ok(source.includes('function autoHint(st){'), bank + ': auto hint ladder tersedia');
+  assert.ok(source.includes('st.hints=next;mget(it.id).hint++;'), bank + ': setiap hint baru dihitung tepat saat ditampilkan');
+  assert.ok(source.includes('if(it.type==="b")m.hint++;'), bank + ': hint B/S tetap dihitung setelah dipakai');
   assert.ok(source.includes('if(S.mode===2&&it.type!=="b"&&g){'), bank + ': GATAU non-B/S khusus Mode 2');
   assert.ok(source.includes('if(st.hints<4)autoHint(st);else{st.solved=true;st.revealedAfterHints=true}'), bank + ': 4 hint lintas ronde lalu reveal');
   assert.ok(source.includes('st.tries===0&&st.hints===0'), bank + ': GATAU hanya saat awal soal');
@@ -15,11 +17,11 @@ for (const bank of banks) {
   assert.ok(source.includes('if(S.mode===2&&clean(st)){const b=m.pass;m.pass=Math.min(m.pass+1,3);'), bank + ': aturan pass mastery tidak berubah');
   assert.ok(source.includes('else if(g){st.shown.push({t:"GATAU (bantuan terakhir)"'), bank + ': jalur hint manual Mode 1 tetap tersedia');
 }
-function state(){ return { hints: 0, solved: false, reveal: false, pass: 0, repeat: false, tries: 0 }; }
+function state(){ return { hints: 0, solved: false, reveal: false, pass: 0, repeat: false, tries: 0, hintTotal: 0 }; }
 function wrong(s, mode = 2, type = 'p') {
   s.tries += 1;
   if (mode === 2 && type !== 'b') {
-    if (s.hints < 4) s.hints += 1;
+    if (s.hints < 4) { s.hints += 1; s.hintTotal += 1; }
     else { s.solved = true; s.reveal = true; }
     s.repeat = true;
   }
@@ -66,4 +68,4 @@ const mode1 = state();
 wrong(mode1, 1, 'p');
 assert.equal(mode1.hints, 0, 'Mode 1 tidak diubah');
 
-console.log('MODE 2 AUTO HINT REGRESSION LULUS: 10 bank, 0/4→4/4 lintas ronde, reveal, GATAU, pass, wajib ulang, B/S, Mode 1.');
+console.log('MODE 2 AUTO HINT REGRESSION LULUS: 10 bank, 0/4→4/4 lintas ronde, hitung hint unik, reveal, GATAU, pass, wajib ulang, B/S, Mode 1.');
