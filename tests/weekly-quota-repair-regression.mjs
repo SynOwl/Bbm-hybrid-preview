@@ -86,11 +86,11 @@ const make = () => {
   const s = make();
   const progress = JSON.parse(s.getItem(key));
   progress.mapel.pabd = { sesi: 1, kuota: 3, lulus: false, lastPair: [] };
-  progress.results.push({ mapel: 'pabd', mapid: 'mode1', mode: 1, tanggal: '2026-12-23T09:00:00.000Z' });
+  progress.results.push({ mapel: 'pabd', mapid: 'mode1', tanggal: '2026-12-23T09:00:00.000Z' });
   s.setItem(key, JSON.stringify(progress));
   s.setItem('bbm_weekly_progress_v1', JSON.stringify(progress));
   s.setItem('bbm_confirmed_session_mode1', JSON.stringify(session('mode1', 'PABD', 1)));
-  s.setItem('bbm_sesi_terhitung_v1', JSON.stringify([]));
+  s.setItem('bbm_sesi_terhitung_v1', JSON.stringify(['mode1']));
   const result = repairWeeklyQuotaProgress(s, now);
   assert.equal(result.counts.pabd || 0, 0);
   assert.equal(JSON.parse(s.getItem(key)).mapel.pabd.sesi, 0);
