@@ -140,6 +140,17 @@ try {
     assert.equal(await frame.locator('#bL').isEnabled(), true, id + ': jawaban dapat dikunci');
     await frame.locator('#bL').click();
     await frame.locator('#bN').waitFor({ state: 'visible' });
+    if (forceWrong) {
+      const progress = await frame.locator('#strip').textContent();
+      assert.match(progress, /Tuntas/, 'Mode 2 jawaban salah tetap belum tuntas dan harus masuk ronde perbaikan');
+      const counter = await frame.locator('#qc .hc').textContent();
+      if (type === 'BS') {
+        assert.match(counter, /0\/1/, 'B/S tidak memakai ladder otomatis');
+      } else {
+        assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
+        assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
+      }
+    }
     await frame.locator('#bN').click();
     await Promise.race([
       frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 }),
