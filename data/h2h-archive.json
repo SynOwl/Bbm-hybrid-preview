@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-23T15:18:16Z",
+  "updatedAt": "2026-12-24T14:29:16Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,54 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "FhMe-t0Yo0Q",
+      "title": "너 지금 위험해ㅋ #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "너 지금 위험해ㅋ #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-24T12:00:31Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=FhMe-t0Yo0Q",
+      "thumbnail": "https://img.youtube.com/vi/FhMe-t0Yo0Q/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "5lHk0c2aJns",
+      "title": "그녀를 넘본다면 우릴 먼저 넘어봐 #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "그녀를 넘본다면 우릴 먼저 넘어봐 #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-24T11:10:23Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=5lHk0c2aJns",
+      "thumbnail": "https://img.youtube.com/vi/5lHk0c2aJns/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "qWO-yzgNjkQ",
+      "title": "Hearts2Hearts 하츠투하츠 '으르렁 (Growl)' Dance Practice (Original Song by EXO)",
+      "title_id": "Hearts2Hearts 하츠투하츠 '으르렁 (Growl)' Dance Practice (Original Song by EXO)",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-24T11:00:21Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=qWO-yzgNjkQ",
+      "thumbnail": "https://img.youtube.com/vi/qWO-yzgNjkQ/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "Y0LGL6lJD1I",
+      "title": "Hearts2Hearts 하츠투하츠 'Intro + RUDE! + Dance Break (2026 SBS 가요대전 Ver.)' Performance Practice",
+      "title_id": "Hearts2Hearts 하츠투하츠 'Intro + RUDE! + Dance Break (2026 SBS 가요대전 Ver.)' Performance Practice",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-24T11:00:14Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=Y0LGL6lJD1I",
+      "thumbnail": "https://img.youtube.com/vi/Y0LGL6lJD1I/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "hTLvJHmlCwA",
       "title": "no need for ornaments #Hearts2Hearts #하츠투하츠 #H2H",
@@ -5173,6 +5221,30 @@
     }
   ],
   "shorts": [
+    {
+      "id": "FhMe-t0Yo0Q",
+      "title": "너 지금 위험해ㅋ #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "너 지금 위험해ㅋ #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-24T12:00:31Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=FhMe-t0Yo0Q",
+      "thumbnail": "https://img.youtube.com/vi/FhMe-t0Yo0Q/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "5lHk0c2aJns",
+      "title": "그녀를 넘본다면 우릴 먼저 넘어봐 #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "그녀를 넘본다면 우릴 먼저 넘어봐 #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-24T11:10:23Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=5lHk0c2aJns",
+      "thumbnail": "https://img.youtube.com/vi/5lHk0c2aJns/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "hTLvJHmlCwA",
       "title": "no need for ornaments #Hearts2Hearts #하츠투하츠 #H2H",
