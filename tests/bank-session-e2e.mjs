@@ -90,6 +90,7 @@ try {
   }
 
   async function answer(frame, questions, forceWrong) {
+    await frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 });
     const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     const entry = questions.get(id);
     assert.ok(entry, 'ID soal aktif ditemukan di bank: ' + id);
@@ -140,6 +141,10 @@ try {
     await frame.locator('#bL').click();
     await frame.locator('#bN').waitFor({ state: 'visible' });
     await frame.locator('#bN').click();
+    await Promise.race([
+      frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 }),
+      frame.locator('#scRes').waitFor({ state: 'visible', timeout: 10000 })
+    ]);
     return type;
   }
 
@@ -176,9 +181,11 @@ try {
     const retryFrame = retryPage.frameLocator('#bank');
     await retryFrame.locator('#scSetup').waitFor({ state: 'visible' });
     await retryFrame.locator('[data-mode="2"]').click();
+    assert.equal((await retryFrame.locator('#hdrMode').textContent()).trim(), 'Mode 2', bank + ': Mode 2 benar-benar terpilih sebelum sesi');
     await retryFrame.locator('[data-n="5"]').click();
     await retryFrame.locator('#btnStart').click();
     await retryFrame.locator('#scQuiz').waitFor({ state: 'visible' });
+    assert.equal((await retryFrame.locator('#hdrMode').textContent()).trim(), 'Mode 2', bank + ': sesi dimulai dalam Mode 2');
     const retryTypes = new Set();
     for (let i = 0; i < 6; i += 1) retryTypes.add(await answer(retryFrame, questions, i === 0));
     await retryFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
