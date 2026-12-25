@@ -849,14 +849,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                           menit: Math.round((Number(data.waktuDetik) || 0) / 60)
                         });
                         const weekly = getWeeklyProgress();
-                        weekly.mapel = weekly.mapel || {};
-                        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-                        weekly.mapel[subject] = {
-                          ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3,
-                          lulus: Boolean(data.lulus), nilai: Number(data.nilai) || 0,
-                          bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
-                          mapid: data.mapid, tanggal: data.tanggal || completedAt
-                        };
+                        // Mode 1 is outside the Mode 2 weekly x/3 quota; keep its result only.
                         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
                         if (!weekly.results.some((row: any) => String(row?.mapid || '') === String(data.mapid))) {
                           weekly.results.push({
@@ -916,7 +909,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         if (firstSession && !bingHoliday) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
                         weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
                         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
-                        weekly.results.push({ mapel: 'bing', mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                        weekly.results.push({ mapel: 'bing', mode: 2, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
                           bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: rewardMinutes,
                           waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
                           rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: true, tanggal: completedAt });
@@ -1021,7 +1014,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
                       weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
                       weekly.results.push({
-                        mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                        mapel: subject, mode: 2, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
                         bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
                         hadiah: rewardMinutes, waktuDetik: Number(data.waktuDetik) || 0,
                         log: Array.isArray(data.log) ? data.log : [],
