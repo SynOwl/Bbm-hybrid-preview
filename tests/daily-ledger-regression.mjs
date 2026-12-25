@@ -382,8 +382,9 @@ assert.ok(mode1Commit.includes('catatRekap('), 'Mode 1 records progress when WA 
 assert.ok(mode1Commit.includes('KIRIM_KE_WA_MAMI'), 'Mode 1 confirmation is tied to the WA action');
 assert.ok(!mode1Commit.includes('potongKuota('), 'Mode 1 records progress without consuming weekly subject quota');
 assert.ok(deferredResult.includes('potongKuota(mapelNama, data.mapid, true)'), 'Mode 2 consumes subject quota idempotently when WA is tapped');
-assert.ok(mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 increments the weekly subject session counter');
-assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 progress is included in the weekly report');
+assert.ok(!mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 does not change the Mode 2 weekly x/3 counter');
+assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 completed session is included in the weekly archive for daily Builder filtering');
+assert.ok(mode1Commit.includes('mode: 1, n: count'), 'Mode 1 session is explicitly tagged for earned Builder aggregation');
 assert.ok(deferredResult.includes("konfirmasi_via: 'KIRIM_KE_WA_MAMI'"), 'Mode 2 confirmation is tied to the WA action');
 assert.ok(deferredResult.includes('return true;'), 'the WA click can distinguish a successful commit from a failed one');
 console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA commit sekali; Mode 1 tanpa kuota, Mode 2 memakai kuota.');
