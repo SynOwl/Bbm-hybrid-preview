@@ -57,7 +57,8 @@ assert.ok(!wrapper.includes('waPopup'), 'session commit does not depend on a pop
 const mode1Commit = wrapper.slice(wrapper.indexOf('if (resultMode === 1) {'), wrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)", wrapper.indexOf('if (resultMode === 1) {')));
 assert.ok(mode1Commit.includes('bbm_mode1_progress_recorded_'), 'Mode 1 uses an idempotent progress marker');
 assert.ok(!mode1Commit.includes('potongKuota('), 'Mode 1 records progress without consuming weekly subject quota');
-assert.ok(mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 updates weekly learning progress');
+assert.ok(!mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 does not modify Mode 2 weekly x/3 progress');
+assert.ok(mode1Commit.includes('weekly.results.push') && mode1Commit.includes('mode: 1, n: count'), 'Mode 1 completed sessions remain available for the daily Builder');
 assert.ok(wrapper.includes('potongKuota(mapelNama, data.mapid, true)'), 'Mode 2 quota commit remains idempotent by session ID');
 
 const pjok = read('public/bank-soal/bank-soal-pjok-kelas4-new.html');
