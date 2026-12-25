@@ -1164,7 +1164,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         };
         const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
         const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
-        const rewardMinutes = count * 6;
+        const weekly = getWeeklyProgress();
+        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+        const firstSession = Number(previous.sesi || 0) === 0;
+        const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi, isHoliday);
         rewardWasCapped = false;
         if (priorAwardIndex >= 0) {
           dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
@@ -1196,9 +1199,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           menit: Math.round((Number(data.waktuDetik) || 0) / 60)
         });
 
-        const weekly = getWeeklyProgress();
-        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-        const firstSession = Number(previous.sesi || 0) === 0;
         weekly.mapel[subject] = {
           ...previous,
           sesi: Number(previous.sesi || 0) + 1,
