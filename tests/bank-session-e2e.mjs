@@ -158,6 +158,7 @@ try {
         assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
       }
     }
+    if (wrong && await frame.locator('#qc .fb .key').count()) answer.revealedAfterHints = true;
     await frame.locator('#bN').click();
     await Promise.race([
       frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 }),
@@ -247,9 +248,11 @@ try {
   await noHelperFrame.locator('#scQuiz').waitFor({ state: 'visible' });
   const targetId = (await noHelperFrame.locator('#qc .badge.id').first().textContent()).trim();
   assert.notEqual(bingQuestions.get(targetId)?.type, 'BS', 'kasus 4/4 memilih soal non-B/S');
+  answer.revealedAfterHints = false;
   for (let i = 0; i < 30 && !(await noHelperFrame.locator('#scRes').isVisible()); i += 1) {
     await answer(noHelperFrame, bingQuestions, (id) => id === targetId);
   }
+  assert.equal(answer.revealedAfterHints, true, 'kunci jawaban benar-benar tampil setelah counter mencapai 4/4');
   await noHelperFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
   await noHelperPage.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 });
   const noHelperResult = await noHelperPage.evaluate(() => window.__bbmMessages.find((m) => m.type === 'bbm-result'));
