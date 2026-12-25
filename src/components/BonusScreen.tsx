@@ -10,7 +10,7 @@ import {
   saveMode1BonusRequest,
   type Mode1BonusRequest,
 } from '../utils/mode1BonusRequest';
-import { buildCompletedMode1BonusRows } from '../utils/bonusRules';
+import { buildCompletedMode1BonusRows, filterCompletedMode1ResultsForWibDay } from '../utils/bonusRules';
 
 type BonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
@@ -39,15 +39,7 @@ const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: numbe
   try {
     const progress = JSON.parse(localStorage.getItem('progress-minggu-' + week) || localStorage.getItem('bbm_weekly_progress_v1') || 'null');
     if (!progress || progress.week !== week || !Array.isArray(progress.results)) return [];
-    const todaySessions = progress.results.filter((row: any) => {
-      const raw = String(row?.tanggal || '');
-      if (!raw) return false;
-      const parsed = new Date(raw);
-      if (Number.isNaN(parsed.getTime())) return raw.slice(0, 10) === todayKey;
-      const wib = new Date(parsed.getTime() + 7 * 60 * 60 * 1000);
-      const key = wib.getUTCFullYear() + '-' + String(wib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(wib.getUTCDate()).padStart(2, '0');
-      return key === todayKey;
-    });
+    const todaySessions = filterCompletedMode1ResultsForWibDay(progress.results, now);
     return buildCompletedMode1BonusRows(todaySessions);
   } catch { return []; }
 };
