@@ -13,7 +13,6 @@ import {
 
 type BonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
-type BonusAmount = { jam: string; menit: string };
 
 const bonusWeekWIB = () => {
   const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
@@ -28,6 +27,34 @@ const readLedger = (): BonusLedger => {
   } catch {}
   return { week: bonusWeekWIB(), bonuses: [], claimed: [] };
 };
+const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: number }> => {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const day = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - day);
+  const week = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  const names: Record<string, string> = {
+    bindo: 'B. Indonesia', bing: 'B. Inggris', ipas: 'IPAS', mtk: 'Matematika',
+    pabd: 'PABD', literasi: 'Pem. Literasi', pjok: 'PJOK', potek: 'POTEK',
+    ppkn: 'PPKn', sbdp: 'SBdP',
+  };
+  try {
+    const progress = JSON.parse(localStorage.getItem('progress-minggu-' + week) || localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+    if (!progress || progress.week !== week || !Array.isArray(progress.results)) return [];
+    const seen = new Set<string>();
+    const totals: Record<string, number> = {};
+    progress.results.forEach((row: any) => {
+      const id = String(row?.mapid || '');
+      if (row?.mode !== 1 || !id || seen.has(id)) return;
+      seen.add(id);
+      const name = names[String(row?.mapel || '')] || String(row?.mapel || '');
+      if (!name) return;
+      const earned = Math.max(0, Math.floor(Number(row?.hadiah) || Number(row?.n || 0) * 5));
+      if (earned > 0) totals[name] = (totals[name] || 0) + earned;
+    });
+    return Object.entries(totals).map(([mapel, totalMenit]) => ({ mapel, totalMenit }));
+  } catch { return []; }
+};
+
 const dailyQuota = () => {
   const used = getDailyUsedMinutes();
   return { allowance: 420, used, remaining: Math.max(0, 420 - used) };
@@ -39,21 +66,18 @@ export const BonusScreen: React.FC = () => {
   const [notice, setNotice] = useState('');
   const [quota, setQuota] = useState(dailyQuota);
   const [lastClaim, setLastClaim] = useState<{ id: number; mapel: string; used: number; remaining: number } | null>(null);
-  const [selectedMapels, setSelectedMapels] = useState<string[]>([]);
-  const [amounts, setAmounts] = useState<Record<string, BonusAmount>>({});
+  const [earnedRows, setEarnedRows] = useState<Array<{ mapel: string; totalMenit: number }>>(readCompletedMode1BonusRows);
   const [request, setRequest] = useState<Mode1BonusRequest | null>(readMode1BonusRequest);
   const [requestError, setRequestError] = useState('');
   const available = ledger.bonuses.filter(item => !item.diambil);
   const total = available.reduce((sum, item) => sum + Math.max(0, Number(item.menit) || 0), 0);
-  const requestedTotal = useMemo(() => selectedMapels.reduce((sum, mapel) => {
-    const value = amounts[mapel] || { jam: '0', menit: '0' };
-    return sum + Math.max(0, Math.floor(Number(value.jam) || 0)) * 60 + Math.max(0, Math.min(59, Math.floor(Number(value.menit) || 0)));
-  }, 0), [selectedMapels, amounts]);
+  const requestedTotal = earnedRows.reduce((sum, row) => sum + row.totalMenit, 0);
 
   useEffect(() => {
     setLedger(readLedger());
     setQuota(dailyQuota());
     setRequest(readMode1BonusRequest());
+    setEarnedRows(readCompletedMode1BonusRows());
   }, []);
 
   const claim = (id: number) => {
@@ -78,27 +102,13 @@ export const BonusScreen: React.FC = () => {
     }
   };
 
-  const toggleMapel = (mapel: string) => {
-    setSelectedMapels(current => current.includes(mapel) ? current.filter(item => item !== mapel) : [...current, mapel]);
-    setRequestError('');
-  };
-  const updateAmount = (mapel: string, field: keyof BonusAmount, value: string) => {
-    setAmounts(current => ({ ...current, [mapel]: { ...(current[mapel] || { jam: '0', menit: '0' }), [field]: value } }));
-  };
   const saveRequest = () => {
-    const rows = selectedMapels.map(mapel => ({
-      mapel,
-      jam: Number(amounts[mapel]?.jam || 0),
-      menit: Number(amounts[mapel]?.menit || 0),
-    }));
+    const rows = earnedRows.map(row => ({ mapel: row.mapel, jam: Math.floor(row.totalMenit / 60), menit: row.totalMenit % 60 }));
     const saved = saveMode1BonusRequest(rows);
-    if (!saved) {
-      setRequestError('Pilih minimal satu mapel dan isi bonus lebih dari 0 menit.');
-      return;
-    }
+    if (!saved) { setRequestError('Belum ada sesi Mode 1 yang selesai pada minggu ini.'); return; }
     setRequest(saved);
     setRequestError('');
-    showToast('📝 Rincian rekomendasi bonus tersimpan. Belum diterapkan ke Family Link.');
+    showToast('📝 Rincian berdasarkan sesi Mode 1 selesai tersimpan. Menunggu persetujuan Mami.');
   };
   const sendRequest = () => {
     if (!request) return;
@@ -122,34 +132,19 @@ export const BonusScreen: React.FC = () => {
 
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <b>📝 Builder Bonus Time Mode 1</b>
-        <p style={{ fontSize: 13, lineHeight: 1.5, opacity: .8, margin: '6px 0 12px' }}>Pilih satu atau beberapa mapel. Tentukan bonus jam dan menit untuk masing-masing mapel.</p>
-        <div style={{ display: 'grid', gap: 9 }}>
-          {MAPEL.map(item => {
-            const selected = selectedMapels.includes(item.nama);
-            const amount = amounts[item.nama] || { jam: '0', menit: '0' };
-            return <div key={item.nama} style={{ border: '1px solid var(--border, #d8deea)', borderRadius: 12, padding: 10 }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontWeight: 800 }}>
-                <input type="checkbox" checked={selected} onChange={() => toggleMapel(item.nama)} />
-                <span>{item.icon} {item.nama}</span>
-              </label>
-              {selected && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 9, marginTop: 10 }}>
-                <label style={{ fontSize: 12 }}>Jam
-                  <input aria-label={'Bonus jam ' + item.nama} type="number" min="0" step="1" inputMode="numeric" value={amount.jam} onChange={event => updateAmount(item.nama, 'jam', event.target.value)} style={{ display: 'block', width: '100%', padding: 9, borderRadius: 8, border: '1px solid #b9c3d4', marginTop: 4 }} />
-                </label>
-                <label style={{ fontSize: 12 }}>Menit (0–59)
-                  <input aria-label={'Bonus menit ' + item.nama} type="number" min="0" max="59" step="1" inputMode="numeric" value={amount.menit} onChange={event => updateAmount(item.nama, 'menit', event.target.value)} style={{ display: 'block', width: '100%', padding: 9, borderRadius: 8, border: '1px solid #b9c3d4', marginTop: 4 }} />
-                </label>
-              </div>}
-            </div>;
-          })}
-        </div>
+        <p style={{ fontSize: 13, lineHeight: 1.5, opacity: .8, margin: '6px 0 12px' }}>Mapel hanya muncul setelah Grace menyelesaikan sesi Mode 1 pada mapel tersebut. Nominal dihitung otomatis dari sesi selesai (jumlah soal × 5 menit); tidak ada input nominal manual.</p>
+        {earnedRows.length ? <div style={{ display: 'grid', gap: 8 }}>
+          {earnedRows.map((row, index) => <div key={row.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, border: '1px solid var(--border, #d8deea)', borderRadius: 10, padding: 11 }}>
+            <b>{index + 1}. {row.mapel}</b><b>{formatBonusMinutes(row.totalMenit)}</b>
+          </div>)}
+        </div> : <div style={{ border: '1px dashed #aab4c5', borderRadius: 10, padding: 12, fontSize: 13 }}>Belum ada sesi Mode 1 selesai minggu ini. Selesaikan latihan Mode 1 pada mapel yang ingin diajukan terlebih dahulu.</div>}
         <div style={{ background: '#eef4ff', borderRadius: 12, padding: 12, marginTop: 12, color: '#20345b' }}>
-          <div style={{ fontSize: 12, fontWeight: 800 }}>TOTAL BONUS DIMINTA</div>
+          <div style={{ fontSize: 12, fontWeight: 800 }}>TOTAL REKOMENDASI</div>
           <div style={{ fontSize: 25, fontWeight: 900 }}>{formatBonusMinutes(requestedTotal)}</div>
-          <div style={{ fontSize: 12 }}>{selectedMapels.length} mapel dipilih · {requestedTotal} menit</div>
+          <div style={{ fontSize: 12 }}>{earnedRows.length} mapel dengan sesi Mode 1 selesai · {requestedTotal} menit</div>
         </div>
         {requestError && <div role="alert" style={{ color: '#b42318', fontSize: 13, marginTop: 9 }}>{requestError}</div>}
-        <button type="button" className="btn-p" onClick={saveRequest} style={{ width: '100%', minHeight: 48, marginTop: 12 }}>Simpan Rincian Rekomendasi</button>
+        <button type="button" className="btn-p" disabled={!earnedRows.length} onClick={saveRequest} style={{ width: '100%', minHeight: 48, marginTop: 12, opacity: earnedRows.length ? 1 : .55 }}>Buat Rekomendasi dari Sesi Selesai</button>
       </div>
 
       {request && <div className="card" style={{ padding: 16, marginBottom: 14 }}>
