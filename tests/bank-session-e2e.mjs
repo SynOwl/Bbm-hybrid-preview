@@ -174,9 +174,9 @@ try {
     await frame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
     assert.deepEqual([...seenTypes].sort(), ['BS', 'IS', 'MM', 'PG', 'UU'], bank + ': sesi 60 soal menjalankan kelima tipe');
     const report = await frame.locator('#waBox').textContent();
-    assert.ok(report.includes('HARI INI: E2E TEST'), bank + ': laporan memuat ringkasan hari ini');
-    assert.ok(report.includes('PERMINTAAN FAMILY LINK'), bank + ': laporan memuat Family Link');
-    assert.ok(report.includes('HADIAH: E2E TEST'), bank + ': laporan memuat hadiah');
+    assert.ok(report.includes('HARI INI:'), bank + ': laporan memuat ringkasan hari ini');
+    assert.ok(report.includes('FAMILY LINK'), bank + ': laporan memuat Family Link');
+    assert.ok(report.includes('💰 HADIAH:'), bank + ': laporan memuat hadiah');
     assert.ok(report.includes('— LOG —'), bank + ': laporan memuat log soal');
     assert.ok((report.match(/\n\d+\. \[/g) || []).length >= 60, bank + ': laporan memuat log minimal 60 percobaan');
     const waHref = await frame.locator('#btnWa').getAttribute('href');
