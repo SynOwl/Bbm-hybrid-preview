@@ -11,6 +11,7 @@ import {
 import {
   buildCompletedMode1BonusRows,
   getMode2FirstSessionBonusMinutes,
+  filterCompletedMode1ResultsForWibDay,
 } from '../src/utils/bonusRules.ts';
 
 assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'first completed Mode 2 session reaches 1/3 and earns +30');
@@ -21,6 +22,17 @@ assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'new weekly reset permits 
 assert.equal(getMode2FirstSessionBonusMinutes(3), 0, 'sessions beyond 3 never earn repeated +30');
 
 assert.deepEqual(buildCompletedMode1BonusRows([]), [], 'no completed Mode 1 session means no eligible subject');
+const today = new Date('2026-12-24T18:00:00.000Z'); // 25 Dec, 01:00 WIB
+const dailyRows = [
+  { mode: 1, mapel: 'mtk', mapid: 'today', n: 10, hadiah: 50, tanggal: '2026-12-24T18:00:00.000Z' },
+  { mode: 1, mapel: 'ipas', mapid: 'yesterday', n: 20, hadiah: 100, tanggal: '2026-12-24T16:59:59.000Z' },
+  { mode: 2, mapel: 'bindo', mapid: 'mode2', n: 20, hadiah: 30, tanggal: '2026-12-24T18:00:00.000Z' },
+];
+assert.deepEqual(filterCompletedMode1ResultsForWibDay(dailyRows, today).map(row => row.mapid), ['today'],
+  'Mode 1 Builder only includes sessions completed today in WIB');
+assert.deepEqual(buildCompletedMode1BonusRows(filterCompletedMode1ResultsForWibDay(dailyRows, today)), [
+  { mapel: 'Matematika', totalMenit: 50 },
+], 'yesterday sessions cannot be claimed today');
 assert.deepEqual(buildCompletedMode1BonusRows([
   { mode: 2, mapel: 'bindo', mapid: 'm2', n: 20 },
 ]), [], 'Mode 2 sessions cannot appear in the Mode 1 Builder');
@@ -53,7 +65,8 @@ const request = saveMode1BonusRequest([
 ], storage, new Date('2026-12-23T07:00:00.000Z'));
 assert.ok(request);
 assert.equal(request.totalMenit, 150);
-assert.equal(readMode1BonusRequest(storage).totalMenit, 150);
+assert.equal(readMode1BonusRequest(storage, new Date('2026-12-23T07:00:00.000Z')).totalMenit, 150);
+assert.equal(readMode1BonusRequest(storage, new Date('2026-12-24T17:00:00.000Z')), null, 'yesterday Mode 1 claim expires at WIB midnight');
 assert.deepEqual([...memory.keys()], [MODE1_BONUS_REQUEST_KEY], 'recommendation storage does not touch daily/reward ledgers');
 const lines = buildMode1BonusRequestLines(request).join('\\n');
 assert.match(lines, /Matematika: 1 jam 40 menit/);
