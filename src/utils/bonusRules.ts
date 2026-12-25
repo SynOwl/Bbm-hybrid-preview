@@ -35,3 +35,13 @@ export const filterCompletedMode1ResultsForWibDay = (results: any[], now: Date =
     return key === todayKey;
   });
 };
+
+export const isMode1ClaimForCurrentWibDay = (completedAt: string, now: Date = new Date()): boolean => {
+  const completed = new Date(String(completedAt || ''));
+  if (Number.isNaN(completed.getTime())) return false;
+  const completedWib = new Date(completed.getTime() + 7 * 60 * 60 * 1000);
+  const todayWib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const completedKey = completedWib.getUTCFullYear() + '-' + String(completedWib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(completedWib.getUTCDate()).padStart(2, '0');
+  const todayKey = todayWib.getUTCFullYear() + '-' + String(todayWib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(todayWib.getUTCDate()).padStart(2, '0');
+  return completedKey === todayKey;
+};
