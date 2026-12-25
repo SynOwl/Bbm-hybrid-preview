@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-25T05:46:55Z",
+  "updatedAt": "2026-12-25T18:59:10Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "vRJkHtD78ow",
+      "title": "물러서지 않으면 다쳐도 몰라 #Hearts2Hearts #하츠투하츠 #H2H #EXO #KAI @weareoneEXO",
+      "title_id": "Jika kamu tidak mundur, kamu mungkin akan terluka #Hearts2Hearts #HeartsToHearts #H2H #EXO #KAI @weareoneEXO",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-25T12:51:05Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=vRJkHtD78ow",
+      "thumbnail": "https://img.youtube.com/vi/vRJkHtD78ow/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "IcwoSyhBrLg",
       "title": "호호호! 메리 크리스마스🎅 여긴 어디~? 유니버셜 스튜디오 재팬!🎢 | Advent Hearts Map🎄🎁",
@@ -5233,6 +5245,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "vRJkHtD78ow",
+      "title": "물러서지 않으면 다쳐도 몰라 #Hearts2Hearts #하츠투하츠 #H2H #EXO #KAI @weareoneEXO",
+      "title_id": "Jika kamu tidak mundur, kamu mungkin akan terluka #Hearts2Hearts #HeartsToHearts #H2H #EXO #KAI @weareoneEXO",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-25T12:51:05Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=vRJkHtD78ow",
+      "thumbnail": "https://img.youtube.com/vi/vRJkHtD78ow/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "FhMe-t0Yo0Q",
       "title": "너 지금 위험해ㅋ #Hearts2Hearts #하츠투하츠 #H2H",
