@@ -39,12 +39,19 @@ function loadQuestions(bank) {
 const harness = '<!doctype html><html><head><meta charset="utf-8"><title>BBM bank E2E</title></head><body>' +
   '<iframe id="bank" title="Bank soal" style="width:100%;height:100vh;border:0"></iframe>' +
   '<script>window.__bbmMessages=[];var f=document.getElementById("bank");' +
-  'window.addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&typeof e.data==="object")window.__bbmMessages.push(e.data)});' +
-  'var slug=new URLSearchParams(location.search).get("bank");f.src="/bank-soal/bank-soal-"+slug+"-kelas4-new.html";</script>' +
+  'window.addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&typeof e.data==="object"){window.__bbmMessages.push(e.data);if(e.data.type==="bbm-result")window.__pendingResult=true}});' +
+  'var slug=new URLSearchParams(location.search).get("bank"),nohelper=new URLSearchParams(location.search).get("nohelper");f.addEventListener("load",function(){try{f.contentDocument.addEventListener("click",function(e){var a=e.target.closest("#btnWa");if(!a)return;e.preventDefault();e.stopImmediatePropagation();if(window.__pendingResult&&!window.__committed){window.__commitCount++;window.__committed=true;window.__pendingResult=false}},true)}catch(e){}});f.src="/bank-soal/bank-soal-"+slug+"-kelas4-new.html"+(nohelper?"?nohelper=1":"");</script>' +
   '</body></html>';
 
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
+  if (url.pathname === '/bank-soal/bank-wa-daily.js') {
+    if (String(req.headers.referer || '').includes('nohelper=1')) { res.writeHead(404); res.end('Helper intentionally unavailable'); return; }
+    const helper = readFileSync(new URL('../public/bank-soal/bank-wa-daily.js', import.meta.url), 'utf8');
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(helper);
+    return;
+  }
   if (url.pathname === '/harness') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(harness);
@@ -69,18 +76,16 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addInitScript(() => {
-    window.BBM_BUILD_DAILY_REPORT_LINES = () => ['HARI INI: E2E TEST', 'PERMINTAAN FAMILY LINK: laporan belajar'];
-    window.BBM_BUILD_REWARD_REPORT_LINES = () => ['HADIAH: E2E TEST'];
     window.confirm = () => true;
     window.scrollTo = () => {};
     if (Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = function () {};
   });
   await context.route('https://wa.me/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp navigation test intercepted' }));
 
-  async function openBank(bank) {
+  async function openBank(bank, nohelper = false) {
     const page = await context.newPage();
     page.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ': ' + error.stack));
-    await page.goto(baseUrl + '/harness?bank=' + bank);
+    await page.goto(baseUrl + '/harness?bank=' + bank + (nohelper ? '&nohelper=1' : ''));
     const frame = page.frameLocator('#bank');
     await frame.locator('#scSetup').waitFor({ state: 'visible' });
     await frame.locator('[data-mode="1"]').click();
@@ -97,16 +102,17 @@ try {
     assert.ok(entry, 'ID soal aktif ditemukan di bank: ' + id);
     const row = entry.row;
     const type = entry.type;
+    const wrong = typeof forceWrong === 'function' ? Boolean(forceWrong(id)) : Boolean(forceWrong);
 
     if (type === 'PG' || type === 'IS') {
       const options = await frame.locator('#qc [data-o]').evaluateAll((els) => els.map((el) => el.getAttribute('data-o')));
       const correct = row[4][row[5]];
       let index = options.indexOf(correct);
       assert.ok(index >= 0, id + ': opsi kunci tampil');
-      if (forceWrong) index = (index + 1) % options.length;
+      if (wrong) index = (index + 1) % options.length;
       await frame.locator('#qc [data-o]').nth(index).click();
     } else if (type === 'BS') {
-      const value = forceWrong ? !row[4] : row[4];
+      const value = wrong ? !row[4] : row[4];
       await frame.locator('#qc [data-b="' + String(value) + '"]').click();
     } else if (type === 'MM') {
       const pairs = row[4];
@@ -212,12 +218,59 @@ try {
     assert.ok(Array.isArray(retryResult.log) && retryResult.log.length === 6, bank + ': Mode 2 mengulang satu soal yang salah');
     const retryReport = await retryFrame.locator('#waBox').textContent();
     assert.ok(retryReport.includes('— LOG —'), bank + ': laporan Mode 2 tetap memiliki log');
+    assert.equal(retryResult.ketuntasan, 100, bank + ': hasil Mode 2 hanya dikirim setelah semua butir tuntas');
+    if (bank === 'bing') {
+      assert.ok(retryReport.includes('HARI INI:'), 'B. Inggris Mode 2 laporan memuat HARI INI');
+      assert.ok(retryReport.includes('💰 HADIAH:'), 'B. Inggris Mode 2 laporan memuat HADIAH');
+      assert.ok(retryReport.includes('FAMILY LINK'), 'B. Inggris Mode 2 laporan memuat instruksi Family Link');
+      await retryFrame.locator('#btnWa').click();
+      await retryFrame.locator('#btnWa').click();
+      const commitState = await retryPage.evaluate(() => ({ count: window.__commitCount, committed: window.__committed }));
+      assert.deepEqual(commitState, { count: 1, committed: true }, 'B. Inggris Mode 2 tombol WA commit tepat sekali');
+    }
     console.log('E2E MODE 2 LULUS: ' + bank + ' — satu jawaban salah masuk ronde perbaikan dan tercatat ulang.');
     await retryPage.close();
   }
 
+
+  // Reproduce an older/cached wrapper where bank-wa-daily.js was not injected.
+  // The bank must still build a usable report and emit bbm-result.
+  const bingQuestions = loadQuestions('bing');
+  const noHelperPage = await context.newPage();
+  noHelperPage.on('pageerror', (error) => console.error('BING NO-HELPER PAGE ERROR: ' + error.stack));
+  await noHelperPage.goto(baseUrl + '/harness?bank=bing&nohelper=1');
+  const noHelperFrame = noHelperPage.frameLocator('#bank');
+  await noHelperFrame.locator('#scSetup').waitFor({ state: 'visible' });
+  await noHelperFrame.locator('[data-mode="2"]').click();
+  await noHelperFrame.locator('[data-n="5"]').click();
+  await noHelperFrame.locator('#btnStart').click();
+  await noHelperFrame.locator('#scQuiz').waitFor({ state: 'visible' });
+  const targetId = (await noHelperFrame.locator('#qc .badge.id').first().textContent()).trim();
+  assert.notEqual(bingQuestions.get(targetId)?.type, 'BS', 'kasus 4/4 memilih soal non-B/S');
+  for (let i = 0; i < 30 && !(await noHelperFrame.locator('#scRes').isVisible()); i += 1) {
+    await answer(noHelperFrame, bingQuestions, (id) => id === targetId);
+  }
+  await noHelperFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
+  await noHelperPage.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 });
+  const noHelperResult = await noHelperPage.evaluate(() => window.__bbmMessages.find((m) => m.type === 'bbm-result'));
+  assert.ok(noHelperResult, 'B. Inggris tetap mengirim bbm-result tanpa helper');
+  assert.equal(noHelperResult.ketuntasan, 100, 'B. Inggris mentok 4/4 tetap menyelesaikan sesi 100%');
+  const targetAttempts = noHelperResult.log.filter((item) => item.id === targetId);
+  assert.equal(targetAttempts.length, 4, 'soal target tercatat empat kali sampai reveal');
+  assert.deepEqual(targetAttempts.map((item) => item.hint), [1, 2, 3, 4], 'counter 1/4 sampai 4/4 tercatat lintas ronde');
+  const fallbackReport = await noHelperFrame.locator('#waBox').textContent();
+  assert.ok(fallbackReport.includes('HARI INI:'), 'fallback laporan memuat HARI INI');
+  assert.ok(fallbackReport.includes('💰 HADIAH:'), 'fallback laporan memuat HADIAH');
+  assert.ok(fallbackReport.includes('FAMILY LINK'), 'fallback laporan memuat Family Link');
+  assert.ok(fallbackReport.includes('Wajib ulang: 1'), 'rekap wajib ulang konsisten dengan satu soal yang memakai hint');
+  await noHelperFrame.locator('#btnWa').click();
+  const noHelperCommit = await noHelperPage.evaluate(() => window.__commitCount);
+  assert.equal(noHelperCommit, 1, 'tanpa helper, tombol WA tetap commit tepat sekali');
+  console.log('E2E BING FALLBACK LULUS: tanpa helper, 4/4 reveal, bbm-result, laporan dan commit sekali.');
+  await noHelperPage.close();
+
   await context.close();
-  console.log('SEMUA UJI BROWSER LULUS — 10 mapel, Mode 1 dan Mode 2, seluruh alur pengerjaan.');
+  console.log('SEMUA UJI BROWSER LULUS — 10 mapel, Mode 1/2, helper aktual, fallback helper, emit hasil dan commit WA idempoten.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
