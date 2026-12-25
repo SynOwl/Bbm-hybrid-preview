@@ -223,7 +223,7 @@ assert.ok(bingWrapper.includes("mapel_kode: pendingMode1Claim.mapelKode || 'bind
 console.log('AUDIT INTEGRASI B. INGGRIS HIJAU — dual-mode, bridge, timer/jeda, dan larangan ledger diverifikasi.');
 
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
-assert.ok(bonusSource.includes('getDailyUsedMinutes'));
+assert.ok(bonusSource.includes('getDailyQuotaState'), 'BonusScreen reads the effective daily quota configuration');
 const appSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
 assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
 assert.ok(appSource.includes('expireStalePendingSessions();'));
