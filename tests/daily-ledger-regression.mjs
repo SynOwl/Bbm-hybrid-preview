@@ -223,7 +223,7 @@ assert.ok(bingWrapper.includes("mapel_kode: pendingMode1Claim.mapelKode || 'bind
 console.log('AUDIT INTEGRASI B. INGGRIS HIJAU — dual-mode, bridge, timer/jeda, dan larangan ledger diverifikasi.');
 
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
-assert.ok(bonusSource.includes('getDailyUsedMinutes'));
+assert.ok(bonusSource.includes('getDailyQuotaState'), 'BonusScreen reads the effective daily quota configuration');
 const appSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
 assert.ok(appSource.includes('ensureDailyLedgerUnified();'));
 assert.ok(appSource.includes('expireStalePendingSessions();'));
@@ -354,7 +354,9 @@ assert.ok(dailyWaHelper.includes('MOHON BUKA FAMILY LINK'),'shared bank builder 
 assert.ok(dailyWaHelper.includes('ibadahQuotaAwardedDate===today'),'daily report reads the existing Ibadah marker');
 for(const file of ["bank-soal-bindo-kelas4-new.html","bank-soal-bing-kelas4-new.html","bank-soal-ppkn-kelas4-new.html","bank-soal-pjok-kelas4-new.html","bank-soal-ipas-kelas4-new.html","bank-soal-mtk-kelas4-new.html","bank-soal-pabd-kelas4-new.html","bank-soal-potek-kelas4-new.html","bank-soal-sbdp-kelas4-new.html","bank-soal-pem-literasi-kelas4-new.html"]){const html=readFileSync(new URL('../public/bank-soal/'+file,import.meta.url),'utf8');assert.ok(html.includes('bank-wa-daily.js'),file+' loads shared report builder');assert.ok(html.includes('BBM_BUILD_DAILY_REPORT_LINES'),file+' includes HARI INI');assert.ok(html.includes('BBM_BUILD_REWARD_REPORT_LINES'),file+' includes the mode-specific reward and Family Link request');}
 const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen.tsx',import.meta.url),'utf8');
-assert.ok(wrapperReportSource.includes('resultMode === 1 ? 5 : 6'),'wrapper uses mode-specific reward formula');
+assert.ok(wrapperReportSource.includes('resultMode === 1 ? Math.max(0, Number(count) || 0) * 5 : awardedMinutes'),'Mode 1 keeps its existing per-question formula; Mode 2 report uses the actual first-session award');
+assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previous.sesi)'),'Mode 2 award is tied to the first weekly session (1/3), not question count');
+assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-count × 6 formula is removed');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');
 
@@ -380,8 +382,9 @@ assert.ok(mode1Commit.includes('catatRekap('), 'Mode 1 records progress when WA 
 assert.ok(mode1Commit.includes('KIRIM_KE_WA_MAMI'), 'Mode 1 confirmation is tied to the WA action');
 assert.ok(!mode1Commit.includes('potongKuota('), 'Mode 1 records progress without consuming weekly subject quota');
 assert.ok(deferredResult.includes('potongKuota(mapelNama, data.mapid, true)'), 'Mode 2 consumes subject quota idempotently when WA is tapped');
-assert.ok(mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 increments the weekly subject session counter');
-assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 progress is included in the weekly report');
+assert.ok(!mode1Commit.includes('weekly.mapel[subject] = {'), 'Mode 1 does not change the Mode 2 weekly x/3 counter');
+assert.ok(mode1Commit.includes('weekly.results.push'), 'Mode 1 completed session is included in the weekly archive for daily Builder filtering');
+assert.ok(mode1Commit.includes('mode: 1, n: count'), 'Mode 1 session is explicitly tagged for earned Builder aggregation');
 assert.ok(deferredResult.includes("konfirmasi_via: 'KIRIM_KE_WA_MAMI'"), 'Mode 2 confirmation is tied to the WA action');
 assert.ok(deferredResult.includes('return true;'), 'the WA click can distinguish a successful commit from a failed one');
 console.log('UJI COMMIT WA KRITIS HIJAU — bbm-result hanya menyiapkan; klik WA commit sekali; Mode 1 tanpa kuota, Mode 2 memakai kuota.');

@@ -60,10 +60,10 @@ export const saveMode1BonusRequest = (
   return request;
 };
 
-export const readMode1BonusRequest = (storage: StorageLike = localStorage): Mode1BonusRequest | null => {
+export const readMode1BonusRequest = (storage: StorageLike = localStorage, now: Date = new Date()): Mode1BonusRequest | null => {
   try {
     const value = JSON.parse(storage.getItem(MODE1_BONUS_REQUEST_KEY) || 'null');
-    if (!value || value.status !== 'REKOMENDASI_MENUNGGU_PERSETUJUAN' || !Array.isArray(value.items)) return null;
+    if (!value || value.status !== 'REKOMENDASI_MENUNGGU_PERSETUJUAN' || !Array.isArray(value.items) || value.dateWIB !== getWibDateKey(now)) return null;
     const built = buildMode1BonusRequest(value.items);
     if (!built.items.length) return null;
     return { ...value, items: built.items, totalMenit: built.totalMenit };

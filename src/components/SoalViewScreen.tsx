@@ -5,6 +5,7 @@ import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mode1BonusRequest';
+import { getMode2FirstSessionBonusMinutes, isMode1ClaimForCurrentWibDay } from '../utils/bonusRules';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -302,7 +303,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const dailyRemainingMinutes = Math.max(0, Number(dailyQuotaState.remaining) || 0);
   const resultMode = Number(data.mode) === 1 ? 1 : 2;
   const awardedMinutes = Math.max(0, Number(rewardMinutes) || 0);
-  const formulaMinutes = Math.max(0, Number(count) || 0) * (resultMode === 1 ? 5 : 6);
+  const formulaMinutes = resultMode === 1 ? Math.max(0, Number(count) || 0) * 5 : awardedMinutes;
   const mode1Correct = [...firstAttempts.values()].filter((entry: any) => Number(entry?.ok) === 1).length;
   const mode1Wrong = Math.max(0, Number(count) - mode1Correct);
   const mode1Net = (mode1Correct - mode1Wrong) * 5;
@@ -330,7 +331,7 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
   const rewardLines = [
     '',
     '💰 HADIAH:',
-    '• Perolehan: ' + count + ' × ' + (resultMode === 1 ? 5 : 6) + ' menit = ' + formatMinutesForWhatsApp(formulaMinutes),
+    '• Perolehan: ' + (resultMode === 1 ? count + ' × 5 menit = ' : 'bonus Mode 2 sesi pertama pada progres 1/3 = ') + formatMinutesForWhatsApp(formulaMinutes),
     ...(resultMode === 1 ? ['• Rekomendasi bonus time bersih: ' + formatSignedMinutes(mode1Net)] : ['• Diterima: ' + formatMinutesForWhatsApp(awardedMinutes)]),
     '• Sisa kuota hari ini: ' + formatMinutesForWhatsApp(dailyRemainingMinutes),
     '👉 MOHON BUKA FAMILY LINK ' + (resultMode === 1 ? formatSignedMinutes(familyLinkMinutes) : formatMinutesForWhatsApp(familyLinkMinutes)) + ' YA MI.',
@@ -848,19 +849,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                           menit: Math.round((Number(data.waktuDetik) || 0) / 60)
                         });
                         const weekly = getWeeklyProgress();
-                        weekly.mapel = weekly.mapel || {};
-                        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-                        weekly.mapel[subject] = {
-                          ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3,
-                          lulus: Boolean(data.lulus), nilai: Number(data.nilai) || 0,
-                          bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
-                          mapid: data.mapid, tanggal: data.tanggal || completedAt
-                        };
+                        // Mode 1 is outside the Mode 2 weekly x/3 quota; keep its result only.
                         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
                         if (!weekly.results.some((row: any) => String(row?.mapid || '') === String(data.mapid))) {
                           weekly.results.push({
-                            mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
-                            bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: 0,
+                            mapel: subject, mapid: data.mapid, mode: 1, n: count, nilai: Number(data.nilai) || 0,
+                            bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: count * 5,
                             waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
                             rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: Boolean(data.lulus),
                             tanggal: data.tanggal || completedAt
@@ -896,26 +890,24 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
                       const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
                       if (counted) localStorage.setItem(bingQuotaKey, '1');
-                      const rewardMinutes = Math.max(0, count) * 6;
+                      const weekly = getWeeklyProgress();
+                      weekly.mapel = weekly.mapel || {};
+                      const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+                      const firstSession = Number(previous.sesi || 0) === 0;
+                      const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
                       if (counted) {
                         addSaving(rewardMinutes);
                         addTodayReward('belajar', rewardMinutes);
                         catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
                           skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
-                        const weekly = getWeeklyProgress();
-                        weekly.mapel = weekly.mapel || {};
-                        const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-                        const firstSession = Number(previous.sesi || 0) === 0;
                         weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
                           nilai: Number(data.nilai) || 0, bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
                           mapid: data.mapid, tanggal: completedAt };
                         weekly.bonusMapel = weekly.bonusMapel || {};
-                        const bingDayNote = getDailyActivityNote();
-                        const bingHoliday = bingDayNote?.status === 'Hari Libur' || bingDayNote?.status === 'Libur Sekolah';
-                        if (firstSession && !bingHoliday) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
+                        if (firstSession) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
                         weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
                         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
-                        weekly.results.push({ mapel: 'bing', mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                        weekly.results.push({ mapel: 'bing', mode: 2, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
                           bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: rewardMinutes,
                           waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
                           rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: true, tanggal: completedAt });
@@ -968,7 +960,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       };
                       const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
                       const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
-                      const rewardMinutes = count * 6;
+                      const weekly = getWeeklyProgress();
+                      const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+                      const firstSession = Number(previous.sesi || 0) === 0;
+                      const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
                       rewardWasCapped = false;
                       if (priorAwardIndex >= 0) {
                         dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
@@ -1000,9 +995,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         menit: Math.round((Number(data.waktuDetik) || 0) / 60)
                       });
               
-                      const weekly = getWeeklyProgress();
-                      const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-                      const firstSession = Number(previous.sesi || 0) === 0;
                       weekly.mapel[subject] = {
                         ...previous,
                         sesi: Number(previous.sesi || 0) + 1,
@@ -1016,11 +1008,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         tanggal: data.tanggal || completedAt
                       };
                       weekly.bonusMapel = weekly.bonusMapel || {};
-                      if (firstSession && !isHoliday) weekly.bonusMapel[subject] = Number(weekly.bonusMapel[subject] || 0) + 30;
+                      if (firstSession) weekly.bonusMapel[subject] = Number(weekly.bonusMapel[subject] || 0) + 30;
                       weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
                       weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
                       weekly.results.push({
-                        mapel: subject, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                        mapel: subject, mode: 2, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
                         bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
                         hadiah: rewardMinutes, waktuDetik: Number(data.waktuDetik) || 0,
                         log: Array.isArray(data.log) ? data.log : [],
@@ -1091,23 +1083,21 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
         const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
         if (counted) localStorage.setItem(bingQuotaKey, '1');
-        const rewardMinutes = Math.max(0, count) * 6;
+        const weekly = getWeeklyProgress();
+        weekly.mapel = weekly.mapel || {};
+        const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+        const firstSession = Number(previous.sesi || 0) === 0;
+        const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
         if (counted) {
           addSaving(rewardMinutes);
           addTodayReward('belajar', rewardMinutes);
           catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
             skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
-          const weekly = getWeeklyProgress();
-          weekly.mapel = weekly.mapel || {};
-          const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-          const firstSession = Number(previous.sesi || 0) === 0;
           weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
             nilai: Number(data.nilai) || 0, bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0,
             mapid: data.mapid, tanggal: completedAt };
           weekly.bonusMapel = weekly.bonusMapel || {};
-          const bingDayNote = getDailyActivityNote();
-          const bingHoliday = bingDayNote?.status === 'Hari Libur' || bingDayNote?.status === 'Libur Sekolah';
-          if (firstSession && !bingHoliday) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
+          if (firstSession) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
           weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
           weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
           weekly.results.push({ mapel: 'bing', mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
@@ -1163,7 +1153,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         };
         const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
         const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
-        const rewardMinutes = count * 6;
+        const weekly = getWeeklyProgress();
+        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
+        const firstSession = Number(previous.sesi || 0) === 0;
+        const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
         rewardWasCapped = false;
         if (priorAwardIndex >= 0) {
           dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
@@ -1195,9 +1188,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           menit: Math.round((Number(data.waktuDetik) || 0) / 60)
         });
 
-        const weekly = getWeeklyProgress();
-        const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-        const firstSession = Number(previous.sesi || 0) === 0;
         weekly.mapel[subject] = {
           ...previous,
           sesi: Number(previous.sesi || 0) + 1,
@@ -1211,7 +1201,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           tanggal: data.tanggal || completedAt
         };
         weekly.bonusMapel = weekly.bonusMapel || {};
-        if (firstSession && !isHoliday) weekly.bonusMapel[subject] = Number(weekly.bonusMapel[subject] || 0) + 30;
+        if (firstSession) weekly.bonusMapel[subject] = Number(weekly.bonusMapel[subject] || 0) + 30;
         weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
         weekly.results.push({
@@ -1343,6 +1333,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
   const claimMode = () => {
     if (!pendingMode1Claim || mode1ClaimInProgressRef.current) return;
+    if (!isMode1ClaimForCurrentWibDay(String(pendingMode1Claim.completedAt || ''))) {
+      localStorage.removeItem('bbm_mode1_pending_claim_v1');
+      setPendingMode1Claim(null);
+      showToast('Klaim Mode 1 sudah kedaluwarsa setelah pergantian hari WIB. Sesi kemarin tidak bisa diklaim hari ini.');
+      return;
+    }
     const mapid = String(pendingMode1Claim.mapid || pendingMode1Claim.data?.mapid || '');
     if (!mapid) return;
     const claimKey = 'bbm_mode1_claimed_' + mapid;
@@ -1387,6 +1383,30 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       mode1ClaimInProgressRef.current = false;
     }
   };
+
+  useEffect(() => {
+    if (!pendingMode1Claim) return;
+    const completedAt = String(pendingMode1Claim.completedAt || '');
+    const expireIfNeeded = () => {
+      if (isMode1ClaimForCurrentWibDay(completedAt)) return;
+      localStorage.removeItem('bbm_mode1_pending_claim_v1');
+      setPendingMode1Claim(null);
+      showToast('Klaim Mode 1 sudah kedaluwarsa setelah pergantian hari WIB. Sesi kemarin tidak bisa diklaim hari ini.');
+    };
+    expireIfNeeded();
+    const now = Date.now();
+    const wib = new Date(now + 7 * 60 * 60 * 1000);
+    const nextWibMidnight = Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate() + 1) - 7 * 60 * 60 * 1000;
+    const timer = window.setTimeout(expireIfNeeded, Math.max(1, nextWibMidnight - now));
+    const onVisible = () => { if (!document.hidden) expireIfNeeded(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [pendingMode1Claim]);
 
   const sendBankConfig = () => {
     try {
