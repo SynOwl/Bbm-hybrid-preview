@@ -29,14 +29,26 @@ const readLedger = (): BonusLedger => {
   return { week: bonusWeekWIB(), bonuses: [], claimed: [] };
 };
 const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: number }> => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const day = (d.getUTCDay() + 6) % 7;
-  d.setUTCDate(d.getUTCDate() - day);
-  const week = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+  const now = new Date();
+  const today = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const todayKey = today.getUTCFullYear() + '-' + String(today.getUTCMonth() + 1).padStart(2, '0') + '-' + String(today.getUTCDate()).padStart(2, '0');
+  const weekStart = new Date(today);
+  const day = (weekStart.getUTCDay() + 6) % 7;
+  weekStart.setUTCDate(weekStart.getUTCDate() - day);
+  const week = weekStart.getUTCFullYear() + '-' + String(weekStart.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekStart.getUTCDate()).padStart(2, '0');
   try {
     const progress = JSON.parse(localStorage.getItem('progress-minggu-' + week) || localStorage.getItem('bbm_weekly_progress_v1') || 'null');
     if (!progress || progress.week !== week || !Array.isArray(progress.results)) return [];
-    return buildCompletedMode1BonusRows(progress.results);
+    const todaySessions = progress.results.filter((row: any) => {
+      const raw = String(row?.tanggal || '');
+      if (!raw) return false;
+      const parsed = new Date(raw);
+      if (Number.isNaN(parsed.getTime())) return raw.slice(0, 10) === todayKey;
+      const wib = new Date(parsed.getTime() + 7 * 60 * 60 * 1000);
+      const key = wib.getUTCFullYear() + '-' + String(wib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(wib.getUTCDate()).padStart(2, '0');
+      return key === todayKey;
+    });
+    return buildCompletedMode1BonusRows(todaySessions);
   } catch { return []; }
 };
 const dailyQuota = () => {
