@@ -68,6 +68,30 @@ export const BonusScreen: React.FC = () => {
     setEarnedRows(readCompletedMode1BonusRows());
   }, []);
 
+  useEffect(() => {
+    let timer: number | undefined;
+    const refreshDailyMode1 = () => {
+      setEarnedRows(readCompletedMode1BonusRows());
+      setRequest(readMode1BonusRequest());
+    };
+    const scheduleMidnightRefresh = () => {
+      const now = Date.now();
+      const wib = new Date(now + 7 * 60 * 60 * 1000);
+      const nextWibMidnightUtc = Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate() + 1) - 7 * 60 * 60 * 1000;
+      timer = window.setTimeout(() => {
+        refreshDailyMode1();
+        scheduleMidnightRefresh();
+      }, Math.max(1, nextWibMidnightUtc - now));
+    };
+    const onVisible = () => { if (!document.hidden) refreshDailyMode1(); };
+    scheduleMidnightRefresh();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
   const claim = (id: number) => {
     const current = readLedger();
     const item = current.bonuses.find(x => x.id === id && !x.diambil);
