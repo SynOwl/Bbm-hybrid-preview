@@ -1,7 +1,21 @@
+// Nomor permanen khusus Builder. Jangan memakai atau menyamakan nomor ini dengan ID bonus mingguan.
+export const BUILDER_MAPEL_NUMBER: Record<string, number> = {
+  'B. Indonesia': 1,
+  'B. Inggris': 2,
+  IPAS: 3,
+  Matematika: 4,
+  PABD: 5,
+  'Pem. Literasi': 6,
+  PJOK: 7,
+  POTEK: 8,
+  PPKn: 9,
+  SBdP: 10,
+};
+
 export const MODE1_BONUS_REQUEST_KEY = 'bbm_mode1_bonus_request_v1';
 export const MODE1_QUOTA_NOTICE_SEEN_KEY = 'bbm_mode1_quota_notice_seen_v1';
 
-export type Mode1BonusRequestItem = { mapel: string; jam: number; menit: number; totalMenit: number };
+export type Mode1BonusRequestItem = { builderNumber: number; mapel: string; jam: number; menit: number; totalMenit: number };
 export type Mode1BonusRequest = {
   id: string;
   createdAt: string;
@@ -36,7 +50,8 @@ export const buildMode1BonusRequest = (
     if (!mapel || seen.has(mapel)) return null;
     seen.add(mapel);
     const totalMenit = jam * 60 + menit;
-    return totalMenit > 0 ? { mapel, jam, menit, totalMenit } : null;
+    const builderNumber = BUILDER_MAPEL_NUMBER[mapel];
+    return totalMenit > 0 && Number.isInteger(builderNumber) ? { builderNumber, mapel, jam, menit, totalMenit } : null;
   }).filter((item): item is Mode1BonusRequestItem => Boolean(item));
   return { items, totalMenit: items.reduce((sum, item) => sum + item.totalMenit, 0) };
 };
@@ -77,7 +92,7 @@ export const buildMode1BonusRequestLines = (request: Mode1BonusRequest | null): 
   return [
     '',
     '🎁 REKOMENDASI BONUS TIME MODE 1 — BELUM DISETUJUI',
-    ...request.items.map((item, index) => '• ' + (index + 1) + '. ' + item.mapel + ': ' + formatBonusMinutes(item.totalMenit)),
+    ...request.items.map((item) => '• Pilihan Builder #' + item.builderNumber + ' — ' + item.mapel + ' — ' + formatBonusMinutes(item.totalMenit)),
     '• TOTAL DIMINTA: ' + formatBonusMinutes(request.totalMenit) + ' (' + request.totalMenit + ' menit)',
     '• Status: rekomendasi untuk ditinjau Mami; tidak diterapkan otomatis ke Family Link atau ledger.',
   ];
