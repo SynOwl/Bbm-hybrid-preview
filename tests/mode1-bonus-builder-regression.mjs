@@ -12,6 +12,7 @@ import {
   buildCompletedMode1BonusRows,
   getMode2FirstSessionBonusMinutes,
   filterCompletedMode1ResultsForWibDay,
+  isMode1ClaimForCurrentWibDay,
 } from '../src/utils/bonusRules.ts';
 
 assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'first completed Mode 2 session reaches 1/3 and earns +30');
@@ -20,6 +21,10 @@ assert.equal(getMode2FirstSessionBonusMinutes(2), 0, '3/3 does not add another b
 assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'first-session bonus also counts inside holiday 8-hour cap');
 assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'new weekly reset permits a new first-session bonus');
 assert.equal(getMode2FirstSessionBonusMinutes(3), 0, 'sessions beyond 3 never earn repeated +30');
+const sameWibDay = new Date('2026-12-24T18:00:00.000Z'); // 25 Dec, 01:00 WIB
+assert.equal(isMode1ClaimForCurrentWibDay('2026-12-24T17:30:00.000Z', sameWibDay), true, 'Mode 1 claim is valid on its completion day in WIB');
+assert.equal(isMode1ClaimForCurrentWibDay('2026-12-24T16:59:59.000Z', sameWibDay), false, 'Mode 1 claim expires at WIB midnight');
+assert.equal(isMode1ClaimForCurrentWibDay('', sameWibDay), false, 'missing completion timestamp cannot be claimed');
 
 assert.deepEqual(buildCompletedMode1BonusRows([]), [], 'no completed Mode 1 session means no eligible subject');
 const today = new Date('2026-12-24T18:00:00.000Z'); // 25 Dec, 01:00 WIB
@@ -92,6 +97,9 @@ assert.match(bonus, /selesai hari ini/, 'Builder explains the same-day WIB claim
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.match(wrapper, /getMode2FirstSessionBonusMinutes\(previous\.sesi/);
+assert.match(wrapper, /isMode1ClaimForCurrentWibDay\(String\(pendingMode1Claim\.completedAt/);
+assert.match(wrapper, /nextWibMidnight/);
+assert.match(wrapper, /Sesi kemarin tidak bisa diklaim hari ini/);
 assert.match(wrapper, /mode: 1, n: count/);
 assert.match(wrapper, /Mode 1 is outside the Mode 2 weekly x\/3 quota/);
 assert.match(wrapper, /weekly\.results\.push\(\{\s*mapel: subject, mapid: data\.mapid, mode: 1/);
