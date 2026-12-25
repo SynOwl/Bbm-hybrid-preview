@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-24T14:29:16Z",
+  "updatedAt": "2026-12-25T05:46:55Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "IcwoSyhBrLg",
+      "title": "호호호! 메리 크리스마스🎅 여긴 어디~? 유니버셜 스튜디오 재팬!🎢 | Advent Hearts Map🎄🎁",
+      "title_id": "호호호! 메리 크리스마스🎅 여긴 어디~? 유니버셜 스튜디오 재팬!🎢 | Advent Hearts Map🎄🎁",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-25T03:25:02Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=IcwoSyhBrLg",
+      "thumbnail": "https://img.youtube.com/vi/IcwoSyhBrLg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "FhMe-t0Yo0Q",
       "title": "너 지금 위험해ㅋ #Hearts2Hearts #하츠투하츠 #H2H",
