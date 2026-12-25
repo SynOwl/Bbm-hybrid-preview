@@ -91,19 +91,27 @@ export const BonusScreen: React.FC = () => {
   };
 
   const saveRequest = () => {
-    const rows = earnedRows.map(row => ({ mapel: row.mapel, jam: Math.floor(row.totalMenit / 60), menit: row.totalMenit % 60 }));
+    const currentRows = readCompletedMode1BonusRows();
+    setEarnedRows(currentRows);
+    const rows = currentRows.map(row => ({ mapel: row.mapel, jam: Math.floor(row.totalMenit / 60), menit: row.totalMenit % 60 }));
     const saved = saveMode1BonusRequest(rows);
-    if (!saved) { setRequestError('Belum ada sesi Mode 1 yang selesai pada minggu ini.'); return; }
+    if (!saved) { setRequest(null); setRequestError('Belum ada sesi Mode 1 yang selesai hari ini.'); return; }
     setRequest(saved);
     setRequestError('');
-    showToast('📝 Rincian berdasarkan sesi Mode 1 selesai tersimpan. Menunggu persetujuan Mami.');
+    showToast('📝 Rincian berdasarkan sesi Mode 1 hari ini tersimpan. Menunggu persetujuan Mami.');
   };
   const sendRequest = () => {
-    if (!request) return;
+    const currentRequest = readMode1BonusRequest();
+    if (!currentRequest) {
+      setRequest(null);
+      showToast('Klaim Mode 1 sudah kedaluwarsa atau belum dibuat hari ini. Selesaikan sesi dan buat klaim pada hari yang sama.');
+      return;
+    }
+    setRequest(currentRequest);
     const message = [
       '💖 PERMOHONAN REKOMENDASI BONUS TIME MODE 1 💖',
       'Mi, mohon tinjau rincian bonus Grace berikut:',
-      ...buildMode1BonusRequestLines(request),
+      ...buildMode1BonusRequestLines(currentRequest),
       '',
       'Persetujuan dan pengaturan Family Link tetap dilakukan Mami secara manual.',
     ].join('\n');
