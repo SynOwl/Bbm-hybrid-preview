@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
-import { getDailyUsedMinutes } from '../utils/dailyLedger';
+import { getDailyQuotaState } from '../utils/dailyLedger';
 import { MAPEL } from '../data/constants';
 import {
   buildMode1BonusRequestLines,
@@ -44,8 +44,12 @@ const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: numbe
   } catch { return []; }
 };
 const dailyQuota = () => {
-  const used = getDailyUsedMinutes();
-  return { allowance: 420, used, remaining: Math.max(0, 420 - used) };
+  const state = getDailyQuotaState();
+  return {
+    allowance: Math.max(0, Number(state.effectiveQuotaMinutes) || 0),
+    used: Math.max(0, Number(state.used) || 0),
+    remaining: Math.max(0, Number(state.remaining) || 0),
+  };
 };
 
 export const BonusScreen: React.FC = () => {
@@ -157,7 +161,7 @@ export const BonusScreen: React.FC = () => {
           {earnedRows.map((row, index) => <div key={row.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, border: '1px solid var(--border, #d8deea)', borderRadius: 10, padding: 11 }}>
             <b>{index + 1}. {row.mapel}</b><b>{formatBonusMinutes(row.totalMenit)}</b>
           </div>)}
-        </div> : <div style={{ border: '1px dashed #aab4c5', borderRadius: 10, padding: 12, fontSize: 13 }}>Belum ada sesi Mode 1 selesai minggu ini. Selesaikan latihan Mode 1 pada mapel yang ingin diajukan terlebih dahulu.</div>}
+        </div> : <div style={{ border: '1px dashed #aab4c5', borderRadius: 10, padding: 12, fontSize: 13 }}>Belum ada sesi Mode 1 selesai hari ini. Selesaikan latihan dan buat rekomendasi pada hari WIB yang sama.</div>}
         <div style={{ background: '#eef4ff', borderRadius: 12, padding: 12, marginTop: 12, color: '#20345b' }}>
           <div style={{ fontSize: 12, fontWeight: 800 }}>TOTAL REKOMENDASI</div>
           <div style={{ fontSize: 25, fontWeight: 900 }}>{formatBonusMinutes(requestedTotal)}</div>
@@ -188,9 +192,9 @@ export const BonusScreen: React.FC = () => {
         <div style={{ fontSize: 13, opacity: .75 }}>Bonus +30 menit dari sesi pertama setiap mapel, Senin–Minggu. Pengaturan Family Link dilakukan Mami secara manual.</div>
       </div>
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
-        <b>Kuota harian tetap</b>
-        <div style={{ fontSize: 24, fontWeight: 900, margin: '6px 0' }}>420 menit (7 jam)</div>
-        <div style={{ fontSize: 13, opacity: .75 }}>Terpakai {formatBonusMinutes(quota.used)} · Sisa {formatBonusMinutes(quota.remaining)}. Rekomendasi bonus tidak mengubah kuota harian.</div>
+        <b>Kuota harian</b>
+        <div style={{ fontSize: 24, fontWeight: 900, margin: '6px 0' }}>{formatBonusMinutes(quota.allowance)} ({quota.allowance} menit)</div>
+        <div style={{ fontSize: 13, opacity: .75 }}>Terpakai {formatBonusMinutes(quota.used)} · Sisa {formatBonusMinutes(quota.remaining)}. Batas mengikuti konfigurasi harian, termasuk bonus libur; rekomendasi Mode 1 tidak mengubah kuota.</div>
       </div>
       {notice && <div role="status" className="card" style={{ padding: 12, marginBottom: 12 }}>{notice}</div>}
       {lastClaim && <div className="card" style={{ padding: 14, marginBottom: 12 }}>
