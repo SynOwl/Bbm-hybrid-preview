@@ -95,7 +95,7 @@ try {
     return { page, frame };
   }
 
-  async function answer(frame, questions, forceWrong) {
+  async function answer(frame, questions, forceWrong, expectedHint = null, expectReveal = false) {
     await frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 });
     const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     const entry = questions.get(id);
@@ -154,8 +154,9 @@ try {
       if (type === 'BS') {
         assert.match(counter, /0\/1/, 'B/S tidak memakai ladder otomatis');
       } else {
-        assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
-        assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
+        if (expectedHint !== null) assert.equal(counter.trim(), 'Bantuan ' + expectedHint + '/4', 'counter bantuan mengikuti jumlah percobaan salah pada soal yang sama');
+        else assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
+        assert.equal(await frame.locator('#qc .fb .key').count(), expectReveal ? 1 : 0, expectReveal ? 'kunci tampil setelah percobaan tambahan pada 4/4' : 'kunci tidak bocor sebelum percobaan tambahan pada 4/4');
       }
     }
     if (wrong && await frame.locator('#qc .fb .key').count()) answer.revealedAfterHints = true;
@@ -249,8 +250,12 @@ try {
   const targetId = (await noHelperFrame.locator('#qc .badge.id').first().textContent()).trim();
   assert.notEqual(bingQuestions.get(targetId)?.type, 'BS', 'kasus 4/4 memilih soal non-B/S');
   answer.revealedAfterHints = false;
+  let targetWrongAttempts = 0;
   for (let i = 0; i < 30 && !(await noHelperFrame.locator('#scRes').isVisible()); i += 1) {
-    await answer(noHelperFrame, bingQuestions, (id) => id === targetId);
+    const activeId = (await noHelperFrame.locator('#qc .badge.id').first().textContent()).trim();
+    const isTarget = activeId === targetId;
+    if (isTarget) targetWrongAttempts += 1;
+    await answer(noHelperFrame, bingQuestions, (id) => id === targetId, isTarget ? Math.min(4, targetWrongAttempts) : null, isTarget && targetWrongAttempts > 4);
   }
   assert.equal(answer.revealedAfterHints, true, 'kunci jawaban benar-benar tampil setelah counter mencapai 4/4');
   await noHelperFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
