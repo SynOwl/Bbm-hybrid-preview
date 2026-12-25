@@ -5,6 +5,7 @@ import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mode1BonusRequest';
+import { getMode2FirstSessionBonusMinutes } from '../utils/bonusRules';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -902,7 +903,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const firstSession = Number(previous.sesi || 0) === 0;
                       const bingDayNote = getDailyActivityNote();
                       const bingHoliday = bingDayNote?.status === 'Hari Libur' || bingDayNote?.status === 'Libur Sekolah';
-                      const rewardMinutes = firstSession && !bingHoliday ? 30 : 0;
+                      const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi, bingHoliday);
                       if (counted) {
                         addSaving(rewardMinutes);
                         addTodayReward('belajar', rewardMinutes);
@@ -971,7 +972,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const weekly = getWeeklyProgress();
                       const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
                       const firstSession = Number(previous.sesi || 0) === 0;
-                      const rewardMinutes = firstSession && !isHoliday ? 30 : 0;
+                      const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi, isHoliday);
                       rewardWasCapped = false;
                       if (priorAwardIndex >= 0) {
                         dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
