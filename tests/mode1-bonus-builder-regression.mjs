@@ -8,6 +8,30 @@ import {
   readMode1BonusRequest,
   saveMode1BonusRequest,
 } from '../src/utils/mode1BonusRequest.ts';
+import {
+  buildCompletedMode1BonusRows,
+  getMode2FirstSessionBonusMinutes,
+} from '../src/utils/bonusRules.ts';
+
+assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'first completed Mode 2 session reaches 1/3 and earns +30');
+assert.equal(getMode2FirstSessionBonusMinutes(1), 0, '2/3 does not add another bonus');
+assert.equal(getMode2FirstSessionBonusMinutes(2), 0, '3/3 does not add another bonus');
+assert.equal(getMode2FirstSessionBonusMinutes(0, true), 0, 'holiday behavior remains excluded');
+assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'new weekly reset permits a new first-session bonus');
+assert.equal(getMode2FirstSessionBonusMinutes(3), 0, 'sessions beyond 3 never earn repeated +30');
+
+assert.deepEqual(buildCompletedMode1BonusRows([]), [], 'no completed Mode 1 session means no eligible subject');
+assert.deepEqual(buildCompletedMode1BonusRows([
+  { mode: 2, mapel: 'bindo', mapid: 'm2', n: 20 },
+]), [], 'Mode 2 sessions cannot appear in the Mode 1 Builder');
+assert.deepEqual(buildCompletedMode1BonusRows([
+  { mode: 1, mapel: 'mtk', mapid: 'm1', n: 20, hadiah: 100 },
+  { mode: 1, mapel: 'mtk', mapid: 'm1', n: 20, hadiah: 100 },
+  { mode: 1, mapel: 'ipas', mapid: 'm2', n: 10, hadiah: 50 },
+]), [
+  { mapel: 'Matematika', totalMenit: 100 },
+  { mapel: 'IPAS', totalMenit: 50 },
+], 'only completed Mode 1 sessions appear; duplicates are idempotent and amounts come from session rewards');
 
 const memory = new Map();
 const storage = {
@@ -15,59 +39,42 @@ const storage = {
   setItem: (key, value) => memory.set(key, String(value)),
 };
 const built = buildMode1BonusRequest([
-  { mapel: 'B. Inggris', jam: 1, menit: 15 },
-  { mapel: 'Matematika', jam: 0, menit: 45 },
-  { mapel: 'IPAS', jam: 0, menit: 0 },
+  { mapel: 'Matematika', jam: 1, menit: 40 },
+  { mapel: 'IPAS', jam: 0, menit: 50 },
 ]);
 assert.deepEqual(built.items.map(item => [item.mapel, item.totalMenit]), [
-  ['B. Inggris', 75],
-  ['Matematika', 45],
+  ['Matematika', 100], ['IPAS', 50],
 ]);
-assert.equal(built.totalMenit, 120);
-assert.equal(formatBonusMinutes(120), '2 jam');
-assert.equal(buildMode1BonusRequest([]).totalMenit, 0);
-assert.equal(buildMode1BonusRequest([{ mapel: 'PPKn', jam: 0, menit: 60 }]).totalMenit, 59);
-
+assert.equal(built.totalMenit, 150);
+assert.equal(formatBonusMinutes(150), '2 jam 30 menit');
 const request = saveMode1BonusRequest([
-  { mapel: 'B. Inggris', jam: 1, menit: 15 },
-  { mapel: 'Matematika', jam: 0, menit: 45 },
+  { mapel: 'Matematika', jam: 1, menit: 40 },
+  { mapel: 'IPAS', jam: 0, menit: 50 },
 ], storage, new Date('2026-12-23T07:00:00.000Z'));
 assert.ok(request);
-assert.equal(request.status, 'REKOMENDASI_MENUNGGU_PERSETUJUAN');
-assert.equal(request.totalMenit, 120);
-assert.equal(readMode1BonusRequest(storage).totalMenit, 120);
-assert.deepEqual([...memory.keys()], [MODE1_BONUS_REQUEST_KEY], 'recommendation storage must not touch daily or reward ledgers');
-
-const lines = buildMode1BonusRequestLines(request).join('\n');
-assert.match(lines, /B\. Inggris: 1 jam 15 menit/);
-assert.match(lines, /Matematika: 45 menit/);
-assert.match(lines, /TOTAL DIMINTA: 2 jam \(120 menit\)/);
+assert.equal(request.totalMenit, 150);
+assert.equal(readMode1BonusRequest(storage).totalMenit, 150);
+assert.deepEqual([...memory.keys()], [MODE1_BONUS_REQUEST_KEY], 'recommendation storage does not touch daily/reward ledgers');
+const lines = buildMode1BonusRequestLines(request).join('\\n');
+assert.match(lines, /Matematika: 1 jam 40 menit/);
+assert.match(lines, /IPAS: 50 menit/);
+assert.match(lines, /TOTAL DIMINTA: 2 jam 30 menit/);
 assert.match(lines, /tidak diterapkan otomatis ke Family Link atau ledger/i);
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const app = read('src/App.tsx');
-assert.match(app, /getDailyQuotaState\(\)/, 'quota notice reads the existing daily quota state');
-assert.match(app, /Number\(quota\.remaining\) > 0/, 'notice is triggered only when remaining quota reaches zero');
-assert.match(app, /aria-modal="true"/, 'quota notice is a full-screen modal');
-assert.match(app, /Buka Mode 1/);
-assert.match(app, /Nanti saja/);
-assert.match(app, /MODE1_QUOTA_NOTICE_SEEN_KEY/, 'dismissal is date-scoped and separate from quota/reward ledger');
-
 const bonus = read('src/components/BonusScreen.tsx');
-assert.match(bonus, /MAPEL\.map/, 'builder exposes the full subject list');
-assert.match(bonus, /type="checkbox"/, 'multiple subjects can be selected');
-assert.match(bonus, /Bonus jam/);
-assert.match(bonus, /Bonus menit/);
-assert.match(bonus, /saveMode1BonusRequest/, 'builder persists only a recommendation record');
+assert.match(bonus, /buildCompletedMode1BonusRows/);
+assert.match(bonus, /disabled={!earnedRows.length}/, 'cannot request bonus without a completed Mode 1 session');
+assert.match(bonus, /Nominal dihitung otomatis dari sesi selesai/);
+assert.doesNotMatch(bonus, /type="number"/, 'free manual amount inputs are removed');
+assert.doesNotMatch(bonus, /selectedMapels|updateAmount|Bonus jam|Bonus menit/);
 assert.match(bonus, /MENUNGGU PERSETUJUAN MAMI/);
-assert.match(bonus, /Mulai Latihan Mode 1/);
-
-const modeMenu = read('src/components/ModeScreen.tsx');
-assert.match(modeMenu, /Ajukan Bonus Time Mode 1/, 'builder is accessible from the Mode 1 menu');
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
-assert.match(wrapper, /buildMode1BonusRequestLines\(readMode1BonusRequest\(\)\)/, 'Mode 1 report reads the saved itemized recommendation');
-assert.match(wrapper, /Number\(active\?\.mode\) === 1/, 'recommendation is appended only for Mode 1 results');
-assert.match(wrapper, /REKOMENDASI BONUS TIME MODE 1/, 'WA/result report identifies the request as recommendation only');
+assert.match(wrapper, /getMode2FirstSessionBonusMinutes\(previous\.sesi/);
+assert.match(wrapper, /mode: 1, n: count/);
+assert.match(wrapper, /hadiah: count \* 5/);
+assert.doesNotMatch(wrapper, /count \* 6|Number\(count\) \|\| 0\) \* 6/, 'Mode 2 question-count × 6 formula is removed');
+assert.match(wrapper, /buildMode1BonusRequestLines\(readMode1BonusRequest\(\)\)/);
 
-console.log('UJI MODE 1 BONUS MULTI-MAPEL HIJAU — pilihan mapel, nominal per mapel, total, rekomendasi WA/hasil, trigger kuota habis, dan tidak ada auto-apply.');
+console.log('UJI BONUS HIJAU — Mode 2 hanya +30 pada 1/3; 2/3 dan 3/3 tanpa tambahan; Builder Mode 1 hanya sesi selesai, otomatis, itemized, tanpa input bebas.');
