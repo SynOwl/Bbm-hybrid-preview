@@ -354,7 +354,9 @@ assert.ok(dailyWaHelper.includes('MOHON BUKA FAMILY LINK'),'shared bank builder 
 assert.ok(dailyWaHelper.includes('ibadahQuotaAwardedDate===today'),'daily report reads the existing Ibadah marker');
 for(const file of ["bank-soal-bindo-kelas4-new.html","bank-soal-bing-kelas4-new.html","bank-soal-ppkn-kelas4-new.html","bank-soal-pjok-kelas4-new.html","bank-soal-ipas-kelas4-new.html","bank-soal-mtk-kelas4-new.html","bank-soal-pabd-kelas4-new.html","bank-soal-potek-kelas4-new.html","bank-soal-sbdp-kelas4-new.html","bank-soal-pem-literasi-kelas4-new.html"]){const html=readFileSync(new URL('../public/bank-soal/'+file,import.meta.url),'utf8');assert.ok(html.includes('bank-wa-daily.js'),file+' loads shared report builder');assert.ok(html.includes('BBM_BUILD_DAILY_REPORT_LINES'),file+' includes HARI INI');assert.ok(html.includes('BBM_BUILD_REWARD_REPORT_LINES'),file+' includes the mode-specific reward and Family Link request');}
 const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen.tsx',import.meta.url),'utf8');
-assert.ok(wrapperReportSource.includes('resultMode === 1 ? 5 : 6'),'wrapper uses mode-specific reward formula');
+assert.ok(wrapperReportSource.includes('resultMode === 1 ? Math.max(0, Number(count) || 0) * 5 : awardedMinutes'),'Mode 1 keeps its existing per-question formula; Mode 2 report uses the actual first-session award');
+assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previous.sesi)'),'Mode 2 award is tied to the first weekly session (1/3), not question count');
+assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-count × 6 formula is removed');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');
 
