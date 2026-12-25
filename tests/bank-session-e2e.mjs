@@ -256,8 +256,8 @@ try {
   assert.ok(noHelperResult, 'B. Inggris tetap mengirim bbm-result tanpa helper');
   assert.equal(noHelperResult.ketuntasan, 100, 'B. Inggris mentok 4/4 tetap menyelesaikan sesi 100%');
   const targetAttempts = noHelperResult.log.filter((item) => item.id === targetId);
-  assert.equal(targetAttempts.length, 4, 'soal target tercatat empat kali sampai reveal');
-  assert.deepEqual(targetAttempts.map((item) => item.hint), [1, 2, 3, 4], 'counter 1/4 sampai 4/4 tercatat lintas ronde');
+  assert.equal(targetAttempts.length, 5, 'soal target tercatat empat hint dan satu percobaan setelah 4/4 untuk memunculkan kunci');
+  assert.deepEqual(targetAttempts.map((item) => item.hint), [1, 2, 3, 4, 4], 'counter mencapai 4/4 lalu percobaan berikutnya menampilkan kunci');
   const fallbackReport = await noHelperFrame.locator('#waBox').textContent();
   assert.ok(fallbackReport.includes('HARI INI:'), 'fallback laporan memuat HARI INI');
   assert.ok(fallbackReport.includes('💰 HADIAH:'), 'fallback laporan memuat HADIAH');
