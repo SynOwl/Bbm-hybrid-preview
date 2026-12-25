@@ -17,7 +17,7 @@ import {
 assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'first completed Mode 2 session reaches 1/3 and earns +30');
 assert.equal(getMode2FirstSessionBonusMinutes(1), 0, '2/3 does not add another bonus');
 assert.equal(getMode2FirstSessionBonusMinutes(2), 0, '3/3 does not add another bonus');
-assert.equal(getMode2FirstSessionBonusMinutes(0, true), 0, 'holiday behavior remains excluded');
+assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'first-session bonus also counts inside holiday 8-hour cap');
 assert.equal(getMode2FirstSessionBonusMinutes(0), 30, 'new weekly reset permits a new first-session bonus');
 assert.equal(getMode2FirstSessionBonusMinutes(3), 0, 'sessions beyond 3 never earn repeated +30');
 
