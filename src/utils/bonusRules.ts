@@ -22,3 +22,16 @@ export const buildCompletedMode1BonusRows = (results: any[]): Array<{ mapel: str
   });
   return Object.entries(totals).map(([mapel, totalMenit]) => ({ mapel, totalMenit }));
 };
+
+export const filterCompletedMode1ResultsForWibDay = (results: any[], now: Date = new Date()): any[] => {
+  const today = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  const todayKey = today.getUTCFullYear() + '-' + String(today.getUTCMonth() + 1).padStart(2, '0') + '-' + String(today.getUTCDate()).padStart(2, '0');
+  return (Array.isArray(results) ? results : []).filter((row: any) => {
+    if (row?.mode !== 1 || !row?.tanggal) return false;
+    const parsed = new Date(String(row.tanggal));
+    if (Number.isNaN(parsed.getTime())) return String(row.tanggal).slice(0, 10) === todayKey;
+    const wib = new Date(parsed.getTime() + 7 * 60 * 60 * 1000);
+    const key = wib.getUTCFullYear() + '-' + String(wib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(wib.getUTCDate()).padStart(2, '0');
+    return key === todayKey;
+  });
+};
