@@ -1,5 +1,5 @@
-export const getMode2FirstSessionBonusMinutes = (completedSessions: number, isHoliday = false): number =>
-  !isHoliday && Math.max(0, Math.floor(Number(completedSessions) || 0)) === 0 ? 30 : 0;
+export const getMode2FirstSessionBonusMinutes = (completedSessions: number): number =>
+  Math.max(0, Math.floor(Number(completedSessions) || 0)) === 0 ? 30 : 0;
 
 const MODE1_SUBJECT_NAMES: Record<string, string> = {
   bindo: 'B. Indonesia', bing: 'B. Inggris', ipas: 'IPAS', mtk: 'Matematika',
