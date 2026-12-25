@@ -5,7 +5,7 @@ import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
 import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mode1BonusRequest';
-import { getMode2FirstSessionBonusMinutes } from '../utils/bonusRules';
+import { getMode2FirstSessionBonusMinutes, isMode1ClaimForCurrentWibDay } from '../utils/bonusRules';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -1333,6 +1333,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
   const claimMode = () => {
     if (!pendingMode1Claim || mode1ClaimInProgressRef.current) return;
+    if (!isMode1ClaimForCurrentWibDay(String(pendingMode1Claim.completedAt || ''))) {
+      localStorage.removeItem('bbm_mode1_pending_claim_v1');
+      setPendingMode1Claim(null);
+      showToast('Klaim Mode 1 sudah kedaluwarsa setelah pergantian hari WIB. Sesi kemarin tidak bisa diklaim hari ini.');
+      return;
+    }
     const mapid = String(pendingMode1Claim.mapid || pendingMode1Claim.data?.mapid || '');
     if (!mapid) return;
     const claimKey = 'bbm_mode1_claimed_' + mapid;
@@ -1377,6 +1383,30 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       mode1ClaimInProgressRef.current = false;
     }
   };
+
+  useEffect(() => {
+    if (!pendingMode1Claim) return;
+    const completedAt = String(pendingMode1Claim.completedAt || '');
+    const expireIfNeeded = () => {
+      if (isMode1ClaimForCurrentWibDay(completedAt)) return;
+      localStorage.removeItem('bbm_mode1_pending_claim_v1');
+      setPendingMode1Claim(null);
+      showToast('Klaim Mode 1 sudah kedaluwarsa setelah pergantian hari WIB. Sesi kemarin tidak bisa diklaim hari ini.');
+    };
+    expireIfNeeded();
+    const now = Date.now();
+    const wib = new Date(now + 7 * 60 * 60 * 1000);
+    const nextWibMidnight = Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate() + 1) - 7 * 60 * 60 * 1000;
+    const timer = window.setTimeout(expireIfNeeded, Math.max(1, nextWibMidnight - now));
+    const onVisible = () => { if (!document.hidden) expireIfNeeded(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [pendingMode1Claim]);
 
   const sendBankConfig = () => {
     try {
