@@ -119,7 +119,7 @@ try {
       for (let i = 0; i < pairs.length; i += 1) {
         const left = pairs[i][0];
         let right = pairs[i][1];
-        if (forceWrong) right = pairs[(i + 1) % pairs.length][1];
+        if (wrong) right = pairs[(i + 1) % pairs.length][1];
         const leftValues = await frame.locator('#qc [data-l]').evaluateAll((els) => els.map((el) => el.getAttribute('data-l')));
         const leftIndex = leftValues.indexOf(left);
         assert.ok(leftIndex >= 0, id + ': pasangan kiri tampil');
@@ -131,7 +131,7 @@ try {
       }
     } else if (type === 'UU') {
       const order = row[4].slice();
-      if (forceWrong) {
+      if (wrong) {
         const other = order.findIndex((token, index) => index > 0 && token !== order[0]);
         if (other > 0) [order[0], order[other]] = [order[other], order[0]];
       }
@@ -147,7 +147,7 @@ try {
     assert.equal(await frame.locator('#bL').isEnabled(), true, id + ': jawaban dapat dikunci');
     await frame.locator('#bL').click();
     await frame.locator('#bN').waitFor({ state: 'visible' });
-    if (forceWrong) {
+    if (wrong) {
       const progress = await frame.locator('#strip').textContent();
       assert.match(progress, /Tuntas/, 'Mode 2 jawaban salah tetap belum tuntas dan harus masuk ronde perbaikan');
       const counter = await frame.locator('#qc .hc').textContent();
