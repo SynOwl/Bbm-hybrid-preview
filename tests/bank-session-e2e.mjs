@@ -38,7 +38,7 @@ function loadQuestions(bank) {
 
 const harness = '<!doctype html><html><head><meta charset="utf-8"><title>BBM bank E2E</title></head><body>' +
   '<iframe id="bank" title="Bank soal" style="width:100%;height:100vh;border:0"></iframe>' +
-  '<script>window.__bbmMessages=[];var f=document.getElementById("bank");' +
+  '<script>window.__bbmMessages=[];window.__pendingResult=false;window.__pendingMode=0;window.__committed=false;window.__commitCount=0;var f=document.getElementById("bank");' +
   'window.addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&typeof e.data==="object"){window.__bbmMessages.push(e.data);if(e.data.type==="bbm-result"){window.__pendingResult=true;window.__pendingMode=Number(e.data.mode)||0}}});' +
   'var slug=new URLSearchParams(location.search).get("bank"),nohelper=new URLSearchParams(location.search).get("nohelper");f.addEventListener("load",function(){try{f.contentDocument.addEventListener("click",function(e){var a=e.target.closest("#btnWa");if(!a)return;if(window.__pendingResult&&Number(window.__pendingMode)===2&&!window.__committed){e.preventDefault();e.stopImmediatePropagation();window.__commitCount++;window.__committed=true;window.__pendingResult=false}},true)}catch(e){}});f.src="/bank-soal/bank-soal-"+slug+"-kelas4-new.html"+(nohelper?"?nohelper=1":"");</script>' +
   '</body></html>';
