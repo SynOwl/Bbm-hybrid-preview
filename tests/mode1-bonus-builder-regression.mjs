@@ -86,6 +86,9 @@ assert.match(bonus, /Nominal dihitung otomatis dari sesi selesai/);
 assert.doesNotMatch(bonus, /type="number"/, 'free manual amount inputs are removed');
 assert.doesNotMatch(bonus, /selectedMapels|updateAmount|Bonus jam|Bonus menit/);
 assert.match(bonus, /MENUNGGU PERSETUJUAN MAMI/);
+assert.match(bonus, /getDailyQuotaState\(\)/, 'Builder daily quota display follows the configured 7/8-hour cap');
+assert.doesNotMatch(bonus, /allowance: 420|420 menit \(7 jam\)/, 'Builder does not hardcode the daily allowance');
+assert.match(bonus, /selesai hari ini/, 'Builder explains the same-day WIB claim rule');
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.match(wrapper, /getMode2FirstSessionBonusMinutes\(previous\.sesi/);
@@ -93,6 +96,8 @@ assert.match(wrapper, /mode: 1, n: count/);
 assert.match(wrapper, /Mode 1 is outside the Mode 2 weekly x\/3 quota/);
 assert.match(wrapper, /weekly\.results\.push\(\{\s*mapel: subject, mapid: data\.mapid, mode: 1/);
 assert.match(wrapper, /weekly\.results\.push\(\{ mapel: 'bing', mode: 2/);
+assert.doesNotMatch(wrapper, /firstSession && !isHoliday|firstSession && !bingHoliday/, 'Mode 2 first-session +30 is not suppressed on holidays');
+assert.match(wrapper, /if \(firstSession\) weekly\.bonusMapel\[subject\]/, 'Mode 2 weekly bonus is recorded on first session regardless of holiday');
 assert.match(wrapper, /mapel: subject, mode: 2, mapid: data\.mapid/);
 assert.match(wrapper, /hadiah: count \* 5/);
 assert.doesNotMatch(wrapper, /count \* 6|Number\(count\) \|\| 0\) \* 6/, 'Mode 2 question-count × 6 formula is removed');
