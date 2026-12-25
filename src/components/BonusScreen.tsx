@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
 import { getDailyUsedMinutes } from '../utils/dailyLedger';
@@ -10,6 +10,7 @@ import {
   saveMode1BonusRequest,
   type Mode1BonusRequest,
 } from '../utils/mode1BonusRequest';
+import { buildCompletedMode1BonusRows } from '../utils/bonusRules';
 
 type BonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
@@ -32,29 +33,12 @@ const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: numbe
   const day = (d.getUTCDay() + 6) % 7;
   d.setUTCDate(d.getUTCDate() - day);
   const week = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-  const names: Record<string, string> = {
-    bindo: 'B. Indonesia', bing: 'B. Inggris', ipas: 'IPAS', mtk: 'Matematika',
-    pabd: 'PABD', literasi: 'Pem. Literasi', pjok: 'PJOK', potek: 'POTEK',
-    ppkn: 'PPKn', sbdp: 'SBdP',
-  };
   try {
     const progress = JSON.parse(localStorage.getItem('progress-minggu-' + week) || localStorage.getItem('bbm_weekly_progress_v1') || 'null');
     if (!progress || progress.week !== week || !Array.isArray(progress.results)) return [];
-    const seen = new Set<string>();
-    const totals: Record<string, number> = {};
-    progress.results.forEach((row: any) => {
-      const id = String(row?.mapid || '');
-      if (row?.mode !== 1 || !id || seen.has(id)) return;
-      seen.add(id);
-      const name = names[String(row?.mapel || '')] || String(row?.mapel || '');
-      if (!name) return;
-      const earned = Math.max(0, Math.floor(Number(row?.hadiah) || Number(row?.n || 0) * 5));
-      if (earned > 0) totals[name] = (totals[name] || 0) + earned;
-    });
-    return Object.entries(totals).map(([mapel, totalMenit]) => ({ mapel, totalMenit }));
+    return buildCompletedMode1BonusRows(progress.results);
   } catch { return []; }
 };
-
 const dailyQuota = () => {
   const used = getDailyUsedMinutes();
   return { allowance: 420, used, remaining: Math.max(0, 420 - used) };
