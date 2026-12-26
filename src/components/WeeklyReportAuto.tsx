@@ -15,7 +15,7 @@ const report=(p:any)=>{
   const rows=results.filter((row:any)=>String(row?.mapel||'')===key);if(!rows.length){const legacy=p?.mapel?.[key];if(!legacy||Number(legacy?.sesi||0)<=0)return null;return {key,name:names[key],sessions:Number(legacy.sesi)||0,stars:Number(legacy.rating??legacy.bintang??0)||0,pass:Number(legacy.passBaru??legacy.pass??0)||0,wajib:Number(legacy.wajibUlang??0)||0,seconds:Number(legacy.waktuDetik||legacy.studySeconds||0)||0};}
   const stars=rows.map((row:any)=>Number(row?.bintang??row?.rating??0)).filter((n:number)=>n>0);
   const logs=rows.flatMap((row:any)=>Array.isArray(row?.log)?row.log:[]);const first=new Map<string,any>();
-  logs.forEach((item:any,index:number)=>{const id=String(item?.id||item?.no||index);const old=first.get(id);if(!old||Number(item?.round||1)<Number(old?.round||1))first.set(id,item);});
+  logs.forEach((item:any,index:number)=>{const id=String(item?.id||item?.questionId||((item?.q||item?.topik)?String(item?.type||'')+'|'+String(item?.q||item?.topik):item?.no||index));const old=first.get(id);if(!old||Number(item?.round||1)<Number(old?.round||1))first.set(id,item);});
   const firstRows=[...first.values()];
   const pass=rows.reduce((sum:number,row:any)=>sum+Math.max(0,Number(row?.passBaru??row?.passNew??0)||0),0)||firstRows.filter((x:any)=>Number(x?.ok)===1).length;
   const wajib=rows.reduce((sum:number,row:any)=>sum+Math.max(0,Number(row?.wajibUlang??0)||0),0)||firstRows.filter((x:any)=>Number(x?.ok)!==1).length;

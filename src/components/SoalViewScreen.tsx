@@ -99,7 +99,7 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
       if (!logs.length) return sum;
       const first = new Map<string, any>();
       logs.forEach((item: any, index: number) => {
-        const no = String(item?.id || item?.no || index + 1);
+        const no = String(item?.id || item?.questionId || ((item?.q || item?.topik) ? String(item?.type || '') + '|' + String(item?.q || item?.topik) : item?.no || index + 1));
         if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
       });
       return sum + [...first.values()].filter((item: any) => Number(item?.ok) !== 1).length;
@@ -108,7 +108,7 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
       const logs = Array.isArray(row?.log) ? row.log : [];
       const first = new Map<string, any>();
       logs.forEach((item: any, index: number) => {
-        const no = String(item?.id || item?.no || index + 1);
+        const no = String(item?.id || item?.questionId || ((item?.q || item?.topik) ? String(item?.type || '') + '|' + String(item?.q || item?.topik) : item?.no || index + 1));
         if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
       });
       const supplied = Number(row?.passBaru ?? row?.passNew);
