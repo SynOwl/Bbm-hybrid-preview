@@ -106,9 +106,9 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
     }, 0);
     const pass = rows.reduce((sum: number, row: any) => {
       const logs = Array.isArray(row?.log) ? row.log : [];
-      const first = new Map<number, any>();
+      const first = new Map<string, any>();
       logs.forEach((item: any, index: number) => {
-        const no = Number(item?.no || index + 1);
+        const no = String(item?.id || item?.no || index + 1);
         if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
       });
       const supplied = Number(row?.passBaru ?? row?.passNew);
