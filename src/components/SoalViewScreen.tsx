@@ -481,6 +481,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const target = event.target as Element | null;
       const copyOrTxt = target?.closest?.('#btnCopy, #btnTxt') as HTMLElement | null;
       if (dualModeBank && copyOrTxt) {
+        appendWeeklyWaLog('rapor_sesi', 'fallback_salin');
         try {
           const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
           const saved = JSON.parse(localStorage.getItem('last-session-result') || 'null');
@@ -513,7 +514,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           event.preventDefault();
           event.stopImmediatePropagation();
           const savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
-          openWhatsAppUrl(savedUrl);
+          const opened = openWhatsAppUrl(savedUrl);
+          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           return;
         }
         event.preventDefault();
@@ -570,6 +572,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
           const opened = openWhatsAppUrl(waUrl);
+          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           showToast(opened
             ? '✅ Sesi sudah tercatat. Mencoba membuka WhatsApp… Jika tidak terbuka, salin atau simpan laporan .txt.'
             : '✅ Sesi sudah tercatat. WhatsApp tidak terbuka; laporan tetap bisa disalin atau disimpan sebagai .txt.');
