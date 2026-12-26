@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-25T18:59:10Z",
+  "updatedAt": "2026-12-26T09:43:33Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "BP0DsGzXTWI",
+      "title": "so dont call me #Hearts2Hearts #H2H #CARMEN #YUHA #YE_ON",
+      "title_id": "so dont call me  #Hearts2Hearts   #H2H   #CARMEN   #YUHA   #YE_ON",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-26T08:00:14Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=BP0DsGzXTWI",
+      "thumbnail": "https://img.youtube.com/vi/BP0DsGzXTWI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "vRJkHtD78ow",
       "title": "물러서지 않으면 다쳐도 몰라 #Hearts2Hearts #하츠투하츠 #H2H #EXO #KAI @weareoneEXO",
@@ -5245,6 +5257,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "BP0DsGzXTWI",
+      "title": "so dont call me #Hearts2Hearts #H2H #CARMEN #YUHA #YE_ON",
+      "title_id": "so dont call me  #Hearts2Hearts   #H2H   #CARMEN   #YUHA   #YE_ON",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-26T08:00:14Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=BP0DsGzXTWI",
+      "thumbnail": "https://img.youtube.com/vi/BP0DsGzXTWI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "vRJkHtD78ow",
       "title": "물러서지 않으면 다쳐도 몰라 #Hearts2Hearts #하츠투하츠 #H2H #EXO #KAI @weareoneEXO",
