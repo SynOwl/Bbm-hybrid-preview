@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  BUILDER_MAPEL_NUMBER,
   MODE1_BONUS_REQUEST_KEY,
   buildMode1BonusRequest,
   buildMode1BonusRequestLines,
@@ -64,6 +65,9 @@ assert.deepEqual(built.items.map(item => [item.mapel, item.totalMenit]), [
 ]);
 assert.equal(built.totalMenit, 150);
 assert.equal(formatBonusMinutes(150), '2 jam 30 menit');
+assert.deepEqual(Object.values(BUILDER_MAPEL_NUMBER), [1,2,3,4,5,6,7,8,9,10]);
+assert.equal(BUILDER_MAPEL_NUMBER.PJOK, 7);
+assert.equal(BUILDER_MAPEL_NUMBER['B. Inggris'], 2);
 const request = saveMode1BonusRequest([
   { mapel: 'Matematika', jam: 1, menit: 40 },
   { mapel: 'IPAS', jam: 0, menit: 50 },
@@ -74,8 +78,8 @@ assert.equal(readMode1BonusRequest(storage, new Date('2026-12-23T07:00:00.000Z')
 assert.equal(readMode1BonusRequest(storage, new Date('2026-12-24T17:00:00.000Z')), null, 'yesterday Mode 1 claim expires at WIB midnight');
 assert.deepEqual([...memory.keys()], [MODE1_BONUS_REQUEST_KEY], 'recommendation storage does not touch daily/reward ledgers');
 const lines = buildMode1BonusRequestLines(request).join('\\n');
-assert.match(lines, /Matematika: 1 jam 40 menit/);
-assert.match(lines, /IPAS: 50 menit/);
+assert.match(lines, /Pilihan Builder #4 — Matematika — 1 jam 40 menit/);
+assert.match(lines, /Pilihan Builder #3 — IPAS — 50 menit/);
 assert.match(lines, /TOTAL DIMINTA: 2 jam 30 menit/);
 assert.match(lines, /tidak diterapkan otomatis ke Family Link atau ledger/i);
 
@@ -91,6 +95,8 @@ assert.match(bonus, /Nominal dihitung otomatis dari sesi selesai/);
 assert.doesNotMatch(bonus, /type="number"/, 'free manual amount inputs are removed');
 assert.doesNotMatch(bonus, /selectedMapels|updateAmount|Bonus jam|Bonus menit/);
 assert.match(bonus, /MENUNGGU PERSETUJUAN MAMI/);
+assert.match(bonus, /Pilihan Builder #\{BUILDER_MAPEL_NUMBER/);
+assert.match(bonus, /ID bonus mingguan #/);
 assert.match(bonus, /getDailyQuotaState\(\)/, 'Builder daily quota display follows the configured 7/8-hour cap');
 assert.doesNotMatch(bonus, /allowance: 420|420 menit \(7 jam\)/, 'Builder does not hardcode the daily allowance');
 assert.match(bonus, /selesai hari ini/, 'Builder explains the same-day WIB claim rule');
@@ -111,4 +117,4 @@ assert.match(wrapper, /hadiah: count \* 5/);
 assert.doesNotMatch(wrapper, /count \* 6|Number\(count\) \|\| 0\) \* 6/, 'Mode 2 question-count × 6 formula is removed');
 assert.match(wrapper, /buildMode1BonusRequestLines\(readMode1BonusRequest\(\)\)/);
 
-console.log('UJI BONUS HIJAU — Mode 2 hanya +30 pada 1/3; 2/3 dan 3/3 tanpa tambahan; Builder Mode 1 hanya sesi selesai, otomatis, itemized, tanpa input bebas.');
+console.log('UJI BONUS HIJAU — Mode 2 hanya +30 pada 1/3; Builder Mode 1 earn-first, nomor permanen 1–10, ID mingguan terpisah.');
