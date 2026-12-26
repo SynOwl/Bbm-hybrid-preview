@@ -38,13 +38,20 @@ function loadQuestions(bank) {
 
 const harness = '<!doctype html><html><head><meta charset="utf-8"><title>BBM bank E2E</title></head><body>' +
   '<iframe id="bank" title="Bank soal" style="width:100%;height:100vh;border:0"></iframe>' +
-  '<script>window.__bbmMessages=[];var f=document.getElementById("bank");' +
-  'window.addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&typeof e.data==="object")window.__bbmMessages.push(e.data)});' +
-  'var slug=new URLSearchParams(location.search).get("bank");f.src="/bank-soal/bank-soal-"+slug+"-kelas4-new.html";</script>' +
+  '<script>window.__bbmMessages=[];window.__pendingResult=false;window.__pendingMode=0;window.__committed=false;window.__commitCount=0;var f=document.getElementById("bank");' +
+  'window.addEventListener("message",function(e){if(e.source===f.contentWindow&&e.data&&typeof e.data==="object"){window.__bbmMessages.push(e.data);if(e.data.type==="bbm-result"){window.__pendingResult=true;window.__pendingMode=Number(e.data.mode)||0}}});' +
+  'var slug=new URLSearchParams(location.search).get("bank"),nohelper=new URLSearchParams(location.search).get("nohelper");f.addEventListener("load",function(){try{f.contentDocument.addEventListener("click",function(e){var a=e.target.closest("#btnWa");if(!a)return;if(window.__pendingResult&&Number(window.__pendingMode)===2&&!window.__committed){e.preventDefault();e.stopImmediatePropagation();window.__commitCount++;window.__committed=true;window.__pendingResult=false}},true)}catch(e){}});f.src="/bank-soal/bank-soal-"+slug+"-kelas4-new.html"+(nohelper?"?nohelper=1":"");</script>' +
   '</body></html>';
 
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
+  if (url.pathname === '/bank-soal/bank-wa-daily.js') {
+    if (String(req.headers.referer || '').includes('nohelper=1')) { res.writeHead(404); res.end('Helper intentionally unavailable'); return; }
+    const helper = readFileSync(new URL('../public/bank-soal/bank-wa-daily.js', import.meta.url), 'utf8');
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(helper);
+    return;
+  }
   if (url.pathname === '/harness') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end(harness);
@@ -69,18 +76,16 @@ try {
   browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await context.addInitScript(() => {
-    window.BBM_BUILD_DAILY_REPORT_LINES = () => ['HARI INI: E2E TEST', 'PERMINTAAN FAMILY LINK: laporan belajar'];
-    window.BBM_BUILD_REWARD_REPORT_LINES = () => ['HADIAH: E2E TEST'];
     window.confirm = () => true;
     window.scrollTo = () => {};
     if (Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = function () {};
   });
   await context.route('https://wa.me/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp navigation test intercepted' }));
 
-  async function openBank(bank) {
+  async function openBank(bank, nohelper = false) {
     const page = await context.newPage();
     page.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ': ' + error.stack));
-    await page.goto(baseUrl + '/harness?bank=' + bank);
+    await page.goto(baseUrl + '/harness?bank=' + bank + (nohelper ? '&nohelper=1' : ''));
     const frame = page.frameLocator('#bank');
     await frame.locator('#scSetup').waitFor({ state: 'visible' });
     await frame.locator('[data-mode="1"]').click();
@@ -90,30 +95,31 @@ try {
     return { page, frame };
   }
 
-  async function answer(frame, questions, forceWrong) {
+  async function answer(frame, questions, forceWrong, expectedHint = null, expectReveal = false) {
     await frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 });
     const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     const entry = questions.get(id);
     assert.ok(entry, 'ID soal aktif ditemukan di bank: ' + id);
     const row = entry.row;
     const type = entry.type;
+    const wrong = typeof forceWrong === 'function' ? Boolean(forceWrong(id)) : Boolean(forceWrong);
 
     if (type === 'PG' || type === 'IS') {
       const options = await frame.locator('#qc [data-o]').evaluateAll((els) => els.map((el) => el.getAttribute('data-o')));
       const correct = row[4][row[5]];
       let index = options.indexOf(correct);
       assert.ok(index >= 0, id + ': opsi kunci tampil');
-      if (forceWrong) index = (index + 1) % options.length;
+      if (wrong) index = (index + 1) % options.length;
       await frame.locator('#qc [data-o]').nth(index).click();
     } else if (type === 'BS') {
-      const value = forceWrong ? !row[4] : row[4];
+      const value = wrong ? !row[4] : row[4];
       await frame.locator('#qc [data-b="' + String(value) + '"]').click();
     } else if (type === 'MM') {
       const pairs = row[4];
       for (let i = 0; i < pairs.length; i += 1) {
         const left = pairs[i][0];
         let right = pairs[i][1];
-        if (forceWrong) right = pairs[(i + 1) % pairs.length][1];
+        if (wrong) right = pairs[(i + 1) % pairs.length][1];
         const leftValues = await frame.locator('#qc [data-l]').evaluateAll((els) => els.map((el) => el.getAttribute('data-l')));
         const leftIndex = leftValues.indexOf(left);
         assert.ok(leftIndex >= 0, id + ': pasangan kiri tampil');
@@ -125,7 +131,7 @@ try {
       }
     } else if (type === 'UU') {
       const order = row[4].slice();
-      if (forceWrong) {
+      if (wrong) {
         const other = order.findIndex((token, index) => index > 0 && token !== order[0]);
         if (other > 0) [order[0], order[other]] = [order[other], order[0]];
       }
@@ -141,17 +147,19 @@ try {
     assert.equal(await frame.locator('#bL').isEnabled(), true, id + ': jawaban dapat dikunci');
     await frame.locator('#bL').click();
     await frame.locator('#bN').waitFor({ state: 'visible' });
-    if (forceWrong) {
+    if (wrong) {
       const progress = await frame.locator('#strip').textContent();
       assert.match(progress, /Tuntas/, 'Mode 2 jawaban salah tetap belum tuntas dan harus masuk ronde perbaikan');
       const counter = await frame.locator('#qc .hc').textContent();
       if (type === 'BS') {
         assert.match(counter, /0\/1/, 'B/S tidak memakai ladder otomatis');
       } else {
-        assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
-        assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
+        if (expectedHint !== null) assert.equal(counter.trim(), 'Bantuan ' + expectedHint + '/4', 'counter bantuan mengikuti jumlah percobaan salah pada soal yang sama');
+        else assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
+        assert.equal(await frame.locator('#qc .fb .key').count(), expectReveal ? 1 : 0, expectReveal ? 'kunci tampil setelah percobaan tambahan pada 4/4' : 'kunci tidak bocor sebelum percobaan tambahan pada 4/4');
       }
     }
+    if (wrong && await frame.locator('#qc .fb .key').count()) answer.revealedAfterHints = true;
     await frame.locator('#bN').click();
     await Promise.race([
       frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 }),
@@ -168,9 +176,9 @@ try {
     await frame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
     assert.deepEqual([...seenTypes].sort(), ['BS', 'IS', 'MM', 'PG', 'UU'], bank + ': sesi 60 soal menjalankan kelima tipe');
     const report = await frame.locator('#waBox').textContent();
-    assert.ok(report.includes('HARI INI: E2E TEST'), bank + ': laporan memuat ringkasan hari ini');
-    assert.ok(report.includes('PERMINTAAN FAMILY LINK'), bank + ': laporan memuat Family Link');
-    assert.ok(report.includes('HADIAH: E2E TEST'), bank + ': laporan memuat hadiah');
+    assert.ok(report.includes('HARI INI:'), bank + ': laporan memuat ringkasan hari ini');
+    assert.ok(report.includes('FAMILY LINK'), bank + ': laporan memuat Family Link');
+    assert.ok(report.includes('💰 HADIAH:'), bank + ': laporan memuat hadiah');
     assert.ok(report.includes('— LOG —'), bank + ': laporan memuat log soal');
     assert.ok((report.match(/\n\d+\. \[/g) || []).length >= 60, bank + ': laporan memuat log minimal 60 percobaan');
     const waHref = await frame.locator('#btnWa').getAttribute('href');
@@ -212,12 +220,65 @@ try {
     assert.ok(Array.isArray(retryResult.log) && retryResult.log.length === 6, bank + ': Mode 2 mengulang satu soal yang salah');
     const retryReport = await retryFrame.locator('#waBox').textContent();
     assert.ok(retryReport.includes('— LOG —'), bank + ': laporan Mode 2 tetap memiliki log');
+    assert.equal(retryResult.ketuntasan, 100, bank + ': hasil Mode 2 hanya dikirim setelah semua butir tuntas');
+    if (bank === 'bing') {
+      assert.ok(retryReport.includes('HARI INI:'), 'B. Inggris Mode 2 laporan memuat HARI INI');
+      assert.ok(retryReport.includes('💰 HADIAH:'), 'B. Inggris Mode 2 laporan memuat HADIAH');
+      assert.ok(retryReport.includes('FAMILY LINK'), 'B. Inggris Mode 2 laporan memuat instruksi Family Link');
+      await retryFrame.locator('#btnWa').click();
+      await retryFrame.locator('#btnWa').click();
+      const commitState = await retryPage.evaluate(() => ({ count: window.__commitCount, committed: window.__committed }));
+      assert.deepEqual(commitState, { count: 1, committed: true }, 'B. Inggris Mode 2 tombol WA commit tepat sekali');
+    }
     console.log('E2E MODE 2 LULUS: ' + bank + ' — satu jawaban salah masuk ronde perbaikan dan tercatat ulang.');
     await retryPage.close();
   }
 
+
+  // Reproduce an older/cached wrapper where bank-wa-daily.js was not injected.
+  // The bank must still build a usable report and emit bbm-result.
+  const bingQuestions = loadQuestions('bing');
+  const noHelperPage = await context.newPage();
+  noHelperPage.on('pageerror', (error) => console.error('BING NO-HELPER PAGE ERROR: ' + error.stack));
+  await noHelperPage.goto(baseUrl + '/harness?bank=bing&nohelper=1');
+  const noHelperFrame = noHelperPage.frameLocator('#bank');
+  await noHelperFrame.locator('#scSetup').waitFor({ state: 'visible' });
+  await noHelperFrame.locator('[data-mode="2"]').click();
+  await noHelperFrame.locator('[data-n="5"]').click();
+  await noHelperFrame.locator('#btnStart').click();
+  await noHelperFrame.locator('#scQuiz').waitFor({ state: 'visible' });
+  const targetId = (await noHelperFrame.locator('#qc .badge.id').first().textContent()).trim();
+  assert.notEqual(bingQuestions.get(targetId)?.type, 'BS', 'kasus 4/4 memilih soal non-B/S');
+  answer.revealedAfterHints = false;
+  let targetWrongAttempts = 0;
+  for (let i = 0; i < 30 && !(await noHelperFrame.locator('#scRes').isVisible()); i += 1) {
+    const activeId = (await noHelperFrame.locator('#qc .badge.id').first().textContent()).trim();
+    const isTarget = activeId === targetId;
+    if (isTarget) targetWrongAttempts += 1;
+    await answer(noHelperFrame, bingQuestions, (id) => id === targetId, isTarget ? Math.min(4, targetWrongAttempts) : null, isTarget && targetWrongAttempts > 4);
+  }
+  assert.equal(answer.revealedAfterHints, true, 'kunci jawaban benar-benar tampil setelah counter mencapai 4/4');
+  await noHelperFrame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
+  await noHelperPage.waitForFunction(() => window.__bbmMessages.some((m) => m.type === 'bbm-result'), null, { timeout: 10000 });
+  const noHelperResult = await noHelperPage.evaluate(() => window.__bbmMessages.find((m) => m.type === 'bbm-result'));
+  assert.ok(noHelperResult, 'B. Inggris tetap mengirim bbm-result tanpa helper');
+  assert.equal(noHelperResult.ketuntasan, 100, 'B. Inggris mentok 4/4 tetap menyelesaikan sesi 100%');
+  const targetAttempts = noHelperResult.log.filter((item) => item.id === targetId);
+  assert.equal(targetAttempts.length, 5, 'soal target tercatat empat hint dan satu percobaan setelah 4/4 untuk memunculkan kunci');
+  assert.deepEqual(targetAttempts.map((item) => item.hint), [1, 2, 3, 4, 4], 'counter mencapai 4/4 lalu percobaan berikutnya menampilkan kunci');
+  const fallbackReport = await noHelperFrame.locator('#waBox').textContent();
+  assert.ok(fallbackReport.includes('HARI INI:'), 'fallback laporan memuat HARI INI');
+  assert.ok(fallbackReport.includes('💰 HADIAH:'), 'fallback laporan memuat HADIAH');
+  assert.ok(fallbackReport.includes('FAMILY LINK'), 'fallback laporan memuat Family Link');
+  assert.ok(fallbackReport.includes('Wajib ulang: 1'), 'rekap wajib ulang konsisten dengan satu soal yang memakai hint');
+  await noHelperFrame.locator('#btnWa').click();
+  const noHelperCommit = await noHelperPage.evaluate(() => window.__commitCount);
+  assert.equal(noHelperCommit, 1, 'tanpa helper, tombol WA tetap commit tepat sekali');
+  console.log('E2E BING FALLBACK LULUS: tanpa helper, 4/4 reveal, bbm-result, laporan dan commit sekali.');
+  await noHelperPage.close();
+
   await context.close();
-  console.log('SEMUA UJI BROWSER LULUS — 10 mapel, Mode 1 dan Mode 2, seluruh alur pengerjaan.');
+  console.log('SEMUA UJI BROWSER LULUS — 10 mapel, Mode 1/2, helper aktual, fallback helper, emit hasil dan commit WA idempoten.');
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));
