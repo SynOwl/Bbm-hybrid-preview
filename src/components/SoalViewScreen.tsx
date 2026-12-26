@@ -118,9 +118,9 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
       const supplied = Number(row?.wajibUlang);
       if (Number.isFinite(supplied)) return sum + Math.max(0, supplied);
       return sum + (Array.isArray(row?.log) ? (() => {
-        const first = new Map<string, any>();
+        const first = new Map<number, any>();
         row.log.forEach((item: any, index: number) => {
-          const no = String(item?.id || item?.no || index + 1);
+          const no = Number(item?.no || index + 1);
           if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
         });
         return [...first.values()].filter((item: any) => Number(item?.ok) !== 1).length;
@@ -178,7 +178,8 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
     '📚 DETAIL PER MAPEL',
     ...(report.entries.length ? report.entries.map((entry: any) =>
       '• ' + entry.name + ': nilai ' + entry.averageScore.toFixed(1) + '%, ' + entry.sessions + ' sesi, ' +
-      entry.averageStars.toFixed(1) + '/5 bintang, petunjuk ' + entry.hints + ', ronde perbaikan ' + entry.repairs +
+      entry.averageStars.toFixed(1) + '/5 bintang, pass ' + entry.pass + ', wajib ulang ' + entry.wajibUlang +
+      ', waktu ' + formatStudyDuration(entry.studySeconds) + ', petunjuk ' + entry.hints + ', ronde perbaikan ' + entry.repairs +
       ', salah ' + entry.wrong + ', mood terakhir ' + (entry.mood || '—') +
       (entry.needsPractice ? ' ⚠ PERLU LATIHAN LAGI' : '')
     ) : ['Belum ada sesi tercatat.']),
@@ -512,8 +513,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           event.preventDefault();
           event.stopImmediatePropagation();
           const savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
-          const opened = openWhatsAppUrl(savedUrl);
-          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
+          openWhatsAppUrl(savedUrl);
           return;
         }
         event.preventDefault();
@@ -570,7 +570,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
           const opened = openWhatsAppUrl(waUrl);
-          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           showToast(opened
             ? '✅ Sesi sudah tercatat. Mencoba membuka WhatsApp… Jika tidak terbuka, salin atau simpan laporan .txt.'
             : '✅ Sesi sudah tercatat. WhatsApp tidak terbuka; laporan tetap bisa disalin atau disimpan sebagai .txt.');
