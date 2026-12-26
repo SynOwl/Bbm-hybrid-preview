@@ -4,6 +4,7 @@ import { bukaWA } from '../utils/whatsapp';
 import { getDailyQuotaState } from '../utils/dailyLedger';
 import { MAPEL } from '../data/constants';
 import {
+  BUILDER_MAPEL_NUMBER,
   buildMode1BonusRequestLines,
   formatBonusMinutes,
   readMode1BonusRequest,
@@ -156,10 +157,10 @@ export const BonusScreen: React.FC = () => {
 
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <b>📝 Builder Bonus Time Mode 1</b>
-        <p style={{ fontSize: 13, lineHeight: 1.5, opacity: .8, margin: '6px 0 12px' }}>Mapel hanya muncul setelah Grace menyelesaikan sesi Mode 1 pada mapel tersebut. Nominal dihitung otomatis dari sesi selesai (jumlah soal × 5 menit); tidak ada input nominal manual.</p>
+        <p style={{ fontSize: 13, lineHeight: 1.5, opacity: .8, margin: '6px 0 12px' }}>Nomor Builder permanen berbeda dari ID bonus mingguan. Mapel hanya muncul setelah Grace menyelesaikan sesi Mode 1; nominal dihitung otomatis (jumlah soal × 5 menit).</p>
         {earnedRows.length ? <div style={{ display: 'grid', gap: 8 }}>
           {earnedRows.map((row, index) => <div key={row.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, border: '1px solid var(--border, #d8deea)', borderRadius: 10, padding: 11 }}>
-            <b>{index + 1}. {row.mapel}</b><b>{formatBonusMinutes(row.totalMenit)}</b>
+            <b>Pilihan Builder #{BUILDER_MAPEL_NUMBER[row.mapel]} — {row.mapel} — {formatBonusMinutes(row.totalMenit)}</b>
           </div>)}
         </div> : <div style={{ border: '1px dashed #aab4c5', borderRadius: 10, padding: 12, fontSize: 13 }}>Belum ada sesi Mode 1 selesai hari ini. Selesaikan latihan dan buat rekomendasi pada hari WIB yang sama.</div>}
         <div style={{ background: '#eef4ff', borderRadius: 12, padding: 12, marginTop: 12, color: '#20345b' }}>
@@ -175,7 +176,7 @@ export const BonusScreen: React.FC = () => {
         <b>📋 Rincian rekomendasi tersimpan</b>
         <div style={{ fontSize: 12, opacity: .72, margin: '4px 0 10px' }}>Status: MENUNGGU PERSETUJUAN MAMI · bukan bonus yang sudah diberikan</div>
         {request.items.map((item, index) => <div key={item.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '7px 0', borderBottom: '1px solid #e5e9f0' }}>
-          <span>{index + 1}. {item.mapel}</span><b>{formatBonusMinutes(item.totalMenit)}</b>
+          <span>Pilihan Builder #{item.builderNumber} — {item.mapel} — {formatBonusMinutes(item.totalMenit)}</span>
         </div>)}
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '12px 0', fontWeight: 900 }}>
           <span>TOTAL</span><span>{formatBonusMinutes(request.totalMenit)} ({request.totalMenit} menit)</span>
@@ -198,17 +199,17 @@ export const BonusScreen: React.FC = () => {
       </div>
       {notice && <div role="status" className="card" style={{ padding: 12, marginBottom: 12 }}>{notice}</div>}
       {lastClaim && <div className="card" style={{ padding: 14, marginBottom: 12 }}>
-        <div style={{ fontWeight: 800, marginBottom: 10 }}>✅ Bonus {lastClaim.id} ({lastClaim.mapel}) ditandai diambil.</div>
+        <div style={{ fontWeight: 800, marginBottom: 10 }}>✅ ID bonus mingguan #{lastClaim.id} ({lastClaim.mapel}) ditandai diambil.</div>
         <button type="button" className="btn-p" style={{ width: '100%', minHeight: 48 }} onClick={() => {
-          const pesan = `Mi, Grace menandai bonus tersimpan ${lastClaim.id} (${lastClaim.mapel}) +30 menit sudah diambil.\nKuota harian hari ini: ${formatBonusMinutes(lastClaim.used)} terpakai, ${formatBonusMinutes(lastClaim.remaining)} sisa.`;
+          const pesan = `Mi, Grace menandai ID bonus mingguan #${lastClaim.id} (${lastClaim.mapel}) +30 menit sudah diambil.\nKuota harian hari ini: ${formatBonusMinutes(lastClaim.used)} terpakai, ${formatBonusMinutes(lastClaim.remaining)} sisa.`;
           bukaWA(pesan, showToast);
         }}>📨 Kirim status bonus tersimpan ke Mami</button>
       </div>}
       <div style={{ display: 'grid', gap: 10 }}>
         {available.length ? available.map(item => (
           <div key={item.id} className="card" style={{ padding: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <div><b>{item.id}. {item.mapel}</b><div style={{ fontSize: 13, opacity: .75 }}>+{item.menit} menit</div></div>
-            <button type="button" className="btn-p" onClick={() => claim(item.id)}>AMBIL {item.id}</button>
+            <div><b>ID bonus mingguan #{item.id} — {item.mapel}</b><div style={{ fontSize: 13, opacity: .75 }}>+{item.menit} menit</div></div>
+            <button type="button" className="btn-p" onClick={() => claim(item.id)}>AMBIL ID #{item.id}</button>
           </div>
         )) : <div className="card" style={{ padding: 16, textAlign: 'center' }}>Belum ada bonus tersimpan untuk periode ini.</div>}
       </div>
