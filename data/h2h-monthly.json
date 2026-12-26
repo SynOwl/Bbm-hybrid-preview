@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-26T09:43:33Z",
+  "updatedAt": "2026-12-26T15:55:06Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "BTWLoqwDKDU",
+      "title": "the year has been sooooo RUDE!  #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
+      "title_id": "tahun ini sungguh KASAR!   #Hearts2Hearts #HeartsToHearts #H2H #STELLA #Stella",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-26T10:30:34Z",
+      "url": "https://www.youtube.com/watch?v=BTWLoqwDKDU",
+      "thumbnail": "https://img.youtube.com/vi/BTWLoqwDKDU/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "BTWLoqwDKDU",
+      "title": "the year has been sooooo RUDE!  #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
+      "title_id": "tahun ini sungguh KASAR!   #Hearts2Hearts #HeartsToHearts #H2H #STELLA #Stella",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-26T10:30:34Z",
+      "url": "https://www.youtube.com/watch?v=BTWLoqwDKDU",
+      "thumbnail": "https://img.youtube.com/vi/BTWLoqwDKDU/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "BP0DsGzXTWI",
       "title": "so dont call me #Hearts2Hearts #H2H #CARMEN #YUHA #YE_ON",
@@ -929,54 +953,6 @@
       "published": "2026-11-27T11:00:37Z",
       "url": "https://www.youtube.com/watch?v=uyHkwnkTVwU",
       "thumbnail": "https://img.youtube.com/vi/uyHkwnkTVwU/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "RIZMBX8F07A",
-      "title": "너랑ㅎㅎ #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #JUUN",
-      "title_id": "Bersamamu haha ​​#Hearts2Hearts #HeartsToHearts #H2H #JIWOO #JUUN",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-26T12:30:26Z",
-      "url": "https://www.youtube.com/watch?v=RIZMBX8F07A",
-      "thumbnail": "https://img.youtube.com/vi/RIZMBX8F07A/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "RIZMBX8F07A",
-      "title": "너랑ㅎㅎ #Hearts2Hearts #하츠투하츠 #H2H #JIWOO #JUUN",
-      "title_id": "Bersamamu haha ​​#Hearts2Hearts #HeartsToHearts #H2H #JIWOO #JUUN",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-26T12:30:26Z",
-      "url": "https://www.youtube.com/watch?v=RIZMBX8F07A",
-      "thumbnail": "https://img.youtube.com/vi/RIZMBX8F07A/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "LggaG2xwBAY",
-      "title": "아진짜 #Hearts2Hearts #하츠투하츠 #H2H #A_NA #에이나",
-      "title_id": "Oh benarkah #Hearts2Hearts #HeartsToHearts #H2H #A_NA #Aina",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-26T10:30:23Z",
-      "url": "https://www.youtube.com/watch?v=LggaG2xwBAY",
-      "thumbnail": "https://img.youtube.com/vi/LggaG2xwBAY/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "LggaG2xwBAY",
-      "title": "아진짜 #Hearts2Hearts #하츠투하츠 #H2H #A_NA #에이나",
-      "title_id": "Oh benarkah #Hearts2Hearts #HeartsToHearts #H2H #A_NA #Aina",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-26T10:30:23Z",
-      "url": "https://www.youtube.com/watch?v=LggaG2xwBAY",
-      "thumbnail": "https://img.youtube.com/vi/LggaG2xwBAY/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

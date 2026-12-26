@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-26T09:43:33Z",
+  "updatedAt": "2026-12-26T15:55:06Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "BTWLoqwDKDU",
+      "title": "the year has been sooooo RUDE!  #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
+      "title_id": "tahun ini sungguh KASAR!   #Hearts2Hearts #HeartsToHearts #H2H #STELLA #Stella",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-26T10:30:34Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=BTWLoqwDKDU",
+      "thumbnail": "https://img.youtube.com/vi/BTWLoqwDKDU/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "BP0DsGzXTWI",
       "title": "so dont call me #Hearts2Hearts #H2H #CARMEN #YUHA #YE_ON",
@@ -5257,6 +5269,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "BTWLoqwDKDU",
+      "title": "the year has been sooooo RUDE!  #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
+      "title_id": "tahun ini sungguh KASAR!   #Hearts2Hearts #HeartsToHearts #H2H #STELLA #Stella",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-26T10:30:34Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=BTWLoqwDKDU",
+      "thumbnail": "https://img.youtube.com/vi/BTWLoqwDKDU/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "BP0DsGzXTWI",
       "title": "so dont call me #Hearts2Hearts #H2H #CARMEN #YUHA #YE_ON",
