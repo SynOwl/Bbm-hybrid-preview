@@ -48,7 +48,8 @@ export const WeeklyReportAuto:React.FC<{screen:string}> = ({screen})=>{
   };
   check();const timer=window.setInterval(check,60000);return()=>window.clearInterval(timer);
  },[screen,wk]);
- const url=progress?'https://wa.me/6285778843327?text='+encodeURIComponent(report(progress)):'';
+ const text=progress?report(progress):'';
+ const url=text?'https://wa.me/6285778843327?text='+encodeURIComponent(text):'';
  if(!open)return null;
  return <div role="dialog" aria-modal="true" aria-label="Rapor mingguan otomatis" style={{position:'fixed',inset:0,zIndex:12000,background:'rgba(6,11,30,.82)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
   <div style={{width:'100%',maxWidth:460,maxHeight:'88vh',overflowY:'auto',background:'#fff',color:'#26314b',borderRadius:20,padding:20}}>
