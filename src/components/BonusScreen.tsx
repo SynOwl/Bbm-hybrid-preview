@@ -157,7 +157,7 @@ export const BonusScreen: React.FC = () => {
 
       <div className="card" style={{ padding: 16, marginBottom: 14 }}>
         <b>📝 Builder Bonus Time Mode 1</b>
-        <p style={{ fontSize: 13, lineHeight: 1.5, opacity: .8, margin: '6px 0 12px' }}>Nomor Builder permanen berbeda dari ID bonus mingguan. Mapel hanya muncul setelah Grace menyelesaikan sesi Mode 1; nominal dihitung otomatis (jumlah soal × 5 menit).</p>
+        <p style={{ fontSize: 13, lineHeight: 1.5, opacity: .8, margin: '6px 0 12px' }}>Nomor Builder permanen berbeda dari ID bonus mingguan. Mapel hanya muncul setelah Grace menyelesaikan sesi Mode 1. Nominal dihitung otomatis dari sesi selesai (jumlah soal × 5 menit); tidak ada input nominal manual.</p>
         {earnedRows.length ? <div style={{ display: 'grid', gap: 8 }}>
           {earnedRows.map((row, index) => <div key={row.mapel} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, border: '1px solid var(--border, #d8deea)', borderRadius: 10, padding: 11 }}>
             <b>Pilihan Builder #{BUILDER_MAPEL_NUMBER[row.mapel]} — {row.mapel} — {formatBonusMinutes(row.totalMenit)}</b>
