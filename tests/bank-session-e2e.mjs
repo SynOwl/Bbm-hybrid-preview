@@ -90,7 +90,7 @@ try {
     return { page, frame };
   }
 
-  async function answer(frame, questions, forceWrong) {
+  async function answer(frame, questions, forceWrong, expectedHint = 1) {
     await frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 });
     const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     const entry = questions.get(id);
@@ -148,7 +148,7 @@ try {
       if (type === 'BS') {
         assert.match(counter, /0\/1/, 'B/S tidak memakai ladder otomatis');
       } else {
-        assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
+        assert.match(counter, new RegExp(expectedHint + '\\/4'), 'hint ladder tetap berlanjut sesuai ronde');
         assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
       }
     }
@@ -214,6 +214,49 @@ try {
     assert.ok(retryReport.includes('— LOG —'), bank + ': laporan Mode 2 tetap memiliki log');
     console.log('E2E MODE 2 LULUS: ' + bank + ' — satu jawaban salah masuk ronde perbaikan dan tercatat ulang.');
     await retryPage.close();
+  }
+
+  // Dedicated Mode 2 regression: wrong MM/UU answers in round 1 must leave
+  // fresh, clickable controls in round 2 without resetting the hint ladder.
+  {
+    const bank = 'bing';
+    const questions = loadQuestions(bank);
+    const page = await context.newPage();
+    page.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ' round-reset: ' + error.stack));
+    await page.goto(baseUrl + '/harness?bank=' + bank);
+    const frame = page.frameLocator('#bank');
+    await frame.locator('#scSetup').waitFor({ state: 'visible' });
+    await frame.locator('[data-mode="2"]').click();
+    await frame.locator('[data-n="40"]').click();
+    await frame.locator('#btnStart').click();
+    await frame.locator('#scQuiz').waitFor({ state: 'visible' });
+    const wrongTypes = new Set();
+    for (let i = 0; i < 40; i += 1) {
+      const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
+      const type = questions.get(id)?.type;
+      const forceWrong = (type === 'MM' || type === 'UU') && !wrongTypes.has(type);
+      await answer(frame, questions, forceWrong);
+      if (forceWrong) wrongTypes.add(type);
+    }
+    assert.deepEqual([...wrongTypes].sort(), ['MM', 'UU'], 'ronde 1 menguji salah pada menjodohkan dan mengurutkan');
+    const round2MatchId = (await frame.locator('#qc .badge.id').first().textContent()).trim();
+    assert.equal(questions.get(round2MatchId)?.type, 'MM', 'ronde 2 dimulai dengan renderer menjodohkan');
+    assert.match(await frame.locator('#qc .hc').textContent(), /2\/4/, 'hint menjodohkan tidak direset saat ronde 2');
+    await answer(frame, questions, true, 2);
+    const round2OrderId = (await frame.locator('#qc .badge.id').first().textContent()).trim();
+    assert.equal(questions.get(round2OrderId)?.type, 'UU', 'ronde 2 berikutnya memakai renderer mengurutkan');
+    const chips = frame.locator('#qc [data-u]');
+    assert.ok(await chips.count() > 0, 'chip mengurutkan tersedia di ronde 2');
+    assert.equal(await chips.evaluateAll((els) => els.some((el) => el.disabled)), false, 'tidak ada chip yang terkunci dari ronde 1');
+    assert.equal(await frame.locator('#qc [data-ri]').count(), 0, 'urutan ronde 2 dimulai kosong');
+    await answer(frame, questions, false);
+    const round3Id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
+    assert.equal(questions.get(round3Id)?.type, 'MM', 'ronde 3 hanya mengulang pasangan yang masih salah');
+    assert.match(await frame.locator('#qc .hc').textContent(), /3\/4/, 'hint ladder tetap bertambah lintas ronde');
+    await answer(frame, questions, false);
+    await frame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
+    console.log('E2E ROUND RESET LULUS: MM + UU salah ronde 1, renderer aktif ronde 2, hint ladder terjaga, jawaban ronde 2/3 normal.');
+    await page.close();
   }
 
   await context.close();
