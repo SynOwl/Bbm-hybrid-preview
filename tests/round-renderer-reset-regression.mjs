@@ -1,43 +1,44 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 const banks = ['bing', 'bindo', 'ppkn', 'pjok', 'ipas', 'mtk', 'pabd', 'potek', 'pem-literasi', 'sbdp'];
+const helper = readFileSync(new URL('../public/bank-soal/bank-round-renderer.js', import.meta.url), 'utf8');
+const sandbox = { window: {} };
+vm.runInNewContext(helper, sandbox);
+const reset = sandbox.window.BBM_resetRoundRendererState;
+assert.equal(typeof reset, 'function');
+
+const shuffle = (values) => values.slice().reverse();
 for (const bank of banks) {
   const source = readFileSync(new URL('../public/bank-soal/bank-soal-' + bank + '-kelas4-new.html', import.meta.url), 'utf8');
-  const start = source.indexOf('function advance()');
-  const end = source.indexOf('function strip()', start);
-  assert.ok(start >= 0 && end > start, bank + ': fungsi perpindahan ronde ditemukan');
-  const advance = source.slice(start, end);
-  const resetStart = advance.indexOf('S.round++;un.forEach(s=>{');
-  const resetEnd = advance.indexOf('});', resetStart);
-  assert.ok(resetStart >= 0 && resetEnd > resetStart, bank + ': reset renderer dipanggil saat ronde baru');
-  const reset = advance.slice(resetStart, resetEnd);
-  for (const [field, fragment] of [
-    ['status terkunci', 's.locked=false'], ['urutan kosong', 's.seq=[]'],
-    ['indeks chip terpakai kosong', 's.bankUsed=[]'], ['pasangan kosong', 's.pairs={}'],
-    ['pilihan kolom kiri kosong', 's.selL=null'],
-    ['bank urutan diacak ulang', 's.bank=shuf(s.item.order)'],
-    ['kolom menjodohkan diacak ulang', 's.mleft=shuf(s.item.pairs.map(p=>p[0]));s.mright=shuf(s.item.pairs.map(p=>p[1]))']
-  ]) assert.ok(reset.includes(fragment), bank + ': ' + field + ' direset pada ronde baru');
-  assert.ok(!reset.includes('s.hints='), bank + ': penghitung hint tidak direset');
-  assert.ok(advance.includes('S.viewKey=""') && advance.includes('renderQ();return'), bank + ': renderer dirender ulang setelah reset');
-  assert.ok(source.includes('st.bankUsed.includes(i)||st.locked'), bank + ': chip mengurutkan disabled hanya saat sudah dipakai/terkunci');
-  assert.ok(source.includes('st.pairs={}') || reset.includes('s.pairs={}'), bank + ': state pasangan dikosongkan');
-  assert.ok(source.includes('st.hints>0'), bank + ': ladder tetap memakai counter hint');
-}
+  const a = source.indexOf('function advance(){');
+  const z = source.indexOf('function strip(){', a);
+  assert.ok(a >= 0 && z > a, bank + ': advance tersedia');
+  const advance = source.slice(a, z);
+  const helperTag = source.indexOf('<script src="./bank-round-renderer.js"></script>');
+  assert.ok(helperTag >= 0 && helperTag < a, bank + ': helper dimuat sebelum engine');
+  assert.ok(advance.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), bank + ': advance memakai reset bersama');
+  assert.ok(!advance.includes('s.bankUsed=[]'), bank + ': reset lokal lama dihapus');
 
-const state = { locked:true, pick:'old-pick', hints:2, lastOk:false, seq:['Twenty','Ten'], bankUsed:[0,1], pairs:{A:'wrong'}, selL:'B', bank:['Fifteen','Five','Twenty','Ten'], order:['Five','Ten','Fifteen','Twenty'] };
-state.locked=false; state.pick=null; state.lastOk=null; state.seq=[]; state.bankUsed=[]; state.pairs={}; state.selL=null; state.bank=['Five','Ten','Fifteen','Twenty'];
-assert.equal(state.locked,false);
-assert.equal(state.hints,2,'hint ladder 2/4 dipertahankan, bukan direset');
-assert.deepEqual(state.seq,[]); assert.deepEqual(state.bankUsed,[]); assert.deepEqual(state.pairs,{}); assert.equal(state.selL,null);
-assert.equal(state.bankUsed.includes(0),false,'chip ronde 2 aktif kembali');
-state.seq.push(state.bank[0]); state.bankUsed.push(0);
-assert.equal(state.seq.length,1,'chip ronde 2 dapat dipilih dan disusun');
-assert.equal(state.seq.length===state.order.length,false,'tombol kunci jawaban belum aktif sebelum susunan lengkap');
-state.seq.push(...state.bank.slice(1)); state.bankUsed.push(1,2,3);
-assert.equal(state.seq.length===state.order.length,true,'susunan lengkap dapat dikunci');
-state.pairs.A='right'; state.pairs.B='wrong';
-assert.equal(Object.keys(state.pairs).length,2,'pasangan ronde 2 dapat dibuat ulang');
-assert.equal(state.hints,2,'interaksi renderer tidak mengubah hint ladder');
-console.log('ROUND RENDERER RESET REGRESSION HIJAU: 10 bank, chip urutan aktif lagi, pasangan/urutan bersih, hint ladder dipertahankan.');
+  const p = { item: { type: 'p', opts: ['A','B','C'], correct: 'A' }, locked: true, pick: 'B', lastOk: false, seq: ['old'], bankUsed: [0], pairs: { old:'pair' }, selL: 'old', hints: 2, tries: 2, firstOk: false, gatau: false, elim: ['B','A'] };
+  reset(p, shuffle);
+  assert.equal(p.locked, false); assert.equal(p.pick, null); assert.deepEqual(p.order, ['C','B','A']);
+  assert.deepEqual(p.seq, []); assert.deepEqual(p.bankUsed, []); assert.deepEqual(p.pairs, {}); assert.equal(p.selL, null);
+  assert.deepEqual(p.elim, ['B']); assert.equal(p.hints, 2); assert.equal(p.tries, 2); assert.equal(p.firstOk, false); assert.equal(p.gatau, false);
+
+  const i = { item: { type: 'i', opts: ['one','two'], correct: 'one' }, locked: true, pick: 'two', hints: 1 };
+  reset(i, shuffle); assert.equal(i.pick, null); assert.equal(i.locked, false); assert.deepEqual(i.order, ['two','one']); assert.equal(i.hints, 1);
+
+  const m = { item: { type: 'm', pairs: [['L1','R1'],['L2','R2']] }, locked: true, pairs: { L1:'R2' }, selL:'L2', hints: 3 };
+  reset(m, shuffle); assert.equal(m.locked, false); assert.deepEqual(m.pairs, {}); assert.equal(m.selL, null);
+  assert.deepEqual(m.mleft, ['L2','L1']); assert.deepEqual(m.mright, ['R2','R1']); assert.equal(m.hints, 3);
+
+  const u = { item: { type: 'u', order: ['first','second','third'] }, locked: true, seq: ['first','third'], bankUsed: [0,2], hints: 2 };
+  reset(u, shuffle); assert.equal(u.locked, false); assert.deepEqual(u.seq, []); assert.deepEqual(u.bankUsed, []);
+  assert.deepEqual(u.bank, ['third','second','first']); assert.equal(u.hints, 2);
+
+  const b = { item: { type: 'b', correct: true }, locked: true, pick: false, hints: 0 };
+  reset(b, shuffle); assert.equal(b.locked, false); assert.equal(b.pick, null);
+}
+console.log('ROUND RENDERER RESET REGRESSION HIJAU: 10 bank memakai satu helper; PG/IS, MM, UU, BS; state bersih dan hint ladder terjaga.');
