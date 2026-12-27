@@ -31,6 +31,11 @@ const readWeekly = storage => JSON.parse(storage.getItem(key));
 // Mode 2 commit: first unique session advances 0/3 -> 1/3; duplicate ID never advances twice.
 {
   const storage = make();
+  const initial = readWeekly(storage);
+  initial.bonusMapel.pabd = 30;
+  initial.totalHadiah = 45;
+  storage.setItem(key, JSON.stringify(initial));
+  storage.setItem('bbm_weekly_progress_v1', JSON.stringify(initial));
   const committed = session('pabd-20261223-a', 'PABD');
   storage.setItem('bbm_confirmed_session_' + committed.sesi_id, JSON.stringify(committed));
   storage.setItem('bbm_sesi_terhitung_v1', JSON.stringify([committed.sesi_id]));
@@ -38,6 +43,8 @@ const readWeekly = storage => JSON.parse(storage.getItem(key));
   assert.equal(first.counts.pabd, 1);
   assert.equal(readWeekly(storage).mapel.pabd.sesi, 1);
   assert.equal(readWeekly(storage).mapel.pabd.kuota, 3);
+  assert.equal(readWeekly(storage).bonusMapel.pabd, 30);
+  assert.equal(readWeekly(storage).totalHadiah, 45);
   assert.equal(readWeekly(storage).results.filter(row => row.mapid === committed.sesi_id).length, 1);
 
   storage.setItem('bbm_sesi_terhitung_v1', JSON.stringify([committed.sesi_id, committed.sesi_id]));
@@ -90,6 +97,26 @@ const readWeekly = storage => JSON.parse(storage.getItem(key));
   assert.equal(result.counts.bing, 3);
   assert.equal(readWeekly(storage).mapel.pabd.sesi, 2);
   assert.equal(readWeekly(storage).mapel.bing.sesi, 3);
+}
+
+// All ten supported subject codes/names normalize to the matching weekly.mapel key.
+{
+  const storage = make();
+  const subjects = [
+    ['bing', 'B. Inggris'], ['bindo', 'B. Indonesia'], ['ppkn', 'PPKn'], ['pjok', 'PJOK'],
+    ['ipas', 'IPAS'], ['mtk', 'Matematika'], ['pabd', 'PABD Kristen'], ['potek', 'POTEK'],
+    ['sbdp', 'SBdP'], ['literasi', 'Pem. Literasi']
+  ];
+  subjects.forEach(([id, name]) => {
+    const item = session('all-' + id, name, '2026-12-24T09:00:00.000Z');
+    item.mapel_kode = id;
+    storage.setItem('bbm_confirmed_session_' + item.sesi_id, JSON.stringify(item));
+  });
+  const result = repairWeeklyQuotaProgress(storage, now);
+  subjects.forEach(([id]) => {
+    assert.equal(result.counts[id], 1, id + ': committed session is counted for its subject');
+    assert.equal(readWeekly(storage).mapel[id].sesi, 1, id + ': displayed weekly counter matches unique committed ID');
+  });
 }
 
 // Mode 1 is excluded even if an old counter was contaminated and its ID appears in counted storage.
