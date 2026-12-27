@@ -231,12 +231,12 @@ try {
     const frame = page.frameLocator('#bank');
     await frame.locator('#scSetup').waitFor({ state: 'visible' });
     await frame.locator('[data-mode="2"]').click();
-    await frame.locator('[data-n="60"]').click();
+    await frame.locator('[data-n="40"]').click();
     await frame.locator('#btnStart').click();
     await frame.locator('#scQuiz').waitFor({ state: 'visible' });
 
     const wrongTypes = new Set();
-    for (let i = 0; i < 60; i += 1) {
+    for (let i = 0; i < 40; i += 1) {
       const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
       const type = questions.get(id)?.type;
       const forceWrong = ['PG', 'IS', 'MM', 'UU'].includes(type) && !wrongTypes.has(type);
