@@ -146,7 +146,7 @@ export const repairWeeklyQuotaProgress = (
     const count = idsBySubject[subject]?.size || 0;
     const previous = weekly.mapel[subject];
     if (!previous && count === 0) return;
-    weekly.mapel[subject] = { ...(previous || { lulus: false, lastPair: [] }), sesi: count, kuota: 3 };
+    weekly.mapel[subject] = { ...(previous || { kuota: 3, lulus: false, lastPair: [] }), sesi: count };
   });
 
   const serialized = JSON.stringify({ ...weekly, week });
