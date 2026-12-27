@@ -93,7 +93,7 @@ export const repairWeeklyQuotaProgress = (
     const id = String(session.sesi_id || session.id || key.slice('bbm_confirmed_session_'.length));
     if (!id) continue;
     if (Number(session.mode) === 1) { mode1Ids.add(id); continue; }
-    if (Number(session.mode) !== 2) continue;
+    if (Number(session.mode) !== 2 && !(session.mode === undefined && countedIds.has(id))) continue;
     const timestamp = String(session.waktu_konfirmasi || session.tanggal || session.createdAt || session.dibuat_pada || '');
     const subject = subjectKey(session.mapel_kode || session.mapel || session.mapelNama);
     if (!subject || !belongsToWeek(timestamp, week)) continue;
