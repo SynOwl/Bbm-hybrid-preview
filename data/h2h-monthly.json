@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-26T15:55:06Z",
+  "updatedAt": "2026-12-27T16:01:48Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "wOuw818KBDo",
+      "title": "only one? #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "only one? #Hearts2Hearts #하츠투하츠 #H2H",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-27T10:30:26Z",
+      "url": "https://www.youtube.com/watch?v=wOuw818KBDo",
+      "thumbnail": "https://img.youtube.com/vi/wOuw818KBDo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "wOuw818KBDo",
+      "title": "only one? #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "only one? #Hearts2Hearts #하츠투하츠 #H2H",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-27T10:30:26Z",
+      "url": "https://www.youtube.com/watch?v=wOuw818KBDo",
+      "thumbnail": "https://img.youtube.com/vi/wOuw818KBDo/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "BTWLoqwDKDU",
       "title": "the year has been sooooo RUDE!  #Hearts2Hearts #하츠투하츠 #H2H #STELLA #스텔라",
@@ -917,42 +941,6 @@
       "published": "2026-11-28T08:30:09Z",
       "url": "https://www.youtube.com/watch?v=dpbw2HRgO4M",
       "thumbnail": "https://img.youtube.com/vi/dpbw2HRgO4M/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "MKD3h-sTkQg",
-      "title": "맞지 #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
-      "title_id": "Betul sekali #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-27T13:00:15Z",
-      "url": "https://www.youtube.com/watch?v=MKD3h-sTkQg",
-      "thumbnail": "https://img.youtube.com/vi/MKD3h-sTkQg/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "MKD3h-sTkQg",
-      "title": "맞지 #Hearts2Hearts #하츠투하츠 #H2H #IAN #이안",
-      "title_id": "Betul sekali #Hearts2Hearts #HeartsToHearts #H2H #IAN #Ian",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-11-27T13:00:15Z",
-      "url": "https://www.youtube.com/watch?v=MKD3h-sTkQg",
-      "thumbnail": "https://img.youtube.com/vi/MKD3h-sTkQg/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "uyHkwnkTVwU",
-      "title": "이렇게 쉽게 시크릿이 나온다고?₍ᐢ◉0◉ᐢ₎ | Hearts2Hearts 하츠투하츠 in JAKARTA & RoV T-POP Tournament BH2ND",
-      "title_id": "Rahasianya terungkap begitu mudah?₍ᐢ◉0◉ᐢ₎ | Hearts2Hearts Hearts to Hearts di Turnamen T-POP JAKARTA & RoV BH2ND",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-11-27T11:00:37Z",
-      "url": "https://www.youtube.com/watch?v=uyHkwnkTVwU",
-      "thumbnail": "https://img.youtube.com/vi/uyHkwnkTVwU/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]
