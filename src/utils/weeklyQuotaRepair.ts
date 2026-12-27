@@ -84,6 +84,12 @@ export const repairWeeklyQuotaProgress = (
   const mode1Ids = new Set<string>();
   const confirmedById = new Map<string, { id: string; subject: string; session: any; timestamp: string }>();
 
+  // Explicit Mode 1 progress markers protect legacy rows whose mode field is absent.
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index) || '';
+    if (key.startsWith('bbm_mode1_progress_recorded_')) mode1Ids.add(key.slice('bbm_mode1_progress_recorded_'.length));
+  }
+
   // Source 1: confirmed session records, filtered by Mode 2 and the current WIB week.
   for (let index = 0; index < storage.length; index += 1) {
     const key = storage.key(index) || '';
@@ -93,7 +99,7 @@ export const repairWeeklyQuotaProgress = (
     const id = String(session.sesi_id || session.id || key.slice('bbm_confirmed_session_'.length));
     if (!id) continue;
     if (Number(session.mode) === 1) { mode1Ids.add(id); continue; }
-    if (Number(session.mode) !== 2 && !(session.mode === undefined && countedIds.has(id))) continue;
+    if (Number(session.mode) !== 2 && !(session.mode == null && countedIds.has(id))) continue;
     const timestamp = String(session.waktu_konfirmasi || session.tanggal || session.createdAt || session.dibuat_pada || '');
     const subject = subjectKey(session.mapel_kode || session.mapel || session.mapelNama);
     if (!subject || !belongsToWeek(timestamp, week)) continue;
@@ -118,7 +124,7 @@ export const repairWeeklyQuotaProgress = (
     const id = String(row?.mapid || '');
     if (!id || Number(row?.mode) === 1 || mode1Ids.has(id)) return;
     const subject = subjectKey(row?.mapel);
-    const timestamp = row?.tanggal || row?.timestamp;
+    const timestamp = row?.tanggal || row?.timestamp || confirmedById.get(id)?.timestamp;
     if (!subject || !belongsToWeek(timestamp, week)) return;
     resultById.set(id, row);
     add(id, subject);
