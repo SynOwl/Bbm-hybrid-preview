@@ -24,18 +24,18 @@ for (const bank of banks) {
   const p = { item: { type: 'p', opts: ['A','B','C'], correct: 'A' }, locked: true, pick: 'B', lastOk: false, seq: ['old'], bankUsed: [0], pairs: { old:'pair' }, selL: 'old', hints: 2, tries: 2, firstOk: false, gatau: false, elim: ['B','A'] };
   reset(p, shuffle);
   assert.equal(p.locked, false); assert.equal(p.pick, null); assert.deepEqual(p.order, ['C','B','A']);
-  assert.deepEqual(p.seq, []); assert.deepEqual(p.bankUsed, []); assert.deepEqual(p.pairs, {}); assert.equal(p.selL, null);
+  assert.equal(p.seq.length, 0); assert.equal(p.bankUsed.length, 0); assert.equal(Object.keys(p.pairs).length, 0); assert.equal(p.selL, null);
   assert.deepEqual(p.elim, ['B']); assert.equal(p.hints, 2); assert.equal(p.tries, 2); assert.equal(p.firstOk, false); assert.equal(p.gatau, false);
 
   const i = { item: { type: 'i', opts: ['one','two'], correct: 'one' }, locked: true, pick: 'two', hints: 1 };
   reset(i, shuffle); assert.equal(i.pick, null); assert.equal(i.locked, false); assert.deepEqual(i.order, ['two','one']); assert.equal(i.hints, 1);
 
   const m = { item: { type: 'm', pairs: [['L1','R1'],['L2','R2']] }, locked: true, pairs: { L1:'R2' }, selL:'L2', hints: 3 };
-  reset(m, shuffle); assert.equal(m.locked, false); assert.deepEqual(m.pairs, {}); assert.equal(m.selL, null);
+  reset(m, shuffle); assert.equal(m.locked, false); assert.equal(Object.keys(m.pairs).length, 0); assert.equal(m.selL, null);
   assert.deepEqual(m.mleft, ['L2','L1']); assert.deepEqual(m.mright, ['R2','R1']); assert.equal(m.hints, 3);
 
   const u = { item: { type: 'u', order: ['first','second','third'] }, locked: true, seq: ['first','third'], bankUsed: [0,2], hints: 2 };
-  reset(u, shuffle); assert.equal(u.locked, false); assert.deepEqual(u.seq, []); assert.deepEqual(u.bankUsed, []);
+  reset(u, shuffle); assert.equal(u.locked, false); assert.equal(u.seq.length, 0); assert.equal(u.bankUsed.length, 0);
   assert.deepEqual(u.bank, ['third','second','first']); assert.equal(u.hints, 2);
 
   const b = { item: { type: 'b', correct: true }, locked: true, pick: false, hints: 0 };
