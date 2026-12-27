@@ -6,6 +6,7 @@ import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bb
 import { suaraKlik } from '../utils/audio';
 import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mode1BonusRequest';
 import { getMode2FirstSessionBonusMinutes, isMode1ClaimForCurrentWibDay } from '../utils/bonusRules';
+import { appendWeeklyWaLog, formatWeeklyWaLog } from '../utils/weeklyCommunicationLog';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -96,12 +97,34 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
     const wrong = rows.reduce((sum: number, row: any) => {
       const logs = Array.isArray(row?.log) ? row.log : [];
       if (!logs.length) return sum;
-      const first = new Map<number, any>();
+      const first = new Map<string, any>();
       logs.forEach((item: any, index: number) => {
-        const no = Number(item?.no || index + 1);
+        const no = String(item?.id || item?.questionId || ((item?.q || item?.topik) ? String(item?.type || '') + '|' + String(item?.q || item?.topik) : item?.no || index + 1));
         if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
       });
       return sum + [...first.values()].filter((item: any) => Number(item?.ok) !== 1).length;
+    }, 0);
+    const pass = rows.reduce((sum: number, row: any) => {
+      const logs = Array.isArray(row?.log) ? row.log : [];
+      const first = new Map<string, any>();
+      logs.forEach((item: any, index: number) => {
+        const no = String(item?.id || item?.questionId || ((item?.q || item?.topik) ? String(item?.type || '') + '|' + String(item?.q || item?.topik) : item?.no || index + 1));
+        if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
+      });
+      const supplied = Number(row?.passBaru ?? row?.passNew);
+      return sum + (Number.isFinite(supplied) ? Math.max(0, supplied) : [...first.values()].filter((item: any) => Number(item?.ok) === 1).length);
+    }, 0);
+    const wajibUlang = rows.reduce((sum: number, row: any) => {
+      const supplied = Number(row?.wajibUlang);
+      if (Number.isFinite(supplied)) return sum + Math.max(0, supplied);
+      return sum + (Array.isArray(row?.log) ? (() => {
+        const first = new Map<number, any>();
+        row.log.forEach((item: any, index: number) => {
+          const no = Number(item?.no || index + 1);
+          if (!first.has(no) || Number(item?.round || 1) < Number(first.get(no)?.round || 1)) first.set(no, item);
+        });
+        return [...first.values()].filter((item: any) => Number(item?.ok) !== 1).length;
+      })() : 0);
     }, 0);
     const moods = feedbackRows.filter((item: any) => item?.mapel === key)
       .sort((a: any, b: any) => String(b?.waktu || '').localeCompare(String(a?.waktu || '')));
@@ -111,7 +134,7 @@ const generateWeeklyReport = (progress = readWeeklyProgressFromStorage()) => {
       hints >= Math.max(3, rows.length * 3) || wrong >= 3;
     return {
       key, name: WEEKLY_MAPELS[key], sessions: rows.length, averageScore, averageStars,
-      hints, repairs, wrong, mood: lastMood, studySeconds: rows.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.waktuDetik || 0)), 0),
+      hints, repairs, wrong, pass, wajibUlang, mood: lastMood, studySeconds: rows.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.waktuDetik || 0)), 0),
       rewardMinutes: rows.reduce((sum: number, row: any) => sum + Math.max(0, Number(row?.hadiah || 0)), 0),
       needsPractice
     };
@@ -150,11 +173,13 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
     '• Total waktu belajar: ' + timeLabel(totalMinutes),
     '• Total hadiah cair: ' + formatMinutesForWhatsApp(report.totalHadiah),
     '• Bonus tersisa: ' + report.bonusLeft + ' menit (hangus Senin 00.00 WIB)',
+    '• Riwayat pengiriman WA:', formatWeeklyWaLog(),
     '',
     '📚 DETAIL PER MAPEL',
     ...(report.entries.length ? report.entries.map((entry: any) =>
       '• ' + entry.name + ': nilai ' + entry.averageScore.toFixed(1) + '%, ' + entry.sessions + ' sesi, ' +
-      entry.averageStars.toFixed(1) + '/5 bintang, petunjuk ' + entry.hints + ', ronde perbaikan ' + entry.repairs +
+      entry.averageStars.toFixed(1) + '/5 bintang, pass ' + entry.pass + ', wajib ulang ' + entry.wajibUlang +
+      ', waktu ' + formatStudyDuration(entry.studySeconds) + ', petunjuk ' + entry.hints + ', ronde perbaikan ' + entry.repairs +
       ', salah ' + entry.wrong + ', mood terakhir ' + (entry.mood || '—') +
       (entry.needsPractice ? ' ⚠ PERLU LATIHAN LAGI' : '')
     ) : ['Belum ada sesi tercatat.']),
@@ -169,6 +194,9 @@ const generateWhatsAppMessage = (baseMessage: string, progress = readWeeklyProgr
       '• Tampilan & kenyamanan app: ' + Number(feedback.comfortRating || 0) + '/5 ' + (feedback.comfortMood || ''),
       '• Mapel favorit: ' + (WEEKLY_MAPELS[feedback.favoriteSubject] || feedback.favoriteSubject || '—'),
       '• Bagian paling sulit: ' + (feedback.difficultPart || '—'),
+      '• Kesulitan soal: ' + (feedback.difficultyRating || '—'),
+      '• Hint: ' + (feedback.hintHelpfulness || '—'),
+      '• Feedback jenis soal: ' + (feedback.questionType || '—') + ' · ' + (feedback.questionTypeComment || '—'),
       '• Komentar: ' + (feedback.comment || 'Tidak ada komentar')
     ] : ['', '💬 FEEDBACK PENGALAMAN MINGGU INI: belum diisi (muncul hari Minggu)']),
     '---'
@@ -404,6 +432,10 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const [feedbackDifficultSubject, setFeedbackDifficultSubject] = useState<string>('');
   const [feedbackDifficultCustom, setFeedbackDifficultCustom] = useState<string>('');
   const [feedbackComment, setFeedbackComment] = useState<string>('');
+  const [feedbackDifficulty, setFeedbackDifficulty] = useState<string>('sedang');
+  const [feedbackHintHelpfulness, setFeedbackHintHelpfulness] = useState<string>('membantu');
+  const [feedbackQuestionType, setFeedbackQuestionType] = useState<string>('');
+  const [feedbackQuestionTypeComment, setFeedbackQuestionTypeComment] = useState<string>('');
   const waSendingRef = useRef<boolean>(false);
   const waResetTimerRef = useRef<number | null>(null);
 
@@ -449,6 +481,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const target = event.target as Element | null;
       const copyOrTxt = target?.closest?.('#btnCopy, #btnTxt') as HTMLElement | null;
       if (dualModeBank && copyOrTxt) {
+        appendWeeklyWaLog('rapor_sesi', 'fallback_salin');
         try {
           const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
           const saved = JSON.parse(localStorage.getItem('last-session-result') || 'null');
@@ -481,7 +514,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           event.preventDefault();
           event.stopImmediatePropagation();
           const savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
-          openWhatsAppUrl(savedUrl);
+          const opened = openWhatsAppUrl(savedUrl);
+          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           return;
         }
         event.preventDefault();
@@ -538,6 +572,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           const waUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
           try { localStorage.setItem('last-session-wa-url', waUrl); } catch {}
           const opened = openWhatsAppUrl(waUrl);
+          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           showToast(opened
             ? '✅ Sesi sudah tercatat. Mencoba membuka WhatsApp… Jika tidak terbuka, salin atau simpan laporan .txt.'
             : '✅ Sesi sudah tercatat. WhatsApp tidak terbuka; laporan tetap bisa disalin atau disimpan sebagai .txt.');
@@ -1250,6 +1285,18 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     return () => window.removeEventListener('message', onMessage);
   }, [htmlContent, potongKuota, catatRekap, showToast, go]);
 
+  const copyWeeklyReportFallback = async (url: string, kind: string) => {
+    try {
+      const text = new URL(url, window.location.href).searchParams.get('text') || '';
+      if (!text) throw new Error('Teks laporan kosong');
+      await navigator.clipboard.writeText(text);
+      appendWeeklyWaLog(kind, 'fallback_salin');
+      showToast('Laporan berhasil disalin sebagai fallback.');
+    } catch {
+      appendWeeklyWaLog(kind, 'gagal');
+      showToast('Gagal membuka WhatsApp dan menyalin laporan.');
+    }
+  };
   const siapkanWhatsAppSesi = (weekly: any) => {
     let savedSessionReport: any = null;
     try { savedSessionReport = JSON.parse(localStorage.getItem('last-session-result') || 'null'); } catch {}
@@ -1288,7 +1335,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
 
   const simpanFeedbackMingguan = () => {
     const weekly = getWeeklyProgress();
-    weekly.weeklyFeedback = { rating: feedbackRating, mood: feedbackMood, comfortRating: feedbackComfortRating, comfortMood: feedbackComfortMood, favoriteSubject: feedbackFavoriteSubject, difficultPart: feedbackDifficultCustom.trim() || feedbackDifficultSubject, comment: feedbackComment.trim(), waktu: new Date().toISOString() };
+    weekly.weeklyFeedback = { rating: feedbackRating, mood: feedbackMood, comfortRating: feedbackComfortRating, comfortMood: feedbackComfortMood, favoriteSubject: feedbackFavoriteSubject, difficultPart: feedbackDifficultCustom.trim() || feedbackDifficultSubject, difficultyRating: feedbackDifficulty, hintHelpfulness: feedbackHintHelpfulness, questionType: feedbackQuestionType, questionTypeComment: feedbackQuestionTypeComment.trim(), comment: feedbackComment.trim(), waktu: new Date().toISOString() };
     saveWeeklyProgress(weekly);
     setShowWeeklyFeedback(false);
     const savedProgress = readWeeklyProgressFromStorage() || weekly;
@@ -1556,7 +1603,20 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
               <option value="Lainnya">Lainnya</option>
             </select>
             <input value={feedbackDifficultCustom} onChange={(e) => setFeedbackDifficultCustom(e.target.value)} maxLength={160} placeholder="Atau ketik bagian yang terasa sulit..." style={{ width: '100%', boxSizing: 'border-box', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit' }} />
-            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>f. Komentar bebas (opsional)</label>
+            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>f. Tingkat kesulitan soal minggu ini</label>
+            <select value={feedbackDifficulty} onChange={(e) => setFeedbackDifficulty(e.target.value)} style={{ width: '100%', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit', background: '#fff' }}>
+              <option value="mudah">Mudah</option><option value="sedang">Sedang</option><option value="sulit">Sulit</option>
+            </select>
+            <label style={{ display: 'block', fontWeight: 800, margin: '14px 0 6px' }}>g. Apakah hint membantu?</label>
+            <select value={feedbackHintHelpfulness} onChange={(e) => setFeedbackHintHelpfulness(e.target.value)} style={{ width: '100%', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit', background: '#fff' }}>
+              <option value="membantu">Membantu</option><option value="tidak">Tidak membantu</option>
+            </select>
+            <label style={{ display: 'block', fontWeight: 800, margin: '14px 0 6px' }}>h. Feedback jenis soal (opsional)</label>
+            <select value={feedbackQuestionType} onChange={(e) => setFeedbackQuestionType(e.target.value)} style={{ width: '100%', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit', background: '#fff' }}>
+              <option value="">Tidak memilih jenis soal</option><option value="Pilihan Ganda">Pilihan Ganda</option><option value="Benar / Salah">Benar / Salah</option><option value="Isian / Melengkapi">Isian / Melengkapi</option><option value="Menjodohkan">Menjodohkan</option><option value="Mengurutkan">Mengurutkan</option>
+            </select>
+            <input value={feedbackQuestionTypeComment} onChange={(e) => setFeedbackQuestionTypeComment(e.target.value)} maxLength={240} placeholder="Komentar untuk jenis soal tersebut (opsional)" style={{ width: '100%', boxSizing: 'border-box', padding: 12, border: '1px solid #d8dce7', borderRadius: 12, font: 'inherit', marginTop: 8 }} />
+            <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>i. Komentar bebas (opsional)</label>
             <textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} rows={3} maxLength={500} placeholder="Ceritakan pengalaman Grace memakai app dan belajar semua mapel minggu ini..." style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d8dce7', borderRadius: 12, padding: 12, font: 'inherit', resize: 'vertical' }} />
             <button type="button" onClick={simpanFeedbackMingguan} style={{ width: '100%', marginTop: 14, border: 0, borderRadius: 14, padding: 14, background: 'linear-gradient(120deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15 }}>Simpan Feedback 💙</button>
           </div>
@@ -1625,6 +1685,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                     <div>Tampilan & kenyamanan app: <b>{Number(feedback.comfortRating || 0)}/5 · {feedback.comfortMood || '—'}</b></div>
                     <div>Mapel favorit: <b>{WEEKLY_MAPELS[feedback.favoriteSubject] || feedback.favoriteSubject || '—'}</b></div>
                     <div>Bagian paling sulit: <b>{feedbackText}</b></div>
+                    <div>Kesulitan soal: <b>{feedback.difficultyRating || '—'}</b></div>
+                    <div>Hint: <b>{feedback.hintHelpfulness || '—'}</b></div>
+                    <div>Feedback jenis soal: <b>{feedback.questionType || '—'} · {feedback.questionTypeComment || '—'}</b></div>
                     <div>Komentar: <b>{feedback.comment || 'Tidak ada komentar'}</b></div>
                   </div> : <div style={{ fontSize: 12, marginTop: 8 }}>Feedback mingguan belum diisi.</div>}
                 </details>
@@ -1639,10 +1702,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                 const latestProgress = readWeeklyProgressFromStorage() || miniReportProgress;
                 savedUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(generateWhatsAppMessage('', latestProgress));
               }
-              setHasOpenedWhatsApp(true);
-              openWhatsAppUrl(savedUrl);
+              const opened = openWhatsAppUrl(savedUrl);
+              appendWeeklyWaLog(miniReportProgress?.weeklyFeedback ? 'rapor_dan_feedback' : 'rapor_mini', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
+              setHasOpenedWhatsApp(opened);
             }} style={{ display: 'block', marginTop: 16, padding: 16, borderRadius: 14, background: '#16A34A', color: '#fff', textAlign: 'center', textDecoration: 'none', fontWeight: 900, fontSize: 16 }}>📨 Kirim Laporan + Rekap ke WA Mami</a>
-            <button type="button" disabled={!hasOpenedWhatsApp} onClick={() => { setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: hasOpenedWhatsApp ? '#3157b7' : '#9aa6bf', color: '#fff', fontWeight: 900, opacity: hasOpenedWhatsApp ? 1 : .65, cursor: hasOpenedWhatsApp ? 'pointer' : 'not-allowed' }}>Kembali ke Beranda</button>
+            <button type="button" onClick={() => { void copyWeeklyReportFallback(localStorage.getItem('last-session-wa-url') || '', 'rapor_dan_feedback'); }} style={{ width: '100%', marginTop: 7, padding: 11, border: 0, borderRadius: 12, background: '#e9edf7', color: '#26314b', fontWeight: 800 }}>Gagal? Salin laporan</button>
+            <button type="button" disabled={!hasOpenedWhatsApp} onClick={() => { appendWeeklyWaLog('rapor_dan_feedback', 'berhasil_dikonfirmasi'); setMiniReportProgress(null); go('s-dash'); }} style={{ width: '100%', marginTop: 9, padding: 13, border: 0, borderRadius: 12, background: hasOpenedWhatsApp ? '#3157b7' : '#9aa6bf', color: '#fff', fontWeight: 900, opacity: hasOpenedWhatsApp ? 1 : .65, cursor: hasOpenedWhatsApp ? 'pointer' : 'not-allowed' }}>Sudah terkirim — kembali ke Beranda</button>
           </div>
         </div>
       )}
@@ -1650,8 +1715,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         <a href={resultWaUrl} onClick={(event) => {
           event.preventDefault();
           if (!beginWaSending()) return;
-          setHasOpenedWhatsApp(true);
-          openWhatsAppUrl(resultWaUrl);
+          const opened = openWhatsAppUrl(resultWaUrl);
+          appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
+          setHasOpenedWhatsApp(opened);
         }} style={{
           position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10000,
           display: 'block', padding: '15px 18px', borderRadius: '14px',
@@ -1660,8 +1726,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           boxShadow: '0 4px 18px rgba(0,0,0,.28)',
         }}>📤 Kirim Laporan &amp; Minta Buka Kunci ke WA Mami</a>
       )}
+      {resultWaUrl && !miniReportProgress && (
+        <button type="button" onClick={() => { void copyWeeklyReportFallback(resultWaUrl, 'rapor_sesi'); }} style={{ position: 'fixed', bottom: hasOpenedWhatsApp ? '70px' : '18px', left: '14px', right: '14px', zIndex: 10001, padding: '11px 14px', border: 0, borderRadius: 12, background: '#e9edf7', color: '#26314b', fontWeight: 800 }}>Gagal membuka WA? Salin laporan</button>
+      )}
       {resultWaUrl && !miniReportProgress && hasOpenedWhatsApp && (
-        <button type="button" onClick={() => go('s-dash')} style={{ position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10001, padding: '15px 18px', border: 0, borderRadius: 14, background: '#3157b7', color: '#fff', fontWeight: 900, fontSize: 16 }}>Kembali ke Beranda</button>
+        <button type="button" onClick={() => { appendWeeklyWaLog('rapor_sesi', 'berhasil_dikonfirmasi'); go('s-dash'); }} style={{ position: 'fixed', bottom: '18px', left: '14px', right: '14px', zIndex: 10001, padding: '15px 18px', border: 0, borderRadius: 14, background: '#3157b7', color: '#fff', fontWeight: 900, fontSize: 16 }}>Sudah terkirim — kembali ke Beranda</button>
       )}
       {isSendingWa && (
         <div role="status" aria-live="polite" style={{
