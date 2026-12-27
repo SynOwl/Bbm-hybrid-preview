@@ -216,6 +216,7 @@ th{color:var(--kunyit);font-size:9.5px;letter-spacing:.08em;text-transform:upper
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <div class="sr" id="live" aria-live="polite"></div>
+<script src="./bank-round-renderer.js"></script>
 <script src="./bank-wa-daily.js"></script>
 <script>
 "use strict";
@@ -449,9 +450,7 @@ function advance(){
  if(S.gi<S.groups.length-1){S.gi++;S.qi=0;renderQ();return}
  const un=S.queue.filter(s=>!s.solved);
  if(S.mode===2&&un.length){
-  S.round++;un.forEach(s=>{s.locked=false;s.pick=null;s.lastOk=null;s.seq=[];s.bankUsed=[];s.pairs={};s.selL=null;s.elim=s.elim.filter(o=>o!==s.item.correct);
-   if(s.item.type==="p"||s.item.type==="i")s.order=shuf(s.item.opts);if(s.item.type==="u")s.bank=shuf(s.item.order);
-   if(s.item.type==="m"){s.mleft=shuf(s.item.pairs.map(p=>p[0]));s.mright=shuf(s.item.pairs.map(p=>p[1]))}});
+  S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));
   const order=["p","b","i","m","u"];
   S.groups=order.map(t=>({type:t,label:TNAME[t],items:un.filter(s=>s.item.type===t).map(s=>s.item)})).filter(g2=>g2.items.length);
   S.gi=0;S.qi=0;S.viewKey="";S.left=0;toast("Ronde perbaikan "+S.round+" · "+un.length+" soal diulang");renderQ();return}
