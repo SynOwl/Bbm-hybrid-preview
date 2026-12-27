@@ -241,7 +241,7 @@ try {
     assert.deepEqual([...wrongTypes].sort(), ['MM', 'UU'], 'ronde 1 menguji salah pada menjodohkan dan mengurutkan');
     const round2MatchId = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     assert.equal(questions.get(round2MatchId)?.type, 'MM', 'ronde 2 dimulai dengan renderer menjodohkan');
-    assert.match(await frame.locator('#qc .hc').textContent(), /2\/4/, 'hint menjodohkan tidak direset saat ronde 2');
+    assert.match(await frame.locator('#qc .hc').textContent(), /1\/4/, 'hint ronde pertama dipertahankan saat ronde 2');
     await answer(frame, questions, true, 2);
     const round2OrderId = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     assert.equal(questions.get(round2OrderId)?.type, 'UU', 'ronde 2 berikutnya memakai renderer mengurutkan');
