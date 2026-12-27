@@ -91,7 +91,9 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
             weekDate.setUTCDate(weekDate.getUTCDate() - day);
             const week = weekDate.getUTCFullYear() + '-' + String(weekDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekDate.getUTCDate()).padStart(2, '0');
             const key = 'progress-minggu-' + week;
-            const prior = JSON.parse(localStorage.getItem(key) || 'null') || JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null') || { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
+            const keyed = JSON.parse(localStorage.getItem(key) || 'null');
+            const legacy = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+            const prior = keyed?.week === week ? keyed : legacy?.week === week ? legacy : { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
             const code = String(session.mapel_kode || '').toLowerCase();
             // Mode 1 remains in weekly.results for the daily Builder, but never
             // contributes to the Mode 2 weekly subject quota counter.
