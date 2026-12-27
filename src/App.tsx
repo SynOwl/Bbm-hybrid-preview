@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from './context/AppContext';
+import { repairWeeklyQuotaProgress } from './utils/weeklyQuotaRepair';
 import { Header } from './components/Header';
 import { HariScreen } from './components/HariScreen';
 import { DashboardScreen } from './components/DashboardScreen';
@@ -92,14 +93,11 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
             const key = 'progress-minggu-' + week;
             const prior = JSON.parse(localStorage.getItem(key) || 'null') || JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null') || { week, mapel: {}, bonusMapel: {}, totalHadiah: 0, feedback: [], results: [] };
             const code = String(session.mapel_kode || '').toLowerCase();
-            prior.mapel = prior.mapel || {};
-            const prev = prior.mapel[code] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
-            prior.mapel[code] = { ...prev, sesi: Number(prev.sesi || 0) + 1, kuota: 3,
-              nilai: Number(session.hasil?.nilai) || 0, bintang: Number(session.hasil?.bintang) || 0,
-              hint: Number(session.hasil?.hint) || 0, mapid: id, tanggal: now };
+            // Mode 1 remains in weekly.results for the daily Builder, but never
+            // contributes to the Mode 2 weekly subject quota counter.
             prior.results = Array.isArray(prior.results) ? prior.results : [];
             if (!prior.results.some((row: any) => String(row?.mapid || '') === id)) prior.results.push({
-              mapel: code, mapid: id, n: session.jumlah_soal, nilai: Number(session.hasil?.nilai) || 0,
+              mapel: code, mode: 1, mapid: id, n: session.jumlah_soal, nilai: Number(session.hasil?.nilai) || 0,
               bintang: Number(session.hasil?.bintang) || 0, hint: Number(session.hasil?.hint) || 0,
               hadiah: 0, waktuDetik: Number(session.hasil?.waktuDetik) || 0,
               log: Array.isArray(session.hasil?.log) ? session.hasil.log : [], tanggal: now
@@ -116,6 +114,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
         }
         const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: now, konfirmasi_via: 'KONFIRMASI_PENDING', hasil: session.hasil || {} };
         localStorage.setItem(confirmedKey, JSON.stringify(confirmed));
+        repairWeeklyQuotaProgress(localStorage);
         localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
         showToast(Number(session.mode) === 1 ? '✅ Progres Mode 1 tercatat tanpa memotong kuota mingguan.' : '✅ Sesi Mode 2 dikonfirmasi; kuota mapel diproses satu kali.');
       } else {
