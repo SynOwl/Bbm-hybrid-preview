@@ -411,6 +411,7 @@ for (const [subject, file, expectedCount] of wordOrderAuditBanks) {
   assert.ok(html.includes('st.seq.push(st.bank[index]);st.bankUsed.push(index)'), subject + ' appends the selected token occurrence');
   assert.ok(html.includes('st.seq.splice(index,1);st.bankUsed.splice(index,1)'), subject + ' restores only the removed occurrence');
   assert.ok(html.includes('s.seq=[];s.bankUsed=[];s.pairs={}'), subject + ' resets token identities when a repair round reshuffles the bank');
+  assert.ok(html.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), subject + ' delegates token identity reset to the shared renderer helper');
   assert.ok(!html.includes('st.seq.includes(x)'), subject + ' no longer disables equal words by text value');
   const uuStart = html.indexOf('const UU');
   const uuEnd = html.indexOf('];', uuStart);
