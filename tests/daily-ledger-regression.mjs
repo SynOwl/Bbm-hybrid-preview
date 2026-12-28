@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import {
   DAILY_LEDGER_BACKUP_KEY,
   DAILY_LEDGER_MIGRATION_KEY,
@@ -410,7 +411,7 @@ for (const [subject, file, expectedCount] of wordOrderAuditBanks) {
   assert.ok(html.includes('st.bank.map((x,i)=>') && html.includes('data-u="' + '${i}' + '"') && html.includes('st.bankUsed.includes(i)'), subject + ' renders the original token index');
   assert.ok(html.includes('st.seq.push(st.bank[index]);st.bankUsed.push(index)'), subject + ' appends the selected token occurrence');
   assert.ok(html.includes('st.seq.splice(index,1);st.bankUsed.splice(index,1)'), subject + ' restores only the removed occurrence');
-  assert.ok(html.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), subject + ' resets token identities through the shared renderer helper');
+  assert.ok(html.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), subject + ' delegates token identity reset to the shared renderer helper');
   assert.ok(html.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), subject + ' delegates token identity reset to the shared renderer helper');
   assert.ok(!html.includes('st.seq.includes(x)'), subject + ' no longer disables equal words by text value');
   const uuStart = html.indexOf('const UU');
@@ -427,6 +428,53 @@ for (const [subject, file, expectedCount] of wordOrderAuditBanks) {
   }
 }
 assert.deepEqual(discoveredRepeatedWordIds, auditedRepeatedWordIds, 'the audited duplicate-token question ID list remains complete');
+const roundHelperSource = readFileSync(new URL('../public/bank-soal/bank-round-renderer.js', import.meta.url), 'utf8');
+const roundHelperSandbox = { window: {} };
+vm.runInNewContext(roundHelperSource, roundHelperSandbox);
+const resetRoundState = roundHelperSandbox.window.BBM_resetRoundRendererState;
+assert.equal(typeof resetRoundState, 'function', 'shared round reset helper is loaded and callable');
+const repairState = {
+  item: { type: 'u', order: ['A', 'B', 'C'], correct: 'A' },
+  locked: true, pick: 'B', lastOk: false,
+  seq: ['A', 'C'], bankUsed: [0, 2], pairs: { left: 'right' }, selL: 'left',
+  hints: 2, tries: 3, firstOk: false, gatau: true,
+  hintHistory: ['hint-1', 'hint-2'], learningHistory: ['attempt-1', 'attempt-2'],
+  elim: ['B', 'A']
+};
+const reverseShuffle = values => values.slice().reverse();
+resetRoundState(repairState, reverseShuffle);
+assert.deepEqual(repairState.seq, [], 'repair round clears the actual sequence state');
+assert.deepEqual(repairState.bankUsed, [], 'repair round clears selected token indexes');
+assert.deepEqual(repairState.pairs, {}, 'repair round clears actual pair-match state');
+assert.equal(repairState.selL, null, 'repair round clears the selected left pair');
+assert.equal(repairState.locked, false);
+assert.equal(repairState.pick, null);
+assert.equal(repairState.lastOk, null);
+assert.deepEqual(repairState.bank, ['C', 'B', 'A'], 'repair round reshuffles the word bank');
+assert.equal(repairState.hints, 2, 'hint ladder count is preserved');
+assert.equal(repairState.tries, 3, 'attempt history count is preserved');
+assert.equal(repairState.firstOk, false, 'first-answer history is preserved');
+assert.equal(repairState.gatau, true, 'GATAU history is preserved');
+assert.deepEqual(repairState.hintHistory, ['hint-1', 'hint-2'], 'hint event history is preserved');
+assert.deepEqual(repairState.learningHistory, ['attempt-1', 'attempt-2'], 'learning history is preserved');
+assert.deepEqual(repairState.elim, ['B'], 'eliminated choices are preserved except the answer');
+
+const roundTwoSource = readFileSync(new URL('../public/bank-soal/bank-soal-bindo-kelas4-new.html', import.meta.url), 'utf8');
+const stripStart = roundTwoSource.indexOf('function strip(){');
+const stripEnd = roundTwoSource.indexOf('function pairKey(', stripStart);
+assert.ok(stripStart >= 0 && stripEnd > stripStart, 'real round chip renderer exists');
+const stripFunction = roundTwoSource.slice(stripStart, stripEnd);
+const stripNode = { innerHTML: '' };
+const roundTwoSandbox = {
+  S: { round: 2, queue: [], mode: 2, streak: 0, passNew: 0, paused: false },
+  $: id => id === 'strip' ? stripNode : { innerHTML: '' },
+  closedN: () => 0
+};
+vm.runInNewContext(stripFunction + '\\nstrip();', roundTwoSandbox);
+assert.match(stripNode.innerHTML, /<b>2<\\/b> Ronde/, 'round-two active chip displays round 2 in the actual renderer');
+assert.ok(roundTwoSource.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), 'actual repair transition increments round and resets each unresolved state through shared helper');
+console.log('UJI PERILAKU RONDE 2 HIJAU — state seq/bankUsed/pairs benar-benar kosong; chip ronde 2 tampil; hint ladder/history tetap.');
+
 const duplicateTokenBank = ['What', 'do', 'you', 'do', 'on', 'Sundays'];
 const selectedTokens = [];
 const selectedIndexes = [];
