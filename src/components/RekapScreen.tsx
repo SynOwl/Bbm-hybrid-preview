@@ -133,6 +133,38 @@ export const RekapScreen: React.FC = () => {
     ? Math.round(nilaiList.reduce((a, b) => a + b, 0) / nilaiList.length)
     : null;
 
+  // Export hanya membaca snapshot minggu berjalan; tidak menulis/mengubah ledger.
+  const handleExportMasteryLedger = () => {
+    try {
+      const weekDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      const day = (weekDate.getUTCDay() + 6) % 7;
+      weekDate.setUTCDate(weekDate.getUTCDate() - day);
+      const week = weekDate.getUTCFullYear() + '-' + String(weekDate.getUTCMonth() + 1).padStart(2, '0') + '-' + String(weekDate.getUTCDate()).padStart(2, '0');
+      const keyed = JSON.parse(localStorage.getItem('progress-minggu-' + week) || 'null');
+      const legacy = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+      const snapshot = keyed?.week === week ? keyed : legacy?.week === week ? legacy : weeklyProgress;
+      const payload = {
+        schema: 'bbm-weekly-mastery-export-v1',
+        exportedAt: new Date().toISOString(),
+        week,
+        progress: { mapel: snapshot?.mapel && typeof snapshot.mapel === 'object' ? snapshot.mapel : {} },
+        weekly: { results: Array.isArray(snapshot?.results) ? snapshot.results : [] }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'bbm-ledger-grace-' + week + '.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('✅ Export ledger JSON berhasil diunduh. Kirim file ini ke Mami.');
+    } catch (error) {
+      showToast('⚠️ Export ledger gagal. Data lokal tidak diubah; coba lagi.');
+    }
+  };
+
   const handleKirimRekapWA = () => {
     suaraKlik();
     let pesan = '📊 REKAP MINGGUAN GRACE\n\n';
@@ -457,6 +489,8 @@ export const RekapScreen: React.FC = () => {
             })
         )}
       </div>
+
+      <button className="btn-p" onClick={handleExportMasteryLedger}>📦 Export Ledger JSON (untuk audit Mami)</button>
 
       <button className="btn-p" onClick={handleKirimRekapWA}>
         💬 Kirim Rekap ke Mami
