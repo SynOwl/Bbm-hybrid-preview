@@ -50,6 +50,12 @@ const server = createServer((req, res) => {
     res.end(harness);
     return;
   }
+  if (url.pathname === '/bank-soal/bank-round-renderer.js') {
+    const helper = readFileSync(new URL('../public/bank-soal/bank-round-renderer.js', import.meta.url), 'utf8');
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+    res.end(helper);
+    return;
+  }
   const match = url.pathname.match(/^\/bank-soal\/(bank-soal-(?:bing|bindo|ppkn|pjok|ipas|mtk|pabd|potek|sbdp|pem-literasi)-kelas4-new\.html)$/);
   if (!match) { res.writeHead(404); res.end('Not found'); return; }
   try {
@@ -90,7 +96,7 @@ try {
     return { page, frame };
   }
 
-  async function answer(frame, questions, forceWrong) {
+  async function answer(frame, questions, forceWrong, expectedHint = 1) {
     await frame.locator('#bL').waitFor({ state: 'visible', timeout: 10000 });
     const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
     const entry = questions.get(id);
@@ -148,7 +154,7 @@ try {
       if (type === 'BS') {
         assert.match(counter, /0\/1/, 'B/S tidak memakai ladder otomatis');
       } else {
-        assert.match(counter, /1\/4/, 'jawaban salah pertama otomatis menampilkan hint 1/4');
+        assert.match(counter, new RegExp(expectedHint + '\\/4'), 'hint ladder tetap berlanjut sesuai ronde');
         assert.equal(await frame.locator('#qc .fb .key').count(), 0, 'kunci tidak bocor sebelum 4/4');
       }
     }
@@ -214,6 +220,62 @@ try {
     assert.ok(retryReport.includes('— LOG —'), bank + ': laporan Mode 2 tetap memiliki log');
     console.log('E2E MODE 2 LULUS: ' + bank + ' — satu jawaban salah masuk ronde perbaikan dan tercatat ulang.');
     await retryPage.close();
+  }
+
+  // Round-reset E2E for every active subject bank.
+  for (const bank of banks) {
+    const questions = loadQuestions(bank);
+    const page = await context.newPage();
+    page.on('pageerror', (error) => console.error('BANK PAGE ERROR ' + bank + ' round-reset: ' + error.stack));
+    await page.goto(baseUrl + '/harness?bank=' + bank);
+    const frame = page.frameLocator('#bank');
+    await frame.locator('#scSetup').waitFor({ state: 'visible' });
+    await frame.locator('[data-mode="2"]').click();
+    await frame.locator('[data-n="40"]').click();
+    await frame.locator('#btnStart').click();
+    await frame.locator('#scQuiz').waitFor({ state: 'visible' });
+
+    const wrongTypes = new Set();
+    for (let i = 0; i < 40; i += 1) {
+      const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
+      const type = questions.get(id)?.type;
+      const forceWrong = ['PG', 'IS', 'MM', 'UU'].includes(type) && !wrongTypes.has(type);
+      await answer(frame, questions, forceWrong);
+      if (forceWrong) wrongTypes.add(type);
+    }
+    assert.deepEqual([...wrongTypes].sort(), ['IS', 'MM', 'PG', 'UU'], bank + ': ronde 1 salah pada setiap renderer interaktif');
+
+    const retryTypes = [
+      { type: 'PG', selector: '[data-o]' },
+      { type: 'IS', selector: '[data-o]' },
+      { type: 'MM', selector: '[data-l]' },
+      { type: 'UU', selector: '[data-u]' }
+    ];
+    for (const expected of retryTypes) {
+      const id = (await frame.locator('#qc .badge.id').first().textContent()).trim();
+      assert.equal(questions.get(id)?.type, expected.type, bank + ': ronde 2 renderer ' + expected.type);
+      assert.match(await frame.locator('#qc .hc').textContent(), /1\/4/, bank + ' ' + expected.type + ': hint ladder dipertahankan');
+      assert.equal(await frame.locator('#qc .fb .key').count(), 0, bank + ' ' + expected.type + ': kunci belum terbuka sebelum 4/4');
+      const controls = frame.locator('#qc ' + expected.selector);
+      assert.ok(await controls.count() > 0, bank + ' ' + expected.type + ': kontrol tersedia');
+      assert.equal(await controls.evaluateAll((els) => els.every((el) => !el.disabled)), true, bank + ' ' + expected.type + ': kontrol aktif kembali');
+      if (expected.type === 'PG' || expected.type === 'IS') {
+        assert.equal(await frame.locator('#qc [data-o].sel').count(), 0, bank + ' ' + expected.type + ': pilihan lama kosong');
+      } else if (expected.type === 'MM') {
+        assert.equal(await frame.locator('#qc .pairs .pair').count(), 0, bank + ': pasangan lama kosong');
+        assert.equal(await frame.locator('#qc [data-r]').evaluateAll((els) => els.every((el) => !el.disabled)), true, bank + ': opsi pasangan kanan aktif');
+      } else {
+        assert.equal(await frame.locator('#qc [data-ri]').count(), 0, bank + ': susunan lama kosong');
+        assert.equal(await frame.locator('#bL').isDisabled(), true, bank + ': kunci menunggu susunan lengkap');
+        await controls.first().click();
+        assert.equal(await frame.locator('#bL').isDisabled(), true, bank + ': kunci tetap nonaktif untuk susunan parsial');
+        await frame.locator('#qc [data-ri]').first().click();
+      }
+      await answer(frame, questions, false);
+    }
+    await frame.locator('#scRes').waitFor({ state: 'visible', timeout: 15000 });
+    console.log('E2E ROUND RESET LULUS: ' + bank + ' — PG/IS/MM/UU aktif ronde 2, state bersih, hint terjaga, sesi selesai.');
+    await page.close();
   }
 
   await context.close();
