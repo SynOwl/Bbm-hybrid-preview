@@ -348,6 +348,7 @@ assert.equal(repeatedKey.filter(word => word === 'do').length, 2, 'regression an
 console.log('UJI KATA BERULANG B. INGGRIS HIJAU — bing-u-014 mempertahankan dua token do dan kedua kemunculannya dapat dipilih.');
 
 const dailyWaHelper=readFileSync(new URL('../public/bank-soal/bank-wa-daily.js',import.meta.url),'utf8');
+assert.ok(dailyWaHelper.includes('const status=holiday?"🎁 Hari Libur":'), 'shared bank report prioritizes Hari Libur during the holiday bonus window');
 assert.ok(dailyWaHelper.includes('📅 HARI INI:'),'shared bank builder includes HARI INI');
 assert.ok(dailyWaHelper.includes('💰 HADIAH:'),'shared bank builder includes HADIAH');
 assert.ok(dailyWaHelper.includes('MOHON BUKA FAMILY LINK'),'shared bank builder always includes Family Link request');
@@ -356,6 +357,7 @@ for(const file of ["bank-soal-bindo-kelas4-new.html","bank-soal-bing-kelas4-new.
 const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen.tsx',import.meta.url),'utf8');
 assert.ok(wrapperReportSource.includes('resultMode === 1 ? Math.max(0, Number(count) || 0) * 5 : awardedMinutes'),'Mode 1 keeps its existing per-question formula; Mode 2 report uses the actual first-session award');
 assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previous.sesi)'),'Mode 2 award is tied to the first weekly session (1/3), not question count');
+assert.ok(wrapperReportSource.includes("getDailyQuotaConfig().isHolidayBonus ? '🎁 Hari Libur'"), 'session report shows Hari Libur throughout the holiday bonus window, including weekdays');
 assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-count × 6 formula is removed');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');
