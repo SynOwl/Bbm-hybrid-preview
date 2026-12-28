@@ -29,7 +29,9 @@ assert.ok(app.includes('KONFIRMASI_PENDING'), 'Yes path persists confirmation so
 assert.ok(app.includes('BELUM TERKIRIM'), 'No path is persisted as not sent');
 assert.ok(app.includes('potongKuota(session.mapel, id, true)'), 'Mode 2 uses session ID for idempotent subject quota');
 assert.ok(app.includes('bbm_mode1_progress_recorded_'), 'Mode 1 has a session-ID idempotency guard');
-assert.ok(app.includes('kuota: 3'), 'Mode 1 preserves weekly quota and records progress');
+assert.ok(app.includes('mode: 1'), 'Mode 1 remains archived with an explicit mode marker');
+assert.ok(!/prior\.mapel\[code\]\s*=/.test(app), 'Mode 1 pending confirmation never increments Mode 2 weekly quota');
+assert.ok(app.includes('repairWeeklyQuotaProgress(localStorage)'), 'Mode 2 pending confirmation repairs weekly quota after commit');
 assert.ok(app.includes('aria-modal="true"') && app.includes('role="dialog"'), 'blocking full-screen confirmation dialog is accessible');
 
 assert.ok(soal.includes("closest?.('#btnCopy, #btnTxt')"), 'Copy and TXT clicks are intercepted');
