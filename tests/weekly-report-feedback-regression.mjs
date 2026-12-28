@@ -14,6 +14,11 @@ assert.ok(screen.includes('hintHelpfulness: feedbackHintHelpfulness'), 'weekly f
 assert.ok(screen.includes('questionTypeComment: feedbackQuestionTypeComment.trim()'), 'weekly feedback stores optional question-type comment');
 assert.ok(screen.includes('entry.pass') && screen.includes('entry.wajibUlang'), 'mini report shows pass and wajib ulang');
 assert.ok(screen.includes('appendWeeklyWaLog'), 'mini/session report sends are logged');
+assert.ok(screen.includes("bbm_weekly_feedback_prompted_week_v1"), 'first weekly session feedback prompt is tracked once per WIB week');
+assert.ok(screen.includes("bbm_weekly_feedback_reminder_week_v1"), 'Sunday / ten-subject reminder has its own once-per-week guard');
+assert.ok(screen.includes("const firstPromptDue = !hasWeeklyFeedback && promptedWeek !== weekKey"), 'first prompt is independent of weekday and subject completion count');
+assert.ok(screen.includes("const reminderDue = !hasWeeklyFeedback && reminderWeek !== weekKey && (isSunday || completedSubjects >= 10)"), 'Sunday / ten-subject triggers remain a fallback reminder');
+assert.ok(screen.includes('onClick={lewatiFeedbackMingguan}') && screen.includes('Lewati dulu'), 'weekly feedback prompt can be skipped');
 assert.ok(screen.includes('fallback_salin') && screen.includes('berhasil_dikonfirmasi'), 'copy fallback and user-confirmed send states are tracked');
 assert.ok(log.includes('dibuka_menunggu_konfirmasi') && log.includes('berhasil_dikonfirmasi') && log.includes('gagal') && log.includes('fallback_salin'), 'send log supports all requested states');
 assert.ok(log.includes('bbm_weekly_wa_send_log_v1'), 'send log uses its own key and does not alter the reward ledger');

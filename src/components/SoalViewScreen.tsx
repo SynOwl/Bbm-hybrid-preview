@@ -15,6 +15,8 @@ interface SoalViewScreenProps {
 
 const WEEKLY_PROGRESS_KEY = 'bbm_weekly_progress_v1';
 const WEEKLY_ARCHIVE_KEY = 'bbm_weekly_archive_v1';
+const WEEKLY_FEEDBACK_PROMPTED_KEY = 'bbm_weekly_feedback_prompted_week_v1';
+const WEEKLY_FEEDBACK_REMINDER_KEY = 'bbm_weekly_feedback_reminder_week_v1';
 const WEEKLY_MAPELS: Record<string, string> = {
   bing: 'B. Inggris', bindo: 'B. Indonesia', ppkn: 'PPKn', pabd: 'PABD Kristen',
   potek: 'POTEK', ipas: 'IPAS', mtk: 'Matematika', literasi: 'Pem. Literasi',
@@ -1320,10 +1322,27 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     if (weekly.mapel?.[item.mapel]) { weekly.mapel[item.mapel].rating = item.rating; weekly.mapel[item.mapel].mood = item.mood; weekly.mapel[item.mapel].komen = item.komen; }
     saveWeeklyProgress(weekly);
     setFeedbackResult(null);
+    const currentWeekKey = getWeekKeyWIB();
+    const weekKey = String(weekly.week || currentWeekKey);
+    const hasWeeklyFeedback = Boolean(weekly.weeklyFeedback?.waktu);
     const parts = getTodayKeyWIB().split('-').map(Number);
     const isSunday = parts.length === 3 && new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay() === 0;
     const completedSubjects = new Set((Array.isArray(weekly.results) ? weekly.results : []).map((row: any) => String(row?.mapel || '')).filter((key: string) => Boolean(WEEKLY_MAPELS[key]))).size;
-    if (isSunday || completedSubjects >= 10) {
+    let promptedWeek = '';
+    let reminderWeek = '';
+    try {
+      promptedWeek = localStorage.getItem(WEEKLY_FEEDBACK_PROMPTED_KEY) || '';
+      reminderWeek = localStorage.getItem(WEEKLY_FEEDBACK_REMINDER_KEY) || '';
+    } catch {}
+    // The first completed session prompts once per WIB week; Sunday / 10 subjects
+    // remain a separate reminder opportunity when the weekly feedback is still empty.
+    const firstPromptDue = !hasWeeklyFeedback && promptedWeek !== weekKey;
+    const reminderDue = !hasWeeklyFeedback && reminderWeek !== weekKey && (isSunday || completedSubjects >= 10);
+    if (firstPromptDue || reminderDue) {
+      try {
+        if (firstPromptDue) localStorage.setItem(WEEKLY_FEEDBACK_PROMPTED_KEY, weekKey);
+        if (reminderDue) localStorage.setItem(WEEKLY_FEEDBACK_REMINDER_KEY, weekKey);
+      } catch {}
       setFeedbackRating(5); setFeedbackMood('😊'); setFeedbackComfortRating(5); setFeedbackComfortMood('😊');
       setFeedbackFavoriteSubject(item.mapel); setFeedbackDifficultSubject(''); setFeedbackDifficultCustom(''); setFeedbackComment('');
       setShowWeeklyFeedback(true);
@@ -1341,6 +1360,13 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
     const savedProgress = readWeeklyProgressFromStorage() || weekly;
     siapkanWhatsAppSesi(savedProgress);
     setMiniReportProgress(savedProgress);
+  };
+
+  const lewatiFeedbackMingguan = () => {
+    const weekly = readWeeklyProgressFromStorage() || getWeeklyProgress();
+    setShowWeeklyFeedback(false);
+    siapkanWhatsAppSesi(weekly);
+    showToast('Feedback mingguan dilewati. Laporan sesi tetap siap dikirim ke WA Mami.');
   };
   useEffect(() => {
     if (!sessionTimerActive || sessionTimerPaused || sessionTimerSeconds <= 0) return;
@@ -1619,6 +1645,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             <label style={{ display: 'block', fontWeight: 800, margin: '18px 0 6px' }}>i. Komentar bebas (opsional)</label>
             <textarea value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} rows={3} maxLength={500} placeholder="Ceritakan pengalaman Grace memakai app dan belajar semua mapel minggu ini..." style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d8dce7', borderRadius: 12, padding: 12, font: 'inherit', resize: 'vertical' }} />
             <button type="button" onClick={simpanFeedbackMingguan} style={{ width: '100%', marginTop: 14, border: 0, borderRadius: 14, padding: 14, background: 'linear-gradient(120deg,#6559d7,#9275ed)', color: '#fff', fontWeight: 900, fontSize: 15 }}>Simpan Feedback 💙</button>
+            <button type="button" onClick={lewatiFeedbackMingguan} style={{ width: '100%', marginTop: 8, border: '1px solid #d8dce7', borderRadius: 12, padding: 12, background: '#fff', color: '#526079', fontWeight: 800 }}>Lewati dulu — pengingat mingguan bisa muncul lagi</button>
           </div>
         </div>
       )}
