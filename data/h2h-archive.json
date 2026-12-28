@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2026-12-27T16:01:48Z",
+  "updatedAt": "2026-12-28T17:10:59Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,42 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "1goep62WBv0",
+      "title": "clean sweep #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "clean sweep #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-28T13:30:14Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=1goep62WBv0",
+      "thumbnail": "https://img.youtube.com/vi/1goep62WBv0/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "loYfqKjxjSM",
+      "title": "no need to flex #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "no need to flex #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-28T12:30:29Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=loYfqKjxjSM",
+      "thumbnail": "https://img.youtube.com/vi/loYfqKjxjSM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "m-Gv1UJ-BJA",
+      "title": "웃음 교수님들이 펼치는 자컨 평론! 통편집 썰부터 감사패 수여식까지! 최초 수상 거부(?) 사태 일어난 🏆연말 결산 포럼 : 자컨의 밤🏆 | 둘셋하투하 EP.10",
+      "title_id": "웃음 교수님들이 펼치는 자컨 평론! 통편집 썰부터 감사패 수여식까지! 최초 수상 거부(?) 사태 일어난 🏆연말 결산 포럼 : 자컨의 밤🏆 | 둘셋하투하 EP.10",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-28T11:00:06Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=m-Gv1UJ-BJA",
+      "thumbnail": "https://img.youtube.com/vi/m-Gv1UJ-BJA/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "wOuw818KBDo",
       "title": "only one? #Hearts2Hearts #하츠투하츠 #H2H",
@@ -5281,6 +5317,30 @@
     }
   ],
   "shorts": [
+    {
+      "id": "1goep62WBv0",
+      "title": "clean sweep #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "clean sweep #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-28T13:30:14Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=1goep62WBv0",
+      "thumbnail": "https://img.youtube.com/vi/1goep62WBv0/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "loYfqKjxjSM",
+      "title": "no need to flex #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "no need to flex #Hearts2Hearts #하츠투하츠 #H2H",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-28T12:30:29Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=loYfqKjxjSM",
+      "thumbnail": "https://img.youtube.com/vi/loYfqKjxjSM/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "wOuw818KBDo",
       "title": "only one? #Hearts2Hearts #하츠투하츠 #H2H",
