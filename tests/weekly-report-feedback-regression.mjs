@@ -16,8 +16,12 @@ assert.ok(screen.includes('entry.pass') && screen.includes('entry.wajibUlang'), 
 assert.ok(screen.includes('appendWeeklyWaLog'), 'mini/session report sends are logged');
 assert.ok(screen.includes("bbm_weekly_feedback_prompted_week_v1"), 'first weekly session feedback prompt is tracked once per WIB week');
 assert.ok(screen.includes("bbm_weekly_feedback_reminder_week_v1"), 'Sunday / ten-subject reminder has its own once-per-week guard');
-assert.ok(screen.includes("const firstPromptDue = !hasWeeklyFeedback && promptedWeek !== weekKey"), 'first prompt is independent of weekday and subject completion count');
-assert.ok(screen.includes("const reminderDue = !hasWeeklyFeedback && reminderWeek !== weekKey && (isSunday || completedSubjects >= 10)"), 'Sunday / ten-subject triggers remain a fallback reminder');
+assert.ok(screen.includes("const sundayPromptDue = !hasWeeklyFeedback && isSunday && promptedWeek !== weekKey"), 'weekly prompt is restricted to the first completed session on Sunday WIB');
+assert.ok(!screen.includes("const firstPromptDue = !hasWeeklyFeedback && promptedWeek !== weekKey"), 'first-session-any-day trigger is removed');
+assert.ok(screen.includes("const tenSubjectReminderDue = !hasWeeklyFeedback && reminderWeek !== weekKey && completedSubjects >= 10"), 'ten-subject reminder remains available on any day while feedback is empty');
+assert.ok(screen.includes("if (tenSubjectReminderDue && !sundayPromptDue) localStorage.setItem(WEEKLY_FEEDBACK_REMINDER_KEY, weekKey)"), 'skipping Sunday prompt does not consume the separate ten-subject reminder guard');
+assert.ok(screen.includes("if (sundayPromptDue) localStorage.setItem(WEEKLY_FEEDBACK_PROMPTED_KEY, weekKey)"), 'Sunday prompt is guarded once per WIB week; second Sunday session cannot repeat it');
+assert.ok(screen.includes("const isSunday = parts.length === 3 && new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay() === 0"), 'Sunday is determined from WIB date key');
 assert.ok(screen.includes('onClick={lewatiFeedbackMingguan}') && screen.includes('Lewati dulu'), 'weekly feedback prompt can be skipped');
 assert.ok(screen.includes('fallback_salin') && screen.includes('berhasil_dikonfirmasi'), 'copy fallback and user-confirmed send states are tracked');
 assert.ok(log.includes('dibuka_menunggu_konfirmasi') && log.includes('berhasil_dikonfirmasi') && log.includes('gagal') && log.includes('fallback_salin'), 'send log supports all requested states');
