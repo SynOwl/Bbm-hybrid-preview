@@ -1341,14 +1341,15 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       promptedWeek = localStorage.getItem(WEEKLY_FEEDBACK_PROMPTED_KEY) || '';
       reminderWeek = localStorage.getItem(WEEKLY_FEEDBACK_REMINDER_KEY) || '';
     } catch {}
-    // The first completed session prompts once per WIB week; Sunday / 10 subjects
-    // remain a separate reminder opportunity when the weekly feedback is still empty.
-    const firstPromptDue = !hasWeeklyFeedback && promptedWeek !== weekKey;
-    const reminderDue = !hasWeeklyFeedback && reminderWeek !== weekKey && (isSunday || completedSubjects >= 10);
-    if (firstPromptDue || reminderDue) {
+    // The weekly prompt is Sunday-only and appears after the first completed
+    // subject session on that WIB Sunday. The 10-subject reminder stays independent:
+    // skipping the Sunday prompt must not consume its separate reminder guard.
+    const sundayPromptDue = !hasWeeklyFeedback && isSunday && promptedWeek !== weekKey;
+    const tenSubjectReminderDue = !hasWeeklyFeedback && reminderWeek !== weekKey && completedSubjects >= 10;
+    if (sundayPromptDue || tenSubjectReminderDue) {
       try {
-        if (firstPromptDue) localStorage.setItem(WEEKLY_FEEDBACK_PROMPTED_KEY, weekKey);
-        if (reminderDue) localStorage.setItem(WEEKLY_FEEDBACK_REMINDER_KEY, weekKey);
+        if (sundayPromptDue) localStorage.setItem(WEEKLY_FEEDBACK_PROMPTED_KEY, weekKey);
+        if (tenSubjectReminderDue && !sundayPromptDue) localStorage.setItem(WEEKLY_FEEDBACK_REMINDER_KEY, weekKey);
       } catch {}
       setFeedbackRating(5); setFeedbackMood('😊'); setFeedbackComfortRating(5); setFeedbackComfortMood('😊');
       setFeedbackFavoriteSubject(item.mapel); setFeedbackDifficultSubject(''); setFeedbackDifficultCustom(''); setFeedbackComment('');
