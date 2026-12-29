@@ -320,6 +320,7 @@ background:linear-gradient(135deg,var(--kunyit),var(--delima));color:#fff;font-w
 <canvas id="fx"></canvas>
 <div class="toast" id="toast"></div>
 <div class="sr" id="live" aria-live="polite"></div>
+<script src="./bank-round-renderer.js"></script>
 <script src="./bank-wa-daily.js"></script>
 <script>
 "use strict";
@@ -500,7 +501,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clear
 function mget(id){if(!P.mastery[id])P.mastery[id]={pass:0,hint:0,wrong:0,seen:0};return P.mastery[id]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({mastery:P.mastery,repeat:P.repeat,cfg:{mode:S.mode,count:S.count,shuffle:S.shuffle,showMeta:S.showMeta,timer:S.timer,tsec:S.tsec,prio:S.prio,muted:S.muted}}))}catch(e){}}
 function prune(){P.repeat=P.repeat.filter(id=>{const m=P.mastery[id];return !(m&&m.pass>=3)})}
-function closed(s){return S.mode===1?s.locked:s.solved}
+function closed(s){return S.mode===1?s.locked:s.resolved===true}
 function closedN(l){return l.filter(closed).length}
 function clean(s){return s.firstOk===true&&s.hints===0}
 let AC=null;
@@ -538,7 +539,7 @@ function renderSetup(){
  $("tV").textContent=S.tsec;
  $("btnSound").textContent=S.muted?"🔇":"🔊";$("btnSound").classList.toggle("off",S.muted);
 }
-function fresh(it){return{item:it,tries:0,hints:0,gatau:false,firstOk:null,solved:false,locked:false,pick:null,lastOk:null,shown:[],elim:[],
+function fresh(it){return{item:it,tries:0,hints:0,gatau:false,firstOk:null,solved:false,resolved:false,retryRequired:false,locked:false,pick:null,lastOk:null,shown:[],elim:[],
  order:it.type==="p"||it.type==="i"?shuf(it.opts):null,seq:[],bankUsed:[],pairs:{},selL:null,bank:it.type==="u"?shuf(it.order):null,
  mleft:it.type==="m"?shuf(it.pairs.map(p=>p[0])):null,mright:it.type==="m"?shuf(it.pairs.map(p=>p[1])):null}}
 function build(){
@@ -565,11 +566,9 @@ function advance(){
  const g=S.groups[S.gi];
  if(g&&S.qi<g.items.length-1){S.qi++;renderQ();return}
  if(S.gi<S.groups.length-1){S.gi++;S.qi=0;renderQ();return}
- const un=S.queue.filter(s=>!s.solved);
+ const un=S.queue.filter(s=>!s.resolved||s.retryRequired);
  if(S.mode===2&&un.length){
-  S.round++;un.forEach(s=>{s.locked=false;s.pick=null;s.lastOk=null;s.seq=[];s.bankUsed=[];s.pairs={};s.selL=null;s.elim=s.elim.filter(o=>o!==s.item.correct);
-   if(s.item.type==="p"||s.item.type==="i")s.order=shuf(s.item.opts);if(s.item.type==="u")s.bank=shuf(s.item.order);
-   if(s.item.type==="m"){s.mleft=shuf(s.item.pairs.map(p=>p[0]));s.mright=shuf(s.item.pairs.map(p=>p[1]))}});
+  S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));
   const order=["p","b","i","m","u"];
   S.groups=order.map(t=>({type:t,label:TNAME[t],items:un.filter(s=>s.item.type===t).map(s=>s.item)})).filter(g2=>g2.items.length);
   S.gi=0;S.qi=0;S.viewKey="";S.left=0;toast("Ronde perbaikan "+S.round+" · "+un.length+" soal diulang");renderQ();return}
@@ -691,7 +690,7 @@ function hint(st,g){
  if(S.mode===2&&it.type!=="b"&&g){
   const m=mget(it.id),answer=answerForHint(it);
   st.shown.push({t:"GATAU — jawaban dan penjelasan",x:"Jawaban benar: "+answer+". "+it.exp,g:true});
-  st.hints=1;st.gatau=true;st.solved=true;st.locked=true;st.lastOk=false;st.firstOk=false;st.tries++;
+  st.hints=1;st.gatau=true;st.solved=true;st.resolved=true;st.retryRequired=true;st.locked=true;st.lastOk=false;st.firstOk=false;st.tries++;
   m.seen++;m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id);
   S.streak=0;S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok:false,hints:st.hints,tries:st.tries,round:S.round,gatau:true});
   save();sfx.hint();renderQ();return;
@@ -720,10 +719,10 @@ function lock(st,to){
  st.lastOk=ok;st.locked=true;
  const m=S.mode===2?mget(it.id):{pass:0};if(S.mode===2)m.seen++;if(st.firstOk===null)st.firstOk=ok;
  let earned=false;
- if(ok){st.solved=true;
+ if(ok){st.solved=true;st.resolved=true;if(S.mode===2)st.retryRequired=st.tries>1?false:st.hints>0;
   if(S.mode===2&&clean(st)){const b=m.pass;m.pass=Math.min(m.pass+1,3);if(m.pass>b){earned=true;S.passNew++}S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;
   if(S.streak>=3){sfx.st();burst(34)}else sfx.ok()}
- else{if(S.mode===2)m.wrong++;S.streak=0;if(S.mode===1)st.solved=true;else if(S.mode===2&&it.type!=="b"){if(st.hints<4)autoHint(st);else{st.solved=true;st.revealedAfterHints=true}}sfx.no()}
+ else{if(S.mode===2){m.wrong++;st.retryRequired=true;if(!P.repeat.includes(it.id))P.repeat.push(it.id);}S.streak=0;if(S.mode===1)st.solved=true;else if(S.mode===2&&it.type!=="b"){if(st.hints<4)autoHint(st);else{st.solved=true;st.resolved=true;st.revealedAfterHints=true;st.retryRequired=true;}}sfx.no()}
  if(S.mode===2&&st.hints>0){if(it.type==="b")m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
  if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round});
@@ -737,7 +736,7 @@ function lock(st,to){
 }
 function finish(){
  clearInterval(S.tick);S.tick=null;S.paused=false;
- const n=S.queue.length,fo=S.queue.filter(clean).length,sol=S.queue.filter(s=>s.solved).length,
+ const n=S.queue.length,fo=S.queue.filter(s=>s.firstOk===true).length,sol=closedN(S.queue),
   h=S.queue.reduce((a,s)=>a+s.hints,0),pct=n?Math.round(fo/n*100):0,stars=pct>=90?5:pct>=75?4:pct>=60?3:pct>=40?2:1,
   rep=S.mode===1?[]:S.queue.filter(s=>s.hints>0).map(s=>s.item.id);
  const elapsedMs=Math.max(0,Date.now()-S.t0-S.pausedMs-(S.paused&&S.pauseAt?Date.now()-S.pauseAt:0));
