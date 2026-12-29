@@ -471,7 +471,7 @@ const roundTwoSandbox = {
   closedN: () => 0
 };
 vm.runInNewContext(stripFunction + '\\nstrip();', roundTwoSandbox);
-assert.match(stripNode.innerHTML, /<b>2<\\/b> Ronde/, 'round-two active chip displays round 2 in the actual renderer');
+assert.match(stripNode.innerHTML, /<b>2<\/b> Ronde/, 'round-two active chip displays round 2 in the actual renderer');
 assert.ok(roundTwoSource.includes('S.round++;un.forEach(s=>window.BBM_resetRoundRendererState(s,shuf));'), 'actual repair transition increments round and resets each unresolved state through shared helper');
 console.log('UJI PERILAKU RONDE 2 HIJAU — state seq/bankUsed/pairs benar-benar kosong; chip ronde 2 tampil; hint ladder/history tetap.');
 
