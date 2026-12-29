@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
 import { getDailyQuotaState } from '../utils/dailyLedger';
+import { archiveExpiredWeeklyBonus, claimWeeklyBonus, getWeeklyBonusWeekWIB } from '../utils/weeklyBonusLedger';
 import { MAPEL } from '../data/constants';
 import {
   buildMode1BonusRequestLines,
@@ -15,31 +16,9 @@ import { buildCompletedMode1BonusRows, filterCompletedMode1ResultsForWibDay } fr
 type BonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 type BonusLedger = { week: string; bonuses: BonusItem[]; claimed?: string[] };
 
-const bonusWeekWIB = () => {
-  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
-  const day = d.getUTCDay();
-  d.setUTCDate(d.getUTCDate() - ((day + 6) % 7));
-  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
-};
-const readLedger = (): BonusLedger => {
-  const week = bonusWeekWIB();
-  try {
-    const value = JSON.parse(localStorage.getItem('bbm_weekly_bonus_v1') || 'null');
-    if (value?.week === week && Array.isArray(value.bonuses)) return { ...value, claimed: Array.isArray(value.claimed) ? value.claimed : [] };
-    if (value?.week && value.week !== week && Array.isArray(value.bonuses) && value.bonuses.length) {
-      let archive: BonusLedger[] = [];
-      try { const parsed = JSON.parse(localStorage.getItem('bbm_weekly_bonus_archive_v1') || '[]'); archive = Array.isArray(parsed) ? parsed : []; } catch {}
-      if (!archive.some(item => item.week === value.week)) {
-        archive.unshift({ ...value, claimed: Array.isArray(value.claimed) ? value.claimed : [] });
-        localStorage.setItem('bbm_weekly_bonus_archive_v1', JSON.stringify(archive.slice(0, 52)));
-      }
-    }
-    const fresh = { week, bonuses: [], claimed: [] };
-    localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify(fresh));
-    return fresh;
-  } catch {}
-  return { week, bonuses: [], claimed: [] };
-};
+const bonusWeekWIB = () => getWeeklyBonusWeekWIB();
+const readLedger = (): BonusLedger => archiveExpiredWeeklyBonus();
+
 const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: number }> => {
   const now = new Date();
   const today = new Date(now.getTime() + 7 * 60 * 60 * 1000);
@@ -109,26 +88,16 @@ export const BonusScreen: React.FC = () => {
   }, []);
 
   const claim = (id: number) => {
-    const current = readLedger();
-    const item = current.bonuses.find(x => x.id === id && !x.diambil);
-    if (!item) { setLedger(current); return; }
     try {
-      const next: BonusLedger = {
-        ...current,
-        bonuses: current.bonuses.map(x => x.id === id ? { ...x, diambil: true } : x),
-        claimed: [...new Set([...(current.claimed || []), item.mapel])],
-      };
-      localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
-      const creditKey = 'bbm_weekly_bonus_device_credited_v1';
-      let credited: string[] = [];
-      try { const parsed = JSON.parse(localStorage.getItem(creditKey) || '[]'); credited = Array.isArray(parsed) ? parsed : []; } catch {}
-      const creditId = current.week + ':' + item.id;
-      if (!credited.includes(creditId)) {
-        localStorage.setItem(creditKey, JSON.stringify([...credited, creditId]));
-        addSaving(Math.max(0, Number(item.menit) || 0));
-        addTodayReward('bonus', Math.max(0, Number(item.menit) || 0));
+      const result = claimWeeklyBonus(id);
+      if (!result.item) { setLedger(result.ledger); return; }
+      const item = result.item;
+      if (result.credited) {
+        const minutes = Math.max(0, Number(item.menit) || 0);
+        addSaving(minutes);
+        addTodayReward('bonus', minutes);
       }
-      setLedger(next);
+      setLedger(result.ledger);
       const currentQuota = dailyQuota();
       setQuota(currentQuota);
       setLastClaim({ id: item.id, mapel: item.mapel, used: currentQuota.used, remaining: currentQuota.remaining });
