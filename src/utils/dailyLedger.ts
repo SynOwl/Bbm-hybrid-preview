@@ -194,7 +194,7 @@ const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: L
     );
     const count = Math.max(0, Math.floor(Number(result?.n) || 0));
     const base = count ? count * 6 : Math.max(0, Math.floor(Number(row?.baseRewardMinutes) || 0));
-    const bonus = Math.max(0, Math.floor(Number(result?.hadiah ?? row?.reward ?? row?.bonusRewardMinutes ?? 0) || 0));
+    const bonus = Math.max(0, Math.floor(Number(result?.hadiah) || 0), Math.floor(Number(row?.reward) || 0), Math.floor(Number(row?.bonusRewardMinutes) || 0));
     if (result && bonus > 0) ensureLegacyBonusArchived(result, bonus, storage, now);
     const baseClaimed = Math.min(base, Math.max(0, cap - used));
     used += baseClaimed;
