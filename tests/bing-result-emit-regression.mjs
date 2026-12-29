@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const source = readFileSync(new URL('../public/bank-soal/bank-soal-bing-kelas4-new.html', import.meta.url), 'utf8');
+const start = source.indexOf('function finish(){');
+const end = source.indexOf('function audit(){', start);
+assert.ok(start >= 0 && end > start, 'B. Inggris finish() exists');
+const finish = source.slice(start, end);
+const result = finish.indexOf('bbmPost(resultPayload)');
+const daily = finish.indexOf('safeDailyLines()');
+const reward = finish.indexOf('safeRewardLines()');
+assert.ok(result >= 0, 'finish emits bbm-result payload');
+assert.ok(daily > result && reward > result, 'result is emitted before report helper rendering');
+assert.ok(finish.includes('typeof window.BBM_BUILD_DAILY_REPORT_LINES==="function"'), 'daily helper is guarded');
+assert.ok(finish.includes('typeof window.BBM_BUILD_REWARD_REPORT_LINES==="function"'), 'reward helper is guarded');
+assert.ok(finish.includes('catch(reportError)'), 'report-box rendering failure is contained');
+assert.ok(finish.includes('reportBoxElement()'), 'fallback populates report box directly');
+console.log('UJI B. INGGRIS RESULT EMIT HIJAU — payload dikirim sebelum helper laporan; fallback laporan tidak membatalkan sesi.');
