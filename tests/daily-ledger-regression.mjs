@@ -47,7 +47,7 @@ const nonIbadahHolidayStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.strin
   date: '2026-12-22', total: 0, days: { '2026-12-22': 0 }
 }) });
 assert.equal(getDailyQuotaState(nonIbadahHolidayStore, ibadahDate).effectiveQuotaMinutes, 480);
-console.log('UJI IBADAH HIJAU — penanda Ibadah mengunci plafon tepat 420 menit tanpa bergantung hari; hari libur tanpa Ibadah tetap memakai konfigurasi bonus.');
+console.log('UJI IBADAH HIJAU — penanda Ibadah membuka cap Mode 2 menjadi 480 menit; hari libur tanpa Ibadah tetap memakai konfigurasi bonus.');
 
 const claimDay = new Date('2026-12-29T05:00:00.000Z'); // 12:00 WIB, holiday cap 480
 const claimStore = new MemoryStorage();
@@ -104,6 +104,22 @@ assert.equal(preservedBonus.bonuses[0].diambil, true, 'backfill preserves the re
 assert.equal(recordDailyClaim('legacy-session', 180, legacyBackfillStore, claimDay).used, 180,
   'replay after backfill remains idempotent');
 console.log('UJI BACKFILL HIJAU — base 180 dipulihkan, bonus +30 tetap di rekening bonus dan status diambil dipertahankan.');
+const legacyNoSessionRowsStore = new MemoryStorage({
+  [DAILY_LEDGER_MIGRATION_KEY]: JSON.stringify({ version: 2, date: '2026-12-29' }),
+  [DAILY_REWARD_KEY]: JSON.stringify({ date: '2026-12-29', total: 30, days: { '2026-12-29': 30 }, sessions: [] }),
+  'progress-minggu-2026-12-28': JSON.stringify({
+    week: '2026-12-28',
+    results: [{ mapel: 'bing', mapid: 'legacy-bing-session', mode: 2, n: 30, hadiah: 30, tanggal: '2026-12-29T06:00:00.000Z' }]
+  })
+});
+assert.equal(getDailyQuotaState(legacyNoSessionRowsStore, claimDay).used, 180,
+  'backfill also recovers committed Mode 2 sessions absent from the old daily sessions array');
+const restoredBingBonus = JSON.parse(legacyNoSessionRowsStore.getItem('bbm_weekly_bonus_v1'));
+assert.equal(restoredBingBonus.bonuses[0].mapel, 'B. Inggris');
+assert.equal(restoredBingBonus.bonuses[0].diambil, false, 'unknown historical take status defaults to saved, not falsely taken');
+console.log('UJI BACKFILL TANPA ROW HIJAU — weekly.results memulihkan sesi Mode 2 yang belum pernah masuk sessions ledger.');
+
+
 const bonusStore = new MemoryStorage();
 assert.equal(saveWeeklyBonus('PPKn', 30, bonusStore, claimDay), true);
 assert.equal(saveWeeklyBonus('PPKn', 30, bonusStore, claimDay), false, 'weekly bonus for a subject is saved only once');
