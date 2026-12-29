@@ -50,6 +50,12 @@ const server = createServer((req, res) => {
     res.end(harness);
     return;
   }
+  if (url.pathname === '/bank-soal/bank-round-renderer.js') {
+    const helper = readFileSync(new URL('../public/bank-soal/bank-round-renderer.js', import.meta.url), 'utf8');
+    res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+    res.end(helper);
+    return;
+  }
   const match = url.pathname.match(/^\/bank-soal\/(bank-soal-(?:bing|bindo|ppkn|pjok|ipas|mtk|pabd|potek|sbdp|pem-literasi)-kelas4-new\.html)$/);
   if (!match) { res.writeHead(404); res.end('Not found'); return; }
   try {
