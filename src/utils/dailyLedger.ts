@@ -115,8 +115,11 @@ const ensureLegacyBonusArchived = (result: any, bonusMinutes: number, storage: L
     let archive: any[] = [];
     try { archive = Array.isArray(JSON.parse(archiveRaw || '[]')) ? JSON.parse(archiveRaw || '[]') : []; } catch {}
     let target: any;
-    if (current?.week === week && Array.isArray(current.bonuses)) target = current;
-    else {
+    if (week === getWeekKeyWIB(now)) {
+      target = current?.week === week && Array.isArray(current.bonuses)
+        ? current
+        : { week, bonuses: [], claimed: [] };
+    } else {
       const archived = archive.find((item: any) => item?.week === week && Array.isArray(item?.bonuses));
       target = archived || { week, bonuses: [], claimed: [] };
     }
