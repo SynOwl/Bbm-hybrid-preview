@@ -1140,7 +1140,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const dailyNow = new Date();
         const dailyKey = getTodayKeyWIB(dailyNow);
         ensureDailyLedgerUnified();
-        const storedLedger = readDailyLedger();
         const storedLedger = readDailyLedger(undefined, dailyNow);
         const weekly = getWeeklyProgress();
         const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
