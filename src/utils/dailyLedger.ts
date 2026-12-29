@@ -110,6 +110,71 @@ export const getDailyQuotaState = (storage: LedgerStorage = localStorage, now: D
   return { ...quota, effectiveQuotaMinutes, ibadahAwarded, used, remaining, maxQuestions: Math.floor(remaining / 6) };
 };
 
+export const recordDailyClaim = (
+  sessionId: string,
+  baseRewardMinutes: number,
+  bonusRewardMinutes = 0,
+  storage: LedgerStorage = localStorage,
+  now: Date = new Date()
+) => {
+  const id = String(sessionId || '').trim();
+  if (!id) throw new Error('Daily claim requires a stable session ID');
+  ensureDailyLedgerUnified(storage, now);
+  const existing = readDailyLedger(storage, now) || {};
+  const today = getTodayKeyWIB(now);
+  const sameDay = existing.date === today;
+  const sessions = sameDay && Array.isArray(existing.sessions) ? [...existing.sessions] : [];
+  const priorIndex = sessions.findIndex((item: any) =>
+    String(item?.sessionId || item?.mapid || '') === id
+  );
+  const prior = priorIndex >= 0 ? sessions[priorIndex] : null;
+  // Legacy rows stored only the weekly bonus in "reward"; subtract it before
+  // replacing the row so a same-ID replay upgrades the old record exactly once.
+  const priorClaimed = Math.max(0, Number(
+    prior?.claimedMinutes ?? prior?.claimed ?? prior?.reward ?? 0
+  ) || 0);
+  const usedBefore = getDailyUsedMinutes(storage, now);
+  const quota = getDailyQuotaState(storage, now);
+  const cap = Math.max(0, Number(quota.effectiveQuotaMinutes) || 0);
+  const usedWithoutPrior = Math.max(0, usedBefore - priorClaimed);
+  const available = Math.max(0, cap - usedWithoutPrior);
+  const base = Math.max(0, Math.floor(Number(baseRewardMinutes) || 0));
+  const bonus = Math.max(0, Math.floor(Number(bonusRewardMinutes) || 0));
+  // Preserve the base award first; only the portion that still fits is
+  // claimable from the bonus. Total daily claims can never exceed the cap.
+  const baseClaimed = Math.min(base, available);
+  const bonusClaimed = Math.min(bonus, Math.max(0, available - baseClaimed));
+  const claimedMinutes = baseClaimed + bonusClaimed;
+  const row = {
+    ...(prior || {}),
+    sessionId: id,
+    mapid: id,
+    baseRewardMinutes: base,
+    bonusRewardMinutes: bonus,
+    baseClaimedMinutes: baseClaimed,
+    bonusClaimedMinutes: bonusClaimed,
+    claimedMinutes,
+    // Keep the legacy field for readers that still display the bonus amount.
+    reward: bonus
+  };
+  if (priorIndex >= 0) sessions[priorIndex] = row;
+  else sessions.push(row);
+  const total = Math.min(cap, usedWithoutPrior + claimedMinutes);
+  const ledger = writeDailyLedgerDay(total, storage, now, {
+    sessions,
+    ...(existing.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: existing.ibadahQuotaAwardedDate } : {})
+  });
+  return {
+    baseRewardMinutes: base,
+    bonusRewardMinutes: bonus,
+    claimedMinutes,
+    capped: claimedMinutes < base + bonus,
+    used: total,
+    remaining: Math.max(0, cap - total),
+    ledger
+  };
+};
+
 export const writeDailyLedgerDay = (
   usedMinutes: number,
   storage: LedgerStorage = localStorage,
