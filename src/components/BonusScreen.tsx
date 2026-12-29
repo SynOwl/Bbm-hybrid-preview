@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { bukaWA } from '../utils/whatsapp';
 import { getDailyQuotaState } from '../utils/dailyLedger';
-import { archiveExpiredWeeklyBonus, claimWeeklyBonus, getWeeklyBonusWeekWIB } from '../utils/weeklyBonusLedger';
+import { archiveExpiredWeeklyBonus, claimWeeklyBonus, getDeviceTimeBonusMinutes, getWeeklyBonusWeekWIB } from '../utils/weeklyBonusLedger';
 import { MAPEL } from '../data/constants';
 import {
   buildMode1BonusRequestLines,
@@ -44,10 +44,11 @@ const dailyQuota = () => {
 };
 
 export const BonusScreen: React.FC = () => {
-  const { go, showToast, setCurrentMode, addSaving, addTodayReward } = useApp();
+  const { go, showToast, setCurrentMode, addTodayReward } = useApp();
   const [ledger, setLedger] = useState<BonusLedger>(readLedger);
   const [notice, setNotice] = useState('');
   const [quota, setQuota] = useState(dailyQuota);
+  const [deviceTimeBonus, setDeviceTimeBonus] = useState(() => getDeviceTimeBonusMinutes());
   const [lastClaim, setLastClaim] = useState<{ id: number; mapel: string; used: number; remaining: number } | null>(null);
   const [earnedRows, setEarnedRows] = useState<Array<{ mapel: string; totalMenit: number }>>(readCompletedMode1BonusRows);
   const [request, setRequest] = useState<Mode1BonusRequest | null>(readMode1BonusRequest);
@@ -59,6 +60,7 @@ export const BonusScreen: React.FC = () => {
   useEffect(() => {
     setLedger(readLedger());
     setQuota(dailyQuota());
+    setDeviceTimeBonus(getDeviceTimeBonusMinutes());
     setRequest(readMode1BonusRequest());
     setEarnedRows(readCompletedMode1BonusRows());
   }, []);
@@ -94,15 +96,15 @@ export const BonusScreen: React.FC = () => {
       const item = result.item;
       if (result.credited) {
         const minutes = Math.max(0, Number(item.menit) || 0);
-        addSaving(minutes);
         addTodayReward('bonus', minutes);
       }
       setLedger(result.ledger);
+      setDeviceTimeBonus(getDeviceTimeBonusMinutes());
       const currentQuota = dailyQuota();
       setQuota(currentQuota);
       setLastClaim({ id: item.id, mapel: item.mapel, used: currentQuota.used, remaining: currentQuota.remaining });
-      setNotice('✅ Bonus +30 menit masuk ke waktu perangkat. Terpakai/Sisa kuota Mode 2 tidak berubah.');
-      showToast('🎁 Bonus masuk ke waktu perangkat satu kali. Pengaturan Family Link tetap manual oleh Mami.');
+      setNotice('✅ Bonus +30 menit masuk ke rekening Waktu Perangkat. Terpakai/Sisa kuota Mode 2 tidak berubah.');
+      showToast('🎁 Bonus tersimpan ke rekening Waktu Perangkat satu kali. Mami tetap mengatur Family Link secara manual.');
     } catch {
       setNotice('⚠️ Status bonus belum bisa disimpan. Coba lagi.');
     }
@@ -194,6 +196,11 @@ export const BonusScreen: React.FC = () => {
           bukaWA(pesan, showToast);
         }}>📨 Kirim status bonus tersimpan ke Mami</button>
       </div>}
+      <div className="card" style={{ padding: 14, marginBottom: 12 }}>
+        <b>⏱️ Rekening Waktu Perangkat</b>
+        <div style={{ fontSize: 24, fontWeight: 900, marginTop: 5 }}>{formatBonusMinutes(deviceTimeBonus)}</div>
+        <div style={{ fontSize: 12, opacity: .75 }}>Bonus mingguan yang sudah diambil. Saldo ini terpisah dari Terpakai/Sisa kuota Mode 2 dan tidak mengubah Family Link otomatis.</div>
+      </div>
       <div style={{ display: 'grid', gap: 10 }}>
         {available.length ? available.map(item => (
           <div key={item.id} className="card" style={{ padding: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
