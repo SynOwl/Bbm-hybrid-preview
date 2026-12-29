@@ -120,10 +120,11 @@ export const BonusScreen: React.FC = () => {
       };
       localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
       const creditKey = 'bbm_weekly_bonus_device_credited_v1';
-      let credited: number[] = [];
+      let credited: string[] = [];
       try { const parsed = JSON.parse(localStorage.getItem(creditKey) || '[]'); credited = Array.isArray(parsed) ? parsed : []; } catch {}
-      if (!credited.includes(item.id)) {
-        localStorage.setItem(creditKey, JSON.stringify([...credited, item.id]));
+      const creditId = current.week + ':' + item.id;
+      if (!credited.includes(creditId)) {
+        localStorage.setItem(creditKey, JSON.stringify([...credited, creditId]));
         addSaving(Math.max(0, Number(item.menit) || 0));
         addTodayReward('bonus', Math.max(0, Number(item.menit) || 0));
       }
