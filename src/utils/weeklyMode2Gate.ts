@@ -1,4 +1,4 @@
-import { repairWeeklyQuotaProgress, weeklyQuotaWeekKeyWIB, type WeeklyQuotaStorage } from './weeklyQuotaRepair';
+import { repairWeeklyQuotaProgress, weeklyQuotaWeekKeyWIB, type WeeklyQuotaStorage } from './weeklyQuotaRepair.ts';
 
 export const WEEKLY_MODE2_SESSION_LIMIT = 3;
 
