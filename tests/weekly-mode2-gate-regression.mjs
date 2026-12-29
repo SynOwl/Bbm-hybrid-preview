@@ -96,6 +96,13 @@ const make = (count) => {
   assert.ok(view.includes('CAP_MINGGUAN_MODE_2_3_DARI_3'), 'a result arriving after the cap is reached is rejected, not committed');
   assert.ok(context.includes('getWeeklyMode2Gate(localStorage, namaMapel)') && context.includes('return false;'), 'central Mode 2 quota commit gate rejects capped sessions before ID/counter writes');
   assert.ok(app.includes('getWeeklyMode2Gate(localStorage, session.mapel)') && app.includes('weeklyCapRejected'), 'pending confirmation also rejects capped Mode 2 sessions');
+  const legacyWaGuard = view.indexOf('const isMode1 = Number(sesi.mode) === 1;');
+  const legacyWaConfirmed = view.indexOf("localStorage.setItem('bbm_confirmed_session_' + sesi.sesi_id", legacyWaGuard);
+  const legacyWaQuota = view.indexOf('potongKuota(sesi.mapel, sesi.sesi_id)', legacyWaGuard);
+  assert.ok(legacyWaGuard >= 0 && legacyWaQuota > legacyWaGuard && legacyWaConfirmed > legacyWaGuard,
+    'legacy WA route checks Mode 2 cap before quota write and confirmed-session write');
+  assert.ok(view.indexOf('getWeeklyMode2Gate(localStorage, sesi.mapel)', legacyWaGuard) < legacyWaConfirmed,
+    'legacy WA route rejects capped Mode 2 before persisting TERKONFIRMASI');
 }
 
 console.log('WEEKLY MODE 2 CAP REGRESSION PASS — 3/3 blocked, <3 allowed, unique session IDs, Mode 1 excluded, WIB reset, all commit guards.');
