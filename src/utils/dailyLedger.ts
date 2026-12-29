@@ -132,7 +132,7 @@ const ensureLegacyBonusArchived = (result: any, bonusMinutes: number, storage: L
       bonuses.push({ id, mapel, menit: minutes, diambil: false });
     }
     const next = { ...target, bonuses, claimed: Array.isArray(target.claimed) ? target.claimed : [] };
-    if (current?.week === week) storage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
+    if (week === getWeekKeyWIB(now)) storage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
     else {
       const nextArchive = archive.filter((item: any) => item?.week !== week);
       nextArchive.unshift(next);
