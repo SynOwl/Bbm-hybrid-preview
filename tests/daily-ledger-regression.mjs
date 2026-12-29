@@ -384,7 +384,7 @@ console.log('AUDIT JUMLAH SOAL GLOBAL HIJAU — pilihan aplikasi mengalahkan def
 const soalViewSource = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
 assert.ok(soalViewSource.includes("String(dayNote?.ibadah || '').trim()"), 'Ibadah activity field is the trigger');
 assert.ok(!soalViewSource.includes("dayNote?.status === 'Ibadah Gereja' || isSunday"), 'weekday is not an Ibadah trigger');
-assert.ok(soalViewSource.includes('writeDailyLedgerDay(7 * 60'), 'Ibadah completion preserves the full seven-hour daily allowance');
+assert.ok(soalViewSource.includes('markDailyIbadahQuota(undefined, dailyNow)'), 'Ibadah activity marks the separate 8-hour Mode 2 cap without overwriting Terpakai');
 assert.ok(soalViewSource.includes('ibadahQuotaAwardedDate'), 'Ibadah quota award is date-locked');
 assert.ok(soalViewSource.includes('awardIbadahDailyQuota();'), 'Mode 1 claim completion also checks Ibadah activity');
 const mode1ClaimSource = soalViewSource.slice(soalViewSource.indexOf('const claimMode ='), soalViewSource.indexOf('const sendBankConfig ='));
