@@ -1409,6 +1409,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const count = Math.max(0, Number(pendingMode1Claim.count) || 0);
       const rewardMinutes = count * 5;
       const completedAt = new Date().toISOString();
+      recordDailyClaim(mapid, rewardMinutes, 0);
       addSaving(rewardMinutes);
       addTodayReward('belajar', rewardMinutes);
       // Mode 1 claim is also a completed subject session for the Ibadah daily allowance.
