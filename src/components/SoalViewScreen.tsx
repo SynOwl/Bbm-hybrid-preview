@@ -336,7 +336,8 @@ const buildWeeklyWhatsAppUrl = (data: any, mapelNama: string, count: number, rew
     return (value < 0 ? '−' : value > 0 ? '+' : '') + label + ' (' + (value < 0 ? '−' : '') + total + ' menit)';
   };
   const familyLinkMinutes = resultMode === 1 ? mode1Net : awardedMinutes;
-  const statusLine = reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
+  const statusLine = getDailyQuotaConfig().isHolidayBonus ? '🎁 Hari Libur'
+    : reportDayNote?.status === 'Hari Sekolah' ? '🏫 Hari Sekolah'
     : reportDayNote?.status === 'Hari Libur' ? '🎈 Hari Libur'
     : reportDayNote?.status === 'Libur Sekolah' ? '📚 Libur Sekolah: ' + (reportDayNote?.reason || '—')
     : '—';
