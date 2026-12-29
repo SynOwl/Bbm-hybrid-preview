@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { expireStaleActiveSession, expireStalePendingSessions } from '../utils/activeSession';
 import { ensureDailyLedgerUnified } from '../utils/dailyLedger';
 import { repairWeeklyQuotaProgress } from '../utils/weeklyQuotaRepair';
+import { getWeeklyMode2Gate } from '../utils/weeklyMode2Gate';
 import { saveWeeklyBonus } from '../utils/weeklyBonusLedger';
 import { ScreenId, H2HEvent, RekapItem, H2HMember, SheetsSyncStatus, GraceStatusPayload, YouTubeArchiveItem, H2HProfile } from '../types';
 import {
@@ -996,13 +997,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const potongKuota = (namaMapel: string, sesiId?: string, bonusMingguan = false): boolean => {
     if (!namaMapel) return false;
-    // ID sesi membuat pencatatan kuota idempoten: satu sesi hanya dihitung sekali.
+    // Replay ID tetap idempoten; jangan menolak commit yang sama sebagai sesi baru.
+    let tersimpan: string[] = [];
     if (sesiId) {
       try {
-        const tersimpan: string[] = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+        tersimpan = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
         if (tersimpan.includes(sesiId)) return false;
-        localStorage.setItem('bbm_sesi_terhitung_v1', JSON.stringify([...tersimpan, sesiId]));
       } catch { return false; }
+    }
+    // Semua pemanggilan potongKuota berasal dari jalur commit Mode 2.
+    // Tolak sebelum ID, counter, daily claim, atau hadiah ditulis jika mapel sudah 3/3.
+    const weeklyGate = getWeeklyMode2Gate(localStorage, namaMapel);
+    if (!weeklyGate.allowed) {
+      showToast('⛔ Kuota Mode 2 ' + namaMapel + ' sudah ' + weeklyGate.used + '/3 minggu ini. Pilih Mode 1 untuk tetap belajar dan mendapat 5 menit per soal.');
+      return false;
+    }
+    if (sesiId) {
+      try { localStorage.setItem('bbm_sesi_terhitung_v1', JSON.stringify([...tersimpan, sesiId])); }
+      catch { return false; }
     }
     const riwayat = { ...riwayatMapelMingguIni };
     const pakai = (riwayat[namaMapel] || 0) + 1;
