@@ -308,6 +308,10 @@ assert.ok(!soalViewSource.includes("dayNote?.status === 'Ibadah Gereja' || isSun
 assert.ok(soalViewSource.includes('writeDailyLedgerDay(7 * 60'), 'Ibadah completion preserves the full seven-hour daily allowance');
 assert.ok(soalViewSource.includes('ibadahQuotaAwardedDate'), 'Ibadah quota award is date-locked');
 assert.ok(soalViewSource.includes('awardIbadahDailyQuota();'), 'Mode 1 claim completion also checks Ibadah activity');
+const mode1ClaimSource = soalViewSource.slice(soalViewSource.indexOf('const claimMode ='), soalViewSource.indexOf('const sendBankConfig ='));
+assert.ok(mode1ClaimSource.includes('recordDailyClaim(mapid, rewardMinutes, 0)'), 'Mode 1 daily usage records the actually claimed base reward once');
+assert.ok(soalViewSource.includes('recordDailyClaim(String(data.mapid), count * 5, rewardMinutes)'), 'B. Inggris Mode 2 includes base plus its existing bonus');
+assert.ok(soalViewSource.includes('recordDailyClaim(String(data.mapid), count * 5, rewardMinutes, undefined, dailyNow)'), 'regular Mode 2 includes base plus its existing bonus using the commit timestamp');
 
 
 // READ-ONLY DAILY QUOTA + WEEKLY REPORT STATUS NOTICE REGRESSION
