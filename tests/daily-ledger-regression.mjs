@@ -470,7 +470,7 @@ for(const file of ["bank-soal-bindo-kelas4-new.html","bank-soal-bing-kelas4-new.
 const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen.tsx',import.meta.url),'utf8');
 assert.ok(wrapperReportSource.includes('resultMode === 1 ? Math.max(0, Number(count) || 0) * 5 : awardedMinutes'),'Mode 1 keeps its existing per-question formula; Mode 2 report uses the actual first-session award');
 assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previous.sesi)'),'Mode 2 award is tied to the first weekly session (1/3), not question count');
-assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-count × 6 formula is removed');
+assert.ok(soalViewSource.includes('count * 6'), 'Mode 2 daily quota uses six minutes per question while its weekly bonus remains separate');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 const bonusScreenSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
 assert.ok(bonusScreenSource.includes('getDeviceTimeBonusMinutes()'), 'BonusScreen displays the separate device-time balance');
