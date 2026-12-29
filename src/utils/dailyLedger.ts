@@ -96,61 +96,95 @@ const getWeekKeyWIB = (now: Date): string => {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 
+const bonusMapelName = (key: string): string => ({
+  bing: 'B. Inggris', bindo: 'B. Indonesia', ppkn: 'PPKn', pabd: 'PABD Kristen',
+  potek: 'POTEK', ipas: 'IPAS', mtk: 'Matematika', literasi: 'Pem. Literasi',
+  pjok: 'PJOK', sbdp: 'SBdP'
+} as Record<string, string>)[String(key || '')] || String(key || '');
+
+const ensureLegacyBonusArchived = (result: any, bonusMinutes: number, storage: LedgerStorage, now: Date) => {
+  const minutes = Math.max(0, Math.floor(Number(bonusMinutes) || 0));
+  if (!minutes) return;
+  const mapel = bonusMapelName(String(result?.mapel || ''));
+  if (!mapel) return;
+  const resultDate = new Date(result?.tanggal || now.toISOString());
+  const week = getWeekKeyWIB(Number.isNaN(resultDate.getTime()) ? now : resultDate);
+  try {
+    const current = parseLedger(storage.getItem('bbm_weekly_bonus_v1')) as any;
+    const archiveRaw = storage.getItem('bbm_weekly_bonus_archive_v1');
+    let archive: any[] = [];
+    try { archive = Array.isArray(JSON.parse(archiveRaw || '[]')) ? JSON.parse(archiveRaw || '[]') : []; } catch {}
+    let target: any;
+    if (current?.week === week && Array.isArray(current.bonuses)) target = current;
+    else {
+      const archived = archive.find((item: any) => item?.week === week && Array.isArray(item?.bonuses));
+      target = archived || { week, bonuses: [], claimed: [] };
+    }
+    const bonuses = Array.isArray(target.bonuses) ? [...target.bonuses] : [];
+    const existingIndex = bonuses.findIndex((item: any) => item?.mapel === mapel);
+    if (existingIndex >= 0) {
+      bonuses[existingIndex] = { ...bonuses[existingIndex], menit: Math.max(minutes, Number(bonuses[existingIndex].menit) || 0) };
+    } else {
+      const id = Math.max(0, ...bonuses.map((item: any) => Number(item?.id) || 0)) + 1;
+      bonuses.push({ id, mapel, menit: minutes, diambil: false });
+    }
+    const next = { ...target, bonuses, claimed: Array.isArray(target.claimed) ? target.claimed : [] };
+    if (current?.week === week) storage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
+    else {
+      const nextArchive = archive.filter((item: any) => item?.week !== week);
+      nextArchive.unshift(next);
+      storage.setItem('bbm_weekly_bonus_archive_v1', JSON.stringify(nextArchive));
+    }
+  } catch {}
+};
+
 const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: Ledger): Ledger => {
   const today = getTodayKeyWIB(now);
   if (ledger.date !== today || !Array.isArray(ledger.sessions) || !ledger.sessions.length) return ledger;
-  // Legacy session rows may have only {mapid, reward}; weekly results retain
-  // the original question count needed to restore the missing base award.
-  const legacyRows = ledger.sessions.filter((row: any) =>
-    row?.mapid && row.baseRewardMinutes === undefined && !Object.prototype.hasOwnProperty.call(row, 'baseRewardMinutes')
-  );
-  if (!legacyRows.length) return ledger;
   let progress: any = null;
   try {
-    progress = JSON.parse(storage.getItem('progress-minggu-' + getWeekKeyWIB(now)) || 'null');
-    if (!progress || progress.week !== getWeekKeyWIB(now)) {
-      progress = JSON.parse(storage.getItem('bbm_weekly_progress_v1') || 'null');
-    }
+    const week = getWeekKeyWIB(now);
+    progress = JSON.parse(storage.getItem('progress-minggu-' + week) || 'null');
+    if (!progress || progress.week !== week) progress = JSON.parse(storage.getItem('bbm_weekly_progress_v1') || 'null');
   } catch {}
   const results = Array.isArray(progress?.results) ? progress.results : [];
-  if (!results.length) return ledger;
-  const todayUsed = clampMinutes(
-    ledger.days && Object.prototype.hasOwnProperty.call(ledger.days, today)
-      ? ledger.days[today]
-      : ledger.total
-  );
   const quota = getDailyQuotaConfig(now);
-  const cap = ledger.ibadahQuotaAwardedDate === today
-    ? DAILY_QUOTA_CONFIG.base_quota
-    : quota.effectiveQuotaMinutes;
-  let remaining = Math.max(0, cap - todayUsed);
-  let addedBase = 0;
+  const ibadah = ledger.ibadahQuotaAwardedDate === today;
+  const cap = ibadah ? Math.max(480, quota.effectiveQuotaMinutes) : quota.effectiveQuotaMinutes;
+  let used = 0;
   let changed = false;
   const sessions = ledger.sessions.map((row: any) => {
-    if (!row?.mapid || Object.prototype.hasOwnProperty.call(row, 'baseRewardMinutes')) return row;
+    const id = String(row?.sessionId || row?.mapid || '');
+    if (!id) return row;
     const result = results.find((item: any) =>
-      String(item?.mapid || '') === String(row.mapid) && Number(item?.mode ?? 2) === 2
+      String(item?.mapid || '') === id && Number(item?.mode ?? 2) === 2
     );
     const count = Math.max(0, Math.floor(Number(result?.n) || 0));
-    if (!count) return row;
-    const base = count * 5;
-    const bonus = Math.max(0, Math.floor(Number(row.reward ?? result?.hadiah ?? 0) || 0));
-    const baseClaimed = Math.min(base, remaining);
-    remaining = Math.max(0, remaining - baseClaimed);
-    addedBase += baseClaimed;
-    changed = true;
-    return {
-      ...row,
-      sessionId: String(row.mapid),
+    const base = count ? count * 6 : Math.max(0, Math.floor(Number(row?.baseRewardMinutes) || 0));
+    const bonus = Math.max(0, Math.floor(Number(result?.hadiah ?? row?.reward ?? row?.bonusRewardMinutes ?? 0) || 0));
+    if (result && bonus > 0) ensureLegacyBonusArchived(result, bonus, storage, now);
+    const baseClaimed = Math.min(base, Math.max(0, cap - used));
+    used += baseClaimed;
+    const normalized = {
+      sessionId: id,
+      mapid: id,
       baseRewardMinutes: base,
-      bonusRewardMinutes: bonus,
       baseClaimedMinutes: baseClaimed,
-      bonusClaimedMinutes: bonus,
-      claimedMinutes: baseClaimed + bonus
+      claimedMinutes: baseClaimed
     };
+    if (Number(row?.baseRewardMinutes) !== base ||
+        Number(row?.baseClaimedMinutes) !== baseClaimed ||
+        Number(row?.claimedMinutes) !== baseClaimed ||
+        Object.prototype.hasOwnProperty.call(row || {}, 'bonusClaimedMinutes') ||
+        Object.prototype.hasOwnProperty.call(row || {}, 'bonusRewardMinutes') ||
+        Object.prototype.hasOwnProperty.call(row || {}, 'reward')) changed = true;
+    return normalized;
   });
-  if (!changed) return ledger;
-  const total = Math.min(cap, todayUsed + addedBase);
+  const total = Math.min(cap, used);
+  const currentTotal = clampMinutes(
+    ledger.days && Object.prototype.hasOwnProperty.call(ledger.days, today) ? ledger.days[today] : ledger.total
+  );
+  if (!changed && currentTotal === total) return ledger;
   return writeDailyLedgerDay(total, storage, now, {
     sessions,
     ...(ledger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: ledger.ibadahQuotaAwardedDate } : {})
@@ -173,7 +207,8 @@ export const getDailyQuotaState = (storage: LedgerStorage = localStorage, now: D
   // Once today's Ibadah allowance is awarded, the daily cap is exactly 7 hours,
   // including during calendar holiday-bonus windows.
   const ibadahAwarded = ledger?.ibadahQuotaAwardedDate === getTodayKeyWIB(now);
-  const effectiveQuotaMinutes = ibadahAwarded ? DAILY_QUOTA_CONFIG.base_quota : quota.effectiveQuotaMinutes;
+  // Ibadah activity unlocks the same 8-hour Mode 2 ceiling as a holiday.
+  const effectiveQuotaMinutes = ibadahAwarded ? Math.max(480, quota.effectiveQuotaMinutes) : quota.effectiveQuotaMinutes;
   const remaining = Math.max(0, effectiveQuotaMinutes - used);
   return { ...quota, effectiveQuotaMinutes, ibadahAwarded, used, remaining, maxQuestions: Math.floor(remaining / 6) };
 };
@@ -181,12 +216,11 @@ export const getDailyQuotaState = (storage: LedgerStorage = localStorage, now: D
 export const recordDailyClaim = (
   sessionId: string,
   baseRewardMinutes: number,
-  bonusRewardMinutes = 0,
   storage: LedgerStorage = localStorage,
   now: Date = new Date()
 ) => {
   const id = String(sessionId || '').trim();
-  if (!id) throw new Error('Daily claim requires a stable session ID');
+  if (!id) throw new Error('Daily Mode 2 claim requires a stable session ID');
   ensureDailyLedgerUnified(storage, now);
   const existing = readDailyLedger(storage, now) || {};
   const today = getTodayKeyWIB(now);
@@ -196,51 +230,45 @@ export const recordDailyClaim = (
     String(item?.sessionId || item?.mapid || '') === id
   );
   const prior = priorIndex >= 0 ? sessions[priorIndex] : null;
-  // Legacy rows stored only the weekly bonus in "reward"; subtract it before
-  // replacing the row so a same-ID replay upgrades the old record exactly once.
-  const priorClaimed = Math.max(0, Number(
-    prior?.claimedMinutes ?? prior?.claimed ?? prior?.reward ?? 0
-  ) || 0);
   const usedBefore = getDailyUsedMinutes(storage, now);
-  const quota = getDailyQuotaState(storage, now);
-  const cap = Math.max(0, Number(quota.effectiveQuotaMinutes) || 0);
+  const cap = Math.max(0, Number(getDailyQuotaState(storage, now).effectiveQuotaMinutes) || 0);
+  const priorClaimed = Math.max(0, Number(prior?.baseClaimedMinutes ?? prior?.claimedMinutes ?? 0) || 0);
   const usedWithoutPrior = Math.max(0, usedBefore - priorClaimed);
-  const available = Math.max(0, cap - usedWithoutPrior);
   const base = Math.max(0, Math.floor(Number(baseRewardMinutes) || 0));
-  const bonus = Math.max(0, Math.floor(Number(bonusRewardMinutes) || 0));
-  // Preserve the base award first; only the portion that still fits is
-  // claimable from the bonus. Total daily claims can never exceed the cap.
-  const baseClaimed = Math.min(base, available);
-  const bonusClaimed = Math.min(bonus, Math.max(0, available - baseClaimed));
-  const claimedMinutes = baseClaimed + bonusClaimed;
+  const baseClaimed = Math.min(base, Math.max(0, cap - usedWithoutPrior));
   const row = {
-    ...(prior || {}),
     sessionId: id,
     mapid: id,
     baseRewardMinutes: base,
-    bonusRewardMinutes: bonus,
     baseClaimedMinutes: baseClaimed,
-    bonusClaimedMinutes: bonusClaimed,
-    claimedMinutes,
-    // Keep the legacy field for readers that still display the bonus amount.
-    reward: bonus
+    claimedMinutes: baseClaimed
   };
   if (priorIndex >= 0) sessions[priorIndex] = row;
   else sessions.push(row);
-  const total = Math.min(cap, usedWithoutPrior + claimedMinutes);
+  const total = Math.min(cap, usedWithoutPrior + baseClaimed);
   const ledger = writeDailyLedgerDay(total, storage, now, {
     sessions,
     ...(existing.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: existing.ibadahQuotaAwardedDate } : {})
   });
   return {
     baseRewardMinutes: base,
-    bonusRewardMinutes: bonus,
-    claimedMinutes,
-    capped: claimedMinutes < base + bonus,
+    claimedMinutes: baseClaimed,
+    capped: baseClaimed < base,
     used: total,
     remaining: Math.max(0, cap - total),
     ledger
   };
+};
+
+export const markDailyIbadahQuota = (
+  storage: LedgerStorage = localStorage,
+  now: Date = new Date()
+): Ledger => {
+  const today = getTodayKeyWIB(now);
+  const used = getDailyUsedMinutes(storage, now);
+  const ledger = readDailyLedger(storage, now) || {};
+  const sessions = ledger.date === today && Array.isArray(ledger.sessions) ? ledger.sessions : [];
+  return writeDailyLedgerDay(used, storage, now, { sessions, ibadahQuotaAwardedDate: today });
 };
 
 export const writeDailyLedgerDay = (
