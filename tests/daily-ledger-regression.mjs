@@ -89,7 +89,7 @@ const legacyBackfillStore = new MemoryStorage({
   }),
   'progress-minggu-2026-12-28': JSON.stringify({
     week: '2026-12-28',
-    results: [{ mapel: 'ppkn', mapid: 'legacy-session', mode: 2, n: 30, hadiah: 30, tanggal: '2026-12-29T05:00:00.000Z' }]
+    results: [{ mapel: 'ppkn', mapid: 'legacy-session', mode: 2, n: 30, hadiah: 0, tanggal: '2026-12-29T05:00:00.000Z' }]
   }),
   'bbm_weekly_bonus_v1': JSON.stringify({
     week: '2026-12-28', bonuses: [{ id: 1, mapel: 'PPKn', menit: 30, diambil: true }], claimed: ['PPKn']
