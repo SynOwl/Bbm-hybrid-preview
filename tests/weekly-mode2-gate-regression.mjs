@@ -103,6 +103,9 @@ const make = (count) => {
     'legacy WA route checks Mode 2 cap before quota write and confirmed-session write');
   assert.ok(view.indexOf('getWeeklyMode2Gate(localStorage, sesi.mapel)', legacyWaGuard) < legacyWaConfirmed,
     'legacy WA route rejects capped Mode 2 before persisting TERKONFIRMASI');
+  const pendingCommit = view.slice(view.indexOf('pendingResultCommitRef.current = () =>'));
+  assert.ok(pendingCommit.includes('countedIds.includes(String(data.mapid))') && pendingCommit.includes('if (!alreadyCommitted)'),
+    'replaying the same committed session ID remains idempotently allowed at 3/3');
 }
 
 console.log('WEEKLY MODE 2 CAP REGRESSION PASS — 3/3 blocked, <3 allowed, unique session IDs, Mode 1 excluded, WIB reset, all commit guards.');
