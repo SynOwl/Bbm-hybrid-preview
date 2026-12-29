@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useApp } from './context/AppContext';
 import { repairWeeklyQuotaProgress } from './utils/weeklyQuotaRepair';
+import { getWeeklyMode2Gate } from './utils/weeklyMode2Gate';
 import { Header } from './components/Header';
 import { HariScreen } from './components/HariScreen';
 import { DashboardScreen } from './components/DashboardScreen';
@@ -79,6 +80,7 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
         return;
       }
       const now = new Date().toISOString();
+      let weeklyCapRejected = false;
       if (yes) {
         if (Number(session.mode) === 1) {
           const progressKey = 'bbm_mode1_progress_recorded_' + id;
@@ -109,16 +111,28 @@ const SessionConfirmationOverlay: React.FC<{ screen: string; potongKuota: (mapel
             localStorage.setItem(progressKey, '1');
           }
         } else {
-          const counted = potongKuota(session.mapel, id, true);
-          if (counted) catatRekap({ id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0,
-            skor: Number(session.hasil?.nilai) || 0, waktu: now,
-            menit: Math.round((Number(session.hasil?.waktuDetik) || 0) / 60) });
+          const weeklyGate = getWeeklyMode2Gate(localStorage, session.mapel);
+          if (!weeklyGate.allowed) {
+            weeklyCapRejected = true;
+            const rejected = { ...session, status: 'BELUM TERKIRIM', waktu_keputusan: now,
+              konfirmasi_via: 'CAP_MINGGUAN_MODE_2', alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+            localStorage.setItem('bbm_uncommitted_session_' + id, JSON.stringify(rejected));
+            localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+            showToast('⛔ Sesi Mode 2 ditolak: ' + session.mapel + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
+          } else {
+            const counted = potongKuota(session.mapel, id, true);
+            if (counted) catatRekap({ id, jenis: 'Belajar', mapel: session.mapel, jumlahSoal: session.jumlah_soal || 0,
+              skor: Number(session.hasil?.nilai) || 0, waktu: now,
+              menit: Math.round((Number(session.hasil?.waktuDetik) || 0) / 60) });
+          }
         }
-        const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: now, konfirmasi_via: 'KONFIRMASI_PENDING', hasil: session.hasil || {} };
-        localStorage.setItem(confirmedKey, JSON.stringify(confirmed));
-        try { repairWeeklyQuotaProgress(localStorage); } catch {}
-        localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
-        showToast(Number(session.mode) === 1 ? '✅ Progres Mode 1 tercatat tanpa memotong kuota mingguan.' : '✅ Sesi Mode 2 dikonfirmasi; kuota mapel diproses satu kali.');
+        if (!weeklyCapRejected) {
+          const confirmed = { ...session, status: 'TERKONFIRMASI', waktu_konfirmasi: now, konfirmasi_via: 'KONFIRMASI_PENDING', hasil: session.hasil || {} };
+          localStorage.setItem(confirmedKey, JSON.stringify(confirmed));
+          try { repairWeeklyQuotaProgress(localStorage); } catch {}
+          localStorage.setItem('bbm_active_session_v1', JSON.stringify(confirmed));
+          showToast(Number(session.mode) === 1 ? '✅ Progres Mode 1 tercatat tanpa memotong kuota mingguan.' : '✅ Sesi Mode 2 dikonfirmasi; kuota mapel diproses satu kali.');
+        }
       } else {
         const uncommitted = { ...session, status: 'BELUM TERKIRIM', waktu_keputusan: now, konfirmasi_via: 'KONFIRMASI_TIDAK' };
         localStorage.setItem('bbm_uncommitted_session_' + id, JSON.stringify(uncommitted));

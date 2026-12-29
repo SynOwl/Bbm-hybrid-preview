@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ensureDailyLedgerUnified, getDailyUsedMinutes, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay } from '../utils/dailyLedger';
+import { ensureDailyLedgerUnified, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay, recordDailyClaim, markDailyIbadahQuota } from '../utils/dailyLedger';
 import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../utils/bbmResultDiagnostics';
 import { suaraKlik } from '../utils/audio';
@@ -8,6 +8,7 @@ import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mod
 import { getMode2FirstSessionBonusMinutes, isMode1ClaimForCurrentWibDay } from '../utils/bonusRules';
 import { appendWeeklyWaLog, formatWeeklyWaLog } from '../utils/weeklyCommunicationLog';
 import { repairWeeklyQuotaProgress } from '../utils/weeklyQuotaRepair';
+import { getWeeklyMode2Gate } from '../utils/weeklyMode2Gate';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -275,17 +276,6 @@ const formatMinutesForWhatsApp = (value: number) => {
   const minutes = total % 60;
   const readable = hours ? (hours + ' jam' + (minutes ? ' ' + minutes + ' menit' : '')) : (minutes + ' menit');
   return readable + ' (' + total + ' menit)';
-};
-const awardIbadahDailyQuota = (now: Date = new Date()) => {
-  const note = getDailyActivityNote();
-  if (!String(note?.ibadah || '').trim()) return false;
-  const date = getTodayKeyWIB(now);
-  ensureDailyLedgerUnified();
-  const ledger = readDailyLedger() || {};
-  if (ledger.ibadahQuotaAwardedDate === date) return true;
-  const sessions = ledger.date === date && Array.isArray(ledger.sessions) ? ledger.sessions : [];
-  writeDailyLedgerDay(7 * 60, undefined, now, { sessions, ibadahQuotaAwardedDate: date });
-  return true;
 };
 const getDailyActivityNote = () => {
   const today = getTodayKeyWIB();
@@ -609,13 +599,39 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
 
+        const isMode1 = Number(sesi.mode) === 1;
+        if (!isMode1) {
+          let alreadyCommitted = false;
+          try {
+            const countedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+            const existingConfirmed = JSON.parse(localStorage.getItem('bbm_confirmed_session_' + String(sesi.sesi_id)) || 'null');
+            alreadyCommitted = (Array.isArray(countedIds) && countedIds.includes(String(sesi.sesi_id))) ||
+              localStorage.getItem('bbm_bing_quota_counted_' + String(sesi.sesi_id)) === '1' ||
+              existingConfirmed?.status === 'TERKONFIRMASI';
+          } catch {}
+          if (!alreadyCommitted) {
+            const weeklyGate = getWeeklyMode2Gate(localStorage, sesi.mapel);
+            if (!weeklyGate.allowed) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              const rejected = { ...sesi, status: 'BELUM TERKIRIM', waktu_keputusan: new Date().toISOString(),
+                alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+              localStorage.setItem('bbm_uncommitted_session_' + String(sesi.sesi_id), JSON.stringify(rejected));
+              localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+              localStorage.removeItem('bbm_session_ready_confirmation_v1');
+              finishWaSending();
+              showToast('⛔ Sesi Mode 2 ditolak: ' + sesi.mapel + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
+              return;
+            }
+          }
+        }
+
         const skorMatch = laporan.match(/Nilai belajar \(percobaan pertama\):\s*([\d.,]+)/i);
         const skor = skorMatch ? Number(skorMatch[1].replace(',', '.')) : undefined;
         const jamMenit = laporan.match(/TOTAL WAKTU:\s*(?:(\d+)\s*jam\s*)?(\d+)\s*menit/i);
         const detikSaja = laporan.match(/TOTAL WAKTU:\s*(\d+)\s*detik/i);
         const menit = jamMenit ? Number(jamMenit[1] || 0) * 60 + Number(jamMenit[2] || 0) : detikSaja ? 0 : undefined;
         const completedAt = new Date().toISOString();
-        const isMode1 = Number(sesi.mode) === 1;
         const counted = isMode1 ? false : potongKuota(sesi.mapel, sesi.sesi_id);
         const hasil = {
           ...(sesi.hasil || {}),
@@ -792,11 +808,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
         if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }
-        const weekly = getWeeklyProgress();
-        const weeklySubject = weekly.mapel?.[subject];
-        if (sessionMode === 2 && Number(weeklySubject?.sesi || 0) >= 3) {
-          showToast('⛔ Kuota minggu ini untuk ' + mapelNama + ' sudah mencapai 3 sesi.');
-          return;
+        if (sessionMode === 2) {
+          const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+          if (!weeklyGate.allowed) {
+            showToast('⛔ Kuota Mode 2 ' + mapelNama + ' sudah ' + weeklyGate.used + '/3 minggu ini. Pilih Mode 1 untuk tetap belajar (5 menit per soal).');
+            return;
+          }
         }
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         const pendingPrefix = subject + '-pending-';
@@ -832,6 +849,26 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (resultMode === 2) {
+        let alreadyCommitted = false;
+        try {
+          const countedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+          alreadyCommitted = (Array.isArray(countedIds) && countedIds.includes(String(data.mapid))) ||
+            localStorage.getItem('bbm_bing_quota_counted_' + String(data.mapid)) === '1';
+        } catch {}
+        if (!alreadyCommitted) {
+          const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+          if (!weeklyGate.allowed) {
+            const rejected = { ...active, status: 'BELUM TERKIRIM', hasil: data,
+              waktu_keputusan: new Date().toISOString(), alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+            localStorage.setItem('bbm_uncommitted_session_' + String(data.mapid), JSON.stringify(rejected));
+            localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+            localStorage.removeItem('bbm_session_ready_confirmation_v1');
+            showToast('⛔ Sesi Mode 2 ditolak: ' + mapelNama + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1 (5 menit per soal).');
+            return;
+          }
+        }
+      }
       const resultNow = Date.now();
       const measuredElapsedSeconds = sessionStartedAtRef.current
         ? Math.max(0, Math.floor((resultNow - sessionStartedAtRef.current - sessionPausedTotalMsRef.current -
@@ -875,6 +912,27 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         let committed = false;
         pendingResultCommitRef.current = () => {
           if (committed) return true;
+          if (resultMode === 2) {
+            let alreadyCommitted = false;
+            try {
+              const countedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+              alreadyCommitted = (Array.isArray(countedIds) && countedIds.includes(String(data.mapid))) ||
+                localStorage.getItem('bbm_bing_quota_counted_' + String(data.mapid)) === '1';
+            } catch {}
+            if (!alreadyCommitted) {
+              const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+              if (!weeklyGate.allowed) {
+                const rejected = { ...active, status: 'BELUM TERKIRIM', hasil: data,
+                  waktu_keputusan: new Date().toISOString(), alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+                localStorage.setItem('bbm_uncommitted_session_' + String(data.mapid), JSON.stringify(rejected));
+                localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+                localStorage.removeItem('bbm_session_ready_confirmation_v1');
+                pendingResultCommitRef.current = null;
+                showToast('⛔ Sesi Mode 2 ditolak: ' + mapelNama + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
+                return false;
+              }
+            }
+          }
           try {
             const ok = (() => {
                     if (resultMode === 1) {
@@ -936,8 +994,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const firstSession = Number(previous.sesi || 0) === 0;
                       const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
                       if (counted) {
-                        addSaving(rewardMinutes);
-                        addTodayReward('belajar', rewardMinutes);
+                        const dailyNow = new Date();
+                        if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+                        recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
                         catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
                           skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
                         weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
@@ -985,47 +1044,16 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const dailyNow = new Date();
                       const dailyKey = getTodayKeyWIB(dailyNow);
                       ensureDailyLedgerUnified();
-                      const storedLedger = readDailyLedger();
-                      const previousDays = storedLedger?.days && typeof storedLedger.days === 'object' ? storedLedger.days : {};
-                      const hasTodayEntry = Object.prototype.hasOwnProperty.call(previousDays, dailyKey);
-                      const dailyUsedBefore = Math.max(0, Number(hasTodayEntry
-                        ? previousDays[dailyKey]
-                        : storedLedger?.date === dailyKey ? storedLedger.total : 0) || 0);
-                      const sameLedgerDay = storedLedger?.date === dailyKey;
-                      const dailyLedger: any = {
-                        ...(storedLedger || {}),
-                        date: dailyKey,
-                        total: dailyUsedBefore,
-                        days: { ...previousDays },
-                        sessions: sameLedgerDay && Array.isArray(storedLedger?.sessions) ? [...storedLedger.sessions] : []
-                      };
-                      const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
-                      const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
+                      const storedLedger = readDailyLedger(undefined, dailyNow);
                       const weekly = getWeeklyProgress();
                       const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
                       const firstSession = Number(previous.sesi || 0) === 0;
                       const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
-                      rewardWasCapped = false;
-                      if (priorAwardIndex >= 0) {
-                        dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
-                      } else {
-                        dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
+                      if (isWorshipDay || storedLedger?.ibadahQuotaAwardedDate === dailyKey) {
+                        markDailyIbadahQuota(undefined, dailyNow);
                       }
-                      const ibadahQuotaAlreadyAwarded = dailyLedger.ibadahQuotaAwardedDate === dailyKey;
-                      if (isWorshipDay || ibadahQuotaAlreadyAwarded) {
-                        // One completed subject session unlocks the full daily allowance, regardless of question count.
-                        dailyLedger.total = 7 * 60;
-                        dailyLedger.ibadahQuotaAwardedDate = dailyKey;
-                      } else if (priorAwardIndex >= 0) {
-                        const previousReward = Math.max(0, Number(priorAward.reward) || 0);
-                        dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward;
-                      } else {
-                        dailyLedger.total = dailyUsedBefore + rewardMinutes;
-                      }
-                      writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, {
-                        sessions: dailyLedger.sessions,
-                        ...(dailyLedger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: dailyLedger.ibadahQuotaAwardedDate } : {})
-                      });
+                      const claimResult = recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+                      rewardWasCapped = claimResult.capped;
                       const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
                       const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
                       try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
@@ -1123,6 +1151,18 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const completedAt = new Date().toISOString();
         const bingQuotaKey = 'bbm_bing_quota_counted_' + String(data.mapid);
         const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
+        if (!countedAlready) {
+          const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+          if (!weeklyGate.allowed) {
+            const rejected = { ...active, status: 'BELUM TERKIRIM', hasil: data,
+              waktu_keputusan: completedAt, alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+            localStorage.setItem('bbm_uncommitted_session_' + String(data.mapid), JSON.stringify(rejected));
+            localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+            localStorage.removeItem('bbm_session_ready_confirmation_v1');
+            showToast('⛔ Sesi Mode 2 ditolak: ' + mapelNama + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
+            return;
+          }
+        }
         const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
         if (counted) localStorage.setItem(bingQuotaKey, '1');
         const weekly = getWeeklyProgress();
@@ -1131,8 +1171,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const firstSession = Number(previous.sesi || 0) === 0;
         const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
         if (counted) {
-          addSaving(rewardMinutes);
-          addTodayReward('belajar', rewardMinutes);
+          const dailyNow = new Date();
+          if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+          recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
           catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
             skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
           weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
@@ -1180,47 +1221,16 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const dailyNow = new Date();
         const dailyKey = getTodayKeyWIB(dailyNow);
         ensureDailyLedgerUnified();
-        const storedLedger = readDailyLedger();
-        const previousDays = storedLedger?.days && typeof storedLedger.days === 'object' ? storedLedger.days : {};
-        const hasTodayEntry = Object.prototype.hasOwnProperty.call(previousDays, dailyKey);
-        const dailyUsedBefore = Math.max(0, Number(hasTodayEntry
-          ? previousDays[dailyKey]
-          : storedLedger?.date === dailyKey ? storedLedger.total : 0) || 0);
-        const sameLedgerDay = storedLedger?.date === dailyKey;
-        const dailyLedger: any = {
-          ...(storedLedger || {}),
-          date: dailyKey,
-          total: dailyUsedBefore,
-          days: { ...previousDays },
-          sessions: sameLedgerDay && Array.isArray(storedLedger?.sessions) ? [...storedLedger.sessions] : []
-        };
-        const priorAwardIndex = dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid);
-        const priorAward = priorAwardIndex >= 0 ? dailyLedger.sessions[priorAwardIndex] : null;
+        const storedLedger = readDailyLedger(undefined, dailyNow);
         const weekly = getWeeklyProgress();
         const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
         const firstSession = Number(previous.sesi || 0) === 0;
         const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
-        rewardWasCapped = false;
-        if (priorAwardIndex >= 0) {
-          dailyLedger.sessions[priorAwardIndex] = { ...dailyLedger.sessions[priorAwardIndex], reward: rewardMinutes };
-        } else {
-          dailyLedger.sessions.push({ mapid: data.mapid, reward: rewardMinutes });
+        if (isWorshipDay || storedLedger?.ibadahQuotaAwardedDate === dailyKey) {
+          markDailyIbadahQuota(undefined, dailyNow);
         }
-        const ibadahQuotaAlreadyAwarded = dailyLedger.ibadahQuotaAwardedDate === dailyKey;
-        if (isWorshipDay || ibadahQuotaAlreadyAwarded) {
-          // One completed subject session unlocks the full daily allowance, regardless of question count.
-          dailyLedger.total = 7 * 60;
-          dailyLedger.ibadahQuotaAwardedDate = dailyKey;
-        } else if (priorAwardIndex >= 0) {
-          const previousReward = Math.max(0, Number(priorAward.reward) || 0);
-          dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward;
-        } else {
-          dailyLedger.total = dailyUsedBefore + rewardMinutes;
-        }
-        writeDailyLedgerDay(dailyLedger.total, undefined, dailyNow, {
-          sessions: dailyLedger.sessions,
-          ...(dailyLedger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: dailyLedger.ibadahQuotaAwardedDate } : {})
-        });
+        const claimResult = recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+        rewardWasCapped = claimResult.capped;
         const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
@@ -1437,8 +1447,6 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       const completedAt = new Date().toISOString();
       addSaving(rewardMinutes);
       addTodayReward('belajar', rewardMinutes);
-      // Mode 1 claim is also a completed subject session for the Ibadah daily allowance.
-      awardIbadahDailyQuota();
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       const confirmed = {
         ...(active || {}),

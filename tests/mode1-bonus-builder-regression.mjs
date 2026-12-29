@@ -108,7 +108,7 @@ assert.doesNotMatch(wrapper, /firstSession && !isHoliday|firstSession && !bingHo
 assert.match(wrapper, /if \(firstSession\) weekly\.bonusMapel\[subject\]/, 'Mode 2 weekly bonus is recorded on first session regardless of holiday');
 assert.match(wrapper, /mapel: subject, mode: 2, mapid: data\.mapid/);
 assert.match(wrapper, /hadiah: count \* 5/);
-assert.doesNotMatch(wrapper, /count \* 6|Number\(count\) \|\| 0\) \* 6/, 'Mode 2 question-count × 6 formula is removed');
+assert.match(wrapper, /recordDailyClaim\(String\(data\.mapid\), count \* 6/, 'Mode 2 base quota is six minutes per question and separate from weekly +30');
 assert.match(wrapper, /buildMode1BonusRequestLines\(readMode1BonusRequest\(\)\)/);
 
 console.log('UJI BONUS HIJAU — Mode 2 hanya +30 pada 1/3; 2/3 dan 3/3 tanpa tambahan; Builder Mode 1 hanya sesi selesai, otomatis, itemized, tanpa input bebas.');
