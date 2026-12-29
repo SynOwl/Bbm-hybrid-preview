@@ -8,7 +8,7 @@
     "test:ledger": "node --experimental-strip-types tests/daily-ledger-regression.mjs",
     "test:wa-timer": "node tests/wa-report-timer-regression.mjs",
     "test:bank-routing": "node tests/bank-routing-result-regression.mjs",
-    "build": "npm run test:ledger && npm run test:wa-timer && npm run test:weekly-report && npm run test:bank-routing && npm run test:bank-content && npm run test:session-gate && npm run test:mode1-bonus && npm run test:mode2-hints && npm run test:weekly-quota-repair && npm run test:weekly-mode2-gate && tsc && vite build && npm run test:weekly-mastery-export",
+    "build": "npm run test:ledger && npm run test:wa-timer && npm run test:weekly-report && npm run test:bank-routing && npm run test:bank-content && npm run test:session-gate && npm run test:mode1-bonus && npm run test:mode2-hints && npm run test:weekly-quota-repair && npm run test:weekly-mode2-gate && npm run test:bing-result-emit && tsc && vite build && npm run test:weekly-mastery-export",
     "lint": "tsc --noEmit",
     "preview": "vite preview --port 3000",
     "test:bank-content": "node tests/bank-content-audit.mjs",
@@ -19,7 +19,8 @@
     "test:weekly-report": "node tests/weekly-report-feedback-regression.mjs",
     "test:weekly-quota-repair": "node --experimental-strip-types tests/weekly-quota-repair-regression.mjs",
     "test:weekly-mastery-export": "node tests/weekly-mastery-export-regression.mjs",
-    "test:weekly-mode2-gate": "node --experimental-strip-types tests/weekly-mode2-gate-regression.mjs"
+    "test:weekly-mode2-gate": "node --experimental-strip-types tests/weekly-mode2-gate-regression.mjs",
+    "test:bing-result-emit": "node tests/bing-result-emit-regression.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.16.0",
