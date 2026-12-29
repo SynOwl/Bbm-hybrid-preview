@@ -90,10 +90,81 @@ export const readDailyLedger = (storage: LedgerStorage = localStorage, now: Date
   return parseLedger(storage.getItem(DAILY_REWARD_KEY));
 };
 
+const getWeekKeyWIB = (now: Date): string => {
+  const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+};
+
+const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: Ledger): Ledger => {
+  const today = getTodayKeyWIB(now);
+  if (ledger.date !== today || !Array.isArray(ledger.sessions) || !ledger.sessions.length) return ledger;
+  const pending = ledger.sessions.filter((row: any) =>
+    row?.mapid && row.baseRewardMinutes === undefined && row.baseRewardMinutes === null
+  );
+  // Legacy session rows may have only {mapid, reward}; weekly results retain
+  // the original question count needed to restore the missing base award.
+  const legacyRows = ledger.sessions.filter((row: any) =>
+    row?.mapid && row.baseRewardMinutes === undefined && !Object.prototype.hasOwnProperty.call(row, 'baseRewardMinutes')
+  );
+  if (!legacyRows.length) return ledger;
+  let progress: any = null;
+  try {
+    progress = JSON.parse(storage.getItem('progress-minggu-' + getWeekKeyWIB(now)) || 'null');
+    if (!progress || progress.week !== getWeekKeyWIB(now)) {
+      progress = JSON.parse(storage.getItem('bbm_weekly_progress_v1') || 'null');
+    }
+  } catch {}
+  const results = Array.isArray(progress?.results) ? progress.results : [];
+  if (!results.length) return ledger;
+  const todayUsed = clampMinutes(
+    ledger.days && Object.prototype.hasOwnProperty.call(ledger.days, today)
+      ? ledger.days[today]
+      : ledger.total
+  );
+  const quota = getDailyQuotaConfig(now);
+  const cap = ledger.ibadahQuotaAwardedDate === today
+    ? DAILY_QUOTA_CONFIG.base_quota
+    : quota.effectiveQuotaMinutes;
+  let remaining = Math.max(0, cap - todayUsed);
+  let addedBase = 0;
+  let changed = false;
+  const sessions = ledger.sessions.map((row: any) => {
+    if (!row?.mapid || Object.prototype.hasOwnProperty.call(row, 'baseRewardMinutes')) return row;
+    const result = results.find((item: any) =>
+      String(item?.mapid || '') === String(row.mapid) && Number(item?.mode ?? 2) === 2
+    );
+    const count = Math.max(0, Math.floor(Number(result?.n) || 0));
+    if (!count) return row;
+    const base = count * 5;
+    const bonus = Math.max(0, Math.floor(Number(row.reward ?? result?.hadiah ?? 0) || 0));
+    const baseClaimed = Math.min(base, remaining);
+    remaining = Math.max(0, remaining - baseClaimed);
+    addedBase += baseClaimed;
+    changed = true;
+    return {
+      ...row,
+      sessionId: String(row.mapid),
+      baseRewardMinutes: base,
+      bonusRewardMinutes: bonus,
+      baseClaimedMinutes: baseClaimed,
+      bonusClaimedMinutes: bonus,
+      claimedMinutes: baseClaimed + bonus
+    };
+  });
+  if (!changed) return ledger;
+  const total = Math.min(cap, todayUsed + addedBase);
+  return writeDailyLedgerDay(total, storage, now, {
+    sessions,
+    ...(ledger.ibadahQuotaAwardedDate ? { ibadahQuotaAwardedDate: ledger.ibadahQuotaAwardedDate } : {})
+  });
+};
+
 export const getDailyUsedMinutes = (storage: LedgerStorage = localStorage, now: Date = new Date()): number => {
   const today = getTodayKeyWIB(now);
-  const ledger = readDailyLedger(storage, now);
+  let ledger = readDailyLedger(storage, now);
   if (!ledger) return 0;
+  ledger = reconcileLegacyDailyClaims(storage, now, ledger);
   const hasToday = ledger.days && Object.prototype.hasOwnProperty.call(ledger.days, today);
   return clampMinutes(hasToday ? ledger.days?.[today] : ledger.date === today ? ledger.total : 0);
 };
