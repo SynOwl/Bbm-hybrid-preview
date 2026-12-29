@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import { MODE1_OPTIONS, MODE2_OPTIONS } from '../data/constants';
 import { suaraKlik } from '../utils/audio';
 import { getDailyQuotaState } from '../utils/dailyLedger';
+import { getWeeklyMode2Gate } from '../utils/weeklyMode2Gate';
 
 const DAILY_REWARD_KEY = 'bbm_daily_reward_ledger_v1';
 const APP_BUILD_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
@@ -73,9 +74,11 @@ const formatQuota = (minutes: number) => {
 };
 
 export const SoalCountScreen: React.FC = () => {
-  const { go, currentMode, setCurrentJumlah, setCurrentWaktu, setCurrentMetode } = useApp();
+  const { go, currentMode, currentMapel, setCurrentMode, setCurrentJumlah, setCurrentWaktu, setCurrentMetode } = useApp();
   const [pilihan, setPilihan] = useState<{ soal: number; waktu: string } | null>(null);
   const options = currentMode === 1 ? MODE1_OPTIONS : MODE2_OPTIONS;
+  const weeklyMode2Gate = currentMode === 2 ? getWeeklyMode2Gate(localStorage, currentMapel) : null;
+  const weeklyMode2Blocked = Boolean(weeklyMode2Gate && !weeklyMode2Gate.allowed);
   const dailyQuota = dailyQuotaState();
   const mode2Unavailable = false;
   const diagnosticLedgerRaw = (() => { try { return localStorage.getItem(DAILY_REWARD_KEY) ?? '(key tidak ada)'; } catch { return '(localStorage tidak dapat dibaca)'; } })();
@@ -125,17 +128,29 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       {currentMode === 2 && <div style={{ background: mode2Unavailable ? '#fff0f0' : '#eef8ff', border: '1px solid ' + (mode2Unavailable ? '#f3b6b6' : '#b8ddf4'), borderRadius: 14, padding: 13, marginBottom: 14, color: '#303957', lineHeight: 1.5 }}>
         <><b>Hadiah tercatat penuh sesuai jumlah soal (6 menit per soal).</b><br />Plafon penggunaan HP diatur oleh Mami melalui Family Link.</>
       </div>}
-      <div>
-        {options.map((opt) => {
-          const disabled = false;
-          return <div key={opt.soal} className="opt-item" role="button" aria-disabled={disabled} tabIndex={disabled ? -1 : 0}
-            onClick={() => { if (!disabled) handleSelect(opt.soal, opt.waktu); }}
-            style={disabled ? { opacity: 0.38, filter: 'grayscale(1)', cursor: 'not-allowed', pointerEvents: 'none' } : undefined}>
-            <div className="o-icon">🔢</div>
-            <div><div className="o-title">{opt.soal} soal</div><div className="o-sub">≈ {opt.waktu}</div></div>
-          </div>;
-        })}
-      </div>
+      {weeklyMode2Blocked ? (
+        <div role="alert" style={{ background: '#fff1f0', border: '1px solid #f0b6b2', borderRadius: 16, padding: 18, color: '#6f2525', lineHeight: 1.55 }}>
+          <div style={{ fontSize: 30, textAlign: 'center' }}>⛔</div>
+          <h3 style={{ textAlign: 'center', margin: '8px 0' }}>Kuota Mode 2 mapel ini sudah penuh</h3>
+          <p style={{ textAlign: 'center', margin: '8px 0' }}><b>{currentMapel}</b> sudah {weeklyMode2Gate?.used}/3 sesi Mode 2 untuk minggu WIB ini. Sesi Mode 2 baru diblokir sampai reset Senin 00.00 WIB.</p>
+          <button type="button" className="btn-s" onClick={() => { suaraKlik(); setPilihan(null); setCurrentMode(1); }} style={{ width: '100%', marginTop: 10 }}>
+            📚 Gunakan Mode 1 — Bonus Time (5 menit/soal)
+          </button>
+          <p style={{ textAlign: 'center', fontSize: 12, marginBottom: 0 }}>Mode 1 tetap tersedia dan tidak memakai kuota mingguan Mode 2.</p>
+        </div>
+      ) : (
+        <div>
+          {options.map((opt) => {
+            const disabled = false;
+            return <div key={opt.soal} className="opt-item" role="button" aria-disabled={disabled} tabIndex={disabled ? -1 : 0}
+              onClick={() => { if (!disabled) handleSelect(opt.soal, opt.waktu); }}
+              style={disabled ? { opacity: 0.38, filter: 'grayscale(1)', cursor: 'not-allowed', pointerEvents: 'none' } : undefined}>
+              <div className="o-icon">🔢</div>
+              <div><div className="o-title">{opt.soal} soal</div><div className="o-sub">≈ {opt.waktu}</div></div>
+            </div>;
+          })}
+        </div>
+      )}
       {mode2Unavailable && <button type="button" className="btn-s" onClick={() => go('s-dash')} style={{ width: '100%', marginTop: 12 }}>🏠 Kembali ke Beranda</button>}
 
       {pilihan && <div role="dialog" aria-modal="true" aria-labelledby="konfirmasi-jumlah-title" style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(20,18,45,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
