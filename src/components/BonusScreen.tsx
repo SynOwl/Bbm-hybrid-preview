@@ -22,11 +22,23 @@ const bonusWeekWIB = () => {
   return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
 };
 const readLedger = (): BonusLedger => {
+  const week = bonusWeekWIB();
   try {
     const value = JSON.parse(localStorage.getItem('bbm_weekly_bonus_v1') || 'null');
-    if (value?.week === bonusWeekWIB() && Array.isArray(value.bonuses)) return { ...value, claimed: Array.isArray(value.claimed) ? value.claimed : [] };
+    if (value?.week === week && Array.isArray(value.bonuses)) return { ...value, claimed: Array.isArray(value.claimed) ? value.claimed : [] };
+    if (value?.week && value.week !== week && Array.isArray(value.bonuses) && value.bonuses.length) {
+      let archive: BonusLedger[] = [];
+      try { const parsed = JSON.parse(localStorage.getItem('bbm_weekly_bonus_archive_v1') || '[]'); archive = Array.isArray(parsed) ? parsed : []; } catch {}
+      if (!archive.some(item => item.week === value.week)) {
+        archive.unshift({ ...value, claimed: Array.isArray(value.claimed) ? value.claimed : [] });
+        localStorage.setItem('bbm_weekly_bonus_archive_v1', JSON.stringify(archive.slice(0, 52)));
+      }
+    }
+    const fresh = { week, bonuses: [], claimed: [] };
+    localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify(fresh));
+    return fresh;
   } catch {}
-  return { week: bonusWeekWIB(), bonuses: [], claimed: [] };
+  return { week, bonuses: [], claimed: [] };
 };
 const readCompletedMode1BonusRows = (): Array<{ mapel: string; totalMenit: number }> => {
   const now = new Date();
@@ -53,7 +65,7 @@ const dailyQuota = () => {
 };
 
 export const BonusScreen: React.FC = () => {
-  const { go, showToast, setCurrentMode } = useApp();
+  const { go, showToast, setCurrentMode, addSaving, addTodayReward } = useApp();
   const [ledger, setLedger] = useState<BonusLedger>(readLedger);
   const [notice, setNotice] = useState('');
   const [quota, setQuota] = useState(dailyQuota);
@@ -104,15 +116,23 @@ export const BonusScreen: React.FC = () => {
       const next: BonusLedger = {
         ...current,
         bonuses: current.bonuses.map(x => x.id === id ? { ...x, diambil: true } : x),
-        claimed: [...(current.claimed || []), item.mapel],
+        claimed: [...new Set([...(current.claimed || []), item.mapel])],
       };
       localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify(next));
+      const creditKey = 'bbm_weekly_bonus_device_credited_v1';
+      let credited: number[] = [];
+      try { const parsed = JSON.parse(localStorage.getItem(creditKey) || '[]'); credited = Array.isArray(parsed) ? parsed : []; } catch {}
+      if (!credited.includes(item.id)) {
+        localStorage.setItem(creditKey, JSON.stringify([...credited, item.id]));
+        addSaving(Math.max(0, Number(item.menit) || 0));
+        addTodayReward('bonus', Math.max(0, Number(item.menit) || 0));
+      }
       setLedger(next);
       const currentQuota = dailyQuota();
       setQuota(currentQuota);
       setLastClaim({ id: item.id, mapel: item.mapel, used: currentQuota.used, remaining: currentQuota.remaining });
-      setNotice('✅ Bonus tersimpan ditandai sudah diambil. Kuota harian tidak berubah.');
-      showToast('✅ Status bonus tersimpan. Mami tetap mengatur Family Link secara manual.');
+      setNotice('✅ Bonus +30 menit masuk ke waktu perangkat. Terpakai/Sisa kuota Mode 2 tidak berubah.');
+      showToast('🎁 Bonus masuk ke waktu perangkat satu kali. Pengaturan Family Link tetap manual oleh Mami.');
     } catch {
       setNotice('⚠️ Status bonus belum bisa disimpan. Coba lagi.');
     }
