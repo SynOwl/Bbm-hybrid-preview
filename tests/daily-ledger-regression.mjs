@@ -69,6 +69,23 @@ assert.equal(nextDayState.used, 0, 'daily usage resets at the WIB day boundary')
 assert.equal(nextDayState.effectiveQuotaMinutes, 420, 'holiday bonus has ended');
 assert.equal(recordDailyClaim('session-4', 60, 0, claimStore, nextClaimDay).used, 60);
 console.log('UJI KLAIM HARIAN HIJAU — 2×180 + bonus 30 = 390; replay idempoten; cap 480; reset WIB.');
+const legacyBackfillStore = new MemoryStorage({
+  [DAILY_LEDGER_MIGRATION_KEY]: JSON.stringify({ version: 2, date: '2026-12-29' }),
+  [DAILY_REWARD_KEY]: JSON.stringify({
+    date: '2026-12-29', total: 30, days: { '2026-12-29': 30 },
+    sessions: [{ mapid: 'legacy-session', reward: 30 }]
+  }),
+  'progress-minggu-2026-12-28': JSON.stringify({
+    week: '2026-12-28',
+    results: [{ mapid: 'legacy-session', mode: 2, n: 36, hadiah: 30 }]
+  })
+});
+assert.equal(getDailyQuotaState(legacyBackfillStore, claimDay).used, 210,
+  'legacy bonus-only rows are repaired from the existing weekly result question count');
+assert.equal(getDailyQuotaState(legacyBackfillStore, claimDay).remaining, 270);
+assert.equal(recordDailyClaim('legacy-session', 180, 30, legacyBackfillStore, claimDay).used, 210,
+  'the repaired legacy session stays idempotent on replay');
+console.log('UJI BACKFILL LEGACY HIJAU — sesi lama 30 menit diperbaiki menjadi 210 dari metadata weekly.results tanpa double count.');
 
 
 
