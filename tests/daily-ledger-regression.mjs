@@ -6,6 +6,7 @@ import {
   DAILY_REWARD_KEY,
   ensureDailyLedgerUnified,
   getDailyQuotaState,
+  recordDailyClaim,
   writeDailyLedgerDay
 } from '../src/utils/dailyLedger.ts';
 import { archiveActiveSession, expireStaleActiveSession, expireStalePendingSessions, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY, PENDING_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
@@ -45,6 +46,30 @@ const nonIbadahHolidayStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.strin
 }) });
 assert.equal(getDailyQuotaState(nonIbadahHolidayStore, ibadahDate).effectiveQuotaMinutes, 480);
 console.log('UJI IBADAH HIJAU — penanda Ibadah mengunci plafon tepat 420 menit tanpa bergantung hari; hari libur tanpa Ibadah tetap memakai konfigurasi bonus.');
+
+const claimDay = new Date('2026-12-29T05:00:00.000Z'); // 12:00 WIB, cap libur 480
+const claimStore = new MemoryStorage();
+const claimOne = recordDailyClaim('session-1', 180, 30, claimStore, claimDay);
+assert.equal(claimOne.claimedMinutes, 210);
+assert.equal(claimOne.used, 210);
+const claimTwo = recordDailyClaim('session-2', 180, 0, claimStore, claimDay);
+assert.equal(claimTwo.used, 390);
+assert.equal(claimTwo.remaining, 90);
+assert.equal(getDailyQuotaState(claimStore, claimDay).used, 390);
+assert.equal(getDailyQuotaState(claimStore, claimDay).remaining, 90);
+const replayClaim = recordDailyClaim('session-1', 180, 30, claimStore, claimDay);
+assert.equal(replayClaim.used, 390, 'replaying the same session ID does not double count base or bonus');
+const cappedClaim = recordDailyClaim('session-3', 180, 30, claimStore, claimDay);
+assert.equal(cappedClaim.used, 480, 'daily claims are capped at the configured 8-hour holiday ceiling');
+assert.equal(cappedClaim.claimedMinutes, 90, 'only the portion fitting under the cap is counted');
+assert.equal(cappedClaim.capped, true);
+const nextClaimDay = new Date('2027-01-05T17:00:00.000Z'); // 00:00 WIB, 6 Jan; cap returns to 420
+const nextDayState = getDailyQuotaState(claimStore, nextClaimDay);
+assert.equal(nextDayState.used, 0, 'daily usage resets at the WIB day boundary');
+assert.equal(nextDayState.effectiveQuotaMinutes, 420, 'holiday bonus has ended');
+assert.equal(recordDailyClaim('session-4', 60, 0, claimStore, nextClaimDay).used, 60);
+console.log('UJI KLAIM HARIAN HIJAU — 2×180 + bonus 30 = 390; replay idempoten; cap 480; reset WIB.');
+
 
 
 const migrationDay = new Date('2026-12-16T06:00:00.000Z'); // 13:00 WIB
