@@ -594,7 +594,7 @@ function lock(st,to){
   if(S.streak>=3){sfx.st();burst(34)}else sfx.ok()}
  else{if(S.mode===2){m.wrong++;st.retryRequired=true;if(!P.repeat.includes(it.id))P.repeat.push(it.id);}S.streak=0;if(S.mode===1)st.solved=true;else if(S.mode===2&&it.type!=="b"){if(st.hints<4)autoHint(st);else{st.solved=true;st.resolved=true;st.revealedAfterHints=true;st.retryRequired=true;}}sfx.no()}
  if(S.mode===2&&st.hints>0){if(it.type==="b")m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
- if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
+ if(S.mode===2&&m.pass>=3&&ok&&clean(st))P.repeat=P.repeat.filter(x=>x!==it.id);
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round});
  save();
  if(to)toast("Waktu habis — kunci ditampilkan");else if(earned&&m.pass>=3)toast("Butir tuntas penguasaan — 3 pass 🎉");
