@@ -12,7 +12,7 @@ const SUBJECT_CODES: Record<string, string> = {
 };
 
 export const getWeeklyMode2SubjectCode = (mapel: unknown): string => {
-  const normalized = String(mapel || '').toLowerCase().replace(/\\s+/g, ' ').trim();
+  const normalized = String(mapel || '').toLowerCase().replace(/\s+/g, ' ').trim();
   return SUBJECT_CODES[normalized] || '';
 };
 
