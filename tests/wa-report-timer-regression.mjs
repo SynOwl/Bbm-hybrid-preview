@@ -19,7 +19,7 @@ for (const bank of banks) {
   assert.equal((html.match(/id="btnWa"/g) || []).length, 1, bank + ': one canonical WhatsApp button');
   assert.ok(html.includes('const readWaReport=()=>'), bank + ': shared report reader');
   assert.ok(html.includes('function writeWaReport(text)'), bank + ': shared report writer');
-  assert.ok(finish.includes('writeWaReport(wa);'), bank + ': finish() fills the visible report box');
+  assert.ok(/writeWaReport\\(wa\\)/.test(finish), bank + ': finish() fills the visible report box through guarded writer');
   assert.ok(finish.includes('BBM_BUILD_DAILY_REPORT_LINES()'), bank + ': HARI INI block');
   assert.ok(html.includes('<script src="./bank-wa-daily.js">'), bank + ': daily report helper dependency is declared');
   assert.ok(finish.includes('"📊 NILAI:"'), bank + ': NILAI block');
