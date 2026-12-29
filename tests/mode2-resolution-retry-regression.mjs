@@ -8,6 +8,8 @@ for (const bank of banks) {
   assert.ok(source.includes('st.solved=true;st.resolved=true;st.retryRequired=true;st.locked=true'), bank + ': GATAU mengungkap jawaban dan tetap masuk retry');
   assert.ok(source.includes('if(ok){st.solved=true;st.resolved=true;if(S.mode===2)st.retryRequired=st.tries>1?false:st.hints>0;'), bank + ': jawaban benar menyelesaikan item; retry hint-use dipertahankan sampai percobaan berikutnya');
   assert.ok(source.includes('m.wrong++;st.retryRequired=true;if(!P.repeat.includes(it.id))P.repeat.push(it.id);'), bank + ': jawaban salah masuk retry lintas sesi');
+  assert.ok(source.includes('if(S.mode===2&&m.pass>=3&&ok&&clean(st))P.repeat=P.repeat.filter(x=>x!==it.id);'), bank + ': item hanya keluar dari repeat setelah pass bersih');
+  assert.ok(!source.includes('if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);'), bank + ': item salah/hint tidak terhapus hanya karena mastery lama');
   assert.ok(source.includes('const un=S.queue.filter(s=>!s.resolved||s.retryRequired);'), bank + ': ronde berikutnya mempertahankan item belum selesai atau wajib retry');
   assert.ok(source.includes('fo=S.queue.filter(s=>s.firstOk===true).length'), bank + ': benar percobaan pertama tidak disamakan dengan mastery bersih');
   assert.ok(source.includes('sol=closedN(S.queue)'), bank + ': jumlah tuntas memakai resolved count');
