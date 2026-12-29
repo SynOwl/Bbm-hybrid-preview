@@ -595,7 +595,7 @@ function lock(st,to){
   if(S.streak>=3){sfx.st();burst(34)}else sfx.ok()}
  else{if(S.mode===2){m.wrong++;st.retryRequired=true;if(!P.repeat.includes(it.id))P.repeat.push(it.id);}S.streak=0;if(S.mode===1)st.solved=true;else if(S.mode===2&&it.type!=="b"){if(st.hints<4)autoHint(st);else{st.solved=true;st.resolved=true;st.revealedAfterHints=true;st.retryRequired=true;}}sfx.no()}
  if(S.mode===2&&st.hints>0){if(it.type==="b")m.hint++;if(!P.repeat.includes(it.id))P.repeat.push(it.id)}
- if(S.mode===2&&m.pass>=3)P.repeat=P.repeat.filter(x=>x!==it.id);
+ if(S.mode===2&&m.pass>=3&&ok&&clean(st))P.repeat=P.repeat.filter(x=>x!==it.id);
  const answerText=it.type==="p"||it.type==="i"?String(st.pick??"-"):it.type==="b"?(st.pick===true?"Benar":st.pick===false?"Salah":"-"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+String(st.pairs[p[0]]??"-")).join("; "):st.seq.join(" → ");
  const keyText=it.type==="p"||it.type==="i"?String(it.correct):it.type==="b"?(it.correct?"Benar":"Salah"):it.type==="m"?it.pairs.map(p=>p[0]+" = "+p[1]).join("; "):it.order.join(" → ");
  S.log.push({id:it.id,type:it.type,lv:it.lv,comp:it.comp,q:it.q,ok,hints:st.hints,tries:st.tries,round:S.round,jawab:answerText,kunci:keyText});
