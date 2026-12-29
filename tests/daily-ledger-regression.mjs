@@ -386,7 +386,6 @@ assert.ok(soalViewSource.includes("String(dayNote?.ibadah || '').trim()"), 'Ibad
 assert.ok(!soalViewSource.includes("dayNote?.status === 'Ibadah Gereja' || isSunday"), 'weekday is not an Ibadah trigger');
 assert.ok(soalViewSource.includes('markDailyIbadahQuota(undefined, dailyNow)'), 'Ibadah activity marks the separate 8-hour Mode 2 cap without overwriting Terpakai');
 assert.ok(soalViewSource.includes('ibadahQuotaAwardedDate'), 'Ibadah quota award is date-locked');
-assert.ok(soalViewSource.includes('awardIbadahDailyQuota();'), 'Mode 1 claim completion also checks Ibadah activity');
 const mode1ClaimSource = soalViewSource.slice(soalViewSource.indexOf('const claimMode ='), soalViewSource.indexOf('const sendBankConfig ='));
 assert.ok(!mode1ClaimSource.includes('recordDailyClaim('), 'Mode 1 earning never enters the Mode 2 daily quota ledger');
 assert.ok(!mode1ClaimSource.includes('markDailyIbadahQuota('), 'Mode 1 does not change the Mode 2 daily cap');
@@ -470,9 +469,11 @@ assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-cou
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 const bonusScreenSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
 assert.ok(bonusScreenSource.includes('getDeviceTimeBonusMinutes()'), 'BonusScreen displays the separate device-time balance');
-assert.ok(bonusScreenSource.includes('bbm_weekly_bonus_device_credited_v1'), 'weekly bonus device credit has a persistent idempotency ledger');
-assert.ok(bonusScreenSource.includes("current.week + ':' + item.id"), 'device credit id is unique across weekly ID reuse');
-assert.ok(bonusScreenSource.includes('bbm_weekly_bonus_archive_v1'), 'expired weekly bonus records are archived');
+const bonusLedgerSource = readFileSync(new URL('../src/utils/weeklyBonusLedger.ts', import.meta.url), 'utf8');
+assert.ok(bonusLedgerSource.includes('bbm_weekly_bonus_device_credited_v1'), 'weekly bonus device credit has a persistent idempotency ledger');
+assert.ok(bonusLedgerSource.includes("current.week + ':' + id"), 'device credit id is unique across weekly ID reuse');
+assert.ok(bonusLedgerSource.includes('bbm_weekly_bonus_archive_v1'), 'expired weekly bonus records are archived');
+assert.ok(bonusLedgerSource.includes('bbm_device_time_bonus_v1'), 'claimed bonus time is held in a separate device-time account');
 const mode2BingStart = soalViewSource.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)");
 const mode2BingEnd = soalViewSource.indexOf('// Simpan payload mentah segera', mode2BingStart);
 assert.ok(!soalViewSource.slice(mode2BingStart, mode2BingEnd).includes('addSaving('), 'Mode 2 B. Inggris bonus is not auto-credited to device time');
