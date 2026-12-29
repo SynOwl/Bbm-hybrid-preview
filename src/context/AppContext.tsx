@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { expireStaleActiveSession, expireStalePendingSessions } from '../utils/activeSession';
 import { ensureDailyLedgerUnified } from '../utils/dailyLedger';
 import { repairWeeklyQuotaProgress } from '../utils/weeklyQuotaRepair';
+import { saveWeeklyBonus } from '../utils/weeklyBonusLedger';
 import { ScreenId, H2HEvent, RekapItem, H2HMember, SheetsSyncStatus, GraceStatusPayload, YouTubeArchiveItem, H2HProfile } from '../types';
 import {
   MAX_SAVING,
@@ -181,29 +182,9 @@ const bonusMapelName = (name: string) => {
   return names[key] || String(name || '').trim();
 };
 const saveFirstMapelBonus = (namaMapel: string) => {
-  const week = getBonusWeekKeyWIB();
   const mapel = bonusMapelName(namaMapel);
   if (!mapel) return false;
-  try {
-    const saved = JSON.parse(localStorage.getItem('bbm_weekly_bonus_v1') || 'null');
-    if (saved?.week && saved.week !== week && Array.isArray(saved.bonuses) && saved.bonuses.length) {
-      let archive: any[] = [];
-      try { const parsed = JSON.parse(localStorage.getItem('bbm_weekly_bonus_archive_v1') || '[]'); archive = Array.isArray(parsed) ? parsed : []; } catch {}
-      if (!archive.some((item: any) => item?.week === saved.week)) {
-        archive.unshift({ ...saved, claimed: Array.isArray(saved.claimed) ? saved.claimed : [] });
-        localStorage.setItem('bbm_weekly_bonus_archive_v1', JSON.stringify(archive.slice(0, 52)));
-      }
-    }
-    const state = saved?.week === week ? saved : { week, bonuses: [], claimed: [] };
-    const bonuses = Array.isArray(state.bonuses) ? state.bonuses : [];
-    const claimed = Array.isArray(state.claimed) ? state.claimed : [];
-    if (claimed.includes(mapel) || bonuses.some((item: any) => item?.mapel === mapel)) return false;
-    if (bonuses.length >= 10 || bonuses.length * 30 >= 300) return false;
-    const id = Math.max(0, ...bonuses.map((item: any) => Number(item?.id) || 0)) + 1;
-    bonuses.push({ id, mapel, menit: 30, diambil: false });
-    localStorage.setItem('bbm_weekly_bonus_v1', JSON.stringify({ week, bonuses, claimed }));
-    return true;
-  } catch { return false; }
+  return saveWeeklyBonus(mapel, 30);
 };
 
 const AppContext = createContext<AppContextType | null>(null);
