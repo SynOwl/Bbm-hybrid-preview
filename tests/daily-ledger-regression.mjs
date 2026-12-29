@@ -14,6 +14,7 @@ import { archiveActiveSession, expireStaleActiveSession, expireStalePendingSessi
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../src/utils/bbmResultDiagnostics.ts';
 import { getWeeklyQuotaUsage } from '../src/utils/weeklyQuota.ts';
 import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig, isHolidayBonusWindow } from '../src/utils/holidayBonus.js';
+import { archiveExpiredWeeklyBonus, claimWeeklyBonus, saveWeeklyBonus } from '../src/utils/weeklyBonusLedger.ts';
 
 class MemoryStorage {
   data = new Map();
@@ -103,6 +104,32 @@ assert.equal(preservedBonus.bonuses[0].diambil, true, 'backfill preserves the re
 assert.equal(recordDailyClaim('legacy-session', 180, legacyBackfillStore, claimDay).used, 180,
   'replay after backfill remains idempotent');
 console.log('UJI BACKFILL HIJAU — base 180 dipulihkan, bonus +30 tetap di rekening bonus dan status diambil dipertahankan.');
+const bonusStore = new MemoryStorage();
+assert.equal(saveWeeklyBonus('PPKn', 30, bonusStore, claimDay), true);
+assert.equal(saveWeeklyBonus('PPKn', 30, bonusStore, claimDay), false, 'weekly bonus for a subject is saved only once');
+const dailyBaseBeforeBonusClaim = recordDailyClaim('base-only-session', 180, bonusStore, claimDay);
+assert.equal(dailyBaseBeforeBonusClaim.used, 180);
+const availableBonus = JSON.parse(bonusStore.getItem('bbm_weekly_bonus_v1'));
+assert.equal(availableBonus.bonuses[0].menit, 30);
+assert.equal(availableBonus.bonuses[0].diambil, false);
+const firstBonusClaim = claimWeeklyBonus(availableBonus.bonuses[0].id, bonusStore, claimDay);
+assert.equal(firstBonusClaim.credited, true, 'first claim credits device time');
+assert.equal(firstBonusClaim.item.menit, 30);
+assert.equal(getDailyQuotaState(bonusStore, claimDay).used, 180,
+  'weekly bonus does not enter Mode 2 Terpakai even after it is taken');
+const duplicateBonusClaim = claimWeeklyBonus(availableBonus.bonuses[0].id, bonusStore, claimDay);
+assert.equal(duplicateBonusClaim.credited, false, 'a taken weekly bonus cannot credit device time twice');
+assert.equal(getDailyQuotaState(bonusStore, claimDay).used, 180);
+const nextBonusWeek = new Date('2027-01-03T17:00:00.000Z'); // Monday 00:00 WIB
+const freshBonusLedger = archiveExpiredWeeklyBonus(bonusStore, nextBonusWeek);
+assert.equal(freshBonusLedger.bonuses.length, 0);
+const archivedBonuses = JSON.parse(bonusStore.getItem('bbm_weekly_bonus_archive_v1'));
+assert.equal(archivedBonuses[0].week, '2026-12-28');
+assert.equal(archivedBonuses[0].bonuses[0].diambil, true, 'archive preserves taken status');
+assert.equal(archivedBonuses[0].bonuses[0].menit, 30);
+console.log('UJI REKENING BONUS HIJAU — +30 diarsipkan, diambil sekali masuk waktu perangkat, Terpakai Mode 2 tetap 180.');
+
+
 
 
 
