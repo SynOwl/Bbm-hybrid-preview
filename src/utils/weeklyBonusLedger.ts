@@ -55,7 +55,7 @@ export const claimWeeklyBonus = (
   id: number,
   storage: BonusStorage = localStorage,
   now: Date = new Date()
-): { ledger: WeeklyBonusLedger; item: WeeklyBonusItem | null; credited: boolean } => {
+): { ledger: WeeklyBonusLedger; item: WeeklyBonusItem | null; credited: boolean; deviceTimeMinutes: number } => {
   const current = archiveExpiredWeeklyBonus(storage, now);
   const item = current.bonuses.find(row => row.id === id && !row.diambil) || null;
   if (!item) return { ledger: current, item: null, credited: false };
