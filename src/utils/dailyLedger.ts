@@ -20,6 +20,25 @@ const shiftDateKey = (key: string, days: number): string => {
   return date.getUTCFullYear() + '-' + String(date.getUTCMonth() + 1).padStart(2, '0') + '-' + String(date.getUTCDate()).padStart(2, '0');
 };
 
+const isHolidayOrIbadahDay = (storage: LedgerStorage, now: Date): boolean => {
+  const today = getTodayKeyWIB(now);
+  try {
+    const all = JSON.parse(storage.getItem('bbm_daily_activity_notes_v1') || '{}');
+    const note = all && typeof all === 'object' ? all[today] : null;
+    const fallback = JSON.parse(storage.getItem('bbm_daily_activity_note_v1') || 'null');
+    const active = note || (fallback?.date === today ? fallback : null);
+    return ['Hari Libur', 'Libur Sekolah'].includes(String(active?.status || '')) ||
+      Boolean(String(active?.ibadah || '').trim());
+  } catch { return false; }
+};
+
+const getDailyCapMinutes = (storage: LedgerStorage, now: Date, ledger?: Ledger | null): number => {
+  const quota = getDailyQuotaConfig(now);
+  const today = getTodayKeyWIB(now);
+  const extended = ledger?.ibadahQuotaAwardedDate === today || isHolidayOrIbadahDay(storage, now);
+  return extended ? Math.max(480, quota.effectiveQuotaMinutes) : quota.effectiveQuotaMinutes;
+};
+
 const clampMinutes = (value: unknown): number => Math.max(0, Number(value) || 0);
 
 const parseLedger = (raw: string | null): Ledger | null => {
@@ -164,9 +183,7 @@ const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: L
     }
   });
   if (!sourceRows.length) return ledger;
-  const quota = getDailyQuotaConfig(now);
-  const ibadah = ledger.ibadahQuotaAwardedDate === today;
-  const cap = ibadah ? Math.max(480, quota.effectiveQuotaMinutes) : quota.effectiveQuotaMinutes;
+  const cap = getDailyCapMinutes(storage, now, ledger);
   let used = 0;
   let changed = sourceRows.length !== (Array.isArray(ledger.sessions) ? ledger.sessions.length : 0);
   const sessions = sourceRows.map((row: any) => {
@@ -220,11 +237,8 @@ export const getDailyQuotaState = (storage: LedgerStorage = localStorage, now: D
   const used = getDailyUsedMinutes(storage, now);
   const quota = getDailyQuotaConfig(now);
   const ledger = readDailyLedger(storage, now);
-  // Once today's Ibadah allowance is awarded, the daily cap is exactly 7 hours,
-  // including during calendar holiday-bonus windows.
   const ibadahAwarded = ledger?.ibadahQuotaAwardedDate === getTodayKeyWIB(now);
-  // Ibadah activity unlocks the same 8-hour Mode 2 ceiling as a holiday.
-  const effectiveQuotaMinutes = ibadahAwarded ? Math.max(480, quota.effectiveQuotaMinutes) : quota.effectiveQuotaMinutes;
+  const effectiveQuotaMinutes = getDailyCapMinutes(storage, now, ledger);
   const remaining = Math.max(0, effectiveQuotaMinutes - used);
   return { ...quota, effectiveQuotaMinutes, ibadahAwarded, used, remaining, maxQuestions: Math.floor(remaining / 6) };
 };
