@@ -79,6 +79,12 @@ const nonWindowHolidayStore = new MemoryStorage({
 });
 assert.equal(getDailyQuotaState(nonWindowHolidayStore, new Date('2026-12-15T05:00:00.000Z')).effectiveQuotaMinutes, 480,
   'a saved holiday activity also unlocks the 8-hour Mode 2 cap outside the calendar bonus window');
+const schoolCapStore = new MemoryStorage();
+const schoolDate = new Date('2026-12-15T05:00:00.000Z'); // ordinary school day
+const schoolOverClaim = recordDailyClaim('school-over-cap', 500, schoolCapStore, schoolDate);
+assert.equal(schoolOverClaim.used, 420, 'ordinary school-day Mode 2 base is capped at 7 hours');
+assert.equal(schoolOverClaim.claimedMinutes, 420);
+assert.equal(schoolOverClaim.remaining, 0);
 console.log('UJI KUOTA MODE 2 HIJAU — hanya base; 2×180=360, replay idempoten, trim 480, reset WIB, Ibadah cap 480.');
 
 const legacyBackfillStore = new MemoryStorage({
