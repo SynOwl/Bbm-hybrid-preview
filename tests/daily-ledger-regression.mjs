@@ -468,12 +468,14 @@ assert.equal(repeatedKey.filter(word => word === 'do').length, 2, 'regression an
 console.log('UJI KATA BERULANG B. INGGRIS HIJAU — bing-u-014 mempertahankan dua token do dan kedua kemunculannya dapat dipilih.');
 
 const dailyWaHelper=readFileSync(new URL('../public/bank-soal/bank-wa-daily.js',import.meta.url),'utf8');
+assert.ok(dailyWaHelper.includes('const status=holiday?"🎁 Hari Libur":'), 'shared bank report prioritizes Hari Libur during the holiday bonus window');
 assert.ok(dailyWaHelper.includes('📅 HARI INI:'),'shared bank builder includes HARI INI');
 assert.ok(dailyWaHelper.includes('💰 HADIAH:'),'shared bank builder includes HADIAH');
 assert.ok(dailyWaHelper.includes('MOHON BUKA FAMILY LINK'),'shared bank builder always includes Family Link request');
 assert.ok(dailyWaHelper.includes('ibadahQuotaAwardedDate===today'),'daily report reads the existing Ibadah marker');
 for(const file of ["bank-soal-bindo-kelas4-new.html","bank-soal-bing-kelas4-new.html","bank-soal-ppkn-kelas4-new.html","bank-soal-pjok-kelas4-new.html","bank-soal-ipas-kelas4-new.html","bank-soal-mtk-kelas4-new.html","bank-soal-pabd-kelas4-new.html","bank-soal-potek-kelas4-new.html","bank-soal-sbdp-kelas4-new.html","bank-soal-pem-literasi-kelas4-new.html"]){const html=readFileSync(new URL('../public/bank-soal/'+file,import.meta.url),'utf8');assert.ok(html.includes('bank-wa-daily.js'),file+' loads shared report builder');assert.ok(html.includes('BBM_BUILD_DAILY_REPORT_LINES'),file+' includes HARI INI');assert.ok(html.includes('BBM_BUILD_REWARD_REPORT_LINES'),file+' includes the mode-specific reward and Family Link request');}
 const wrapperReportSource=readFileSync(new URL('../src/components/SoalViewScreen.tsx',import.meta.url),'utf8');
+assert.ok(wrapperReportSource.includes("getDailyQuotaConfig().isHolidayBonus ? '🎁 Hari Libur'"), 'session report shows Hari Libur throughout the holiday bonus window, including weekdays');
 assert.ok(wrapperReportSource.includes('resultMode === 1 ? Math.max(0, Number(count) || 0) * 5 : awardedMinutes'),'Mode 1 keeps its existing per-question formula; Mode 2 report uses the actual first-session award');
 assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previous.sesi)'),'Mode 2 award is tied to the first weekly session (1/3), not question count');
 assert.ok(soalViewSource.includes('count * 6'), 'Mode 2 daily quota uses six minutes per question while its weekly bonus remains separate');
