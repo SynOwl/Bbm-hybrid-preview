@@ -8,6 +8,7 @@ import { buildMode1BonusRequestLines, readMode1BonusRequest } from '../utils/mod
 import { getMode2FirstSessionBonusMinutes, isMode1ClaimForCurrentWibDay } from '../utils/bonusRules';
 import { appendWeeklyWaLog, formatWeeklyWaLog } from '../utils/weeklyCommunicationLog';
 import { repairWeeklyQuotaProgress } from '../utils/weeklyQuotaRepair';
+import { getWeeklyMode2Gate } from '../utils/weeklyMode2Gate';
 
 interface SoalViewScreenProps {
   htmlContent: string;
@@ -781,11 +782,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
         if (!dualBingBank) { if (!dualPpknBank) ensureDailyLedgerUnified(); }
-        const weekly = getWeeklyProgress();
-        const weeklySubject = weekly.mapel?.[subject];
-        if (sessionMode === 2 && Number(weeklySubject?.sesi || 0) >= 3) {
-          showToast('⛔ Kuota minggu ini untuk ' + mapelNama + ' sudah mencapai 3 sesi.');
-          return;
+        if (sessionMode === 2) {
+          const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+          if (!weeklyGate.allowed) {
+            showToast('⛔ Kuota Mode 2 ' + mapelNama + ' sudah ' + weeklyGate.used + '/3 minggu ini. Pilih Mode 1 untuk tetap belajar (5 menit per soal).');
+            return;
+          }
         }
         const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
         const pendingPrefix = subject + '-pending-';
@@ -821,6 +823,25 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       if (count !== Number(data.n) || !validCompletion || data.week !== getWeekKeyWIB()) return;
       const active = JSON.parse(localStorage.getItem('bbm_active_session_v1') || 'null');
       if (!active || active.mode !== resultMode || active.sesi_id !== data.mapid || active.mapel !== mapelNama) return;
+      if (resultMode === 2) {
+        let alreadyCommitted = false;
+        try {
+          const countedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+          alreadyCommitted = Array.isArray(countedIds) && countedIds.includes(String(data.mapid));
+        } catch {}
+        if (!alreadyCommitted) {
+          const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+          if (!weeklyGate.allowed) {
+            const rejected = { ...active, status: 'BELUM TERKIRIM', hasil: data,
+              waktu_keputusan: new Date().toISOString(), alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+            localStorage.setItem('bbm_uncommitted_session_' + String(data.mapid), JSON.stringify(rejected));
+            localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+            localStorage.removeItem('bbm_session_ready_confirmation_v1');
+            showToast('⛔ Sesi Mode 2 ditolak: ' + mapelNama + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1 (5 menit per soal).');
+            return;
+          }
+        }
+      }
       const resultNow = Date.now();
       const measuredElapsedSeconds = sessionStartedAtRef.current
         ? Math.max(0, Math.floor((resultNow - sessionStartedAtRef.current - sessionPausedTotalMsRef.current -
