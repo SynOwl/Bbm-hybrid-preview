@@ -140,7 +140,7 @@ const ensureLegacyBonusArchived = (result: any, bonusMinutes: number, storage: L
 
 const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: Ledger): Ledger => {
   const today = getTodayKeyWIB(now);
-  if (ledger.date !== today || !Array.isArray(ledger.sessions) || !ledger.sessions.length) return ledger;
+  if (ledger.date !== today) return ledger;
   let progress: any = null;
   try {
     const week = getWeekKeyWIB(now);
@@ -148,12 +148,25 @@ const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: L
     if (!progress || progress.week !== week) progress = JSON.parse(storage.getItem('bbm_weekly_progress_v1') || 'null');
   } catch {}
   const results = Array.isArray(progress?.results) ? progress.results : [];
+  const sourceRows = Array.isArray(ledger.sessions) ? [...ledger.sessions] : [];
+  const knownIds = new Set(sourceRows.map((row: any) => String(row?.sessionId || row?.mapid || '')).filter(Boolean));
+  results.forEach((result: any) => {
+    if (Number(result?.mode ?? 2) !== 2 || !result?.mapid) return;
+    const completed = new Date(result?.tanggal || '');
+    if (Number.isNaN(completed.getTime()) || getTodayKeyWIB(completed) !== today) return;
+    const id = String(result.mapid);
+    if (!knownIds.has(id)) {
+      sourceRows.push({ sessionId: id, mapid: id });
+      knownIds.add(id);
+    }
+  });
+  if (!sourceRows.length) return ledger;
   const quota = getDailyQuotaConfig(now);
   const ibadah = ledger.ibadahQuotaAwardedDate === today;
   const cap = ibadah ? Math.max(480, quota.effectiveQuotaMinutes) : quota.effectiveQuotaMinutes;
   let used = 0;
-  let changed = false;
-  const sessions = ledger.sessions.map((row: any) => {
+  let changed = sourceRows.length !== (Array.isArray(ledger.sessions) ? ledger.sessions.length : 0);
+  const sessions = sourceRows.map((row: any) => {
     const id = String(row?.sessionId || row?.mapid || '');
     if (!id) return row;
     const result = results.find((item: any) =>
