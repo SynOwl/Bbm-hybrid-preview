@@ -599,13 +599,39 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
 
+        const isMode1 = Number(sesi.mode) === 1;
+        if (!isMode1) {
+          let alreadyCommitted = false;
+          try {
+            const countedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+            const existingConfirmed = JSON.parse(localStorage.getItem('bbm_confirmed_session_' + String(sesi.sesi_id)) || 'null');
+            alreadyCommitted = (Array.isArray(countedIds) && countedIds.includes(String(sesi.sesi_id))) ||
+              localStorage.getItem('bbm_bing_quota_counted_' + String(sesi.sesi_id)) === '1' ||
+              existingConfirmed?.status === 'TERKONFIRMASI';
+          } catch {}
+          if (!alreadyCommitted) {
+            const weeklyGate = getWeeklyMode2Gate(localStorage, sesi.mapel);
+            if (!weeklyGate.allowed) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+              const rejected = { ...sesi, status: 'BELUM TERKIRIM', waktu_keputusan: new Date().toISOString(),
+                alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+              localStorage.setItem('bbm_uncommitted_session_' + String(sesi.sesi_id), JSON.stringify(rejected));
+              localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+              localStorage.removeItem('bbm_session_ready_confirmation_v1');
+              finishWaSending();
+              showToast('⛔ Sesi Mode 2 ditolak: ' + sesi.mapel + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
+              return;
+            }
+          }
+        }
+
         const skorMatch = laporan.match(/Nilai belajar \(percobaan pertama\):\s*([\d.,]+)/i);
         const skor = skorMatch ? Number(skorMatch[1].replace(',', '.')) : undefined;
         const jamMenit = laporan.match(/TOTAL WAKTU:\s*(?:(\d+)\s*jam\s*)?(\d+)\s*menit/i);
         const detikSaja = laporan.match(/TOTAL WAKTU:\s*(\d+)\s*detik/i);
         const menit = jamMenit ? Number(jamMenit[1] || 0) * 60 + Number(jamMenit[2] || 0) : detikSaja ? 0 : undefined;
         const completedAt = new Date().toISOString();
-        const isMode1 = Number(sesi.mode) === 1;
         const counted = isMode1 ? false : potongKuota(sesi.mapel, sesi.sesi_id);
         const hasil = {
           ...(sesi.hasil || {}),
