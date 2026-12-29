@@ -913,16 +913,24 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         pendingResultCommitRef.current = () => {
           if (committed) return true;
           if (resultMode === 2) {
-            const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
-            if (!weeklyGate.allowed) {
-              const rejected = { ...active, status: 'BELUM TERKIRIM', hasil: data,
-                waktu_keputusan: new Date().toISOString(), alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
-              localStorage.setItem('bbm_uncommitted_session_' + String(data.mapid), JSON.stringify(rejected));
-              localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
-              localStorage.removeItem('bbm_session_ready_confirmation_v1');
-              pendingResultCommitRef.current = null;
-              showToast('⛔ Sesi Mode 2 ditolak: ' + mapelNama + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
-              return false;
+            let alreadyCommitted = false;
+            try {
+              const countedIds = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+              alreadyCommitted = (Array.isArray(countedIds) && countedIds.includes(String(data.mapid))) ||
+                localStorage.getItem('bbm_bing_quota_counted_' + String(data.mapid)) === '1';
+            } catch {}
+            if (!alreadyCommitted) {
+              const weeklyGate = getWeeklyMode2Gate(localStorage, mapelNama);
+              if (!weeklyGate.allowed) {
+                const rejected = { ...active, status: 'BELUM TERKIRIM', hasil: data,
+                  waktu_keputusan: new Date().toISOString(), alasan_penolakan: 'CAP_MINGGUAN_MODE_2_3_DARI_3' };
+                localStorage.setItem('bbm_uncommitted_session_' + String(data.mapid), JSON.stringify(rejected));
+                localStorage.setItem('bbm_active_session_v1', JSON.stringify(rejected));
+                localStorage.removeItem('bbm_session_ready_confirmation_v1');
+                pendingResultCommitRef.current = null;
+                showToast('⛔ Sesi Mode 2 ditolak: ' + mapelNama + ' sudah 3/3 minggu ini. Tidak ada kuota atau hadiah yang dicatat. Gunakan Mode 1.');
+                return false;
+              }
             }
           }
           try {
