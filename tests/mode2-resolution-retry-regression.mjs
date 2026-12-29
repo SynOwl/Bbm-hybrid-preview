@@ -17,6 +17,8 @@ for (const bank of banks) {
 
 const ppkn = readFileSync(new URL('../public/bank-soal/bank-soal-ppkn-kelas4-new.html', import.meta.url), 'utf8');
 assert.ok(ppkn.includes('function clean(s){return s.firstOk===true&&s.hints===0}'), 'PPKn mastery pass tetap mensyaratkan benar pertama dan tanpa hint');
+assert.ok(ppkn.includes('ppkn-b-008'), 'ID PPKn b-008 tersedia untuk regresi first-attempt');
+assert.ok(ppkn.includes('ppkn-u-009') && ppkn.includes('ppkn-u-005'), 'ID PPKn u-009/u-005 tersedia untuk regresi retry');
 const historicalReplayFixture = Array.from({length:30}, (_, i) => ({
   id: 'ppkn-fixture-' + String(i + 1).padStart(2, '0'),
   locked: true,
@@ -26,7 +28,7 @@ const historicalReplayFixture = Array.from({length:30}, (_, i) => ({
 const resolvedCount = historicalReplayFixture.filter(item => item.resolved === true).length;
 assert.equal(resolvedCount, 26, 'fixture replay PPKn 30 butir: 26 resolved; empat locked saja tidak dihitung');
 const b008 = Array.from({length:30}, (_, i) => ({
-  id: i === 7 ? 'b-008' : 'item-' + i,
+  id: i === 7 ? 'ppkn-b-008' : 'item-' + i,
   firstOk: i < 19,
   hints: i === 7 ? 1 : 0
 }));
@@ -34,12 +36,12 @@ assert.equal(b008.filter(item => item.firstOk === true).length, 19, 'Benar perco
 assert.equal(b008.filter(item => item.firstOk === true && item.hints === 0).length, 18, 'Mastery pass tetap 18 tanpa hint');
 
 const retryFixture = [
-  { id: 'u-009', resolved: true, retryRequired: true },
-  { id: 'u-005', resolved: false, retryRequired: true },
+  { id: 'ppkn-u-009', resolved: true, retryRequired: true },
+  { id: 'ppkn-u-005', resolved: false, retryRequired: true },
   { id: 'u-001', resolved: true, retryRequired: false }
 ];
 const retryQueue = retryFixture.filter(item => !item.resolved || item.retryRequired).map(item => item.id);
-assert.deepEqual(retryQueue, ['u-009', 'u-005'], 'PPKn u-009/u-005 tidak hilang dari ronde retry');
+assert.deepEqual(retryQueue, ['ppkn-u-009', 'ppkn-u-005'], 'PPKn u-009/u-005 tidak hilang dari ronde retry');
 retryFixture[0].retryRequired = false;
 retryFixture[1].resolved = true;
 retryFixture[1].retryRequired = false;
