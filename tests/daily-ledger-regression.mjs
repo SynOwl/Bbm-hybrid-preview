@@ -7,6 +7,7 @@ import {
   ensureDailyLedgerUnified,
   getDailyQuotaState,
   recordDailyClaim,
+  markDailyIbadahQuota,
   writeDailyLedgerDay
 } from '../src/utils/dailyLedger.ts';
 import { archiveActiveSession, expireStaleActiveSession, expireStalePendingSessions, ACTIVE_SESSION_KEY, EXPIRED_SESSION_ARCHIVE_KEY, PENDING_SESSION_ARCHIVE_KEY } from '../src/utils/activeSession.ts';
@@ -39,36 +40,41 @@ const ibadahDate = new Date('2026-12-22T05:00:00.000Z'); // 12:00 WIB, dalam jen
 const ibadahStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.stringify({
   date: '2026-12-22', total: 420, days: { '2026-12-22': 420 }, ibadahQuotaAwardedDate: '2026-12-22'
 }) });
-assert.equal(getDailyQuotaState(ibadahStore, ibadahDate).effectiveQuotaMinutes, 420);
-assert.equal(getDailyQuotaState(ibadahStore, ibadahDate).remaining, 0);
+assert.equal(getDailyQuotaState(ibadahStore, ibadahDate).effectiveQuotaMinutes, 480);
+assert.equal(getDailyQuotaState(ibadahStore, ibadahDate).remaining, 60);
 const nonIbadahHolidayStore = new MemoryStorage({ [DAILY_REWARD_KEY]: JSON.stringify({
   date: '2026-12-22', total: 0, days: { '2026-12-22': 0 }
 }) });
 assert.equal(getDailyQuotaState(nonIbadahHolidayStore, ibadahDate).effectiveQuotaMinutes, 480);
 console.log('UJI IBADAH HIJAU — penanda Ibadah mengunci plafon tepat 420 menit tanpa bergantung hari; hari libur tanpa Ibadah tetap memakai konfigurasi bonus.');
 
-const claimDay = new Date('2026-12-29T05:00:00.000Z'); // 12:00 WIB, cap libur 480
+const claimDay = new Date('2026-12-29T05:00:00.000Z'); // 12:00 WIB, holiday cap 480
 const claimStore = new MemoryStorage();
-const claimOne = recordDailyClaim('session-1', 180, 30, claimStore, claimDay);
-assert.equal(claimOne.claimedMinutes, 210);
-assert.equal(claimOne.used, 210);
-const claimTwo = recordDailyClaim('session-2', 180, 0, claimStore, claimDay);
-assert.equal(claimTwo.used, 390);
-assert.equal(claimTwo.remaining, 90);
-assert.equal(getDailyQuotaState(claimStore, claimDay).used, 390);
-assert.equal(getDailyQuotaState(claimStore, claimDay).remaining, 90);
-const replayClaim = recordDailyClaim('session-1', 180, 30, claimStore, claimDay);
-assert.equal(replayClaim.used, 390, 'replaying the same session ID does not double count base or bonus');
-const cappedClaim = recordDailyClaim('session-3', 180, 30, claimStore, claimDay);
-assert.equal(cappedClaim.used, 480, 'daily claims are capped at the configured 8-hour holiday ceiling');
-assert.equal(cappedClaim.claimedMinutes, 90, 'only the portion fitting under the cap is counted');
+const claimOne = recordDailyClaim('session-1', 180, claimStore, claimDay);
+assert.equal(claimOne.claimedMinutes, 180);
+assert.equal(claimOne.used, 180);
+const claimTwo = recordDailyClaim('session-2', 180, claimStore, claimDay);
+assert.equal(claimTwo.used, 360);
+assert.equal(claimTwo.remaining, 120);
+assert.equal(getDailyQuotaState(claimStore, claimDay).used, 360);
+assert.equal(getDailyQuotaState(claimStore, claimDay).remaining, 120);
+const replayClaim = recordDailyClaim('session-1', 180, claimStore, claimDay);
+assert.equal(replayClaim.used, 360, 'replaying the same session ID does not double count the Mode 2 base');
+const cappedClaim = recordDailyClaim('session-3', 180, claimStore, claimDay);
+assert.equal(cappedClaim.used, 480, 'Mode 2 base claims are capped at 8 hours during holiday');
+assert.equal(cappedClaim.claimedMinutes, 120, 'only the base portion fitting under the cap is counted');
 assert.equal(cappedClaim.capped, true);
 const nextClaimDay = new Date('2027-01-05T17:00:00.000Z'); // 00:00 WIB, 6 Jan; cap returns to 420
 const nextDayState = getDailyQuotaState(claimStore, nextClaimDay);
 assert.equal(nextDayState.used, 0, 'daily usage resets at the WIB day boundary');
 assert.equal(nextDayState.effectiveQuotaMinutes, 420, 'holiday bonus has ended');
-assert.equal(recordDailyClaim('session-4', 60, 0, claimStore, nextClaimDay).used, 60);
-console.log('UJI KLAIM HARIAN HIJAU — 2×180 + bonus 30 = 390; replay idempoten; cap 480; reset WIB.');
+assert.equal(recordDailyClaim('session-4', 60, claimStore, nextClaimDay).used, 60);
+const ibadahCapStore = new MemoryStorage();
+markDailyIbadahQuota(ibadahCapStore, new Date('2026-12-15T05:00:00.000Z'));
+assert.equal(getDailyQuotaState(ibadahCapStore, new Date('2026-12-15T05:00:00.000Z')).effectiveQuotaMinutes, 480,
+  'Ibadah unlocks the 8-hour Mode 2 cap even outside the holiday window');
+console.log('UJI KUOTA MODE 2 HIJAU — hanya base; 2×180=360, replay idempoten, trim 480, reset WIB, Ibadah cap 480.');
+
 const legacyBackfillStore = new MemoryStorage({
   [DAILY_LEDGER_MIGRATION_KEY]: JSON.stringify({ version: 2, date: '2026-12-29' }),
   [DAILY_REWARD_KEY]: JSON.stringify({
@@ -77,15 +83,26 @@ const legacyBackfillStore = new MemoryStorage({
   }),
   'progress-minggu-2026-12-28': JSON.stringify({
     week: '2026-12-28',
-    results: [{ mapid: 'legacy-session', mode: 2, n: 36, hadiah: 30 }]
+    results: [{ mapel: 'ppkn', mapid: 'legacy-session', mode: 2, n: 30, hadiah: 30, tanggal: '2026-12-29T05:00:00.000Z' }]
+  }),
+  'bbm_weekly_bonus_v1': JSON.stringify({
+    week: '2026-12-28', bonuses: [{ id: 1, mapel: 'PPKn', menit: 30, diambil: true }], claimed: ['PPKn']
   })
 });
-assert.equal(getDailyQuotaState(legacyBackfillStore, claimDay).used, 210,
-  'legacy bonus-only rows are repaired from the existing weekly result question count');
-assert.equal(getDailyQuotaState(legacyBackfillStore, claimDay).remaining, 270);
-assert.equal(recordDailyClaim('legacy-session', 180, 30, legacyBackfillStore, claimDay).used, 210,
-  'the repaired legacy session stays idempotent on replay');
-console.log('UJI BACKFILL LEGACY HIJAU — sesi lama 30 menit diperbaiki menjadi 210 dari metadata weekly.results tanpa double count.');
+assert.equal(getDailyQuotaState(legacyBackfillStore, claimDay).used, 180,
+  'legacy bonus-only Terpakai is replaced with the 30-question Mode 2 base (30 × 6)');
+assert.equal(getDailyQuotaState(legacyBackfillStore, claimDay).remaining, 300);
+const repairedLegacy = JSON.parse(legacyBackfillStore.getItem(DAILY_REWARD_KEY));
+assert.equal(repairedLegacy.sessions[0].baseRewardMinutes, 180);
+assert.equal(repairedLegacy.sessions[0].claimedMinutes, 180);
+assert.equal(Object.prototype.hasOwnProperty.call(repairedLegacy.sessions[0], 'bonusClaimedMinutes'), false,
+  'bonus minutes are removed from daily claim rows');
+const preservedBonus = JSON.parse(legacyBackfillStore.getItem('bbm_weekly_bonus_v1'));
+assert.equal(preservedBonus.bonuses[0].menit, 30);
+assert.equal(preservedBonus.bonuses[0].diambil, true, 'backfill preserves the real already-claimed status');
+assert.equal(recordDailyClaim('legacy-session', 180, legacyBackfillStore, claimDay).used, 180,
+  'replay after backfill remains idempotent');
+console.log('UJI BACKFILL HIJAU — base 180 dipulihkan, bonus +30 tetap di rekening bonus dan status diambil dipertahankan.');
 
 
 
@@ -326,9 +343,11 @@ assert.ok(soalViewSource.includes('writeDailyLedgerDay(7 * 60'), 'Ibadah complet
 assert.ok(soalViewSource.includes('ibadahQuotaAwardedDate'), 'Ibadah quota award is date-locked');
 assert.ok(soalViewSource.includes('awardIbadahDailyQuota();'), 'Mode 1 claim completion also checks Ibadah activity');
 const mode1ClaimSource = soalViewSource.slice(soalViewSource.indexOf('const claimMode ='), soalViewSource.indexOf('const sendBankConfig ='));
-assert.ok(mode1ClaimSource.includes('recordDailyClaim(mapid, rewardMinutes, 0)'), 'Mode 1 daily usage records the actually claimed base reward once');
-assert.ok(soalViewSource.includes('recordDailyClaim(String(data.mapid), count * 5, rewardMinutes)'), 'B. Inggris Mode 2 includes base plus its existing bonus');
-assert.ok(soalViewSource.includes('recordDailyClaim(String(data.mapid), count * 5, rewardMinutes, undefined, dailyNow)'), 'regular Mode 2 includes base plus its existing bonus using the commit timestamp');
+assert.ok(!mode1ClaimSource.includes('recordDailyClaim('), 'Mode 1 earning never enters the Mode 2 daily quota ledger');
+assert.ok(!mode1ClaimSource.includes('markDailyIbadahQuota('), 'Mode 1 does not change the Mode 2 daily cap');
+assert.ok(mode1ClaimSource.includes('addSaving(rewardMinutes)'), 'Mode 1 5-minute-per-question earning remains in its separate device-time account');
+assert.ok(soalViewSource.includes('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)'), 'B. Inggris Mode 2 counts only base at six minutes per question');
+assert.ok(soalViewSource.includes('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)'), 'regular Mode 2 counts only base at six minutes per question');
 
 
 // READ-ONLY DAILY QUOTA + WEEKLY REPORT STATUS NOTICE REGRESSION
@@ -404,6 +423,15 @@ assert.ok(wrapperReportSource.includes('resultMode === 1 ? Math.max(0, Number(co
 assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previous.sesi)'),'Mode 2 award is tied to the first weekly session (1/3), not question count');
 assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-count × 6 formula is removed');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
+const bonusScreenSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
+assert.ok(bonusScreenSource.includes('addSaving(Math.max(0, Number(item.menit) || 0))'), 'claiming a weekly bonus credits device time');
+assert.ok(bonusScreenSource.includes('bbm_weekly_bonus_device_credited_v1'), 'weekly bonus device credit has a persistent idempotency ledger');
+assert.ok(bonusScreenSource.includes("current.week + ':' + item.id"), 'device credit id is unique across weekly ID reuse');
+assert.ok(bonusScreenSource.includes('bbm_weekly_bonus_archive_v1'), 'expired weekly bonus records are archived');
+const mode2BingStart = soalViewSource.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)");
+const mode2BingEnd = soalViewSource.indexOf('// Simpan payload mentah segera', mode2BingStart);
+assert.ok(!soalViewSource.slice(mode2BingStart, mode2BingEnd).includes('addSaving('), 'Mode 2 B. Inggris bonus is not auto-credited to device time');
+
 console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');
 
 // CRITICAL WA COMMIT REGRESSION: a new-bank result is pending until #btnWa is tapped.
