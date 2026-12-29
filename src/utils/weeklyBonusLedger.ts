@@ -1,6 +1,11 @@
 export type WeeklyBonusItem = { id: number; mapel: string; menit: number; diambil: boolean };
 export type WeeklyBonusLedger = { week: string; bonuses: WeeklyBonusItem[]; claimed: string[] };
 type BonusStorage = Pick<Storage, 'getItem' | 'setItem'>;
+const DEVICE_TIME_KEY = 'bbm_device_time_bonus_v1';
+
+export const getDeviceTimeBonusMinutes = (storage: BonusStorage = localStorage): number => {
+  try { const value = JSON.parse(storage.getItem(DEVICE_TIME_KEY) || 'null'); return Math.max(0, Number(value?.totalMinutes) || 0); } catch { return 0; }
+};
 
 export const getWeeklyBonusWeekWIB = (now: Date = new Date()): string => {
   const d = new Date(now.getTime() + 7 * 60 * 60 * 1000);
@@ -65,6 +70,16 @@ export const claimWeeklyBonus = (
   try { const parsed = JSON.parse(storage.getItem(creditKey) || '[]'); creditedIds = Array.isArray(parsed) ? parsed : []; } catch {}
   const creditId = current.week + ':' + id;
   const credited = !creditedIds.includes(creditId);
-  if (credited) storage.setItem(creditKey, JSON.stringify([...creditedIds, creditId]));
-  return { ledger: next, item, credited };
+  if (credited) {
+    storage.setItem(creditKey, JSON.stringify([...creditedIds, creditId]));
+    let deviceTime: any = {};
+    try { deviceTime = JSON.parse(storage.getItem(DEVICE_TIME_KEY) || '{}') || {}; } catch {}
+    const claims = Array.isArray(deviceTime.claims) ? deviceTime.claims : [];
+    const minutes = Math.max(0, Number(item.menit) || 0);
+    storage.setItem(DEVICE_TIME_KEY, JSON.stringify({
+      totalMinutes: Math.max(0, Number(deviceTime.totalMinutes) || 0) + minutes,
+      claims: [...claims, { week: current.week, id: item.id, mapel: item.mapel, minutes, claimedAt: now.toISOString() }]
+    }));
+  }
+  return { ledger: next, item, credited, deviceTimeMinutes: getDeviceTimeBonusMinutes(storage) };
 };
