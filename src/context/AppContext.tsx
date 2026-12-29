@@ -186,6 +186,14 @@ const saveFirstMapelBonus = (namaMapel: string) => {
   if (!mapel) return false;
   try {
     const saved = JSON.parse(localStorage.getItem('bbm_weekly_bonus_v1') || 'null');
+    if (saved?.week && saved.week !== week && Array.isArray(saved.bonuses) && saved.bonuses.length) {
+      let archive: any[] = [];
+      try { const parsed = JSON.parse(localStorage.getItem('bbm_weekly_bonus_archive_v1') || '[]'); archive = Array.isArray(parsed) ? parsed : []; } catch {}
+      if (!archive.some((item: any) => item?.week === saved.week)) {
+        archive.unshift({ ...saved, claimed: Array.isArray(saved.claimed) ? saved.claimed : [] });
+        localStorage.setItem('bbm_weekly_bonus_archive_v1', JSON.stringify(archive.slice(0, 52)));
+      }
+    }
     const state = saved?.week === week ? saved : { week, bonuses: [], claimed: [] };
     const bonuses = Array.isArray(state.bonuses) ? state.bonuses : [];
     const claimed = Array.isArray(state.claimed) ? state.claimed : [];
