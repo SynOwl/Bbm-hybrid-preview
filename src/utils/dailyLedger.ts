@@ -99,9 +99,6 @@ const getWeekKeyWIB = (now: Date): string => {
 const reconcileLegacyDailyClaims = (storage: LedgerStorage, now: Date, ledger: Ledger): Ledger => {
   const today = getTodayKeyWIB(now);
   if (ledger.date !== today || !Array.isArray(ledger.sessions) || !ledger.sessions.length) return ledger;
-  const pending = ledger.sessions.filter((row: any) =>
-    row?.mapid && row.baseRewardMinutes === undefined && row.baseRewardMinutes === null
-  );
   // Legacy session rows may have only {mapid, reward}; weekly results retain
   // the original question count needed to restore the missing base award.
   const legacyRows = ledger.sessions.filter((row: any) =>
