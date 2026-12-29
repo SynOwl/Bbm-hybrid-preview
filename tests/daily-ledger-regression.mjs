@@ -74,6 +74,11 @@ const ibadahCapStore = new MemoryStorage();
 markDailyIbadahQuota(ibadahCapStore, new Date('2026-12-15T05:00:00.000Z'));
 assert.equal(getDailyQuotaState(ibadahCapStore, new Date('2026-12-15T05:00:00.000Z')).effectiveQuotaMinutes, 480,
   'Ibadah unlocks the 8-hour Mode 2 cap even outside the holiday window');
+const nonWindowHolidayStore = new MemoryStorage({
+  'bbm_daily_activity_notes_v1': JSON.stringify({ '2026-12-15': { status: 'Hari Libur' } })
+});
+assert.equal(getDailyQuotaState(nonWindowHolidayStore, new Date('2026-12-15T05:00:00.000Z')).effectiveQuotaMinutes, 480,
+  'a saved holiday activity also unlocks the 8-hour Mode 2 cap outside the calendar bonus window');
 console.log('UJI KUOTA MODE 2 HIJAU — hanya base; 2×180=360, replay idempoten, trim 480, reset WIB, Ibadah cap 480.');
 
 const legacyBackfillStore = new MemoryStorage({
