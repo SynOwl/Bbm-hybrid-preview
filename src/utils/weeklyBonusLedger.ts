@@ -58,7 +58,7 @@ export const claimWeeklyBonus = (
 ): { ledger: WeeklyBonusLedger; item: WeeklyBonusItem | null; credited: boolean; deviceTimeMinutes: number } => {
   const current = archiveExpiredWeeklyBonus(storage, now);
   const item = current.bonuses.find(row => row.id === id && !row.diambil) || null;
-  if (!item) return { ledger: current, item: null, credited: false };
+  if (!item) return { ledger: current, item: null, credited: false, deviceTimeMinutes: getDeviceTimeBonusMinutes(storage) };
   const next: WeeklyBonusLedger = {
     ...current,
     bonuses: current.bonuses.map(row => row.id === id ? { ...row, diambil: true } : row),
