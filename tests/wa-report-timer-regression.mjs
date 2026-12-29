@@ -56,8 +56,11 @@ assert.ok(wrapper.includes('const usedMinutes = Math.max(0, Number(quotaState.us
 assert.ok(wrapper.includes('const remaining = Math.max(0, Number(quotaState.remaining) || 0)'), 'remaining quota subtracts redeemed claims from the daily cap');
 assert.ok(wrapper.includes('const dailyUsedMinutes = Math.max(0, Number(dailyQuotaState.used) || 0)'), 'WhatsApp report uses daily claim total');
 assert.ok(wrapper.includes('const dailyRemainingMinutes = Math.max(0, Number(dailyQuotaState.remaining) || 0)'), 'WhatsApp remaining quota uses the claim ledger');
-assert.ok(wrapper.includes('dailyLedger.sessions.findIndex((item: any) => item?.mapid === data.mapid)'), 'claim ledger remains idempotent per session ID');
-assert.ok(wrapper.includes('dailyLedger.total = dailyUsedBefore + rewardMinutes - previousReward'), 'repeated session IDs replace prior claim value instead of double-counting');
+assert.ok(wrapper.includes('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)'), 'Mode 2 base claim is committed at six minutes per question');
+const dailyLedgerSource = read('src/utils/dailyLedger.ts');
+assert.ok(dailyLedgerSource.includes('const priorIndex = sessions.findIndex('), 'daily claim ledger remains idempotent per session ID');
+assert.ok(dailyLedgerSource.includes('const priorClaimed = Math.max(0, Number(prior?.baseClaimedMinutes ?? prior?.claimedMinutes ?? 0) || 0)'), 'replayed session replaces its prior base claim instead of double-counting');
+assert.ok(!dailyLedgerSource.includes('bonusClaimedMinutes: bonus'), 'weekly bonus is excluded from the daily Mode 2 ledger');
 assert.ok(wrapper.includes('reportText = patchDailyClaimInReport(reportText)'), 'WA report refreshes claim totals after commit');
 assert.ok(!wrapper.includes('sessionUsedMinutes') && !wrapper.includes('sessionRemaining'), 'session duration is not used as claimed quota');
 assert.ok(wrapper.includes('data.waktuDetik = sessionStartedAtRef.current ? measuredElapsedSeconds : bankElapsedSeconds'), 'wrapper stopwatch overrides bank duration when available');
