@@ -14,7 +14,7 @@ import { archiveActiveSession, expireStaleActiveSession, expireStalePendingSessi
 import { appendBbmResultDiagnostic, buildBbmResultDiagnostic } from '../src/utils/bbmResultDiagnostics.ts';
 import { getWeeklyQuotaUsage } from '../src/utils/weeklyQuota.ts';
 import { DAILY_QUOTA_CONFIG, getDailyQuotaConfig, isHolidayBonusWindow } from '../src/utils/holidayBonus.js';
-import { archiveExpiredWeeklyBonus, claimWeeklyBonus, saveWeeklyBonus } from '../src/utils/weeklyBonusLedger.ts';
+import { archiveExpiredWeeklyBonus, claimWeeklyBonus, getDeviceTimeBonusMinutes, saveWeeklyBonus } from '../src/utils/weeklyBonusLedger.ts';
 
 class MemoryStorage {
   data = new Map();
@@ -115,10 +115,12 @@ assert.equal(availableBonus.bonuses[0].diambil, false);
 const firstBonusClaim = claimWeeklyBonus(availableBonus.bonuses[0].id, bonusStore, claimDay);
 assert.equal(firstBonusClaim.credited, true, 'first claim credits device time');
 assert.equal(firstBonusClaim.item.menit, 30);
+assert.equal(getDeviceTimeBonusMinutes(bonusStore), 30, 'claimed bonus is credited to the separate device-time account');
 assert.equal(getDailyQuotaState(bonusStore, claimDay).used, 180,
   'weekly bonus does not enter Mode 2 Terpakai even after it is taken');
 const duplicateBonusClaim = claimWeeklyBonus(availableBonus.bonuses[0].id, bonusStore, claimDay);
 assert.equal(duplicateBonusClaim.credited, false, 'a taken weekly bonus cannot credit device time twice');
+assert.equal(getDeviceTimeBonusMinutes(bonusStore), 30, 'duplicate claim does not increase device time again');
 assert.equal(getDailyQuotaState(bonusStore, claimDay).used, 180);
 const nextBonusWeek = new Date('2027-01-03T17:00:00.000Z'); // Monday 00:00 WIB
 const freshBonusLedger = archiveExpiredWeeklyBonus(bonusStore, nextBonusWeek);
@@ -451,7 +453,7 @@ assert.ok(wrapperReportSource.includes('getMode2FirstSessionBonusMinutes(previou
 assert.ok(!wrapperReportSource.includes('count * 6'),'legacy Mode 2 question-count × 6 formula is removed');
 assert.ok(wrapperReportSource.includes('formatSignedMinutes(familyLinkMinutes)'),'wrapper preserves negative Mode 1 recommendation');
 const bonusScreenSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
-assert.ok(bonusScreenSource.includes('addSaving(Math.max(0, Number(item.menit) || 0))'), 'claiming a weekly bonus credits device time');
+assert.ok(bonusScreenSource.includes('getDeviceTimeBonusMinutes()'), 'BonusScreen displays the separate device-time balance');
 assert.ok(bonusScreenSource.includes('bbm_weekly_bonus_device_credited_v1'), 'weekly bonus device credit has a persistent idempotency ledger');
 assert.ok(bonusScreenSource.includes("current.week + ':' + item.id"), 'device credit id is unique across weekly ID reuse');
 assert.ok(bonusScreenSource.includes('bbm_weekly_bonus_archive_v1'), 'expired weekly bonus records are archived');
