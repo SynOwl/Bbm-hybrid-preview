@@ -541,7 +541,9 @@ for (const [subject, file, expectedCount] of wordOrderAuditBanks) {
   assert.ok(html.includes('st.bank.map((x,i)=>') && html.includes('data-u="' + '${i}' + '"') && html.includes('st.bankUsed.includes(i)'), subject + ' renders the original token index');
   assert.ok(html.includes('st.seq.push(st.bank[index]);st.bankUsed.push(index)'), subject + ' appends the selected token occurrence');
   assert.ok(html.includes('st.seq.splice(index,1);st.bankUsed.splice(index,1)'), subject + ' restores only the removed occurrence');
-  assert.ok(html.includes('s.seq=[];s.bankUsed=[];s.pairs={}'), subject + ' resets token identities when a repair round reshuffles the bank');
+  assert.ok(html.includes('<script src="./bank-round-renderer.js"></script>') && html.includes('window.BBM_resetRoundRendererState(s,shuf)'), subject + ' uses shared renderer reset when a repair round reshuffles the bank');
+  const rendererReset = readFileSync(new URL('../public/bank-soal/bank-round-renderer.js', import.meta.url), 'utf8');
+  assert.ok(rendererReset.includes('state.bankUsed = [];'), subject + ' shared reset clears token occurrence identities');
   assert.ok(!html.includes('st.seq.includes(x)'), subject + ' no longer disables equal words by text value');
   const uuStart = html.indexOf('const UU');
   const uuEnd = html.indexOf('];', uuStart);
