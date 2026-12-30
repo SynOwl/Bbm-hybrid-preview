@@ -1027,15 +1027,20 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
                       const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
                       if (counted) localStorage.setItem(bingQuotaKey, '1');
+                      // Repair the daily Mode 2 claim even when the session's idempotency marker
+                      // already exists. Weekly quota/progress stays behind the counted guard;
+                      // recordDailyClaim is independently idempotent by mapid.
+                      if (counted || countedAlready) {
+                        const dailyNow = new Date();
+                        if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+                        recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+                      }
                       const weekly = getWeeklyProgress();
                       weekly.mapel = weekly.mapel || {};
                       const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
                       const firstSession = Number(previous.sesi || 0) === 0;
                       const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
                       if (counted) {
-                        const dailyNow = new Date();
-                        if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
-                        recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
                         catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
                           skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
                         weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
