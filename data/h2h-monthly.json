@@ -1,12 +1,60 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-29T16:29:33Z",
+  "updatedAt": "2026-12-30T09:55:16Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "udC5qbHqduQ",
+      "title": "더 당당하게 넌 #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "Makin percaya diri #Hearts2Hearts #HeartsToHearts #H2H",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-30T09:00:27Z",
+      "url": "https://www.youtube.com/watch?v=udC5qbHqduQ",
+      "thumbnail": "https://img.youtube.com/vi/udC5qbHqduQ/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "udC5qbHqduQ",
+      "title": "더 당당하게 넌 #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "Makin percaya diri #Hearts2Hearts #HeartsToHearts #H2H",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-30T09:00:27Z",
+      "url": "https://www.youtube.com/watch?v=udC5qbHqduQ",
+      "thumbnail": "https://img.youtube.com/vi/udC5qbHqduQ/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "5HZTKaH02LQ",
+      "title": "it’s alright? #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "apakah tidak apa-apa?  #Hearts2Hearts #HatiUntukHati #H2H",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2026-12-30T08:30:29Z",
+      "url": "https://www.youtube.com/watch?v=5HZTKaH02LQ",
+      "thumbnail": "https://img.youtube.com/vi/5HZTKaH02LQ/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "5HZTKaH02LQ",
+      "title": "it’s alright? #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "apakah tidak apa-apa?  #Hearts2Hearts #HatiUntukHati #H2H",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2026-12-30T08:30:29Z",
+      "url": "https://www.youtube.com/watch?v=5HZTKaH02LQ",
+      "thumbnail": "https://img.youtube.com/vi/5HZTKaH02LQ/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "ksHuxBWxpWQ",
       "title": "let the parade begin #Hearts2Hearts #하츠투하츠 #H2H #LemonTang #Hearts2Hearts_LemonTang",
