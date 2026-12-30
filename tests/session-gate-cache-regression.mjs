@@ -41,7 +41,8 @@ assert.ok(soal.includes("active?.status !== 'BELUM TERKIRIM'"), 'declined sessio
 assert.ok(soal.includes('intent://send?phone='), 'WhatsApp uses Android intent URL');
 assert.ok(soal.includes('package=com.whatsapp'), 'intent targets WhatsApp package');
 assert.ok(soal.includes('S.browser_fallback_url='), 'intent includes browser fallback');
-assert.ok(soal.includes("window.open(url, '_blank'"), 'web fallback opens wa.me in a new tab');
+assert.ok(soal.includes('window.location.assign(intentUrl)'), 'WhatsApp intent is navigated at top level from the user click');
+assert.ok(soal.includes('window.location.assign(fallbackUrl)'), 'HTTPS wa.me fallback is navigated if intent is not handled');
 assert.ok(soal.includes('if (!commit())'), 'WA click commits before attempting external navigation');
 assert.ok(!soal.includes('attempts++ < 150'), 'WA click no longer waits through a 12-second commit gate');
 assert.ok(daily.includes('⚠️ SESI BELUM TERKIRIM:'), 'daily report shows sessions declined for commit');

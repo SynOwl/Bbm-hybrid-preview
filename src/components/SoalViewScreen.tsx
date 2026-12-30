@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { ensureDailyLedgerUnified, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay, recordDailyClaim, markDailyIbadahQuota } from '../utils/dailyLedger';
 import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
@@ -241,31 +242,33 @@ const getTodayKeyWIB = (now: Date = new Date()) => {
 };
 const openWhatsAppUrl = (url: string) => {
   let intentUrl = url;
+  let fallbackUrl = url;
   try {
     const parsed = new URL(url, window.location.href);
     const text = parsed.searchParams.get('text') || '';
     const phone = parsed.searchParams.get('phone') || '6285778843327';
-    const fallback = 'https://wa.me/' + encodeURIComponent(phone) + '?text=' + encodeURIComponent(text);
+    fallbackUrl = 'https://wa.me/' + encodeURIComponent(phone) + '?text=' + encodeURIComponent(text);
     intentUrl = 'intent://send?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(text) +
-      '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+      '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(fallbackUrl) + ';end';
   } catch {}
-  const nativeBridge = (window as any).ReactNativeWebView;
-  if (nativeBridge && typeof nativeBridge.postMessage === 'function') {
-    try {
-      nativeBridge.postMessage(JSON.stringify({ type: 'BBM_OPEN_EXTERNAL_URL', url: intentUrl, fallbackUrl: url }));
-      return true;
-    } catch {}
+
+  // The click handler has already preserved the user's gesture. Navigate the
+  // top-level WebView/browser directly: window.open(..., 'noopener') returns
+  // null by design in several browsers and cannot confirm that WhatsApp opened.
+  // Android handles the intent; its browser_fallback_url opens wa.me if the app
+  // is unavailable. If a WebView rejects intent:// without leaving this page,
+  // retry the HTTPS deep link after a short delay.
+  try {
+    window.location.assign(intentUrl);
+    window.setTimeout(() => {
+      if (document.visibilityState === 'visible' && !document.hidden) {
+        try { window.location.assign(fallbackUrl); } catch {}
+      }
+    }, 1200);
+    return true;
+  } catch {
+    try { window.location.assign(fallbackUrl); return true; } catch { return false; }
   }
-  // Browser/WebView fallback: try Android intent in a new tab, then open wa.me explicitly.
-  try {
-    const opened = window.open(intentUrl, '_blank', 'noopener,noreferrer');
-    if (opened) return true;
-  } catch {}
-  try {
-    const opened = window.open(url, '_blank', 'noopener,noreferrer');
-    if (opened) return true;
-  } catch {}
-  try { window.location.assign(url); return true; } catch { return false; }
 };
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
@@ -412,6 +415,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const dualModeBank = dualBindoBank || dualBingBank || dualPjokBank || dualPpknBank || dualIpasBank || dualPabdBank || dualPotekBank || dualLiterasiBank || dualSbdpBank || dualMtkBank;
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
+  const [waSendingStage, setWaSendingStage] = useState<'recording' | 'opening'>('recording');
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
   const [feedbackResult, setFeedbackResult] = useState<any>(null);
   const [showWeeklyFeedback, setShowWeeklyFeedback] = useState<boolean>(false);
@@ -445,7 +449,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const beginWaSending = () => {
     if (waSendingRef.current) return false;
     waSendingRef.current = true;
-    setIsSendingWa(true);
+    setWaSendingStage('recording');
+    flushSync(() => setIsSendingWa(true));
     waResetTimerRef.current = window.setTimeout(finishWaSending, 20000);
     return true;
   };
@@ -540,6 +545,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
         pendingResultCommitRef.current = null;
+        // All session/claim/quota writes above are synchronous local commits.
+        // Update the full-screen status only after the commit callback succeeds.
+        setWaSendingStage('opening');
         // Commit first, then refresh the report from the ledger. The claim ID is already idempotent.
         try {
           if (reportText.trim()) reportText = patchDailyClaimInReport(reportText);
@@ -1790,10 +1798,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             animation: 'bbm-wa-spin .85s linear infinite', marginBottom: '24px',
           }} />
           <div style={{ fontSize: '25px', fontWeight: 900, marginBottom: '12px' }}>
-            Tunggu sebentar…
+            {waSendingStage === 'recording' ? 'Mohon tunggu sebentar…' : 'Sesi berhasil dicatat!'}
           </div>
           <div style={{ maxWidth: '310px', fontSize: '16px', lineHeight: 1.6, color: '#DCE6FF' }}>
-            Laporan sedang dibuka di WhatsApp. Jangan tekan tombol kirim berulang kali.
+            {waSendingStage === 'recording'
+              ? 'Aplikasi sedang mencatat hasil sesi belajar Grace, hadiah, dan kuota. Jangan tutup aplikasi atau menekan tombol kembali dulu, ya.'
+              : 'Sekarang aplikasi sedang membuka WhatsApp ke nomor Mami dengan laporan sesi yang sudah disiapkan. Jangan tekan tombol kirim berulang kali.'}
           </div>
         </div>
       )}
