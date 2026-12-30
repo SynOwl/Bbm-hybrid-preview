@@ -73,7 +73,13 @@ assert.ok(wrapper.includes("box.textContent = corrected"), 'corrected report is 
 assert.ok(wrapper.includes('getElementById(\'waBox\')') && wrapper.includes('getElementById(\'wa\')'), 'wrapper accepts canonical and legacy report IDs');
 assert.ok(wrapper.includes('encodeURIComponent(reportText)'), 'wrapper WA sends exact report text');
 assert.ok(!wrapper.includes('generateWhatsAppMessage(reportText, weekly)'), 'wrapper does not append text that is absent from the report box');
-assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())') < wrapper.indexOf('if (reportText.trim())'), 'session commit happens before report-text fallback checks');
+const commitHandlerStart = wrapper.indexOf('const commit = pendingResultCommitRef.current;');
+assert.ok(commitHandlerStart >= 0, 'WA click handler obtains the pending commit callback');
+assert.ok(
+  wrapper.indexOf('if (!commit())', commitHandlerStart) >= 0 &&
+    wrapper.indexOf('if (!commit())', commitHandlerStart) < wrapper.indexOf('if (reportText.trim())', commitHandlerStart),
+  'session commit happens before report-text fallback checks in the new-send handler'
+);
 assert.ok(wrapper.includes('Sesi sudah tercatat. Laporan tetap tersedia untuk disalin atau disimpan sebagai .txt.'), 'missing report text does not block session commit and leaves copy/txt fallback');
 assert.ok(wrapper.includes('Mohon tunggu sebentar…') && wrapper.includes('Aplikasi sedang mencatat hasil sesi belajar Grace') && wrapper.includes('Sesi berhasil dicatat!') && wrapper.includes('sedang membuka WhatsApp ke nomor Mami'), 'full-screen overlay explains recording first and WhatsApp launch only after successful commit');
 
