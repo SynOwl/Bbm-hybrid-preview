@@ -512,7 +512,37 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (confirmed?.status === 'TERKONFIRMASI') {
           event.preventDefault();
           event.stopImmediatePropagation();
-          const savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
+          let savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
+          // Older builds could leave a confirmed B. Inggris session marker without
+          // its daily-claim row. Reconcile the claim idempotently before reopening WA.
+          try {
+            const result = confirmed?.hasil || {};
+            const sessionId = String(result?.mapid || active?.sesi_id || '');
+            const idCount = Number(sessionId.match(/-n(\d+)-/)?.[1] || 0);
+            const count = Math.max(0, Number(result?.n ?? result?.count ?? idCount) || 0);
+            const mode = Number(result?.mode ?? active?.mode);
+            if (mode === 2 && sessionId && count > 0) {
+              const dailyNow = new Date();
+              if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+              recordDailyClaim(sessionId, count * 6, undefined, dailyNow);
+            }
+            const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
+              iframe.contentDocument?.getElementById('wa');
+            const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
+            let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
+            if (!reportText.trim()) {
+              try { reportText = new URL(savedUrl, window.location.href).searchParams.get('text') || ''; } catch {}
+            }
+            if (reportText.trim()) {
+              reportText = patchDailyClaimInReport(reportText);
+              if (reportBox) {
+                reportBox.dataset.raw = reportText;
+                reportBox.textContent = reportText;
+              }
+              savedUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
+              localStorage.setItem('last-session-wa-url', savedUrl);
+            }
+          } catch {}
           const opened = openWhatsAppUrl(savedUrl);
           appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           return;
@@ -997,15 +1027,20 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                       const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
                       const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
                       if (counted) localStorage.setItem(bingQuotaKey, '1');
+                      // Repair the daily Mode 2 claim even when the session's idempotency marker
+                      // already exists. Weekly quota/progress stays behind the counted guard;
+                      // recordDailyClaim is independently idempotent by mapid.
+                      if (counted || countedAlready) {
+                        const dailyNow = new Date();
+                        if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+                        recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+                      }
                       const weekly = getWeeklyProgress();
                       weekly.mapel = weekly.mapel || {};
                       const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
                       const firstSession = Number(previous.sesi || 0) === 0;
                       const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
                       if (counted) {
-                        const dailyNow = new Date();
-                        if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
-                        recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
                         catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
                           skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
                         weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
@@ -1174,15 +1209,21 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         }
         const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
         if (counted) localStorage.setItem(bingQuotaKey, '1');
+        // Repair the daily Mode 2 claim even when the session's idempotency marker
+        // already exists. The marker prevents a second weekly-quota increment;
+        // recordDailyClaim is independently idempotent by mapid and restores a
+        // missing daily-ledger row so Terpakai/Sisa kuota stay accurate.
+        if (counted || countedAlready) {
+          const dailyNow = new Date();
+          if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+          recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+        }
         const weekly = getWeeklyProgress();
         weekly.mapel = weekly.mapel || {};
         const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
         const firstSession = Number(previous.sesi || 0) === 0;
         const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
         if (counted) {
-          const dailyNow = new Date();
-          if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
-          recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
           catatRekap({ id: String(data.mapid), jenis: 'Belajar', mapel: mapelNama, jumlahSoal: count,
             skor: Number(data.nilai) || 0, waktu: completedAt, menit: Math.round((Number(data.waktuDetik) || 0) / 60) });
           weekly.mapel.bing = { ...previous, sesi: Number(previous.sesi || 0) + 1, kuota: 3, lulus: true,
