@@ -512,6 +512,12 @@ console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIA
 // CRITICAL WA COMMIT REGRESSION: a new-bank result is pending until #btnWa is tapped.
 const waCommitWrapper = readFileSync(new URL('../src/components/SoalViewScreen.tsx', import.meta.url), 'utf8');
 assert.ok(waCommitWrapper.includes("closest?.('#btnWa, #wa')"), 'wrapper listens to the new-bank WA button as well as the legacy button');
+const confirmedWaStart = waCommitWrapper.indexOf("if (confirmed?.status === 'TERKONFIRMASI')");
+const confirmedWaEnd = waCommitWrapper.indexOf("if (!beginWaSending())", confirmedWaStart);
+const confirmedWaRepair = waCommitWrapper.slice(confirmedWaStart, confirmedWaEnd);
+assert.ok(confirmedWaRepair.includes('recordDailyClaim(sessionId, count * 6, undefined, dailyNow)'), 'reopening an already-confirmed Mode 2 session repairs a missing daily claim by stable session ID');
+assert.ok(confirmedWaRepair.includes('patchDailyClaimInReport(reportText)'), 'reopened WhatsApp report refreshes Terpakai and Sisa kuota after ledger repair');
+assert.ok(confirmedWaRepair.includes('mode === 2'), 'Mode 1 is excluded from confirmed-session daily claim recovery');
 const resultHandlerStart = waCommitWrapper.indexOf("if (data.type !== 'bbm-result') return;");
 const resultHandlerEnd = waCommitWrapper.indexOf("window.addEventListener('message', onMessage);", resultHandlerStart);
 const resultHandler = waCommitWrapper.slice(resultHandlerStart, resultHandlerEnd);
