@@ -42,7 +42,9 @@ const loader = read('src/components/BankSoalScreen.tsx');
 const dailyHelper = read('public/bank-soal/bank-wa-daily.js');
 assert.ok(loader.includes("fetch(BANK_BASE + 'bank-wa-daily.js?v=' + Date.now()"), 'wrapper fetches the report helper from the bank folder');
 assert.ok(loader.includes("const inlineHelperTag = '<script>\\n' + safeHelperSource + '\\n</script>'"), 'wrapper inlines helper for iframe srcDoc instead of relying on a relative URL');
-assert.ok(loader.includes('setHtml(contentWithDailyHelper)'), 'iframe receives HTML with the report helper installed');
+assert.ok(loader.includes('setHtml(contentWithHelpers)'), 'iframe receives HTML with both helpers installed');
+assert.ok(loader.includes("fetch(BANK_BASE + 'bank-round-renderer.js?v=' + Date.now()"), 'loader fetches the shared retry renderer');
+assert.ok(loader.includes('BBM_resetRoundRendererState ='), 'loader verifies the retry renderer export');
 assert.ok(dailyHelper.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') && dailyHelper.includes('window.BBM_BUILD_REWARD_REPORT_LINES='), 'daily helper defines HARI INI, HADIAH and Family Link builders');
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
