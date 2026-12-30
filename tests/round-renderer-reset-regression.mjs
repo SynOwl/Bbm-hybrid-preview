@@ -35,4 +35,12 @@ for (const bank of banks) {
   const b = { item: { type: 'b', correct: true }, locked: true, pick: false, hints: 0 };
   reset(b, shuffle); assert.equal(b.locked, false); assert.equal(b.pick, null);
 }
+
+const loader = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
+assert.ok(loader.includes("fetch(BANK_BASE + 'bank-round-renderer.js?v=' + Date.now()"), 'iframe loader fetches the shared round renderer');
+assert.ok(loader.includes("const inlineRendererTag = '<script>\\\\n' + safeRendererSource + '\\\\n</script>'"), 'iframe loader inlines renderer before bank engine');
+assert.ok(loader.includes('const withoutRelativeHelpers = content'), 'iframe loader removes relative helper script dependencies');
+assert.ok(loader.includes('setHtml(contentWithHelpers)'), 'iframe receives both helpers in srcDoc');
+assert.ok(loader.includes('BBM_resetRoundRendererState ='), 'iframe loader verifies the required retry helper is present');
+
 console.log('ROUND RENDERER RESET REGRESSION HIJAU: 10 bank memakai satu helper; PG/IS, MM, UU, BS; state bersih dan hint ladder terjaga.');
