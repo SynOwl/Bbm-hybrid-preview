@@ -44,11 +44,12 @@ for (const [fileName, expectedSubject] of banks) {
 
 const wrapper = read('src/components/SoalViewScreen.tsx');
 assert.ok(wrapper.includes('const openWhatsAppUrl = (url: string) =>'), 'all report buttons share one WhatsApp opener');
-assert.ok(wrapper.includes('ReactNativeWebView') && wrapper.includes('BBM_OPEN_EXTERNAL_URL'), 'WhatsApp requests native host opening through the WebView bridge');
+assert.ok(wrapper.includes('window.location.assign(intentUrl)'), 'WhatsApp intent is navigated at top level from the user click');
 assert.ok(wrapper.includes('intent://send?phone='), 'WhatsApp opener uses Android intent URL');
 const cassert = wrapper.includes('package=com.whatsapp') && wrapper.includes('S.browser_fallback_url=');
 assert.ok(cassert, 'intent targets WhatsApp package and includes browser fallback');
-assert.ok(wrapper.includes("window.open(url, '_blank'"), 'web fallback opens wa.me in a new tab');
+assert.ok(wrapper.includes('window.location.assign(fallbackUrl)'), 'HTTPS wa.me fallback is navigated when the intent is not handled');
+assert.ok(wrapper.includes('window.setTimeout(() => {') && wrapper.includes('document.visibilityState === \'visible\''), 'fallback runs only if the app/browser did not leave the page');
 assert.ok(wrapper.includes('openWhatsAppUrl(savedUrl)'), 'weekly report button uses the shared WhatsApp opener');
 assert.ok(wrapper.includes('openWhatsAppUrl(resultWaUrl)'), 'session report button uses the shared WhatsApp opener');
 assert.ok(wrapper.includes('if (!commit())') && wrapper.indexOf('if (!commit())') < wrapper.indexOf('openWhatsAppUrl(waUrl)'), 'session commit happens before attempting to open WhatsApp');
