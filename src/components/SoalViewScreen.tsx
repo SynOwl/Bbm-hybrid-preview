@@ -518,7 +518,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           try {
             const result = confirmed?.hasil || {};
             const sessionId = String(result?.mapid || active?.sesi_id || '');
-            const idCount = Number(sessionId.match(/-n(\\d+)-/)?.[1] || 0);
+            const idCount = Number(sessionId.match(/-n(\d+)-/)?.[1] || 0);
             const count = Math.max(0, Number(result?.n ?? result?.count ?? idCount) || 0);
             const mode = Number(result?.mode ?? active?.mode);
             if (mode === 2 && sessionId && count > 0) {
