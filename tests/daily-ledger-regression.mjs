@@ -489,7 +489,23 @@ assert.ok(bonusLedgerSource.includes('bbm_weekly_bonus_archive_v1'), 'expired we
 assert.ok(bonusLedgerSource.includes('bbm_device_time_bonus_v1'), 'claimed bonus time is held in a separate device-time account');
 const mode2BingStart = soalViewSource.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)");
 const mode2BingEnd = soalViewSource.indexOf('// Simpan payload mentah segera', mode2BingStart);
-assert.ok(!soalViewSource.slice(mode2BingStart, mode2BingEnd).includes('addSaving('), 'Mode 2 B. Inggris bonus is not auto-credited to device time');
+const mode2BingCommit = soalViewSource.slice(mode2BingStart, mode2BingEnd);
+assert.ok(!mode2BingCommit.includes('addSaving('), 'Mode 2 B. Inggris bonus is not auto-credited to device time');
+assert.ok(mode2BingCommit.includes('if (counted || countedAlready)'), 'B. Inggris repairs the daily claim ledger even when the idempotency marker already exists');
+assert.ok(
+  mode2BingCommit.indexOf('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)') <
+    mode2BingCommit.indexOf('if (counted) {'),
+  'B. Inggris records the idempotent daily claim independently from weekly progress writes'
+);
+// Reproduce the exact two-session holiday claim expected by the Family Link report.
+const bingFamilyLinkStore = new MemoryStorage();
+const bingSessionOne = recordDailyClaim('bing-n30-first', 30 * 6, bingFamilyLinkStore, claimDay);
+const bingSessionTwo = recordDailyClaim('bing-n30-second', 30 * 6, bingFamilyLinkStore, claimDay);
+assert.equal(bingSessionOne.used, 180, 'first 30-question B. Inggris session claims 3 hours');
+assert.equal(bingSessionTwo.used, 360, 'second 30-question B. Inggris session accumulates to 6 hours');
+assert.equal(bingSessionTwo.remaining, 120, '8-hour holiday cap leaves 2 hours after two B. Inggris sessions');
+assert.equal(getDailyQuotaState(bingFamilyLinkStore, claimDay).used, 360);
+assert.equal(getDailyQuotaState(bingFamilyLinkStore, claimDay).remaining, 120);
 
 console.log('UJI FORMAT WA BANK BARU HIJAU — semua bank memuat HARI INI, HADIAH, dan permintaan Family Link.');
 
