@@ -512,7 +512,37 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         if (confirmed?.status === 'TERKONFIRMASI') {
           event.preventDefault();
           event.stopImmediatePropagation();
-          const savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
+          let savedUrl = localStorage.getItem('last-session-wa-url') || anchor.href;
+          // Older builds could leave a confirmed B. Inggris session marker without
+          // its daily-claim row. Reconcile the claim idempotently before reopening WA.
+          try {
+            const result = confirmed?.hasil || {};
+            const sessionId = String(result?.mapid || active?.sesi_id || '');
+            const idCount = Number(sessionId.match(/-n(\\d+)-/)?.[1] || 0);
+            const count = Math.max(0, Number(result?.n ?? result?.count ?? idCount) || 0);
+            const mode = Number(result?.mode ?? active?.mode);
+            if (mode === 2 && sessionId && count > 0) {
+              const dailyNow = new Date();
+              if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+              recordDailyClaim(sessionId, count * 6, undefined, dailyNow);
+            }
+            const reportCandidate = iframe.contentDocument?.getElementById('waBox') ||
+              iframe.contentDocument?.getElementById('wa');
+            const reportBox = reportCandidate?.tagName === 'A' ? null : reportCandidate as HTMLElement | null;
+            let reportText = String(reportBox?.dataset.raw || reportBox?.textContent || '');
+            if (!reportText.trim()) {
+              try { reportText = new URL(savedUrl, window.location.href).searchParams.get('text') || ''; } catch {}
+            }
+            if (reportText.trim()) {
+              reportText = patchDailyClaimInReport(reportText);
+              if (reportBox) {
+                reportBox.dataset.raw = reportText;
+                reportBox.textContent = reportText;
+              }
+              savedUrl = 'https://wa.me/6285778843327?text=' + encodeURIComponent(reportText);
+              localStorage.setItem('last-session-wa-url', savedUrl);
+            }
+          } catch {}
           const opened = openWhatsAppUrl(savedUrl);
           appendWeeklyWaLog('rapor_sesi', opened ? 'dibuka_menunggu_konfirmasi' : 'gagal');
           return;
