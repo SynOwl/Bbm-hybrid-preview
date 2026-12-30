@@ -241,31 +241,33 @@ const getTodayKeyWIB = (now: Date = new Date()) => {
 };
 const openWhatsAppUrl = (url: string) => {
   let intentUrl = url;
+  let fallbackUrl = url;
   try {
     const parsed = new URL(url, window.location.href);
     const text = parsed.searchParams.get('text') || '';
     const phone = parsed.searchParams.get('phone') || '6285778843327';
-    const fallback = 'https://wa.me/' + encodeURIComponent(phone) + '?text=' + encodeURIComponent(text);
+    fallbackUrl = 'https://wa.me/' + encodeURIComponent(phone) + '?text=' + encodeURIComponent(text);
     intentUrl = 'intent://send?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(text) +
-      '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+      '#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=' + encodeURIComponent(fallbackUrl) + ';end';
   } catch {}
-  const nativeBridge = (window as any).ReactNativeWebView;
-  if (nativeBridge && typeof nativeBridge.postMessage === 'function') {
-    try {
-      nativeBridge.postMessage(JSON.stringify({ type: 'BBM_OPEN_EXTERNAL_URL', url: intentUrl, fallbackUrl: url }));
-      return true;
-    } catch {}
+
+  // The click handler has already preserved the user's gesture. Navigate the
+  // top-level WebView/browser directly: window.open(..., 'noopener') returns
+  // null by design in several browsers and cannot confirm that WhatsApp opened.
+  // Android handles the intent; its browser_fallback_url opens wa.me if the app
+  // is unavailable. If a WebView rejects intent:// without leaving this page,
+  // retry the HTTPS deep link after a short delay.
+  try {
+    window.location.assign(intentUrl);
+    window.setTimeout(() => {
+      if (document.visibilityState === 'visible' && !document.hidden) {
+        try { window.location.assign(fallbackUrl); } catch {}
+      }
+    }, 1200);
+    return true;
+  } catch {
+    try { window.location.assign(fallbackUrl); return true; } catch { return false; }
   }
-  // Browser/WebView fallback: try Android intent in a new tab, then open wa.me explicitly.
-  try {
-    const opened = window.open(intentUrl, '_blank', 'noopener,noreferrer');
-    if (opened) return true;
-  } catch {}
-  try {
-    const opened = window.open(url, '_blank', 'noopener,noreferrer');
-    if (opened) return true;
-  } catch {}
-  try { window.location.assign(url); return true; } catch { return false; }
 };
 const formatTodayWIB = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toLocaleDateString('id-ID', {
   timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
