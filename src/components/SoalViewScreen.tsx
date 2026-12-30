@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { useApp } from '../context/AppContext';
 import { ensureDailyLedgerUnified, getDailyQuotaState, readDailyLedger, writeDailyLedgerDay, recordDailyClaim, markDailyIbadahQuota } from '../utils/dailyLedger';
 import { getDailyQuotaConfig } from '../utils/holidayBonus.js';
@@ -414,6 +415,7 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const dualModeBank = dualBindoBank || dualBingBank || dualPjokBank || dualPpknBank || dualIpasBank || dualPabdBank || dualPotekBank || dualLiterasiBank || dualSbdpBank || dualMtkBank;
   const [resultWaUrl, setResultWaUrl] = useState<string>('');
   const [isSendingWa, setIsSendingWa] = useState<boolean>(false);
+  const [waSendingStage, setWaSendingStage] = useState<'recording' | 'opening'>('recording');
   const [hasOpenedWhatsApp, setHasOpenedWhatsApp] = useState<boolean>(false);
   const [feedbackResult, setFeedbackResult] = useState<any>(null);
   const [showWeeklyFeedback, setShowWeeklyFeedback] = useState<boolean>(false);
@@ -447,7 +449,8 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
   const beginWaSending = () => {
     if (waSendingRef.current) return false;
     waSendingRef.current = true;
-    setIsSendingWa(true);
+    setWaSendingStage('recording');
+    flushSync(() => setIsSendingWa(true));
     waResetTimerRef.current = window.setTimeout(finishWaSending, 20000);
     return true;
   };
@@ -542,6 +545,9 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
           return;
         }
         pendingResultCommitRef.current = null;
+        // All session/claim/quota writes above are synchronous local commits.
+        // Update the full-screen status only after the commit callback succeeds.
+        setWaSendingStage('opening');
         // Commit first, then refresh the report from the ledger. The claim ID is already idempotent.
         try {
           if (reportText.trim()) reportText = patchDailyClaimInReport(reportText);
@@ -1792,10 +1798,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
             animation: 'bbm-wa-spin .85s linear infinite', marginBottom: '24px',
           }} />
           <div style={{ fontSize: '25px', fontWeight: 900, marginBottom: '12px' }}>
-            Tunggu sebentar…
+            {waSendingStage === 'recording' ? 'Mohon tunggu sebentar…' : 'Sesi berhasil dicatat!'}
           </div>
           <div style={{ maxWidth: '310px', fontSize: '16px', lineHeight: 1.6, color: '#DCE6FF' }}>
-            Laporan sedang dibuka di WhatsApp. Jangan tekan tombol kirim berulang kali.
+            {waSendingStage === 'recording'
+              ? 'Aplikasi sedang mencatat hasil sesi belajar Grace, hadiah, dan kuota. Jangan tutup aplikasi atau menekan tombol kembali dulu, ya.'
+              : 'Sekarang aplikasi sedang membuka WhatsApp ke nomor Mami dengan laporan sesi yang sudah disiapkan. Jangan tekan tombol kirim berulang kali.'}
           </div>
         </div>
       )}
