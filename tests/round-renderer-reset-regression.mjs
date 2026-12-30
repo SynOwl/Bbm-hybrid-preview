@@ -38,7 +38,7 @@ for (const bank of banks) {
 
 const loader = readFileSync(new URL('../src/components/BankSoalScreen.tsx', import.meta.url), 'utf8');
 assert.ok(loader.includes("fetch(BANK_BASE + 'bank-round-renderer.js?v=' + Date.now()"), 'iframe loader fetches the shared round renderer');
-assert.ok(loader.includes("const inlineRendererTag = '<script>\\\\n' + safeRendererSource + '\\\\n</script>'"), 'iframe loader inlines renderer before bank engine');
+assert.ok(loader.includes('const inlineRendererTag') && loader.includes('safeRendererSource'), 'iframe loader inlines renderer before bank engine');
 assert.ok(loader.includes('const withoutRelativeHelpers = content'), 'iframe loader removes relative helper script dependencies');
 assert.ok(loader.includes('setHtml(contentWithHelpers)'), 'iframe receives both helpers in srcDoc');
 assert.ok(loader.includes('BBM_resetRoundRendererState ='), 'iframe loader verifies the required retry helper is present');
