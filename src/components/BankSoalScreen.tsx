@@ -222,14 +222,14 @@ const diagnosticDate = (() => { const d = new Date(Date.now() + 7 * 60 * 60 * 10
       .then(({ content, responseUrl, helperSource, rendererSource }) => {
         // srcDoc mewarisi URL aplikasi, bukan /public/bank-soal/. Inline kedua helper
         // agar laporan akhir dan ronde perbaikan tidak bergantung pada URL relatif iframe.
-        const safeHelperSource = helperSource.replace(/<\\/script/gi, '<\\\\/script');
-        const inlineHelperTag = '<script>\\n' + safeHelperSource + '\\n</script>';
-        const safeRendererSource = rendererSource.replace(/<\\/script/gi, '<\\\\/script');
-        const inlineRendererTag = '<script>\\n' + safeRendererSource + '\\n</script>';
+        const safeHelperSource = helperSource.replace(/<\/script/gi, '<\\/script');
+        const inlineHelperTag = '<script>\n' + safeHelperSource + '\n</script>';
+        const safeRendererSource = rendererSource.replace(/<\/script/gi, '<\\/script');
+        const inlineRendererTag = '<script>\n' + safeRendererSource + '\n</script>';
         const withoutRelativeHelpers = content
-          .replace(/<script\\s+src=["']\\.\\/bank-wa-daily\\.js["'][^>]*>\\s*<\\/script>/i, '')
-          .replace(/<script\\s+src=["']\\.\\/bank-round-renderer\\.js["'][^>]*>\\s*<\\/script>/i, '');
-        const contentWithHelpers = withoutRelativeHelpers.replace(/<\\/head>/i, inlineRendererTag + '\\n' + inlineHelperTag + '\\n</head>');
+          .replace(/<script\s+src=["']\.\/bank-wa-daily\.js["'][^>]*>\s*<\/script>/i, '')
+          .replace(/<script\s+src=["']\.\/bank-round-renderer\.js["'][^>]*>\s*<\/script>/i, '');
+        const contentWithHelpers = withoutRelativeHelpers.replace(/<\/head>/i, inlineRendererTag + '\n' + inlineHelperTag + '\n</head>');
         if (!contentWithHelpers.includes('window.BBM_BUILD_DAILY_REPORT_LINES=') ||
             !contentWithHelpers.includes('window.BBM_BUILD_REWARD_REPORT_LINES=') ||
             !contentWithHelpers.includes('BBM_resetRoundRendererState =')) {
