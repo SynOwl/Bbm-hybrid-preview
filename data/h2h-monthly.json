@@ -1014,30 +1014,6 @@
       "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
       "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
       "source": "youtube-official"
-    },
-    {
-      "id": "wvYkwsJSrXI",
-      "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
-      "title_id": "just a little emo  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #YE_ON",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-12-01T13:00:33Z",
-      "url": "https://www.youtube.com/watch?v=wvYkwsJSrXI",
-      "thumbnail": "https://img.youtube.com/vi/wvYkwsJSrXI/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "wvYkwsJSrXI",
-      "title": "just a little emo #Hearts2Hearts #하츠투하츠 #H2H #STELLA #YE_ON",
-      "title_id": "just a little emo  #Hearts2Hearts  #하츠투하츠  #H2H   #STELLA   #YE_ON",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-12-01T13:00:33Z",
-      "url": "https://www.youtube.com/watch?v=wvYkwsJSrXI",
-      "thumbnail": "https://img.youtube.com/vi/wvYkwsJSrXI/hqdefault.jpg",
-      "source": "youtube-official"
     }
   ]
 }
