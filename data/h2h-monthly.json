@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2027-01-01T04:03:28Z",
+  "updatedAt": "2027-01-01T12:36:25Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "XXCaBzmj2Rc",
+      "title": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "title_id": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2027-01-01T11:00:24Z",
+      "url": "https://www.youtube.com/watch?v=XXCaBzmj2Rc",
+      "thumbnail": "https://img.youtube.com/vi/XXCaBzmj2Rc/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "XXCaBzmj2Rc",
+      "title": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "title_id": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2027-01-01T11:00:24Z",
+      "url": "https://www.youtube.com/watch?v=XXCaBzmj2Rc",
+      "thumbnail": "https://img.youtube.com/vi/XXCaBzmj2Rc/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "NuShb1wNpCg",
       "title": "and mine too #Hearts2Hearts #하츠투하츠 #H2H",
@@ -1013,30 +1037,6 @@
       "published": "2026-12-03T11:00:03Z",
       "url": "https://www.youtube.com/watch?v=UMecIfNn8PI",
       "thumbnail": "https://img.youtube.com/vi/UMecIfNn8PI/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "5mekJMacf1w",
-      "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
-      "title_id": "Ah, aku ingin jadi #Hearts2Hearts #HeartsToHearts #JUUN #A_NA #IAN",
-      "type": "youtube",
-      "kind": "video",
-      "isShort": false,
-      "published": "2026-12-02T10:30:01Z",
-      "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
-      "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
-      "source": "youtube-official"
-    },
-    {
-      "id": "5mekJMacf1w",
-      "title": "아ㅋㅋ 되고 싶다고 #Hearts2Hearts #하츠투하츠 #JUUN #A_NA #IAN",
-      "title_id": "Ah, aku ingin jadi #Hearts2Hearts #HeartsToHearts #JUUN #A_NA #IAN",
-      "type": "youtube",
-      "kind": "short",
-      "isShort": true,
-      "published": "2026-12-02T10:30:01Z",
-      "url": "https://www.youtube.com/watch?v=5mekJMacf1w",
-      "thumbnail": "https://img.youtube.com/vi/5mekJMacf1w/hqdefault.jpg",
       "source": "youtube-official"
     }
   ]

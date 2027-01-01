@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "updatedAt": "2027-01-01T04:03:28Z",
+  "updatedAt": "2027-01-01T12:36:25Z",
   "channel": {
     "name": "Hearts2Hearts",
     "id": "UC7Q3HUnJA3nvjZR2JeMn2Cw",
@@ -8,6 +8,18 @@
   },
   "collectionPolicy": "Permanent archive of public official channel uploads, separated into videos and Shorts. The archive is rebuilt using complete paginated playlist reads.",
   "videos": [
+    {
+      "id": "XXCaBzmj2Rc",
+      "title": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "title_id": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "kind": "video",
+      "isShort": false,
+      "published": "2027-01-01T11:00:24Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=XXCaBzmj2Rc",
+      "thumbnail": "https://img.youtube.com/vi/XXCaBzmj2Rc/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "NuShb1wNpCg",
       "title": "and mine too #Hearts2Hearts #하츠투하츠 #H2H",
@@ -5401,6 +5413,18 @@
     }
   ],
   "shorts": [
+    {
+      "id": "XXCaBzmj2Rc",
+      "title": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "title_id": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
+      "kind": "short",
+      "isShort": true,
+      "published": "2027-01-01T11:00:24Z",
+      "publishedDateOnly": false,
+      "url": "https://www.youtube.com/watch?v=XXCaBzmj2Rc",
+      "thumbnail": "https://img.youtube.com/vi/XXCaBzmj2Rc/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "NuShb1wNpCg",
       "title": "and mine too #Hearts2Hearts #하츠투하츠 #H2H",
