@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2026-12-31T10:56:34Z",
+  "updatedAt": "2027-01-01T04:03:28Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "NuShb1wNpCg",
+      "title": "and mine too #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "dan milikku juga #Hearts2Hearts #HeartsToHearts #H2H",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2027-01-01T04:00:10Z",
+      "url": "https://www.youtube.com/watch?v=NuShb1wNpCg",
+      "thumbnail": "https://img.youtube.com/vi/NuShb1wNpCg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "NuShb1wNpCg",
+      "title": "and mine too #Hearts2Hearts #하츠투하츠 #H2H",
+      "title_id": "dan milikku juga #Hearts2Hearts #HeartsToHearts #H2H",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2027-01-01T04:00:10Z",
+      "url": "https://www.youtube.com/watch?v=NuShb1wNpCg",
+      "thumbnail": "https://img.youtube.com/vi/NuShb1wNpCg/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "jqpnYZLRhh8",
       "title": "나의 스물에게 #Hearts2Hearts #하츠투하츠 #H2H #YUHA #유하",
