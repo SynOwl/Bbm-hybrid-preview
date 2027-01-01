@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MAPEL_DEFAULT } from '../data/constants';
 import { bukaWA } from '../utils/whatsapp';
-
-type UsageItem = { id: string; mapel: string; jumlahSoal?: number; waktu: string };
+import { buildMonthlyUsageItems, getMonthlySubjectCounts, type MonthlyUsageItem } from '../utils/monthlyUsage';
 
 const LEDGER_KEY = 'bbm_monthly_usage_ledger_v1';
 const SENT_KEY = 'bbm_monthly_report_ack_v1';
@@ -17,7 +16,7 @@ function previousMonth(now: Date) {
 
 export const MonthlyReportReminder: React.FC<{ screen: string; showToast: (message: string) => void }> = ({ screen, showToast }) => {
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<UsageItem[]>([]);
+  const [items, setItems] = useState<MonthlyUsageItem[]>([]);
   const [prepared, setPrepared] = useState(false);
   const target = useMemo(() => previousMonth(new Date()), []);
   const targetKey = monthKey(target);
@@ -28,9 +27,8 @@ export const MonthlyReportReminder: React.FC<{ screen: string; showToast: (messa
     try {
       const sent = localStorage.getItem(SENT_KEY);
       if (sent === targetKey) return;
-      const ledger: UsageItem[] = JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]');
-      const filtered = Array.isArray(ledger) ? ledger.filter((x) => x?.waktu && monthKey(new Date(x.waktu)) === targetKey) : [];
-      setItems(filtered);
+      const ledger: unknown = JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]');
+      setItems(buildMonthlyUsageItems(ledger, targetKey));
       setOpen(true);
     } catch {
       showToast('⚠️ Rekap bulanan belum bisa dibaca dari penyimpanan perangkat.');
@@ -39,12 +37,7 @@ export const MonthlyReportReminder: React.FC<{ screen: string; showToast: (messa
   // Tanpanya modal bisa terbuka ulang tepat setelah Grace menutupnya.
   }, [screen, targetKey]);
 
-  const counts = MAPEL_DEFAULT.map((mapel) => ({
-    mapel,
-    sesi: items.filter((x) => x.mapel === mapel).length,
-    soal: items.filter((x) => x.mapel === mapel).reduce((sum, x) => sum + (Number(x.jumlahSoal) || 0), 0),
-  }));
-
+  const counts = getMonthlySubjectCounts(items);
   const sendReport = () => {
     const lines = [
       '📊 REKAP BULANAN BANK SOAL BBM',
@@ -54,8 +47,9 @@ export const MonthlyReportReminder: React.FC<{ screen: string; showToast: (messa
       ...counts.map((x) => '• ' + x.mapel + ': ' + x.sesi + ' sesi / ' + x.soal + ' soal'),
       '',
       'Rincian sesi:',
-      ...items.slice().sort((a, b) => a.waktu.localeCompare(b.waktu)).map((x) =>
-        '• ' + new Date(x.waktu).toLocaleDateString('id-ID') + ' — ' + x.mapel + ' — ' + (x.jumlahSoal || 0) + ' soal (ID: ' + x.id + ')'
+      ...items.map((x) =>
+        '• ' + new Date(x.waktu).toLocaleDateString('id-ID') + ' — ' + x.mapel + ' — ' + x.jumlahSoal + ' soal (ID: ' + x.stableId +
+        (x.stableId !== x.id ? '; ID lama: ' + x.id : '') + ')'
       ),
       '',
       'Rekap ini dikirim untuk evaluasi pembagian kuota bank soal bulan berikutnya.',
