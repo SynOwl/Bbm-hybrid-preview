@@ -1,4 +1,4 @@
-import { MAPEL_DEFAULT } from '../data/constants';
+const MAPEL_DEFAULT = ['B. Indonesia', 'B. Inggris', 'IPAS', 'Matematika', 'PABD', 'Pem. Literasi', 'PJOK', 'POTEK', 'PPKn', 'SBdP'];
 
 export type MonthlyUsageItem = {
   id: string;
