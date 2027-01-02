@@ -1003,6 +1003,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         tersimpan = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
         if (tersimpan.includes(sesiId)) return false;
+        const confirmed = JSON.parse(localStorage.getItem('bbm_confirmed_session_' + sesiId) || 'null');
+        const week = getWeekKeyWIB();
+        const keyed = JSON.parse(localStorage.getItem('progress-minggu-' + week) || 'null');
+        const legacy = JSON.parse(localStorage.getItem('bbm_weekly_progress_v1') || 'null');
+        const progress = keyed?.week === week ? keyed : legacy?.week === week ? legacy : null;
+        const alreadyInWeeklyResults = Array.isArray(progress?.results) && progress.results.some((row: any) =>
+          String(row?.mapid || '') === String(sesiId) && Number(row?.mode ?? 2) !== 1
+        );
+        if (confirmed?.status === 'TERKONFIRMASI' || alreadyInWeeklyResults) return false;
       } catch { return false; }
     }
     // Semua pemanggilan potongKuota berasal dari jalur commit Mode 2.
