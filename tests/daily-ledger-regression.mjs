@@ -508,7 +508,9 @@ const mode2BingStart = soalViewSource.indexOf("if (dualBingBank && subject === '
 const mode2BingEnd = soalViewSource.indexOf('// Simpan payload mentah segera', mode2BingStart);
 const mode2BingCommit = soalViewSource.slice(mode2BingStart, mode2BingEnd);
 assert.ok(!mode2BingCommit.includes('addSaving('), 'Mode 2 B. Inggris bonus is not auto-credited to device time');
-assert.ok(mode2BingCommit.includes('if (counted || countedAlready)'), 'B. Inggris repairs the daily claim ledger even when the idempotency marker already exists');
+assert.ok(!mode2BingCommit.includes('if (counted || countedAlready)'), 'B. Inggris daily claim is not gated by counted/count-already state');
+assert.ok(mode2BingCommit.includes('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)'),
+  'B. Inggris repairs the daily claim ledger even when the idempotency marker already exists');
 assert.ok(
   mode2BingCommit.indexOf('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)') <
     mode2BingCommit.indexOf('if (counted) {'),
