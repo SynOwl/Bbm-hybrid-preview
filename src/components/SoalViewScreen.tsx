@@ -672,6 +672,11 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
         const menit = jamMenit ? Number(jamMenit[1] || 0) * 60 + Number(jamMenit[2] || 0) : detikSaja ? 0 : undefined;
         const completedAt = new Date().toISOString();
         const counted = isMode1 ? false : potongKuota(sesi.mapel, sesi.sesi_id);
+        if (!isMode1) {
+          const dailyNow = new Date();
+          if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+          recordDailyClaim(String(sesi.sesi_id), Math.max(0, Number(sesi.jumlah_soal) || 0) * 6, undefined, dailyNow);
+        }
         const hasil = {
           ...(sesi.hasil || {}),
           laporan_wa: laporan,
@@ -1024,17 +1029,30 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                     if (dualBingBank && subject === 'bing' && resultMode === 2) {
                       const completedAt = new Date().toISOString();
                       const bingQuotaKey = 'bbm_bing_quota_counted_' + String(data.mapid);
-                      const countedAlready = localStorage.getItem(bingQuotaKey) === '1';
-                      const counted = !countedAlready && potongKuota(mapelNama, undefined, true);
+                      const countedIds = (() => {
+                        try {
+                          const ids = JSON.parse(localStorage.getItem('bbm_sesi_terhitung_v1') || '[]');
+                          return Array.isArray(ids) ? ids.map((id: unknown) => String(id)) : [];
+                        } catch { return []; }
+                      })();
+                      const weeklyBefore = getWeeklyProgress();
+                      const alreadyInWeeklyResults = (Array.isArray(weeklyBefore.results) ? weeklyBefore.results : [])
+                        .some((row: any) => String(row?.mapid || '') === String(data.mapid));
+                      const existingConfirmed = (() => {
+                        try { return JSON.parse(localStorage.getItem('bbm_confirmed_session_' + String(data.mapid)) || 'null'); }
+                        catch { return null; }
+                      })();
+                      const countedAlready = localStorage.getItem(bingQuotaKey) === '1' ||
+                        countedIds.includes(String(data.mapid)) || alreadyInWeeklyResults ||
+                        existingConfirmed?.status === 'TERKONFIRMASI';
+                      const counted = !countedAlready && potongKuota(mapelNama, String(data.mapid), true);
                       if (counted) localStorage.setItem(bingQuotaKey, '1');
-                      // Repair the daily Mode 2 claim even when the session's idempotency marker
-                      // already exists. Weekly quota/progress stays behind the counted guard;
-                      // recordDailyClaim is independently idempotent by mapid.
-                      if (counted || countedAlready) {
-                        const dailyNow = new Date();
-                        if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
-                        recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
-                      }
+                      // Daily claim is always reconciled on a valid commit. recordDailyClaim
+                      // replaces the same sessionId row, so this repairs missing rows without
+                      // duplicating daily usage on retries or replayed WA taps.
+                      const dailyNow = new Date();
+                      if (String(getDailyActivityNote()?.ibadah || '').trim()) markDailyIbadahQuota(undefined, dailyNow);
+                      recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
                       const weekly = getWeeklyProgress();
                       weekly.mapel = weekly.mapel || {};
                       const previous = weekly.mapel.bing || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
@@ -1050,10 +1068,12 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                         if (firstSession) weekly.bonusMapel.bing = Number(weekly.bonusMapel.bing || 0) + 30;
                         weekly.totalHadiah = Number(weekly.totalHadiah || 0) + rewardMinutes;
                         weekly.results = Array.isArray(weekly.results) ? weekly.results : [];
-                        weekly.results.push({ mapel: 'bing', mode: 2, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
-                          bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: rewardMinutes,
-                          waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
-                          rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: true, tanggal: completedAt });
+                        if (!weekly.results.some((row: any) => String(row?.mapid || '') === String(data.mapid))) {
+                          weekly.results.push({ mapel: 'bing', mode: 2, mapid: data.mapid, n: count, nilai: Number(data.nilai) || 0,
+                            bintang: Number(data.bintang) || 0, hint: Number(data.hint) || 0, hadiah: rewardMinutes,
+                            waktuDetik: Number(data.waktuDetik) || 0, log: Array.isArray(data.log) ? data.log : [],
+                            rondePerbaikan: Number(data.rondePerbaikan) || 0, lulus: true, tanggal: completedAt });
+                        }
                         saveWeeklyProgress(weekly);
                       }
                       const confirmed = { ...active, status: 'TERKONFIRMASI', waktu_konfirmasi: completedAt,
@@ -1080,25 +1100,27 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
                     try { localStorage.setItem('bbm_study_done_' + todayStudyKey, '1'); } catch {}
                     const counted = potongKuota(mapelNama, data.mapid, true);
                     let rewardWasCapped = false;
+                    const dayNote = getDailyActivityNote();
+                    // Daily quota trigger is the saved activity choice, never the weekday.
+                    const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
+                    const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
+                    const dailyNow = new Date();
+                    const dailyKey = getTodayKeyWIB(dailyNow);
+                    ensureDailyLedgerUnified();
+                    const storedLedger = readDailyLedger(undefined, dailyNow);
+                    if (isWorshipDay || storedLedger?.ibadahQuotaAwardedDate === dailyKey) {
+                      markDailyIbadahQuota(undefined, dailyNow);
+                    }
+                    // Every valid Mode 2 commit reconciles its base claim, even when
+                    // the weekly marker already exists. The stable ID prevents replay duplicates.
+                    const claimResult = recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+                    rewardWasCapped = claimResult.capped;
+                    const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
                     if (counted) {
-                      const dayNote = getDailyActivityNote();
-                      // Daily quota trigger is the saved activity choice, never the weekday.
-                      const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
-                      const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
-                      const dailyNow = new Date();
-                      const dailyKey = getTodayKeyWIB(dailyNow);
-                      ensureDailyLedgerUnified();
-                      const storedLedger = readDailyLedger(undefined, dailyNow);
                       const weekly = getWeeklyProgress();
                       const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
                       const firstSession = Number(previous.sesi || 0) === 0;
                       const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
-                      if (isWorshipDay || storedLedger?.ibadahQuotaAwardedDate === dailyKey) {
-                        markDailyIbadahQuota(undefined, dailyNow);
-                      }
-                      const claimResult = recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
-                      rewardWasCapped = claimResult.capped;
-                      const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
                       const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
                       try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
                       // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
@@ -1263,25 +1285,27 @@ export const SoalViewScreen: React.FC<SoalViewScreenProps> = ({ htmlContent }) =
       try { localStorage.setItem('bbm_study_done_' + todayStudyKey, '1'); } catch {}
       const counted = potongKuota(mapelNama, data.mapid, true);
       let rewardWasCapped = false;
+      const dayNote = getDailyActivityNote();
+      // Daily quota trigger is the saved activity choice, never the weekday.
+      const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
+      const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
+      const dailyNow = new Date();
+      const dailyKey = getTodayKeyWIB(dailyNow);
+      ensureDailyLedgerUnified();
+      const storedLedger = readDailyLedger(undefined, dailyNow);
+      if (isWorshipDay || storedLedger?.ibadahQuotaAwardedDate === dailyKey) {
+        markDailyIbadahQuota(undefined, dailyNow);
+      }
+      // Every valid Mode 2 commit reconciles its base claim, even if the weekly
+      // session marker was already persisted by an earlier partial commit.
+      const claimResult = recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
+      rewardWasCapped = claimResult.capped;
+      const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
       if (counted) {
-        const dayNote = getDailyActivityNote();
-        // Daily quota trigger is the saved activity choice, never the weekday.
-        const isWorshipDay = Boolean(String(dayNote?.ibadah || '').trim());
-        const isHoliday = dayNote?.status === 'Hari Libur' || dayNote?.status === 'Libur Sekolah';
-        const dailyNow = new Date();
-        const dailyKey = getTodayKeyWIB(dailyNow);
-        ensureDailyLedgerUnified();
-        const storedLedger = readDailyLedger(undefined, dailyNow);
         const weekly = getWeeklyProgress();
         const previous = weekly.mapel[subject] || { sesi: 0, kuota: 3, lulus: false, lastPair: [] };
         const firstSession = Number(previous.sesi || 0) === 0;
         const rewardMinutes = getMode2FirstSessionBonusMinutes(previous.sesi);
-        if (isWorshipDay || storedLedger?.ibadahQuotaAwardedDate === dailyKey) {
-          markDailyIbadahQuota(undefined, dailyNow);
-        }
-        const claimResult = recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow);
-        rewardWasCapped = claimResult.capped;
-        const dailyRemaining = getDailyQuotaState(undefined, dailyNow).remaining;
         const sessionReportPayload = { data, mapelNama, count, rewardMinutes, dailyRemaining, dayNote, isHoliday };
         try { localStorage.setItem('last-session-result', JSON.stringify(sessionReportPayload)); } catch {}
         // Hadiah latihan dicatat pada rekap mingguan; tabunganGame hanya berasal dari GAME.
