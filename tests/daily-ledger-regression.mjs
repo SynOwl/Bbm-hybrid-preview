@@ -332,11 +332,28 @@ assert.ok(bingStartBranch.includes("if (!dualBingBank) { if (!dualPpknBank) ensu
 const bingResultBranch = bingWrapper.slice(bingWrapper.indexOf("if (dualBingBank && subject === 'bing' && resultMode === 2)"), bingWrapper.indexOf("// Simpan payload mentah segera saat bbm-result diterima"));
 assert.ok(!bingResultBranch.includes('ensureDailyLedgerUnified'));
 assert.ok(!bingResultBranch.includes('writeDailyLedgerDay'));
-assert.ok(!bingResultBranch.includes("potongKuota(mapelNama, String(data.mapid)"));
-assert.ok(bingResultBranch.includes("potongKuota(mapelNama, undefined, true)"));
+assert.ok(bingResultBranch.includes("potongKuota(mapelNama, String(data.mapid), true)"),
+  'B. Inggris Mode 2 weekly quota is committed idempotently by its stable session ID');
+assert.ok(bingResultBranch.includes("recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)"),
+  'B. Inggris daily claim is repaired on every valid commit, independently of the weekly marker');
+assert.ok(!bingResultBranch.includes('if (counted || countedAlready)'),
+  'daily ledger reconciliation must never be gated by counted/count-already flags');
 assert.ok(bingWrapper.includes("mapel_kode: pendingMode1Claim.mapelKode || 'bindo'"));
 console.log('AUDIT INTEGRASI B. INGGRIS HIJAU — dual-mode, bridge, timer/jeda, dan larangan ledger diverifikasi.');
 
+const mode2CommitSource = bingWrapper.slice(
+  bingWrapper.indexOf('const commit = pendingResultCommitRef.current;'),
+  bingWrapper.indexOf("window.addEventListener('message', onMessage);")
+);
+assert.ok(mode2CommitSource.includes('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)'),
+  'valid Mode 2 commits reconcile the daily claim before WA report refresh');
+assert.ok(mode2CommitSource.includes('repairWeeklyQuotaProgress(localStorage)'),
+  'confirmed Mode 2 sessions always rebuild weekly counts from unique committed session IDs');
+assert.ok(mode2CommitSource.includes('reportText = patchDailyClaimInReport(reportText)'),
+  'WhatsApp Terpakai/Sisa values are read after the commit has updated the ledger');
+const appContextCommitSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
+assert.ok(appContextCommitSource.includes('alreadyInWeeklyResults'),
+  'weekly result IDs are considered during the idempotent weekly commit guard');
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
 assert.ok(bonusSource.includes('getDailyQuotaState'), 'BonusScreen reads the effective daily quota configuration');
 const appSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
@@ -491,7 +508,9 @@ const mode2BingStart = soalViewSource.indexOf("if (dualBingBank && subject === '
 const mode2BingEnd = soalViewSource.indexOf('// Simpan payload mentah segera', mode2BingStart);
 const mode2BingCommit = soalViewSource.slice(mode2BingStart, mode2BingEnd);
 assert.ok(!mode2BingCommit.includes('addSaving('), 'Mode 2 B. Inggris bonus is not auto-credited to device time');
-assert.ok(mode2BingCommit.includes('if (counted || countedAlready)'), 'B. Inggris repairs the daily claim ledger even when the idempotency marker already exists');
+assert.ok(!mode2BingCommit.includes('if (counted || countedAlready)'), 'B. Inggris daily claim is not gated by counted/count-already state');
+assert.ok(mode2BingCommit.includes('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)'),
+  'B. Inggris repairs the daily claim ledger even when the idempotency marker already exists');
 assert.ok(
   mode2BingCommit.indexOf('recordDailyClaim(String(data.mapid), count * 6, undefined, dailyNow)') <
     mode2BingCommit.indexOf('if (counted) {'),
