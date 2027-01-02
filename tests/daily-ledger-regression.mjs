@@ -351,7 +351,8 @@ assert.ok(mode2CommitSource.includes('repairWeeklyQuotaProgress(localStorage)'),
   'confirmed Mode 2 sessions always rebuild weekly counts from unique committed session IDs');
 assert.ok(mode2CommitSource.includes('reportText = patchDailyClaimInReport(reportText)'),
   'WhatsApp Terpakai/Sisa values are read after the commit has updated the ledger');
-assert.ok(appSource.includes('alreadyInWeeklyResults') || appSource.includes('alreadyInWeeklyResults'),
+const appContextCommitSource = readFileSync(new URL('../src/context/AppContext.tsx', import.meta.url), 'utf8');
+assert.ok(appContextCommitSource.includes('alreadyInWeeklyResults'),
   'weekly result IDs are considered during the idempotent weekly commit guard');
 const bonusSource = readFileSync(new URL('../src/components/BonusScreen.tsx', import.meta.url), 'utf8');
 assert.ok(bonusSource.includes('getDailyQuotaState'), 'BonusScreen reads the effective daily quota configuration');
