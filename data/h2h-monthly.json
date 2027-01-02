@@ -1,12 +1,36 @@
 {
   "schemaVersion": 3,
   "windowDays": 31,
-  "updatedAt": "2027-01-01T12:36:25Z",
+  "updatedAt": "2027-01-02T07:56:17Z",
   "source": {
     "youtube": "https://www.youtube.com/@hearts2hearts.official"
   },
   "collectionPolicy": "Official Hearts2Hearts uploads from today and previous 30 days (31 calendar dates), including videos and Shorts. Older entries expire automatically.",
   "videos": [
+    {
+      "id": "jWgSjEPU-aI",
+      "title": "look who we got here #Hearts2Hearts #하츠투하츠 #H2H #LemonTang #BESTie",
+      "title_id": "look who we got here #Hearts2Hearts #하츠투하츠 #H2H #LemonTang #BESTie",
+      "type": "youtube",
+      "kind": "video",
+      "isShort": false,
+      "published": "2027-01-02T04:00:38Z",
+      "url": "https://www.youtube.com/watch?v=jWgSjEPU-aI",
+      "thumbnail": "https://img.youtube.com/vi/jWgSjEPU-aI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
+    {
+      "id": "jWgSjEPU-aI",
+      "title": "look who we got here #Hearts2Hearts #하츠투하츠 #H2H #LemonTang #BESTie",
+      "title_id": "look who we got here #Hearts2Hearts #하츠투하츠 #H2H #LemonTang #BESTie",
+      "type": "youtube",
+      "kind": "short",
+      "isShort": true,
+      "published": "2027-01-02T04:00:38Z",
+      "url": "https://www.youtube.com/watch?v=jWgSjEPU-aI",
+      "thumbnail": "https://img.youtube.com/vi/jWgSjEPU-aI/hqdefault.jpg",
+      "source": "youtube-official"
+    },
     {
       "id": "XXCaBzmj2Rc",
       "title": "우리 다컸나봐 #Hearts2Hearts #하츠투하츠 #H2H #JUUN #A_NA",
